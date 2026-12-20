@@ -126,7 +126,8 @@ final class AmbientLight {
                 String pre = "1".equals(z) ? "0101" : "2".equals(z) ? "0102" : "0200";
                 send(pre + String.format(Locale.US, "%02x", v));
                 e.putInt("bright_" + z, v);
-                if ("all".equals(z)) e.putInt("bright_1", v).putInt("bright_2", v);
+                // In "Front and Back" the All slider is the centre (dash) only; in "Up and Down" it sets both zones.
+                if ("all".equals(z) && prefs.getInt("split", 0) == 0) e.putInt("bright_1", v).putInt("bright_2", v);
                 break;
             }
             case "mode": {
@@ -139,6 +140,18 @@ final class AmbientLight {
                 int v = clamp(o.optInt("v"), 1, 10);
                 send("3E" + String.format(Locale.US, "%02x", v));
                 e.putInt("speed", v);
+                break;
+            }
+            case "control": { // 0 = original car + phone, 1 = force phone
+                int v = clamp(o.optInt("v"), 0, 1);
+                send(String.format(Locale.US, "51%02d", v));
+                e.putInt("control", v);
+                break;
+            }
+            case "split": { // brightness partitioning: 0 = up and down, 1 = front and back
+                int v = clamp(o.optInt("v"), 0, 1);
+                send(String.format(Locale.US, "14%02d", v));
+                e.putInt("split", v);
                 break;
             }
             case "raw": send(o.optString("hex")); return;
@@ -414,6 +427,8 @@ final class AmbientLight {
             o.put("power", prefs.getInt("power", 1));
             o.put("mode", prefs.getInt("mode", 0));
             o.put("speed", prefs.getInt("speed", 5));
+            o.put("control", prefs.getInt("control", 0));
+            o.put("split", prefs.getInt("split", 0));
             o.put("bright", prefs.getInt("bright_all", 9));
             o.put("bright1", prefs.getInt("bright_1", 9));
             o.put("bright2", prefs.getInt("bright_2", 9));

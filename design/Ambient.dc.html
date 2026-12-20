@@ -48,82 +48,84 @@ input[type=range]{accent-color:var(--accent);width:100%;height:28px}
 </div>
 </header>
 
-<div style="flex: 1; min-height: 0; display: flex; gap: 20px; padding: 20px 24px; box-sizing: border-box">
+<div style="flex: 1; min-height: 0; display: flex; gap: 18px; padding: 18px 24px 20px; box-sizing: border-box">
 
-<section aria-label="Lights preview and power" style="width: 560px; flex-shrink: 0; display: flex; flex-direction: column; gap: 16px">
-<div style="background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 22px; position: relative; overflow: hidden; height: 300px; background: radial-gradient(120% 100% at 50% 110%, #1A1C21 0%, #0B0C0E 70%)">
-<svg viewBox="0 0 560 300" width="560" height="300" role="img" aria-label="{{previewLabel}}" style="position: absolute; inset: 0; --amb-speed: {{speedVar}}">
+<section aria-label="Lights preview and light kit" style="width: 700px; flex-shrink: 0; display: flex; flex-direction: column; gap: 16px">
+<div style="background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 22px; position: relative; overflow: hidden; height: 412px; flex-shrink: 0; background: radial-gradient(120% 100% at 50% 100%, #1A1C21 0%, #0B0C0E 75%)">
+<img src="img/interior.webp" alt="" style="position: absolute; left: 0; top: 0; width: 700px; height: 412px; filter: brightness({{imgDim}})">
+<svg viewBox="0 0 1200 706" width="700" height="412" role="img" aria-label="{{previewLabel}}" style="position: absolute; left: 0; top: 0; mix-blend-mode: screen; --amb-speed: 5">
 <defs>
-<filter id="ambGlow" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="7"></feGaussianBlur></filter>
-<linearGradient id="ambDash" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A2C31"></stop><stop offset="1" stop-color="#141518"></stop></linearGradient>
+<filter id="ambGlow" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="9"></feGaussianBlur></filter>
+<filter id="ambSoft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="22"></feGaussianBlur></filter>
+<radialGradient id="ambFoot"><stop offset="0" stop-color="#{{c2}}" stop-opacity=".95"></stop><stop offset=".55" stop-color="#{{c2}}" stop-opacity=".35"></stop><stop offset="1" stop-color="#{{c2}}" stop-opacity="0"></stop></radialGradient>
 </defs>
-<path d="M0 210 C120 150 220 128 280 128 C340 128 440 150 560 210 L560 300 L0 300 Z" fill="url(#ambDash)"></path>
-<path d="M0 210 C120 150 220 128 280 128 C340 128 440 150 560 210" fill="none" stroke="#3A3D45" stroke-width="2"></path>
-<rect x="208" y="150" width="144" height="70" rx="12" fill="#0B0C0E" stroke="#2A2C31"></rect>
-<rect x="216" y="158" width="128" height="54" rx="7" fill="#111216"></rect>
-<g class="{{animCls}}" style="opacity: {{glowOp}}">
-<path d="M30 206 C140 152 228 136 280 136 C332 136 420 152 530 206" fill="none" stroke="#{{c1}}" stroke-width="14" filter="url(#ambGlow)" opacity=".9"></path>
-<path d="M30 206 C140 152 228 136 280 136 C332 136 420 152 530 206" fill="none" stroke="#{{c1}}" stroke-width="3" stroke-linecap="round"></path>
-<path d="M10 262 L170 250" fill="none" stroke="#{{c2}}" stroke-width="12" filter="url(#ambGlow)" opacity=".9"></path>
-<path d="M10 262 L170 250" fill="none" stroke="#{{c2}}" stroke-width="3" stroke-linecap="round"></path>
-<path d="M550 262 L390 250" fill="none" stroke="#{{c2}}" stroke-width="12" filter="url(#ambGlow)" opacity=".9"></path>
-<path d="M550 262 L390 250" fill="none" stroke="#{{c2}}" stroke-width="3" stroke-linecap="round"></path>
-<ellipse cx="280" cy="300" rx="210" ry="26" fill="#{{c2}}" opacity=".18" filter="url(#ambGlow)"></ellipse>
+<g class="{{animCls}}">
+<g style="opacity: {{opDash}}">
+<path d="M36 366 C150 357 330 349 462 352 C492 368 506 448 521 532" fill="none" stroke="#{{c1}}" stroke-width="20" filter="url(#ambGlow)"></path>
+<path d="M36 366 C150 357 330 349 462 352 C492 368 506 448 521 532" fill="none" stroke="#{{c1}}" stroke-width="4" stroke-linecap="round"></path>
+<path d="M1050 372 C1090 366 1130 366 1168 371" fill="none" stroke="#{{c1}}" stroke-width="16" filter="url(#ambGlow)"></path>
+<path d="M1050 372 C1090 366 1130 366 1168 371" fill="none" stroke="#{{c1}}" stroke-width="3" stroke-linecap="round"></path>
+</g>
+<g style="opacity: {{opDoor}}">
+<path d="M0 404 C20 394 40 384 64 377" fill="none" stroke="#{{c1}}" stroke-width="18" filter="url(#ambGlow)"></path>
+<path d="M0 404 C20 394 40 384 64 377" fill="none" stroke="#{{c1}}" stroke-width="4" stroke-linecap="round"></path>
+<path d="M1148 512 C1163 472 1180 442 1200 420" fill="none" stroke="#{{c1}}" stroke-width="18" filter="url(#ambGlow)"></path>
+<path d="M1148 512 C1163 472 1180 442 1200 420" fill="none" stroke="#{{c1}}" stroke-width="4" stroke-linecap="round"></path>
+</g>
+<g style="opacity: {{opFoot}}">
+<ellipse cx="300" cy="640" rx="210" ry="86" fill="url(#ambFoot)" filter="url(#ambSoft)"></ellipse>
+<ellipse cx="820" cy="640" rx="170" ry="74" fill="url(#ambFoot)" filter="url(#ambSoft)"></ellipse>
+</g>
 </g>
 </svg>
-<div style="position: absolute; left: 20px; top: 16px; font-size: 13px; color: var(--mute)">Preview · {{modeName}}</div>
-<div style="position: absolute; right: 20px; top: 16px; font-size: 13px; color: var(--mute)">Zone 1 dash · Zone 2 doors and footwells</div>
+<div style="position: absolute; left: 18px; top: 14px; padding: 5px 10px; border-radius: 9px; background: rgba(0,0,0,.55); font-size: 13px; color: #D9DCE2">Preview · {{modeName}}</div>
+<div style="position: absolute; right: 18px; top: 14px; padding: 5px 10px; border-radius: 9px; background: rgba(0,0,0,.55); font-size: 13px; color: #D9DCE2">{{zoneHint}}</div>
 </div>
-<div style="background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 22px; padding: 18px 20px">
-<h2 style="font-size: 14px; font-weight: 600; color: var(--mute); letter-spacing: 0.04em; text-transform: uppercase; margin: 0 0 12px">Power</h2>
-<div role="group" aria-label="Lights power" style="display: flex; background: var(--panel2); border-radius: 12px; padding: 4px; gap: 4px"><sc-for list="{{powerBtns}}" as="b" hint-placeholder-count="3"><button class="amb-btn" type="button" onClick="{{b.pick}}" aria-pressed="{{b.pressed}}" style="flex: 1; min-width: 0; height: 48px; border: 0; border-radius: 9px; font: 600 16px Rubik, sans-serif; background: {{b.bg}}; color: {{b.fg}}">{{b.label}}</button></sc-for></div>
-<div style="font-size: 13px; color: var(--mute); margin-top: 10px">Auto: the kit turns on with the car's lights.</div>
-</div>
-<div style="background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 22px; padding: 18px 20px; flex: 1; min-height: 0; display: flex; flex-direction: column">
+<div style="background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 22px; padding: 16px 20px; flex: 1; min-height: 0; display: flex; flex-direction: column">
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
-<h2 style="font-size: 14px; font-weight: 600; color: var(--mute); letter-spacing: 0.04em; text-transform: uppercase; margin: 0 0 12px; margin: 0">Light kit</h2>
+<h2 style="font-size: 14px; font-weight: 600; color: var(--mute); letter-spacing: 0.04em; text-transform: uppercase; margin: 0">Light kit</h2>
 <button class="amb-btn" type="button" onClick="{{autoToggle}}" role="switch" aria-checked="{{autoOn}}" aria-label="Connect automatically" style="display: flex; align-items: center; gap: 10px; border: 0; background: transparent; color: var(--fg); font: 500 14px Rubik, sans-serif">Connect automatically<span aria-hidden="true" style="width: 48px; height: 28px; border-radius: 14px; padding: 3px; box-sizing: border-box; display: flex; justify-content: {{autoJustify}}; background: {{autoTrack}}"><span style="width: 22px; height: 22px; border-radius: 11px; background: #FFFFFF"></span></span></button>
 </div>
-<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px">
 <div style="min-width: 0"><div style="font-size: 18px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{kitName}}</div><div style="font-size: 13px; color: var(--mute); margin-top: 2px">{{kitHint}}</div></div>
 <div style="display: flex; gap: 8px; flex-shrink: 0">
 <sc-if value="{{canForget}}" hint-placeholder-val="{{ false }}"><button class="amb-btn" type="button" onClick="{{forget}}" style="height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: transparent; color: var(--mute); font: 500 14px Rubik, sans-serif">Forget</button></sc-if>
 <button class="amb-btn" type="button" onClick="{{search}}" style="height: 44px; padding: 0 18px; border-radius: 12px; border: 0; background: var(--accent); color: #FFFFFF; font: 600 15px Rubik, sans-serif">{{searchText}}</button>
 </div>
 </div>
-<div style="margin-top: 10px; overflow: auto; min-height: 0">
-<sc-for list="{{found}}" as="f" hint-placeholder-count="0"><button class="amb-btn" type="button" onClick="{{f.pick}}" style="width: 100%; height: 44px; margin-top: 6px; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel2); color: var(--fg); font: 500 15px Rubik, sans-serif"><span>{{f.name}}</span><span style="font-size: 13px; color: var(--mute)">{{f.hint}}</span></button></sc-for>
+<div style="margin-top: 6px; overflow: auto; min-height: 0">
+<sc-for list="{{found}}" as="f" hint-placeholder-count="0"><button class="amb-btn" type="button" onClick="{{f.pick}}" style="width: 100%; height: 42px; margin-top: 6px; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel2); color: var(--fg); font: 500 15px Rubik, sans-serif"><span>{{f.name}}</span><span style="font-size: 13px; color: var(--mute)">{{f.hint}}</span></button></sc-for>
 </div>
 </div>
 </section>
 
-<section aria-label="Colour and brightness" style="flex: 1; min-width: 0; background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 22px; padding: 20px 24px; display: flex; flex-direction: column; gap: 18px">
-<div><h2 style="font-size: 14px; font-weight: 600; color: var(--mute); letter-spacing: 0.04em; text-transform: uppercase; margin: 0 0 12px">Where</h2>
-<div role="group" aria-label="Which lights to change" style="display: flex; background: var(--panel2); border-radius: 12px; padding: 4px; gap: 4px"><sc-for list="{{zoneBtns}}" as="b" hint-placeholder-count="3"><button class="amb-btn" type="button" onClick="{{b.pick}}" aria-pressed="{{b.pressed}}" style="flex: 1; min-width: 0; height: 48px; border: 0; border-radius: 9px; font: 600 16px Rubik, sans-serif; background: {{b.bg}}; color: {{b.fg}}">{{b.label}}</button></sc-for></div></div>
-<div><h2 style="font-size: 14px; font-weight: 600; color: var(--mute); letter-spacing: 0.04em; text-transform: uppercase; margin: 0 0 12px">Colour</h2>
-<div style="display: grid; grid-template-columns: repeat(10, 1fr); gap: 10px">
-<sc-for list="{{swatches}}" as="s" hint-placeholder-count="10"><button class="amb-sw" type="button" onClick="{{s.pick}}" aria-label="{{s.label}}" aria-pressed="{{s.pressed}}" style="aspect-ratio: 1; border-radius: 14px; border: 0; background: #{{s.hex}}; box-shadow: {{s.ring}}"></button></sc-for>
+<section aria-label="Colour and brightness" style="flex: 1; min-width: 0; background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 22px; padding: 18px 22px; display: flex; flex-direction: column; gap: 16px">
+<div><h2 style="font-size: 14px; font-weight: 600; color: var(--mute); letter-spacing: 0.04em; text-transform: uppercase; margin: 0 0 10px">Colour · where</h2>
+<div role="group" aria-label="Which lights to change" style="display: flex; background: var(--panel2); border-radius: 12px; padding: 4px; gap: 4px"><sc-for list="{{zoneBtns}}" as="b" hint-placeholder-count="3"><button class="amb-btn" type="button" onClick="{{b.pick}}" aria-pressed="{{b.pressed}}" style="flex: 1; min-width: 0; height: 46px; border: 0; border-radius: 9px; font: 600 15px Rubik, sans-serif; background: {{b.bg}}; color: {{b.fg}}">{{b.label}}</button></sc-for></div></div>
+<div>
+<div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px">
+<sc-for list="{{swatches}}" as="s" hint-placeholder-count="15"><button class="amb-sw" type="button" onClick="{{s.pick}}" aria-label="{{s.label}}" aria-pressed="{{s.pressed}}" style="height: 58px; border-radius: 10px; border: 0; background: #{{s.hex}}; box-shadow: {{s.ring}}"></button></sc-for>
 </div>
-<label style="display: block; margin-top: 16px; font-size: 14px; color: var(--mute)">Any colour
-<input type="range" min="0" max="359" value="{{hue}}" onInput="{{setHue}}" aria-label="Colour, any shade" style="display: block; margin-top: 6px; height: 34px; accent-color: #{{curHex}}; background: linear-gradient(90deg, #ff0000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff, #ff0000); border-radius: 17px; -webkit-appearance: none; appearance: none"></label>
+<input type="range" min="0" max="359" value="{{hue}}" onInput="{{setHue}}" aria-label="Colour, any shade" style="display: block; width: 100%; margin-top: 14px; height: 34px; accent-color: #{{curHex}}; background: linear-gradient(90deg, #ff0000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff, #ff0000); border-radius: 17px; -webkit-appearance: none; appearance: none">
 </div>
-<div><div style="display: flex; justify-content: space-between; align-items: baseline"><h2 style="font-size: 14px; font-weight: 600; color: var(--mute); letter-spacing: 0.04em; text-transform: uppercase; margin: 0 0 12px">Brightness</h2><span style="font-size: 16px; font-weight: 600">{{brightText}}</span></div>
-<input type="range" min="0" max="9" step="1" value="{{bright}}" onInput="{{setBright}}" aria-label="Brightness, 0 to 9"></div>
-<div style="margin-top: auto"><h2 style="font-size: 14px; font-weight: 600; color: var(--mute); letter-spacing: 0.04em; text-transform: uppercase; margin: 0 0 12px">Scenes</h2>
-<div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px">
-<sc-for list="{{scenes}}" as="c" hint-placeholder-count="4"><button class="amb-btn" type="button" onClick="{{c.pick}}" style="height: 72px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel2); color: var(--fg); font: 600 15px Rubik, sans-serif; display: flex; align-items: center; gap: 12px; padding: 0 14px; text-align: left"><span aria-hidden="true" style="width: 28px; height: 28px; flex-shrink: 0; border-radius: 9px; background: {{c.swatch}}; box-shadow: 0 0 14px {{c.glow}}"></span><span>{{c.label}}<span style="display: block; font-size: 12px; font-weight: 400; color: var(--mute)">{{c.hint}}</span></span></button></sc-for>
-</div></div>
+<div><h2 style="font-size: 14px; font-weight: 600; color: var(--mute); letter-spacing: 0.04em; text-transform: uppercase; margin: 0 0 10px">Brightness</h2>
+<sc-for list="{{brights}}" as="r" hint-placeholder-count="3"><label style="display: flex; align-items: center; gap: 14px; height: 50px"><span style="width: 150px; flex-shrink: 0; font-size: 15px">{{r.label}}</span><input type="range" min="0" max="9" step="1" value="{{r.v}}" onInput="{{r.set}}" aria-label="{{r.aria}}" style="flex: 1"><span style="width: 24px; text-align: right; font-size: 16px; font-weight: 600">{{r.v}}</span></label></sc-for>
+</div>
 </section>
 
-<section aria-label="Effects" style="width: 520px; flex-shrink: 0; background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 22px; padding: 20px 24px; display: flex; flex-direction: column; gap: 18px">
-<div><h2 style="font-size: 14px; font-weight: 600; color: var(--mute); letter-spacing: 0.04em; text-transform: uppercase; margin: 0 0 12px">Effect</h2>
-<div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px">
-<sc-for list="{{modeBtns}}" as="b" hint-placeholder-count="6"><button class="amb-btn" type="button" onClick="{{b.pick}}" aria-pressed="{{b.pressed}}" style="height: 72px; border-radius: 14px; border: 1px solid {{b.border}}; background: {{b.bg}}; color: {{b.fg}}; font: 600 16px Rubik, sans-serif">{{b.label}}</button></sc-for>
+<section aria-label="Switch, effects and settings" style="width: 470px; flex-shrink: 0; background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 22px; padding: 18px 22px; display: flex; flex-direction: column; gap: 16px">
+<div><h2 style="font-size: 14px; font-weight: 600; color: var(--mute); letter-spacing: 0.04em; text-transform: uppercase; margin: 0 0 10px">Switch</h2>
+<div role="group" aria-label="Lights power" style="display: flex; background: var(--panel2); border-radius: 12px; padding: 4px; gap: 4px"><sc-for list="{{powerBtns}}" as="b" hint-placeholder-count="3"><button class="amb-btn" type="button" onClick="{{b.pick}}" aria-pressed="{{b.pressed}}" style="flex: 1; min-width: 0; height: 46px; border: 0; border-radius: 9px; font: 600 15px Rubik, sans-serif; background: {{b.bg}}; color: {{b.fg}}">{{b.label}}</button></sc-for></div></div>
+<div><h2 style="font-size: 14px; font-weight: 600; color: var(--mute); letter-spacing: 0.04em; text-transform: uppercase; margin: 0 0 10px">Effect</h2>
+<div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px">
+<sc-for list="{{modeBtns}}" as="b" hint-placeholder-count="6"><button class="amb-btn" type="button" onClick="{{b.pick}}" aria-pressed="{{b.pressed}}" style="height: 52px; border-radius: 12px; border: 1px solid {{b.border}}; background: {{b.bg}}; color: {{b.fg}}; font: 600 15px Rubik, sans-serif">{{b.label}}</button></sc-for>
 </div></div>
-<div><div style="display: flex; justify-content: space-between; align-items: baseline"><h2 style="font-size: 14px; font-weight: 600; color: var(--mute); letter-spacing: 0.04em; text-transform: uppercase; margin: 0 0 12px">Speed</h2><span style="font-size: 16px; font-weight: 600">{{speedText}}</span></div>
-<input type="range" min="1" max="10" step="1" value="{{speed}}" onInput="{{setSpeed}}" aria-label="Effect speed, 1 to 10"></div>
-<div style="margin-top: auto; border-top: 1px solid var(--line); padding-top: 16px; display: flex; align-items: center; justify-content: space-between; gap: 16px">
-<div><div style="font-size: 17px; font-weight: 500">Follow drive mode</div><div style="font-size: 13px; color: var(--mute); margin-top: 3px">Sport red · Eco green · Normal your colour</div></div>
+<div><h2 style="font-size: 14px; font-weight: 600; color: var(--mute); letter-spacing: 0.04em; text-transform: uppercase; margin: 0 0 10px">Control mode</h2>
+<div role="group" aria-label="Control mode" style="display: flex; background: var(--panel2); border-radius: 12px; padding: 4px; gap: 4px"><sc-for list="{{controlBtns}}" as="b" hint-placeholder-count="2"><button class="amb-btn" type="button" onClick="{{b.pick}}" aria-pressed="{{b.pressed}}" style="flex: 1; min-width: 0; height: 46px; border: 0; border-radius: 9px; font: 600 15px Rubik, sans-serif; background: {{b.bg}}; color: {{b.fg}}">{{b.label}}</button></sc-for></div></div>
+<div><h2 style="font-size: 14px; font-weight: 600; color: var(--mute); letter-spacing: 0.04em; text-transform: uppercase; margin: 0 0 10px">Brightness zones</h2>
+<div role="group" aria-label="Brightness partitioning mode" style="display: flex; background: var(--panel2); border-radius: 12px; padding: 4px; gap: 4px"><sc-for list="{{splitBtns}}" as="b" hint-placeholder-count="2"><button class="amb-btn" type="button" onClick="{{b.pick}}" aria-pressed="{{b.pressed}}" style="flex: 1; min-width: 0; height: 46px; border: 0; border-radius: 9px; font: 600 15px Rubik, sans-serif; background: {{b.bg}}; color: {{b.fg}}">{{b.label}}</button></sc-for></div></div>
+<div style="margin-top: auto; border-top: 1px solid var(--line); padding-top: 14px; display: flex; align-items: center; justify-content: space-between; gap: 16px">
+<div><div style="font-size: 16px; font-weight: 500">Follow drive mode</div><div style="font-size: 13px; color: var(--mute); margin-top: 3px">Sport red · Eco green · Normal your colour</div></div>
 <button class="amb-btn" type="button" role="switch" aria-checked="{{matchOn}}" aria-label="Follow drive mode" onClick="{{matchToggle}}" style="width: 56px; height: 32px; flex-shrink: 0; border: 0; border-radius: 16px; padding: 3px; display: flex; justify-content: {{matchJustify}}; background: {{matchTrack}}"><span style="width: 26px; height: 26px; border-radius: 13px; background: #FFFFFF"></span></button>
 </div>
 </section>
@@ -152,7 +154,7 @@ class Component extends DCLogic {
 
   constructor(p) {
     super(p);
-    this.state = { zone: 'all', t: 0, demo: { status: 'connected', name: 'LM Ambient', mac: 'AA:BB:CC:DD:EE:01', auto: true, power: 1, mode: 0, speed: 5,
+    this.state = { zone: 'all', t: 0, demo: { status: 'connected', name: 'LM Ambient', mac: 'AA:BB:CC:DD:EE:01', auto: true, power: 1, mode: 0, speed: 5, control: 0, split: 0,
       bright: 9, bright1: 9, bright2: 9, rgb: 'e0182d', rgb1: 'e0182d', rgb2: 'e0182d', found: [] } };
     this.sendAt = {};
   }
@@ -163,7 +165,7 @@ class Component extends DCLogic {
   }
   componentWillUnmount() { if (this.off) this.off(); clearTimeout(this.pend); }
 
-  amb() { const L = this.live(); return L ? (L.s.ambient || { status: 'off', found: [], auto: true, power: 1, mode: 0, speed: 5, bright: 9, bright1: 9, bright2: 9, rgb: 'e0182d', rgb1: 'e0182d', rgb2: 'e0182d' }) : this.state.demo; }
+  amb() { const L = this.live(); return L ? (L.s.ambient || { status: 'off', found: [], auto: true, power: 1, mode: 0, speed: 5, control: 0, split: 0, bright: 9, bright1: 9, bright2: 9, rgb: 'e0182d', rgb1: 'e0182d', rgb2: 'e0182d' }) : this.state.demo; }
 
   /* Send to the kit; slider moves are limited to ~8 a second, the last one always goes. */
   send(o, throttleKey) {
@@ -173,7 +175,9 @@ class Component extends DCLogic {
       if (o.cmd === 'power') d.power = o.v;
       if (o.cmd === 'mode') d.mode = o.v;
       if (o.cmd === 'speed') d.speed = o.v;
-      if (o.cmd === 'bright') d[o.zone === 'all' ? 'bright' : 'bright' + o.zone] = o.v;
+      if (o.cmd === 'control') d.control = o.v;
+      if (o.cmd === 'split') d.split = o.v;
+      if (o.cmd === 'bright') { if (o.zone === 'all') { d.bright = o.v; if (!d.split) d.bright1 = d.bright2 = o.v; } else d['bright' + o.zone] = o.v; }
       if (o.cmd === 'color') { if (o.zone === 'all') { d.rgb = d.rgb1 = d.rgb2 = o.rgb; } else d['rgb' + o.zone] = o.rgb; }
       if (o.cmd === 'auto') d.auto = o.v;
       this.setState({ demo: d });
@@ -202,16 +206,18 @@ class Component extends DCLogic {
     const a = this.amb();
     const z = this.state.zone;
     const cur = (z === 'all' ? a.rgb : a['rgb' + z]) || 'e0182d';
-    const br = z === 'all' ? a.bright : a['bright' + z];
     const st = a.status;
     const connected = st === 'connected';
     const seg = (items, curV, fn) => items.map(([v, label]) => ({ label, pressed: curV === v ? 'true' : 'false', bg: curV === v ? 'var(--accent)' : 'transparent', fg: curV === v ? '#FFFFFF' : 'var(--mute)', pick: () => fn(v) }));
-    const modes = ['Single colour', 'Breathe', 'Gradient', 'Strobe', 'Automatic', 'Music rhythm'];
+    const modes = ['Single', 'Breathe', 'Gradient', 'Strobe', 'Automatic', 'Rhythm'];
     const match = (() => { try { return localStorage.getItem('hu.ambient.match') === '1'; } catch (e) { return false; } })();
-    const SW = [['e0182d', 'GR red'], ['ff3b1f', 'Orange red'], ['ff9f43', 'Amber'], ['ffd8a8', 'Warm white'], ['ffffff', 'White'],
-      ['4ab3ff', 'Ice blue'], ['1f5cff', 'Deep blue'], ['00d4c0', 'Teal'], ['2fd36b', 'Green'], ['8a3ffc', 'Purple']];
+    const SW = [['e8321f', 'Red'], ['e95428', 'Orange'], ['ffff4f', 'Yellow'], ['77f74b', 'Green'], ['74fafe', 'Cyan'],
+      ['0000ff', 'Blue'], ['7414f5', 'Violet'], ['e0182d', 'GR red'], ['ea33f6', 'Magenta'], ['ffffff', 'White'],
+      ['6ff58a', 'Mint'], ['86f8b7', 'Sea green'], ['e84549', 'Rose'], ['d2fa9b', 'Lime'], ['5a6cf6', 'Periwinkle']];
     const statusText = { connected: 'Connected', connecting: 'Connecting...', searching: 'Searching...', failed: 'Not connected', off: 'Not connected', 'none-found': 'No light kit found', 'no-bluetooth': 'Bluetooth is off' }[st] || 'Not connected';
     const found = (a.found || []).filter((f) => f.mac !== a.mac || !connected);
+    const split = a.split ? 1 : 0;
+    const op = (b) => (a.power === 0 ? '0' : (0.15 + 0.85 * ((b == null ? 9 : b) / 9)).toFixed(2));
     const c1 = a.power === 0 ? '333333' : (a.rgb1 || a.rgb || 'e0182d');
     const c2 = a.power === 0 ? '333333' : (a.rgb2 || a.rgb || 'e0182d');
     return {
@@ -227,35 +233,24 @@ class Component extends DCLogic {
       autoOn: a.auto ? 'true' : 'false', autoJustify: a.auto ? 'flex-end' : 'flex-start', autoTrack: a.auto ? 'var(--accent)' : 'var(--track)',
       autoToggle: () => this.send({ cmd: 'auto', v: !a.auto }),
       powerBtns: seg([[0, 'Off'], [1, 'On'], [2, 'Auto']], a.power, (v) => this.send({ cmd: 'power', v })),
-      zoneBtns: seg([['all', 'All lights'], ['1', 'Zone 1 · dash'], ['2', 'Zone 2 · doors']], z, (v) => this.setState({ zone: v })),
-      swatches: SW.map(([hex, label]) => ({ hex, label, pressed: hex === cur ? 'true' : 'false', ring: hex === cur ? '0 0 0 3px var(--panel), 0 0 0 6px #' + hex + ', 0 0 18px #' + hex : 'inset 0 0 0 1px rgba(255,255,255,.12)', pick: () => this.send({ cmd: 'color', zone: z, rgb: hex }) })),
+      zoneBtns: seg([['all', 'All lights'], ['1', 'Zone 1'], ['2', 'Zone 2']], z, (v) => this.setState({ zone: v })),
+      swatches: SW.map(([hex, label]) => ({ hex, label, pressed: hex === cur ? 'true' : 'false', ring: hex === cur ? '0 0 0 3px var(--panel), 0 0 0 5px var(--fg), 0 0 18px #' + hex : 'inset 0 0 0 1px rgba(255,255,255,.12)', pick: () => this.send({ cmd: 'color', zone: z, rgb: hex }) })),
       hue: String(Component.hueOf(cur)), curHex: cur,
       setHue: (e) => this.send({ cmd: 'color', zone: z, rgb: Component.hsv(Number(e.target.value)) }, 'hue'),
-      bright: String(br == null ? 9 : br), brightText: (br == null ? 9 : br) + ' / 9',
-      setBright: (e) => this.send({ cmd: 'bright', zone: z, v: Number(e.target.value) }, 'bright'),
+      brights: [['all', split ? 'Centre · dash' : 'All', a.bright], ['1', split ? 'Doors' : 'Zone 1 · upper', a.bright1], ['2', split ? 'Footwells' : 'Zone 2 · lower', a.bright2]]
+        .map(([zone, label, v]) => ({ label, v: String(v == null ? 9 : v), aria: label + ' brightness, 0 to 9', set: (e) => this.send({ cmd: 'bright', zone, v: Number(e.target.value) }, 'bright' + zone) })),
+      controlBtns: seg([[0, 'Car and phone'], [1, 'Phone only']], a.control || 0, (v) => this.send({ cmd: 'control', v })),
+      splitBtns: seg([[0, 'Up and down'], [1, 'Front and back']], split, (v) => this.send({ cmd: 'split', v })),
       modeBtns: modes.map((label, i) => ({ label, pressed: a.mode === i ? 'true' : 'false', bg: a.mode === i ? 'var(--on)' : 'var(--panel2)', fg: a.mode === i ? 'var(--fg)' : 'var(--mute)', border: a.mode === i ? 'var(--accent)' : 'transparent', pick: () => this.send({ cmd: 'mode', v: i }) })),
-      speed: String(a.speed || 5), speedText: (a.speed || 5) + ' / 10',
-      setSpeed: (e) => this.send({ cmd: 'speed', v: Number(e.target.value) }, 'speed'),
       matchOn: match ? 'true' : 'false', matchJustify: match ? 'flex-end' : 'flex-start', matchTrack: match ? 'var(--accent)' : 'var(--track)',
       matchToggle: () => { try { localStorage.setItem('hu.ambient.match', match ? '0' : '1'); } catch (e) {} this.setState({ t: Date.now() }); },
-      scenes: [
-        ['GR Sport', 'Red, bright, steady', ['e0182d', 'e0182d'], 9, 0, 'linear-gradient(135deg,#e0182d,#7a0b17)'],
-        ['Night drive', 'Dim warm white', ['ffd8a8', 'ff9f43'], 3, 0, 'linear-gradient(135deg,#ffd8a8,#ff9f43)'],
-        ['Calm blue', 'Soft breathing blue', ['1f5cff', '4ab3ff'], 6, 1, 'linear-gradient(135deg,#1f5cff,#4ab3ff)'],
-        ['Party', 'Moves with the music', ['8a3ffc', '00d4c0'], 9, 5, 'linear-gradient(135deg,#8a3ffc,#ff3fa4,#00d4c0)']
-      ].map(([label, hint, rgb, b, m, swatch]) => ({ label, hint, swatch, glow: '#' + rgb[0], pick: () => {
-        this.send({ cmd: 'power', v: 1 });
-        this.send({ cmd: 'mode', v: m });
-        this.send({ cmd: 'color', zone: '1', rgb: rgb[0] });
-        this.send({ cmd: 'color', zone: '2', rgb: rgb[1] });
-        this.send({ cmd: 'bright', zone: 'all', v: b });
-      } })),
       modeName: a.power === 0 ? 'off' : modes[a.mode] || modes[0],
       animCls: a.power === 0 ? '' : ['', 'amb-breathe', 'amb-grad', 'amb-strobe', 'amb-auto', 'amb-rhythm'][a.mode] || '',
-      speedVar: String(a.speed || 5),
-      glowOp: a.power === 0 ? '0.08' : (0.2 + 0.8 * ((a.bright == null ? 9 : a.bright) / 9)).toFixed(2),
+      imgDim: a.power === 0 ? '0.75' : '0.62',
+      opDash: op(split ? a.bright : a.bright1), opDoor: op(a.bright1), opFoot: op(a.bright2),
+      zoneHint: split ? 'Centre dash · zone 1 doors · zone 2 footwells' : 'Zone 1 dash and doors · zone 2 footwells',
       c1, c2,
-      previewLabel: a.power === 0 ? 'Lights off' : 'Dash and door lights glowing in the chosen colour'
+      previewLabel: a.power === 0 ? 'Car interior, lights off' : 'Car interior with the dash, door and footwell lights glowing in the chosen colours'
     };
   }
 }

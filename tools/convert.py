@@ -128,7 +128,7 @@ def main():
         shutil.rmtree(OUT)
     os.makedirs(os.path.join(OUT, 'img'))
     for f in os.listdir(os.path.join(DESIGN, 'img')):
-        if f.endswith('.png'):
+        if f.endswith(('.png', '.webp')):
             shutil.copy(os.path.join(DESIGN, 'img', f), os.path.join(OUT, 'img', f))
     shutil.copytree(os.path.join(WEB, 'fonts'), os.path.join(OUT, 'fonts'))
     for f in os.listdir(os.path.join(WEB, 'runtime')):
