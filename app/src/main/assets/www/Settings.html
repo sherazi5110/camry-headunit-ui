@@ -63,7 +63,7 @@ body{margin:0}
 <main style="flex: 1; min-width: 0; box-sizing: border-box; padding: 20px 28px; overflow: auto">
 
 <sc-if value="{{isVehicle}}" hint-placeholder-val="{{ true }}">
-<h2 style="margin: 0 0 12px; font-size: 14px; font-weight: 600; color: var(--mute); letter-spacing: 0.04em; text-transform: uppercase">Doors and locks</h2>
+<sc-if value="{{demo}}" hint-placeholder-val="{{ true }}"><h2 style="margin: 0 0 12px; font-size: 14px; font-weight: 600; color: var(--mute); letter-spacing: 0.04em; text-transform: uppercase">Doors and locks</h2>
 <div style="background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 18px; padding: 4px 20px; margin-bottom: 22px">
 <sc-for list="{{lockItems}}" as="it" hint-placeholder-count="3">
 <div style="min-height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-bottom: {{it.line}}">
@@ -86,7 +86,8 @@ body{margin:0}
 <button type="button" role="switch" aria-checked="{{it.on}}" aria-label="{{it.label}}" onClick="{{it.toggle}}" style="width: 56px; height: 32px; flex-shrink: 0; border: 0; border-radius: 16px; padding: 3px; display: flex; justify-content: {{it.justify}}; background: {{it.track}}"><span style="width: 26px; height: 26px; border-radius: 13px; background: #FFFFFF"></span></button>
 </div>
 </sc-for>
-</div>
+</div></sc-if>
+<sc-if value="{{live}}" hint-placeholder-val="{{ false }}"><h2 style="margin: 0 0 12px; font-size: 14px; font-weight: 600; color: var(--mute); letter-spacing: 0.04em; text-transform: uppercase">Car options</h2><div style="background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 18px; padding: 18px 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px"><div><div style="font-size: 17px; font-weight: 500">Locks, lights, sound and other car options</div><div style="font-size: 13px; color: var(--mute); margin-top: 3px">Changed in the head unit's own car settings for now. Switches here come once their CAN codes are confirmed for your car.</div></div><div style="display: flex; gap: 10px; flex-shrink: 0"><button type="button" onClick="{{openCarOptions}}" style="height: 48px; flex-shrink: 0; padding: 0 20px; border-radius: 14px; border: 1px solid var(--line); background: var(--on); color: var(--fg); font: 600 16px Rubik, sans-serif">Open car settings</button><button type="button" onClick="{{openSound}}" style="height: 48px; flex-shrink: 0; padding: 0 20px; border-radius: 14px; border: 1px solid var(--line); background: var(--on); color: var(--fg); font: 600 16px Rubik, sans-serif">Open sound settings</button></div></div></sc-if>
 <h2 style="margin: 22px 0 12px; font-size: 14px; font-weight: 600; color: var(--mute); letter-spacing: 0.04em; text-transform: uppercase">Number plate</h2>
 <div style="background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 18px; padding: 12px 20px; display: flex; align-items: center; gap: 16px">
 <div aria-hidden="true" style="width: 132px; height: 46px; flex-shrink: 0; box-sizing: border-box; border-radius: 7px; background: {{plateBg}}; border: 2px solid #A9B0B8; color: {{plateFg}}; display: flex; align-items: center; justify-content: center; font-size: 19px; font-weight: 600; letter-spacing: 0.08em; white-space: nowrap; overflow: hidden">{{plateText}}</div>
@@ -216,7 +217,7 @@ class Component extends DCLogic {
       return { label, hint, on: v ? 'true' : 'false', justify: v ? 'flex-end' : 'flex-start', track: v ? 'var(--accent)' : 'var(--track)', line: i < list.length - 1 ? '1px solid var(--line)' : '0',
         toggle: () => this.setState({ on: { ...s.on, [id]: !v } }) };
     });
-    const tabs = [['vehicle', 'Vehicle'], ['display', 'Display and camera'], ['sound', 'Sound'], ['can', 'CAN-bus']].map(([id, label]) => ({
+    const tabs = (this.live() ? [['vehicle', 'Vehicle']] : [['vehicle', 'Vehicle'], ['display', 'Display and camera'], ['sound', 'Sound'], ['can', 'CAN-bus']]).map(([id, label]) => ({
       label, pressed: s.tab === id ? 'true' : 'false', bg: s.tab === id ? 'var(--on)' : 'transparent', fg: s.tab === id ? 'var(--fg)' : 'var(--mute)', dot: s.tab === id ? 'var(--accent)' : 'var(--track)',
       pick: () => this.setState({ tab: id }) }));
     const canRows = [['Decoder', '[Decoder brand]'], ['Vehicle profile', 'Toyota Camry 2018+'], ['Amplifier', s.amp], ['MCU version', '[Your MCU version]'], ['Status', 'Receiving data']]
@@ -227,7 +228,9 @@ class Component extends DCLogic {
     const canOk = L ? /^Connected/.test(canStatus) : true;
     return {
       ...this.themeVals(),
-      demo: !L,
+      demo: !L, live: !!L,
+      openCarOptions: () => L && L.open('Car options'),
+      openSound: () => L && L.open('Sound'),
       canBadge: L ? 'Car data: ' + canStatus : 'CAN-bus connected · Camry 2018+',
       canDot: canOk ? '#6FD08C' : '#FF9F43',
       trunkText: ld ? (trunkOpen ? 'Open' : 'Closed') : (L ? '--' : 'Closed'),

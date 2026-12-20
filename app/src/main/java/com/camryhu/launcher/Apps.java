@@ -26,6 +26,14 @@ final class Apps {
             c.startActivity(new Intent(c, AppsActivity.class));
             return;
         }
+        if (l.contains("car options")) {
+            if (launch(c, "com.spd.carinfo.ui", false)) return;
+            try {
+                Intent i = new Intent("com.spd.carinfo.ui.ACTION_ACTIVITY").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                c.startActivity(i);
+                return;
+            } catch (Exception ignored) { }
+        }
         String[] list = null;
         if (l.contains("phone")) list = PHONE;
         else if (l.contains("music") || l.contains("media")) list = MUSIC;
