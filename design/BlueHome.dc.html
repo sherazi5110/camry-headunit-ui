@@ -268,10 +268,10 @@ class Component extends DCLogic {
     return {
       gMode: mode === 'google',
       gTitle: s.mapWidget ? 'Loading ' + s.mapWidget : s.mapsInstalled === false ? 'Google Maps is not installed' : 'Add the Google Maps widget',
-      gHint: s.mapWidget ? 'If it stays empty, open Google Maps once and sign in, or choose the widget again.' : s.mapsInstalled === false ? 'Install Google Maps from the Play Store, or pick another app\'s widget for this card.' : 'Shows Google Maps\' own widget here. Android asks once to allow it.',
+      gHint: s.mapWidgetError ? s.mapWidgetError : s.mapWidget ? 'If it stays empty, open Google Maps once and sign in, or choose the widget again.' : s.mapsInstalled === false ? 'Install Google Maps from the Play Store, or pick another app\'s widget for this card.' : 'Shows Google Maps\' own widget here. Android asks once to allow it.',
       gCanChoose: true, gChooseText: s.mapWidget ? 'Choose again' : 'Choose widget',
       gChoose: () => { try { HU.widgetChoose(); } catch (e) {} },
-      mapModes: [['map', 'Map'], ['google', 'Google Maps']].map(([m, label]) => ({ label, pressed: on(m) ? 'true' : 'false', bg: on(m) ? 'var(--accent)' : 'transparent', fg: on(m) ? '#FFFFFF' : 'var(--mute)', pick: () => set(m) }))
+      mapModes: [['map', 'Map'], ['google', 'Google Maps']].map(([m, label]) => ({ label, pressed: on(m) ? 'true' : 'false', bg: on(m) ? 'var(--accent)' : 'transparent', fg: on(m) ? '#FFFFFF' : 'var(--mute)', pick: () => { set(m); if (m === 'google' && !s.mapWidget && s.mapsInstalled !== false) { try { HU.widgetChoose(); } catch (e) {} } } }))
     };
   }
 

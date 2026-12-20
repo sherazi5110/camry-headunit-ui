@@ -34,6 +34,7 @@ final class TileCache {
         int z = Integer.parseInt(m.group(3));
         long x = Long.parseLong(m.group(4)), y = Long.parseLong(m.group(5));
         File dir = c.getExternalCacheDir() != null ? c.getExternalCacheDir() : c.getCacheDir();
+        cleanOldCarto(dir);
         File f = new File(dir, "tiles/" + src + "/" + style + "/" + z + "/" + x + "/" + y + ".png");
         if (f.isFile() && f.length() > 0) return png(f);
 
@@ -75,6 +76,23 @@ final class TileCache {
             if (con != null) con.disconnect();
         }
         return notFound();
+    }
+
+    private static boolean cartoCleaned;
+
+    /** CARTO tiles saved before it started asking for an API key are "API KEY REQUIRED" pictures: delete them. */
+    private static void cleanOldCarto(File dir) {
+        if (cartoCleaned) return;
+        cartoCleaned = true;
+        final File old = new File(dir, "tiles/carto");
+        if (!old.exists()) return;
+        new Thread(new Runnable() { @Override public void run() { delete(old); } }, "tile-clean").start();
+    }
+
+    private static void delete(File f) {
+        File[] kids = f.listFiles();
+        if (kids != null) for (File k : kids) delete(k);
+        f.delete();
     }
 
     private static WebResourceResponse png(File f) {

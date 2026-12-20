@@ -60,6 +60,10 @@ final class MapWidget {
         LiveState.put("mapsInstalled", installed(MAPS_PKG));
     }
 
+    private void fail(String why) {
+        LiveState.put("mapWidgetError", why);
+    }
+
     private boolean installed(String pkg) {
         try { act.getPackageManager().getPackageInfo(pkg, 0); return true; } catch (Exception e) { return false; }
     }
@@ -110,11 +114,13 @@ final class MapWidget {
     void choose() {
         act.runOnUiThread(new Runnable() {
             @Override public void run() {
+                fail(null);
                 final List<AppWidgetProviderInfo> maps = new ArrayList<>();
                 for (AppWidgetProviderInfo p : mgr.getInstalledProviders()) {
                     if (MAPS_PKG.equals(p.provider.getPackageName())) maps.add(p);
                 }
                 if (maps.isEmpty()) {
+                    if (installed(MAPS_PKG)) fail("This Google Maps version has no home-screen widget. Update Google Maps, or pick another app's widget.");
                     pickAny();
                     return;
                 }
@@ -136,20 +142,46 @@ final class MapWidget {
         Intent pick = new Intent(AppWidgetManager.ACTION_APPWIDGET_PICK)
                 .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, pendingId);
         try { act.startActivityForResult(pick, REQ_PICK); }
-        catch (RuntimeException e) { host.deleteAppWidgetId(pendingId); pendingId = -1; }
+        catch (RuntimeException e) {
+            host.deleteAppWidgetId(pendingId); pendingId = -1;
+            fail("This head unit has no widget picker, and Google Maps offers no widget here.");
+        }
     }
 
-    private void bind(ComponentName provider) {
+    private void bind(final ComponentName provider) {
         pendingId = host.allocateAppWidgetId();
-        boolean ok;
-        try { ok = mgr.bindAppWidgetIdIfAllowed(pendingId, provider); } catch (RuntimeException e) { ok = false; }
-        if (ok) { configure(); return; }
+        if (tryBind(provider)) { configure(); return; }
+        // Not allowed yet. The head unit is rooted: grant this launcher the right to add widgets,
+        // the same switch Android's "Allow this app to create widgets" dialog flips.
+        fail("Asking for permission to show widgets...");
+        new Thread(new Runnable() {
+            @Override public void run() {
+                Setup.su("appwidget grantbind --package " + act.getPackageName());
+                act.runOnUiThread(new Runnable() {
+                    @Override public void run() {
+                        if (pendingId < 0) return;
+                        if (tryBind(provider)) { fail(null); configure(); return; }
+                        askUser(provider);
+                    }
+                });
+            }
+        }, "widget-grant").start();
+    }
+
+    private boolean tryBind(ComponentName provider) {
+        try { return mgr.bindAppWidgetIdIfAllowed(pendingId, provider); } catch (RuntimeException e) { return false; }
+    }
+
+    private void askUser(ComponentName provider) {
         // Android asks the driver once whether this app may show the widget.
         Intent ask = new Intent(AppWidgetManager.ACTION_APPWIDGET_BIND)
                 .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, pendingId)
                 .putExtra(AppWidgetManager.EXTRA_APPWIDGET_PROVIDER, provider);
-        try { act.startActivityForResult(ask, REQ_BIND); }
-        catch (RuntimeException e) { host.deleteAppWidgetId(pendingId); pendingId = -1; }
+        try { act.startActivityForResult(ask, REQ_BIND); fail(null); }
+        catch (RuntimeException e) {
+            host.deleteAppWidgetId(pendingId); pendingId = -1;
+            fail("Android would not let the launcher add the widget. Over ADB run: adb shell appwidget grantbind --package " + act.getPackageName() + " then tap Choose widget again.");
+        }
     }
 
     private void configure() {
@@ -168,6 +200,7 @@ final class MapWidget {
         if (old >= 0 && old != pendingId) host.deleteAppWidgetId(old);
         prefs.edit().putInt("id", pendingId).apply();
         pendingId = -1;
+        fail(null);
         publish();
         layout();
     }
@@ -181,6 +214,7 @@ final class MapWidget {
         }
         if (pendingId < 0) return true;
         if (result != Activity.RESULT_OK) {
+            if (req == REQ_BIND) fail("Widget not allowed. Tap Choose widget and pick Allow (tick Always).");
             host.deleteAppWidgetId(pendingId);
             pendingId = -1;
             return true;

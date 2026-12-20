@@ -40,7 +40,7 @@
   // Map sources, tried in order when one keeps failing.
   var SOURCES = [
     // Fetched and stored on the head unit by the app (TileCache.java).
-    { url: '/tile/carto/{theme}/{z}/{x}/{y}.png', attr: '&copy; OpenStreetMap &copy; CARTO', themed: true },
+    // CARTO's free tiles now need an API key, so OpenStreetMap's own tiles are used, darkened at night.
     { url: '/tile/osm/std/{z}/{x}/{y}.png', attr: '&copy; OpenStreetMap', themed: false }
   ];
   var srcIndex = 0, loadedOnce = false;
@@ -69,7 +69,7 @@
     tiles.addTo(map);
     // Night look for a map source that has no dark style (tiles only, not the box).
     var pane = tiles.getContainer && tiles.getContainer();
-    if (pane) pane.style.filter = (!src.themed && isNight()) ? 'invert(.92) hue-rotate(180deg) brightness(.9) contrast(.9)' : '';
+    if (pane) pane.style.filter = (!src.themed && isNight()) ? 'invert(.92) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.6)' : '';
   }
 
   function host() { return el() || document.body; }
