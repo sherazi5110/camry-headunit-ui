@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hybrid energy flow</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,400;0,500;0,600;1,600&display=swap" rel="stylesheet">
+<style>
+.th-day{--bg:linear-gradient(180deg, #D6E8FA 0%, #EAF2FB 42%, #F6F8FB 100%);--fg:#12203A;--mute:#5A6B8C;--dim:#B3C0D6;--panel:rgba(255,255,255,.78);--panel2:rgba(236,242,250,.9);--line:#CBD7EA;--track:#D3DDEC;--accent:#1F7BEA;--accent-glow:rgba(31,123,234,.28);--on:rgba(31,123,234,.12);--shadow:0 8px 24px rgba(40,70,120,.12);--soft:#E6EDF7;--ink:#FFFFFF;--sky-a:#7DBDF0;--sky-b:#D4EBFA;--sun:1;--moon:0;--stars:0;--hill:#9EC3A8;--hill2:#B7D3C0;--ground-a:#B5D69A;--ground-b:#7DB463;--road-a:#9AA3AF;--road-b:#68727F;--edge:#FFFFFF;--edge-glow:rgba(255,255,255,0);--lane:#FFFFFF;--pool:0;--fog:#EEF5FB;--fog-op:.85;--cloud:#FFFFFF;--cloud-hi:#FFFFFF;--leaf1:#8CD35F;--leaf2:#5FB247;--leaf3:#3F8F3A;--pine1:#4DB36B;--pine2:#2C8752;--trunk:#8B5A3C;--wall1:#F4EEE4;--wall2:#DCD3C5;--roof:#C65A40;--roof2:#9E4532;--bld1:#C9D5E4;--bld2:#AAB9CD;--win:#8DB4DA;--tail:.35;--car-fx:drop-shadow(0 10px 12px rgba(20,30,50,.28));--speed-glow:0 2px 10px rgba(255,255,255,.6);--map-bg:#EEF2F7;--map-bld:#DDE4EE;--map-bld2:#C8D2E1;--map-road:#FFFFFF;--route:#1F7BEA;--route-core:#9CCBFF;--route-glow:rgba(31,123,234,.35)}
+.th-night{--bg:radial-gradient(120% 110% at 50% 18%, #13285E 0%, #0A1534 42%, #04060D 100%);--fg:#EAF1FF;--mute:#8FA3CF;--dim:#34446F;--panel:rgba(16,28,64,.66);--panel2:rgba(6,12,30,.7);--line:#2B4585;--track:#22335F;--accent:#4AB3FF;--accent-glow:rgba(74,179,255,.55);--on:rgba(74,140,255,.2);--shadow:0 0 24px rgba(58,120,255,.16);--soft:#0E1A3C;--ink:#061040;--sky-a:#03060E;--sky-b:#13275A;--sun:0;--moon:1;--stars:1;--hill:#0C1830;--hill2:#101F3D;--ground-a:#0A1424;--ground-b:#05090F;--road-a:#0E1A3A;--road-b:#17306E;--edge:#6FB2FF;--edge-glow:#3D8BFF;--lane:#8CC2FF;--pool:1;--fog:#2A4A8C;--fog-op:.55;--cloud:#2C3F6E;--cloud-hi:#4A5F92;--leaf1:#1E4E42;--leaf2:#163D36;--leaf3:#0E2B28;--pine1:#16443C;--pine2:#0C2E2B;--trunk:#2B201C;--wall1:#1C2744;--wall2:#131C35;--roof:#2B2140;--roof2:#1E1730;--bld1:#131E3C;--bld2:#0D152C;--win:#FFD27A;--tail:.9;--car-fx:drop-shadow(0 0 18px rgba(80,150,255,.45));--speed-glow:0 0 30px rgba(140,190,255,.75);--map-bg:#081230;--map-bld:#14244E;--map-bld2:#1C3064;--map-road:#22396E;--route:#3A86FF;--route-core:#7FC1FF;--route-glow:#5A9BFF}
+.th-root{background:var(--bg);color:var(--fg);transition:background .6s,color .6s}
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{color:#ffffff}
+button{font-family:inherit;cursor:pointer}
+.fl{filter:drop-shadow(0 0 5px currentColor);stroke-dasharray:3 15;stroke-linecap:round;animation:flow .7s linear infinite}
+.arr{position:absolute;left:0;top:0;width:20px;height:16px;clip-path:polygon(0 0,100% 50%,0 100%,30% 50%);offset-rotate:auto;animation:along 1.8s linear infinite;filter:drop-shadow(0 0 3px rgba(0,0,0,.5))}
+.arr.rv{offset-rotate:reverse;animation-direction:reverse}
+.arr.off{display:none}
+@keyframes along{from{offset-distance:0%}to{offset-distance:100%}}
+.rdash{animation:rdash .6s linear infinite}
+.par{animation:par 30s linear infinite}
+.par-cloud{animation-duration:90s}
+.par-far{animation-duration:40s}
+.par-near{animation-duration:9s}
+.parked .par{animation-play-state:paused}
+@keyframes par{from{transform:translateX(0)}to{transform:translateX(-900px)}}
+@keyframes rdash{from{stroke-dashoffset:0}to{stroke-dashoffset:64}}
+.th-day{--lights:0;--glass:linear-gradient(170deg, rgba(150,205,250,.75) 0%, rgba(95,160,225,.7) 55%, rgba(60,115,190,.75) 100%);--glass-mode:multiply}
+.th-night{--lights:1;--glass:linear-gradient(170deg, rgba(36,54,100,.9) 0%, rgba(6,10,24,.94) 45%, rgba(2,4,12,.96) 100%);--glass-mode:normal}
+.th-day{--car-tone:sepia(.12) saturate(1.1) brightness(1.03)}
+.th-night{--car-tone:brightness(.74) sepia(.35) hue-rotate(168deg) saturate(1.35)}
+.rv{animation-direction:reverse}
+.off{stroke:transparent}
+.pulse{animation:pulse 1.6s ease-in-out infinite}
+@keyframes flow{from{stroke-dashoffset:0}to{stroke-dashoffset:-18}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
+@media (prefers-reduced-motion: reduce){.fl,.pulse,.arr,.rdash,.par{animation:none}.fl{stroke-dasharray:none}.arr{offset-distance:50%}}
+</style>
+</helmet>
+<div class="{{themeCls}}" style="width: 1920px; height: 720px; box-sizing: border-box; font-family: Rubik, system-ui, sans-serif; display: flex; flex-direction: column">
+
+<header style="height: 64px; box-sizing: border-box; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line)">
+<div style="display: flex; align-items: center; gap: 16px">
+<a href="BlueHome.dc.html" aria-label="Back to home" style="width: 44px; height: 44px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" style="stroke: var(--fg)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>
+<h1 style="margin: 0; font-family: Rubik, sans-serif; font-size: 24px; font-weight: 600">Hybrid energy</h1>
+</div>
+<div style="display: flex; align-items: center; gap: 20px"><button type="button" onClick="{{cycleTheme}}" aria-label="{{themeLabel}}" style="height: 40px; display: flex; align-items: center; gap: 8px; padding: 0 14px; border-radius: 20px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); font-size: 14px; font-weight: 500">
+<sc-if value="{{isDay}}" hint-placeholder-val="{{ true }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F5A623" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="#FFC94A"></circle><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></sc-if>
+<sc-if value="{{isNight}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z" fill="#CFE0FF"></path></svg></sc-if>
+<span>{{themeName}}</span></button>
+<div style="display: flex; align-items: baseline; gap: 8px">
+<span style="font-family: Rubik, sans-serif; font-size: 30px; font-weight: 600">{{speed}}</span><span style="font-size: 14px; color: var(--mute)">km/h</span>
+</div>
+</div>
+</header>
+
+<div style="flex: 1; min-height: 0; box-sizing: border-box; padding: 16px 24px 20px; display: grid; grid-template-columns: minmax(0, 1fr) 640px; gap: 16px">
+
+<section aria-label="Energy flow" style="background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 20px; padding: 16px 20px; display: flex; flex-direction: column; gap: 12px; min-height: 0">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 16px">
+<div>
+<div style="font-size: 20px; font-weight: 600; color: {{modeColor}}">{{modeName}}</div>
+<div style="font-size: 14px; color: var(--mute); margin-top: 2px">{{modeText}}</div>
+</div>
+<button type="button" onClick="{{toggleAuto}}" aria-pressed="{{autoPressed}}" style="height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--track); background: {{autoBg}}; color: var(--fg); font-size: 14px; font-weight: 500; flex-shrink: 0">{{autoLabel}}</button>
+</div>
+
+<div style="position: relative; flex: 1; min-height: 420px; margin: 0 -20px; overflow: hidden; display: flex; align-items: center; justify-content: center">
+<div class="{{stageCls}}" style="position: relative; width: 900px; height: 420px; flex-shrink: 0">
+<svg aria-hidden="true" width="2500" height="420" viewBox="-800 0 2500 420" style="position: absolute; left: -800px; top: 0"><defs><linearGradient id="enRoad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color: var(--road-a)"></stop><stop offset="1" style="stop-color: var(--road-b)"></stop></linearGradient></defs><rect x="-800" y="296" width="2500" height="80" fill="url(#enRoad)"></rect><rect x="-800" y="294" width="2500" height="3" style="fill: var(--edge)" opacity=".8"></rect><rect x="-800" y="374" width="2500" height="3" style="fill: var(--edge)" opacity=".8"></rect><path class="{{roadCls}}" d="M-832 356 L1732 356" style="stroke: var(--lane)" stroke-width="4" stroke-dasharray="34 30" stroke-opacity=".8"></path></svg>
+<div aria-hidden="true" style="position: absolute; left: 64px; top: 318px; width: 790px; height: 26px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.85), rgba(0,0,0,.4) 60%, rgba(0,0,0,0)); filter: blur(3px)"></div>
+<div style="position: absolute; left: 40px; top: 70px; width: 820px; filter: var(--car-tone); transition: filter .6s">
+<dc-import name="CarView" spin="{{spinning}}" hint-size="820px,273px"></dc-import>
+</div>
+<div aria-hidden="true" style="position: absolute; left: 40px; top: 70px; width: 820px; aspect-ratio: 1118 / 360; pointer-events: none; background: var(--glass); mix-blend-mode: var(--glass-mode); -webkit-mask-image: url(/_blob/33ff2f1fcca0c99d2a8edaa018204d4d); mask-image: url(/_blob/33ff2f1fcca0c99d2a8edaa018204d4d); -webkit-mask-size: 100% 100%; mask-size: 100% 100%; transition: background .6s"></div>
+<svg width="900" height="420" viewBox="0 0 900 420" aria-hidden="true" style="position: absolute; inset: 0; overflow: visible; pointer-events: none; opacity: var(--lights); mix-blend-mode: screen; transition: opacity .6s"><defs><linearGradient id="enBeam" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFF6DC" stop-opacity=".85"></stop><stop offset="1" stop-color="#FFF6DC" stop-opacity="0"></stop></linearGradient><radialGradient id="enPool"><stop offset="0" stop-color="#FFFBEA" stop-opacity=".8"></stop><stop offset="1" stop-color="#FFFBEA" stop-opacity="0"></stop></radialGradient><radialGradient id="enRed"><stop offset="0" stop-color="#FF2A3C" stop-opacity=".8"></stop><stop offset="1" stop-color="#FF2A3C" stop-opacity="0"></stop></radialGradient><filter id="enSoft" x="-30%" y="-40%" width="160%" height="180%"><feGaussianBlur stdDeviation="5"></feGaussianBlur></filter></defs><polygon points="826,180 826,206 1150,400 1150,90" fill="url(#enBeam)" opacity=".55" filter="url(#enSoft)"></polygon><polygon points="826,188 826,200 1150,350 1150,150" fill="url(#enBeam)" filter="url(#enSoft)"></polygon><polygon points="826,190 826,198 1150,310 1150,184" fill="url(#enBeam)" filter="url(#enSoft)"></polygon><ellipse cx="900" cy="334" rx="150" ry="26" fill="url(#enPool)" opacity=".6"></ellipse><ellipse cx="884" cy="330" rx="80" ry="14" fill="url(#enPool)"></ellipse><ellipse cx="840" cy="352" rx="36" ry="5" fill="url(#enPool)"></ellipse><ellipse cx="80" cy="350" rx="38" ry="5" fill="url(#enRed)"></ellipse><ellipse cx="30" cy="250" rx="34" ry="60" fill="url(#enRed)" opacity=".45"></ellipse><ellipse cx="72" cy="166" rx="46" ry="26" fill="url(#enRed)"></ellipse><ellipse cx="66" cy="332" rx="74" ry="12" fill="url(#enRed)" opacity=".8"></ellipse></svg>
+<img src="/_blob/2245ec632fc692fe9da9898c7a848b2f" alt="" aria-hidden="true" style="position: absolute; left: 40px; top: 70px; width: 820px; height: auto; pointer-events: none; filter: blur(6px) brightness(1.6); opacity: var(--lights); transition: opacity .6s">
+<img src="/_blob/2245ec632fc692fe9da9898c7a848b2f" alt="" aria-hidden="true" style="position: absolute; left: 40px; top: 70px; width: 820px; height: auto; pointer-events: none; opacity: var(--lights); transition: opacity .6s">
+<svg width="900" height="420" viewBox="0 0 900 420" aria-hidden="true" style="position: absolute; inset: 0"><path fill="none" style="stroke: var(--soft)" stroke-opacity=".85" stroke-width="13" stroke-linecap="round" d="M200 250 C300 304 470 312 592 302"></path><path fill="none" style="stroke: var(--soft)" stroke-opacity=".85" stroke-width="13" stroke-linecap="round" d="M770 214 C772 244 742 264 709 270"></path><path fill="none" style="stroke: var(--soft)" stroke-opacity=".85" stroke-width="13" stroke-linecap="round" d="M730 184 C680 188 628 226 622 272"></path><path fill="none" style="stroke: var(--soft)" stroke-opacity=".85" stroke-width="13" stroke-linecap="round" d="M650 298 C672 294 692 284 709 272"></path><path class="{{bCls}}" fill="none" stroke-width="7" style="stroke: {{bCol}}" d="M200 250 C300 304 470 312 592 302"></path><path class="{{eCls}}" fill="none" stroke-width="7" style="stroke: {{eCol}}" d="M770 214 C772 244 742 264 709 270"></path><path class="{{gCls}}" fill="none" stroke-width="7" style="stroke: {{gCol}}" d="M730 184 C680 188 628 226 622 272"></path><path class="{{wCls}}" fill="none" stroke-width="7" style="stroke: {{wCol}}" d="M650 298 C672 294 692 284 709 272"></path></svg>
+<div class="{{bArr}}" aria-hidden="true" style="offset-path: path('M200 250 C300 304 470 312 592 302'); background: {{bCol}}; animation-delay: -0.00s"></div>
+<div class="{{bArr}}" aria-hidden="true" style="offset-path: path('M200 250 C300 304 470 312 592 302'); background: {{bCol}}; animation-delay: -0.60s"></div>
+<div class="{{bArr}}" aria-hidden="true" style="offset-path: path('M200 250 C300 304 470 312 592 302'); background: {{bCol}}; animation-delay: -1.20s"></div>
+<div class="{{eArr}}" aria-hidden="true" style="offset-path: path('M770 214 C772 244 742 264 709 270'); background: {{eCol}}; animation-delay: -0.00s"></div>
+<div class="{{eArr}}" aria-hidden="true" style="offset-path: path('M770 214 C772 244 742 264 709 270'); background: {{eCol}}; animation-delay: -0.60s"></div>
+<div class="{{eArr}}" aria-hidden="true" style="offset-path: path('M770 214 C772 244 742 264 709 270'); background: {{eCol}}; animation-delay: -1.20s"></div>
+<div class="{{gArr}}" aria-hidden="true" style="offset-path: path('M730 184 C680 188 628 226 622 272'); background: {{gCol}}; animation-delay: -0.00s"></div>
+<div class="{{gArr}}" aria-hidden="true" style="offset-path: path('M730 184 C680 188 628 226 622 272'); background: {{gCol}}; animation-delay: -0.60s"></div>
+<div class="{{gArr}}" aria-hidden="true" style="offset-path: path('M730 184 C680 188 628 226 622 272'); background: {{gCol}}; animation-delay: -1.20s"></div>
+<div class="{{wArr}}" aria-hidden="true" style="offset-path: path('M650 298 C672 294 692 284 709 272'); background: {{wCol}}; animation-delay: -0.00s"></div>
+<div class="{{wArr}}" aria-hidden="true" style="offset-path: path('M650 298 C672 294 692 284 709 272'); background: {{wCol}}; animation-delay: -0.60s"></div>
+<div class="{{wArr}}" aria-hidden="true" style="offset-path: path('M650 298 C672 294 692 284 709 272'); background: {{wCol}}; animation-delay: -1.20s"></div>
+<div style="position: absolute; left: 730px; top: 150px; width: 80px; height: 64px; box-sizing: border-box; border-radius: 12px; background: var(--panel2); border: 2px solid {{eBorder}}; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 14px {{eGlow}}">
+<svg width="40" height="40" viewBox="0 0 24 24" fill="none" style="stroke: {{eIcon}}" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h3l2-3h5v3h3l2 2v6h-2v2H8l-2-3H4z"></path><path d="M10 6V4h3"></path></svg>
+</div>
+<span style="position: absolute; left: 726px; top: 114px; width: 88px; text-align: center; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 3px 0; font-size: 15px; font-weight: 600">Engine</span>
+<div class="{{motorCls}}" style="position: absolute; left: 592px; top: 270px; width: 58px; height: 58px; box-sizing: border-box; border-radius: 29px; background: var(--panel2); border: 2px solid {{mBorder}}; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 14px {{mGlow}}">
+<svg width="32" height="32" viewBox="0 0 24 24" fill="none" style="stroke: {{mIcon}}" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M9 9l3 3-3 3M13 15h3"></path></svg>
+</div>
+<span style="position: absolute; left: 546px; top: 336px; width: 150px; text-align: center; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 3px 0; font-size: 15px; font-weight: 600">Electric motor</span>
+<div style="position: absolute; left: 102px; top: 226px; width: 96px; height: 46px; box-sizing: border-box; border-radius: 10px; background: var(--panel2); border: 2px solid {{bBorder}}; display: flex; align-items: center; justify-content: center; gap: 3px; box-shadow: 0 0 14px {{bGlow}}">
+<sc-for list="{{cells}}" as="c" hint-placeholder-count="8"><div style="width: 7px; height: 24px; border-radius: 2px; background: {{c.bg}}"></div></sc-for>
+</div>
+<span style="position: absolute; left: 86px; top: 188px; width: 128px; text-align: center; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 3px 0; font-size: 15px; font-weight: 600">Battery {{batt}}%</span>
+<div style="position: absolute; left: 16px; bottom: 12px; display: flex; gap: 16px; font-size: 13px; color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 5px 12px"><span style="display: flex; align-items: center; gap: 6px"><span style="width: 18px; height: 5px; border-radius: 3px; background: #FF4A4A"></span>Engine power</span><span style="display: flex; align-items: center; gap: 6px"><span style="width: 18px; height: 5px; border-radius: 3px; background: #2FD36B"></span>Electric power</span></div>
+</div>
+</div>
+
+<div role="group" aria-label="Show a mode" style="display: flex; gap: 8px; justify-content: center; flex-wrap: wrap">
+<sc-for list="{{chips}}" as="m" hint-placeholder-count="6">
+<button type="button" onClick="{{m.pick}}" aria-pressed="{{m.pressed}}" style="height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid {{m.border}}; background: {{m.bg}}; color: {{m.fg}}; font-size: 14px; font-weight: 500">{{m.label}}</button>
+</sc-for>
+</div>
+</section>
+
+<aside style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; min-height: 0">
+<section aria-label="Consumption" style="background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 20px; padding: 18px 20px">
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<h2 style="margin: 0; font-size: 16px; font-weight: 600">Last 30 minutes</h2>
+<span style="font-size: 13px; color: var(--mute)">L/100 km</span>
+</div>
+<div style="height: 380px; margin-top: 14px; display: flex; align-items: flex-end; gap: 6px; border-bottom: 1px solid var(--track)">
+<sc-for list="{{bars}}" as="b" hint-placeholder-count="15"><div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; height: 100%"><div style="width: 100%; height: {{b.h}}; border-radius: 4px 4px 0 0; background: #FF9F43"></div><div style="width: 8px; height: 8px; border-radius: 4px; background: {{b.regen}}"></div></div></sc-for>
+</div>
+<div style="display: flex; justify-content: space-between; font-size: 12px; color: var(--mute); margin-top: 6px"><span>30 min ago</span><span>Now</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px; font-size: 12px; color: var(--mute); margin-top: 12px">
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 2px; background: #FF9F43"></span>Fuel used</span>
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 8px; height: 8px; border-radius: 4px; background: #2DD4BF"></span>Energy recovered</span>
+</div>
+</section>
+
+<section aria-label="This trip" style="flex: 1; background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 20px; padding: 18px 20px; display: flex; flex-direction: column">
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<h2 style="margin: 0; font-size: 16px; font-weight: 600">This trip</h2>
+<span style="font-size: 12px; color: var(--mute)">Sample readings</span>
+</div>
+<div style="flex: 1; margin-top: 14px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px">
+<div style="background: var(--panel2); border: 1px solid var(--line); border-radius: 14px; padding: 14px"><div style="font-size: 13px; color: var(--mute)">Average</div><div style="font-family: Rubik, sans-serif; font-size: 26px; font-weight: 600; margin-top: 4px">4.6<span style="font-size: 13px; color: var(--mute); font-family: Rubik, sans-serif"> L/100 km</span></div></div>
+<div style="background: var(--panel2); border: 1px solid var(--line); border-radius: 14px; padding: 14px"><div style="font-size: 13px; color: var(--mute)">Driven on electric</div><div style="font-family: Rubik, sans-serif; font-size: 26px; font-weight: 600; margin-top: 4px; color: var(--accent)">46%</div></div>
+<div style="background: var(--panel2); border: 1px solid var(--line); border-radius: 14px; padding: 14px"><div style="font-size: 13px; color: var(--mute)">Recovered</div><div style="font-family: Rubik, sans-serif; font-size: 26px; font-weight: 600; margin-top: 4px; color: #2DD4BF">0.8<span style="font-size: 13px; color: var(--mute); font-family: Rubik, sans-serif"> kWh</span></div></div>
+<div style="background: var(--panel2); border: 1px solid var(--line); border-radius: 14px; padding: 14px"><div style="font-size: 13px; color: var(--mute)">Distance</div><div style="font-family: Rubik, sans-serif; font-size: 26px; font-weight: 600; margin-top: 4px">18.4<span style="font-size: 13px; color: var(--mute); font-family: Rubik, sans-serif"> km</span></div></div>
+</div>
+</section>
+</aside>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;auto&quot;,&quot;day&quot;,&quot;night&quot;],&quot;default&quot;:&quot;day&quot;},&quot;$preview&quot;:{&quot;width&quot;:1920,&quot;height&quot;:720}}">
+class Component extends DCLogic {
+  themeVals() {
+    const pick = this.state.themeMode || this.props.theme || 'auto';
+    const h = new Date().getHours();
+    const day = pick === 'day' || (pick === 'auto' && h >= 6 && h < 18);
+    const next = { auto: 'day', day: 'night', night: 'auto' }[pick];
+    const name = pick === 'auto' ? (day ? 'Auto, day' : 'Auto, night') : (day ? 'Day' : 'Night');
+    return {
+      themeCls: 'th-root ' + (day ? 'th-day' : 'th-night'),
+      isDay: day, isNight: !day, themeName: name,
+      themeLabel: 'Theme: ' + name + '. Switch to ' + next,
+      cycleTheme: () => this.setState({ themeMode: next })
+    };
+  }
+
+  constructor(p) { super(p); this.state = { mode: 'hybrid', auto: true }; this.order = ['ev', 'hybrid', 'engine', 'charge', 'regen', 'stop']; }
+  componentDidMount() {
+    this.mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    this.timer = setInterval(() => {
+      if (!this.state.auto || this.mq.matches) return;
+      const i = this.order.indexOf(this.state.mode);
+      this.setState({ mode: this.order[(i + 1) % this.order.length] });
+    }, 3500);
+  }
+  componentWillUnmount() { clearInterval(this.timer); }
+  renderVals() {
+    const O = '#FF4A4A', B = '#2FD36B', T = '#2FD36B', W = 'var(--fg)', DIM = 'var(--track)';
+    const M = {
+      ev:     { name: 'Electric only', text: 'The battery powers the electric motor, which turns the front wheels. The engine is off.', c: B, e: null, g: null, b: [B, 0], w: [B, 0], speed: 28 },
+      hybrid: { name: 'Hybrid', text: 'The engine and the electric motor drive the front wheels together.', c: W, e: O, g: null, b: [B, 0], w: [B, 0], speed: 74 },
+      engine: { name: 'Engine', text: 'The engine drives the front wheels on its own at a steady speed.', c: O, e: O, g: null, b: null, w: null, speed: 96 },
+      charge: { name: 'Engine charging', text: 'The engine drives the wheels and turns the generator to charge the battery.', c: O, e: O, g: O, b: [B, 1], w: null, speed: 62 },
+      regen:  { name: 'Recovering energy', text: 'Slowing down turns the motor into a generator, sending energy back to the battery.', c: T, e: null, g: null, b: [T, 1], w: [T, 1], speed: 41 },
+      stop:   { name: 'Stopped', text: 'No energy is moving. The engine is off.', c: 'var(--mute)', e: null, g: null, b: null, w: null, speed: 0 }
+    };
+    const m = M[this.state.mode];
+    const cls = (x) => (x ? (x[1] ? 'fl rv' : 'fl') : 'off');
+    const batt = 62;
+    const filled = Math.round(batt / 12.5);
+    const names = { ev: 'Electric', hybrid: 'Hybrid', engine: 'Engine', charge: 'Charging', regen: 'Recovering', stop: 'Stopped' };
+    const heights = [40, 55, 30, 70, 45, 25, 60, 35, 50, 20, 65, 40, 30, 55, 35];
+    const regenAt = [2, 5, 9, 13];
+    return {
+      ...this.themeVals(),
+      speed: m.speed,
+      modeName: m.name, modeText: m.text, modeColor: m.c,
+      eCls: m.e ? 'fl' : 'off', eCol: m.e || DIM, eArr: m.e ? 'arr' : 'arr off',
+      gArr: m.g ? 'arr' : 'arr off', bArr: m.b ? (m.b[1] ? 'arr rv' : 'arr') : 'arr off', wArr: m.w ? (m.w[1] ? 'arr rv' : 'arr') : 'arr off',
+      eGlow: m.e ? 'rgba(255,74,74,.55)' : 'transparent', bGlow: m.b ? 'rgba(47,211,107,.5)' : 'transparent', mGlow: (m.w || m.g || m.b) ? 'rgba(47,211,107,.5)' : 'transparent',
+      roadCls: this.state.mode !== 'stop' ? 'rdash' : '',
+      stageCls: this.state.mode !== 'stop' ? 'moving' : 'parked',
+      gCls: m.g ? 'fl' : 'off', gCol: m.g || DIM,
+      bCls: cls(m.b), bCol: m.b ? m.b[0] : DIM,
+      wCls: cls(m.w), wCol: m.w ? m.w[0] : DIM,
+      eBorder: m.e ? O : 'var(--track)', eIcon: m.e ? O : 'var(--dim)',
+      mBorder: (m.w || m.g || m.b) ? (m.w ? m.w[0] : (m.g || m.b[0])) : 'var(--track)', mIcon: (m.w || m.g || m.b) ? 'var(--fg)' : 'var(--dim)',
+      motorCls: (m.w || m.g) ? 'pulse' : '',
+      bBorder: m.b ? m.b[0] : 'var(--track)',
+      frontRing: (m.e || m.w) ? (m.w && m.w[1] ? T : (m.e ? O : B)) : 'var(--track)',
+      rearRing: 'var(--track)',
+      spinning: this.state.mode !== 'stop',
+      batt,
+      cells: [0, 1, 2, 3, 4, 5, 6, 7].map((i) => ({ bg: i < filled ? (m.b && m.b[1] ? m.b[0] : B) : 'var(--on)' })),
+      bars: heights.map((h, i) => ({ h: h + '%', regen: regenAt.includes(i) ? T : 'transparent' })),
+      autoLabel: this.state.auto ? 'Auto demo on' : 'Auto demo off',
+      autoPressed: this.state.auto ? 'true' : 'false',
+      autoBg: this.state.auto ? 'var(--on)' : 'transparent',
+      toggleAuto: () => this.setState({ auto: !this.state.auto }),
+      chips: this.order.map((k) => {
+        const on = this.state.mode === k;
+        return { label: names[k], pressed: on ? 'true' : 'false', bg: on ? 'var(--fg)' : 'transparent', fg: on ? 'var(--ink)' : 'var(--mute)', border: on ? 'var(--fg)' : 'var(--track)',
+          pick: () => this.setState({ mode: k, auto: false }) };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>

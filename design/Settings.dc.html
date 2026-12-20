@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Car settings</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,400;0,500;0,600;1,600&display=swap" rel="stylesheet">
+<style>
+.th-day{--bg:linear-gradient(180deg, #D6E8FA 0%, #EAF2FB 42%, #F6F8FB 100%);--fg:#12203A;--mute:#5A6B8C;--dim:#B3C0D6;--panel:rgba(255,255,255,.78);--panel2:rgba(236,242,250,.9);--line:#CBD7EA;--track:#D3DDEC;--accent:#1F7BEA;--accent-glow:rgba(31,123,234,.28);--on:rgba(31,123,234,.12);--shadow:0 8px 24px rgba(40,70,120,.12);--soft:#E6EDF7;--ink:#FFFFFF;--sky-a:#7DBDF0;--sky-b:#D4EBFA;--sun:1;--moon:0;--stars:0;--hill:#9EC3A8;--hill2:#B7D3C0;--ground-a:#B5D69A;--ground-b:#7DB463;--road-a:#9AA3AF;--road-b:#68727F;--edge:#FFFFFF;--edge-glow:rgba(255,255,255,0);--lane:#FFFFFF;--pool:0;--fog:#EEF5FB;--fog-op:.85;--cloud:#FFFFFF;--cloud-hi:#FFFFFF;--leaf1:#8CD35F;--leaf2:#5FB247;--leaf3:#3F8F3A;--pine1:#4DB36B;--pine2:#2C8752;--trunk:#8B5A3C;--wall1:#F4EEE4;--wall2:#DCD3C5;--roof:#C65A40;--roof2:#9E4532;--bld1:#C9D5E4;--bld2:#AAB9CD;--win:#8DB4DA;--tail:.35;--car-fx:drop-shadow(0 10px 12px rgba(20,30,50,.28));--speed-glow:0 2px 10px rgba(255,255,255,.6);--map-bg:#EEF2F7;--map-bld:#DDE4EE;--map-bld2:#C8D2E1;--map-road:#FFFFFF;--route:#1F7BEA;--route-core:#9CCBFF;--route-glow:rgba(31,123,234,.35)}
+.th-night{--bg:radial-gradient(120% 110% at 50% 18%, #13285E 0%, #0A1534 42%, #04060D 100%);--fg:#EAF1FF;--mute:#8FA3CF;--dim:#34446F;--panel:rgba(16,28,64,.66);--panel2:rgba(6,12,30,.7);--line:#2B4585;--track:#22335F;--accent:#4AB3FF;--accent-glow:rgba(74,179,255,.55);--on:rgba(74,140,255,.2);--shadow:0 0 24px rgba(58,120,255,.16);--soft:#0E1A3C;--ink:#061040;--sky-a:#03060E;--sky-b:#13275A;--sun:0;--moon:1;--stars:1;--hill:#0C1830;--hill2:#101F3D;--ground-a:#0A1424;--ground-b:#05090F;--road-a:#0E1A3A;--road-b:#17306E;--edge:#6FB2FF;--edge-glow:#3D8BFF;--lane:#8CC2FF;--pool:1;--fog:#2A4A8C;--fog-op:.55;--cloud:#2C3F6E;--cloud-hi:#4A5F92;--leaf1:#1E4E42;--leaf2:#163D36;--leaf3:#0E2B28;--pine1:#16443C;--pine2:#0C2E2B;--trunk:#2B201C;--wall1:#1C2744;--wall2:#131C35;--roof:#2B2140;--roof2:#1E1730;--bld1:#131E3C;--bld2:#0D152C;--win:#FFD27A;--tail:.9;--car-fx:drop-shadow(0 0 18px rgba(80,150,255,.45));--speed-glow:0 0 30px rgba(140,190,255,.75);--map-bg:#081230;--map-bld:#14244E;--map-bld2:#1C3064;--map-road:#22396E;--route:#3A86FF;--route-core:#7FC1FF;--route-glow:#5A9BFF}
+.th-root{background:var(--bg);color:var(--fg);transition:background .6s,color .6s}
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{color:#ffffff}
+button{font-family:inherit;cursor:pointer}
+input[type=range]{accent-color:var(--accent);width:100%;height:28px}
+.th-day{--lights:0}
+.th-night{--lights:1}
+</style>
+</helmet>
+<div class="{{themeCls}}" style="width: 1920px; height: 720px; box-sizing: border-box; font-family: Rubik, system-ui, sans-serif; display: flex; flex-direction: column">
+
+<header style="height: 64px; box-sizing: border-box; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line)">
+<div style="display: flex; align-items: center; gap: 16px">
+<a href="BlueHome.dc.html" aria-label="Back to home" style="width: 44px; height: 44px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" style="stroke: var(--fg)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>
+<h1 style="margin: 0; font-family: Rubik, sans-serif; font-size: 24px; font-weight: 600">Car settings</h1>
+</div>
+<div style="display: flex; align-items: center; gap: 12px"><button type="button" onClick="{{cycleTheme}}" aria-label="{{themeLabel}}" style="height: 40px; display: flex; align-items: center; gap: 8px; padding: 0 14px; border-radius: 20px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); font-size: 14px; font-weight: 500">
+<sc-if value="{{isDay}}" hint-placeholder-val="{{ true }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F5A623" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="#FFC94A"></circle><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></sc-if>
+<sc-if value="{{isNight}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z" fill="#CFE0FF"></path></svg></sc-if>
+<span>{{themeName}}</span></button>
+<div style="display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--mute); background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 8px 14px">
+<span style="width: 8px; height: 8px; border-radius: 4px; background: #6FD08C"></span>CAN-bus connected · Camry 2018+
+</div>
+</div>
+</header>
+
+<div style="flex: 1; min-height: 0; display: flex">
+<nav aria-label="Setting groups" style="width: 280px; box-sizing: border-box; padding: 16px; border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="4">
+<button type="button" onClick="{{t.pick}}" aria-pressed="{{t.pressed}}" style="height: 60px; border: 0; border-radius: 14px; padding: 0 16px; display: flex; align-items: center; gap: 14px; text-align: left; font-size: 17px; font-weight: 500; background: {{t.bg}}; color: {{t.fg}}">
+<span style="width: 10px; height: 10px; border-radius: 5px; background: {{t.dot}}"></span>{{t.label}}
+</button>
+</sc-for>
+<div style="margin-top: auto; font-size: 13px; line-height: 1.5; color: var(--mute)">Options come from the CAN-bus decoder. Ones your car doesn't report stay hidden.</div>
+</nav>
+
+<main style="flex: 1; min-width: 0; box-sizing: border-box; padding: 20px 28px; overflow: auto">
+
+<sc-if value="{{isVehicle}}" hint-placeholder-val="{{ true }}">
+<h2 style="margin: 0 0 12px; font-size: 14px; font-weight: 600; color: var(--mute); letter-spacing: 0.04em; text-transform: uppercase">Doors and locks</h2>
+<div style="background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 18px; padding: 4px 20px; margin-bottom: 22px">
+<sc-for list="{{lockItems}}" as="it" hint-placeholder-count="3">
+<div style="min-height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-bottom: {{it.line}}">
+<div><div style="font-size: 17px; font-weight: 500">{{it.label}}</div><div style="font-size: 13px; color: var(--mute); margin-top: 3px">{{it.hint}}</div></div>
+<button type="button" role="switch" aria-checked="{{it.on}}" aria-label="{{it.label}}" onClick="{{it.toggle}}" style="width: 56px; height: 32px; flex-shrink: 0; border: 0; border-radius: 16px; padding: 3px; display: flex; justify-content: {{it.justify}}; background: {{it.track}}"><span style="width: 26px; height: 26px; border-radius: 13px; background: #FFFFFF"></span></button>
+</div>
+</sc-for>
+</div>
+<h2 style="margin: 0 0 12px; font-size: 14px; font-weight: 600; color: var(--mute); letter-spacing: 0.04em; text-transform: uppercase">Lights</h2>
+<div style="background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 18px; padding: 4px 20px">
+<div style="min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--line)">
+<div><div style="font-size: 17px; font-weight: 500">Headlight off delay</div><div style="font-size: 13px; color: var(--mute); margin-top: 3px">After the doors close</div></div>
+<div style="display: flex; background: var(--panel2); border-radius: 12px; padding: 4px; gap: 4px">
+<sc-for list="{{delays}}" as="d" hint-placeholder-count="4"><button type="button" onClick="{{d.pick}}" aria-pressed="{{d.pressed}}" style="min-width: 64px; height: 44px; border: 0; border-radius: 9px; font-size: 15px; font-weight: 500; background: {{d.bg}}; color: {{d.fg}}">{{d.label}}</button></sc-for>
+</div>
+</div>
+<sc-for list="{{lightItems}}" as="it" hint-placeholder-count="1">
+<div style="min-height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 16px">
+<div><div style="font-size: 17px; font-weight: 500">{{it.label}}</div><div style="font-size: 13px; color: var(--mute); margin-top: 3px">{{it.hint}}</div></div>
+<button type="button" role="switch" aria-checked="{{it.on}}" aria-label="{{it.label}}" onClick="{{it.toggle}}" style="width: 56px; height: 32px; flex-shrink: 0; border: 0; border-radius: 16px; padding: 3px; display: flex; justify-content: {{it.justify}}; background: {{it.track}}"><span style="width: 26px; height: 26px; border-radius: 13px; background: #FFFFFF"></span></button>
+</div>
+</sc-for>
+</div>
+<h2 style="margin: 22px 0 12px; font-size: 14px; font-weight: 600; color: var(--mute); letter-spacing: 0.04em; text-transform: uppercase">Number plate</h2>
+<div style="background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 18px; padding: 12px 20px; display: flex; align-items: center; gap: 16px">
+<div aria-hidden="true" style="width: 132px; height: 46px; flex-shrink: 0; box-sizing: border-box; border-radius: 7px; background: {{plateBg}}; border: 2px solid #A9B0B8; color: {{plateFg}}; display: flex; align-items: center; justify-content: center; font-size: 19px; font-weight: 600; letter-spacing: 0.08em; white-space: nowrap; overflow: hidden">{{plateText}}</div>
+<label style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--mute)">Shown on the car on the home screen
+<input type="text" maxlength="9" value="{{plateText}}" onInput="{{setPlate}}" aria-label="Number plate text" style="height: 44px; box-sizing: border-box; border-radius: 10px; border: 1px solid var(--line); background: var(--panel2); color: var(--fg); font-family: inherit; font-size: 17px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; padding: 0 12px"></label>
+<div style="display: flex; background: var(--panel2); border-radius: 12px; padding: 4px; gap: 4px; flex-shrink: 0">
+<sc-for list="{{plateStyles}}" as="p" hint-placeholder-count="2"><button type="button" onClick="{{p.pick}}" aria-pressed="{{p.pressed}}" style="min-width: 70px; height: 44px; border: 0; border-radius: 9px; background: {{p.bg}}; color: {{p.fg}}; font-size: 15px; font-weight: 500">{{p.label}}</button></sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isDisplay}}" hint-placeholder-val="{{ false }}">
+<h2 style="margin: 0 0 12px; font-size: 14px; font-weight: 600; color: var(--mute); letter-spacing: 0.04em; text-transform: uppercase">Camera and pop-ups</h2>
+<div style="background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 18px; padding: 4px 20px; margin-bottom: 22px">
+<sc-for list="{{displayItems}}" as="it" hint-placeholder-count="5">
+<div style="min-height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-bottom: {{it.line}}">
+<div><div style="font-size: 17px; font-weight: 500">{{it.label}}</div><div style="font-size: 13px; color: var(--mute); margin-top: 3px">{{it.hint}}</div></div>
+<button type="button" role="switch" aria-checked="{{it.on}}" aria-label="{{it.label}}" onClick="{{it.toggle}}" style="width: 56px; height: 32px; flex-shrink: 0; border: 0; border-radius: 16px; padding: 3px; display: flex; justify-content: {{it.justify}}; background: {{it.track}}"><span style="width: 26px; height: 26px; border-radius: 13px; background: #FFFFFF"></span></button>
+</div>
+</sc-for>
+</div>
+<div style="background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 18px; padding: 16px 20px">
+<label for="bright" style="font-size: 17px; font-weight: 500">Screen brightness at night</label>
+<input id="bright" type="range" min="0" max="100" value="40">
+</div>
+</sc-if>
+
+<sc-if value="{{isSound}}" hint-placeholder-val="{{ false }}">
+<h2 style="margin: 0 0 12px; font-size: 14px; font-weight: 600; color: var(--mute); letter-spacing: 0.04em; text-transform: uppercase">Amplifier</h2>
+<div style="background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 18px; padding: 16px 20px; margin-bottom: 22px; display: flex; align-items: center; justify-content: space-between; gap: 16px">
+<div><div style="font-size: 17px; font-weight: 500">Factory amplifier</div><div style="font-size: 13px; color: var(--mute); margin-top: 3px">Pick JBL if your Camry has the JBL system, or sound will be quiet or missing</div></div>
+<div style="display: flex; background: var(--panel2); border-radius: 12px; padding: 4px; gap: 4px; flex-shrink: 0">
+<sc-for list="{{amps}}" as="a" hint-placeholder-count="2"><button type="button" onClick="{{a.pick}}" aria-pressed="{{a.pressed}}" style="min-width: 96px; height: 44px; border: 0; border-radius: 9px; font-size: 15px; font-weight: 500; background: {{a.bg}}; color: {{a.fg}}">{{a.label}}</button></sc-for>
+</div>
+</div>
+<h2 style="margin: 0 0 12px; font-size: 14px; font-weight: 600; color: var(--mute); letter-spacing: 0.04em; text-transform: uppercase">Tone</h2>
+<div style="background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 18px; padding: 16px 20px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px">
+<div><label for="bass" style="font-size: 15px; font-weight: 500">Bass</label><input id="bass" type="range" min="-7" max="7" value="2"></div>
+<div><label for="mid" style="font-size: 15px; font-weight: 500">Mid</label><input id="mid" type="range" min="-7" max="7" value="0"></div>
+<div><label for="treble" style="font-size: 15px; font-weight: 500">Treble</label><input id="treble" type="range" min="-7" max="7" value="1"></div>
+</div>
+</sc-if>
+
+<sc-if value="{{isCan}}" hint-placeholder-val="{{ false }}">
+<h2 style="margin: 0 0 12px; font-size: 14px; font-weight: 600; color: var(--mute); letter-spacing: 0.04em; text-transform: uppercase">CAN-bus decoder</h2>
+<div style="background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 18px; padding: 4px 20px; margin-bottom: 22px">
+<sc-for list="{{canRows}}" as="r" hint-placeholder-count="5">
+<div style="min-height: 56px; display: flex; align-items: center; justify-content: space-between; border-bottom: {{r.line}}; font-size: 16px"><span style="color: var(--mute)">{{r.k}}</span><span style="font-weight: 500">{{r.v}}</span></div>
+</sc-for>
+</div>
+<div style="display: flex; gap: 12px; align-items: center">
+<button type="button" style="height: 52px; padding: 0 22px; border: 0; border-radius: 14px; background: var(--accent); color: var(--ink); box-shadow: 0 0 18px var(--accent-glow); font-size: 16px; font-weight: 600">Learn steering wheel keys</button>
+<span style="font-size: 13px; color: var(--mute)">Decoder settings are read-only here so they can't be changed by mistake.</span>
+</div>
+</sc-if>
+</main>
+
+<aside aria-label="Vehicle status" style="width: 560px; flex-shrink: 0; box-sizing: border-box; padding: 20px 28px; border-left: 1px solid var(--line); display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; font-size: 14px; font-weight: 600; color: var(--mute); letter-spacing: 0.04em; text-transform: uppercase">Vehicle status</h2>
+<div style="flex: 1; min-height: 0; background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 18px; display: grid; grid-template-columns: minmax(0, 1fr) 220px minmax(0, 1fr); align-items: center; padding: 16px 20px; gap: 8px">
+<div style="display: flex; flex-direction: column; gap: 90px; text-align: right">
+<div><div style="font-size: 13px; color: var(--mute)">Front left</div><div style="font-size: 16px; font-weight: 600; color: {{fl.color}}">{{fl.text}}</div></div>
+<div><div style="font-size: 13px; color: var(--mute)">Rear left</div><div style="font-size: 16px; font-weight: 600; color: {{rl.color}}">{{rl.text}}</div></div>
+</div>
+<div style="height: 330px; display: flex; flex-direction: column; justify-content: center">
+<dc-import name="CarTop" fl="{{fl.open}}" fr="{{fr.open}}" rl="{{rl.open}}" rr="{{rr.open}}" hint-size="100%,330px"></dc-import>
+</div>
+<div style="display: flex; flex-direction: column; gap: 90px">
+<div><div style="font-size: 13px; color: var(--mute)">Front right · driver</div><div style="font-size: 16px; font-weight: 600; color: {{fr.color}}">{{fr.text}}</div></div>
+<div><div style="font-size: 13px; color: var(--mute)">Rear right</div><div style="font-size: 16px; font-weight: 600; color: {{rr.color}}">{{rr.text}}</div></div>
+</div>
+</div>
+<div style="display: flex; align-items: center; gap: 8px">
+<span style="font-size: 13px; color: var(--mute); margin-right: 4px">Test a door</span>
+<sc-for list="{{doorBtns}}" as="d" hint-placeholder-count="4"><button type="button" onClick="{{d.toggle}}" aria-pressed="{{d.pressed}}" style="height: 44px; flex: 1; border-radius: 12px; border: 1px solid {{d.border}}; background: {{d.bg}}; color: var(--fg); font-size: 14px; font-weight: 500">{{d.label}}</button></sc-for>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+<div style="background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 14px; padding: 12px 14px"><div style="font-size: 13px; color: var(--mute)">Trunk</div><div style="font-size: 16px; font-weight: 500; margin-top: 2px">Closed</div></div>
+<div style="background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 14px; padding: 12px 14px"><div style="font-size: 13px; color: var(--mute)">Outside</div><div style="font-size: 16px; font-weight: 500; margin-top: 2px">24°C</div></div>
+<div style="background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 14px; padding: 12px 14px"><div style="font-size: 13px; color: var(--mute)">Odometer</div><div style="font-size: 16px; font-weight: 500; margin-top: 2px">[km]</div></div>
+</div>
+</aside>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;auto&quot;,&quot;day&quot;,&quot;night&quot;],&quot;default&quot;:&quot;night&quot;},&quot;$preview&quot;:{&quot;width&quot;:1920,&quot;height&quot;:720}}">
+class Component extends DCLogic {
+  themeVals() {
+    const pick = this.state.themeMode || this.props.theme || 'auto';
+    const h = new Date().getHours();
+    const day = pick === 'day' || (pick === 'auto' && h >= 6 && h < 18);
+    const next = { auto: 'day', day: 'night', night: 'auto' }[pick];
+    const name = pick === 'auto' ? (day ? 'Auto, day' : 'Auto, night') : (day ? 'Day' : 'Night');
+    return {
+      themeCls: 'th-root ' + (day ? 'th-day' : 'th-night'),
+      isDay: day, isNight: !day, themeName: name,
+      themeLabel: 'Theme: ' + name + '. Switch to ' + next,
+      cycleTheme: () => this.setState({ themeMode: next })
+    };
+  }
+
+  constructor(p) {
+    super(p);
+    this.state = { plate: this.loadPlate(), doors: { fl: false, fr: true, rl: false, rr: false }, tab: 'vehicle', delay: '30 s', amp: 'JBL', on: { speedLock: true, parkUnlock: true, twoStep: false, welcome: true, guides: true, dynGuides: true, sensors: true, climate: true, doors: true } };
+  }
+  loadPlate() {
+    try { const p = JSON.parse(localStorage.getItem('hu.plate') || 'null'); if (p && typeof p.text === 'string') return p; } catch (e) {}
+    return { text: 'MY CAMRY', style: 'Black' };
+  }
+  savePlate(p) {
+    this.setState({ plate: p });
+    try { localStorage.setItem('hu.plate', JSON.stringify(p)); } catch (e) {}
+  }
+  renderVals() {
+    const s = this.state;
+    const seg = (cur, label, key) => ({ label, pressed: cur === label ? 'true' : 'false', bg: cur === label ? 'var(--on)' : 'transparent', fg: cur === label ? 'var(--fg)' : 'var(--mute)', pick: () => this.setState({ [key]: label }) });
+    const sw = (list) => list.map(([id, label, hint], i) => {
+      const v = !!s.on[id];
+      return { label, hint, on: v ? 'true' : 'false', justify: v ? 'flex-end' : 'flex-start', track: v ? 'var(--accent)' : 'var(--track)', line: i < list.length - 1 ? '1px solid var(--line)' : '0',
+        toggle: () => this.setState({ on: { ...s.on, [id]: !v } }) };
+    });
+    const tabs = [['vehicle', 'Vehicle'], ['display', 'Display and camera'], ['sound', 'Sound'], ['can', 'CAN-bus']].map(([id, label]) => ({
+      label, pressed: s.tab === id ? 'true' : 'false', bg: s.tab === id ? 'var(--on)' : 'transparent', fg: s.tab === id ? 'var(--fg)' : 'var(--mute)', dot: s.tab === id ? 'var(--accent)' : 'var(--track)',
+      pick: () => this.setState({ tab: id }) }));
+    const canRows = [['Decoder', '[Decoder brand]'], ['Vehicle profile', 'Toyota Camry 2018+'], ['Amplifier', s.amp], ['MCU version', '[Your MCU version]'], ['Status', 'Receiving data']]
+      .map(([k, v], i, a) => ({ k, v, line: i < a.length - 1 ? '1px solid var(--line)' : '0' }));
+    const door = (k) => ({ [k]: { open: s.doors[k], text: s.doors[k] ? 'Open' : 'Closed', color: s.doors[k] ? '#FF9F43' : 'var(--fg)' } });
+    return {
+      ...this.themeVals(),
+      tabs,
+      plateText: s.plate.text,
+      plateBg: s.plate.style === 'White' ? '#F4F6F8' : '#0E0F12', plateFg: s.plate.style === 'White' ? '#111418' : '#F2F4F7',
+      setPlate: (e) => this.savePlate({ ...s.plate, text: String(e.target.value || '').toUpperCase().slice(0, 9) }),
+      plateStyles: ['Black', 'White'].map((label) => ({ label, pressed: s.plate.style === label ? 'true' : 'false', bg: s.plate.style === label ? 'var(--on)' : 'transparent', fg: s.plate.style === label ? 'var(--fg)' : 'var(--mute)', pick: () => this.savePlate({ ...s.plate, style: label }) })),
+      isVehicle: s.tab === 'vehicle', isDisplay: s.tab === 'display', isSound: s.tab === 'sound', isCan: s.tab === 'can',
+      lockItems: sw([['speedLock', 'Lock doors when driving', 'Locks at about 20 km/h'], ['parkUnlock', 'Unlock in Park', 'All doors unlock when you shift to P'], ['twoStep', 'Two-step unlock', 'First press unlocks the driver door only']]),
+      lightItems: sw([['welcome', 'Welcome lighting', 'Lights come on when you unlock']]),
+      displayItems: sw([['guides', 'Reverse camera guidelines', 'Fixed distance lines'], ['dynGuides', 'Dynamic guidelines', 'Lines follow the steering angle'], ['sensors', 'Parking sensor pop-up', 'Shows when an object is near'], ['climate', 'Climate pop-up', 'Shows when you change the temperature or fan'], ['doors', 'Door-open pop-up', 'Shows which door is open']]),
+      delays: ['Off', '30 s', '60 s', '90 s'].map((l) => seg(s.delay, l, 'delay')),
+      amps: ['JBL', 'Standard'].map((l) => seg(s.amp, l, 'amp')),
+      canRows,
+      ...door('fl'), ...door('fr'), ...door('rl'), ...door('rr'),
+      doorBtns: [['fr', 'Front R'], ['fl', 'Front L'], ['rr', 'Rear R'], ['rl', 'Rear L']].map(([k, label]) => {
+        const o = s.doors[k];
+        return { label, pressed: o ? 'true' : 'false', bg: o ? 'rgba(255,159,67,.2)' : 'transparent', border: o ? '#FF9F43' : 'var(--track)',
+          toggle: () => this.setState({ doors: { ...s.doors, [k]: !o } }) };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>
