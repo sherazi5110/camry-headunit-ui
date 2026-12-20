@@ -44,18 +44,16 @@ public class MainActivity extends Activity implements CarInfoClient.Listener, Li
      */
     private void fitBesideRail() {
         if (root == null) return;
-        android.content.SharedPreferences p = NavRailService.prefs(this);
-        boolean on = Setup.railEnabled(this) && p.getBoolean("on", true) && "full".equals(p.getString("place", "full"));
         int padL = 0, padR = 0;
-        if (on) {
-            android.graphics.Point real = new android.graphics.Point();
-            getWindowManager().getDefaultDisplay().getRealSize(real);
+        if (NavRailService.RAIL_SHOWN) {
+            // Measure: where this screen is and where the column really is.
+            android.graphics.Rect rail = new android.graphics.Rect(NavRailService.RAIL_RECT);
             int[] loc = new int[2];
             root.getLocationOnScreen(loc);
-            int w = NavRailService.width(this);
-            int width = root.getWidth();
-            if ("left".equals(p.getString("side", "right"))) padL = Math.max(0, w - loc[0]);
-            else padR = Math.max(0, loc[0] + width - (real.x - w));
+            int left = loc[0], right = loc[0] + root.getWidth();
+            boolean onLeft = "left".equals(NavRailService.prefs(this).getString("side", "right"));
+            if (onLeft) padL = Math.max(0, Math.min(root.getWidth() / 3, rail.right - left));
+            else padR = Math.max(0, Math.min(root.getWidth() / 3, right - rail.left));
         }
         android.widget.FrameLayout.LayoutParams lp = (android.widget.FrameLayout.LayoutParams) web.getLayoutParams();
         if (lp.leftMargin != padL || lp.rightMargin != padR) {
@@ -64,6 +62,14 @@ public class MainActivity extends Activity implements CarInfoClient.Listener, Li
             web.setLayoutParams(lp);
         }
     }
+
+    /** The column can move or change (settings, reserve on/off); keep checking while this screen shows. */
+    private final Runnable railWatch = new Runnable() {
+        @Override public void run() {
+            fitBesideRail();
+            if (root != null) root.postDelayed(this, 1500);
+        }
+    };
     private final org.json.JSONObject pending = new org.json.JSONObject();
     private boolean flushQueued;
 
@@ -260,7 +266,8 @@ public class MainActivity extends Activity implements CarInfoClient.Listener, Li
         CustomApps.publish(this);
         Setup.selfEnable(this);
         LiveState.put("lite", NavRailService.prefs(this).getBoolean("lite", false));
-        root.postDelayed(new Runnable() { @Override public void run() { fitBesideRail(); } }, 300);
+        root.removeCallbacks(railWatch);
+        root.postDelayed(railWatch, 300);
         String acc = android.provider.Settings.Secure.getString(getContentResolver(),
                 android.provider.Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
         LiveState.put("railOn", acc != null && acc.contains(getPackageName() + "/"));
@@ -270,6 +277,7 @@ public class MainActivity extends Activity implements CarInfoClient.Listener, Li
 
     @Override
     protected void onPause() {
+        if (root != null) root.removeCallbacks(railWatch);
         web.onPause();
         super.onPause();
     }

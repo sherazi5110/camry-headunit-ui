@@ -77,6 +77,15 @@ public class NavRailService extends AccessibilityService
         new Thread(new Runnable() {
             @Override public void run() {
                 boolean ok = Setup.overscan(l, 0, r, 0);
+                try { Thread.sleep(800); } catch (InterruptedException ignored) { }
+                if (l + r > 0) {
+                    // Did apps really get narrower? Compare the app area with the whole screen.
+                    android.view.Display d = ((WindowManager) c.getSystemService(WINDOW_SERVICE)).getDefaultDisplay();
+                    android.graphics.Point app = new android.graphics.Point(), real = new android.graphics.Point();
+                    d.getSize(app);
+                    d.getRealSize(real);
+                    ok = app.x <= real.x - (l + r) + 2;
+                }
                 p.edit().putString("reserveState", ok ? "ok" : "failed").apply();
             }
         }).start();
@@ -85,6 +94,7 @@ public class NavRailService extends AccessibilityService
     private void build() {
         WindowManager wm = (WindowManager) getSystemService(WINDOW_SERVICE);
         if (rail != null) { wm.removeView(rail); rail = null; }
+        RAIL_SHOWN = false;
         reserve(this, prefs.getBoolean("on", true));
         if (!prefs.getBoolean("on", true)) return;
 
@@ -120,7 +130,38 @@ public class NavRailService extends AccessibilityService
         if (!full) lp.y = 0;
         wm.addView(col, lp);
         rail = col;
+        final boolean onLeft = "left".equals(side);
+        final WindowManager.LayoutParams flp = lp;
+        col.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
+            int fixes;
+            @Override
+            public void onLayoutChange(View v, int l, int t, int r, int b, int ol, int ot, int or, int ob) {
+                v.post(new Runnable() { @Override public void run() { settle(onLeft, flp); } });
+            }
+
+            /** Keep the column flush with the screen edge (inside the strip kept free for it) and report where it is. */
+            void settle(boolean left, WindowManager.LayoutParams p) {
+                if (rail == null) return;
+                int[] loc = new int[2];
+                rail.getLocationOnScreen(loc);
+                android.graphics.Point real = new android.graphics.Point();
+                ((WindowManager) getSystemService(WINDOW_SERVICE)).getDefaultDisplay().getRealSize(real);
+                int gap = left ? loc[0] : real.x - (loc[0] + rail.getWidth());
+                if (gap != 0 && fixes < 3) {
+                    fixes++;
+                    p.x -= gap; // a negative offset pushes it out to the edge
+                    ((WindowManager) getSystemService(WINDOW_SERVICE)).updateViewLayout(rail, p);
+                    return;
+                }
+                RAIL_RECT.set(loc[0], loc[1], loc[0] + rail.getWidth(), loc[1] + rail.getHeight());
+                RAIL_SHOWN = true;
+            }
+        });
     }
+
+    /** Where the column is on screen, for the home screen to keep clear of it. */
+    static final android.graphics.Rect RAIL_RECT = new android.graphics.Rect();
+    static volatile boolean RAIL_SHOWN;
 
     private boolean addButton(LinearLayout col, String key, int size, boolean stretch) {
         int icon;
@@ -227,6 +268,7 @@ public class NavRailService extends AccessibilityService
         reserve(this, false);
         if (rail != null) ((WindowManager) getSystemService(WINDOW_SERVICE)).removeView(rail);
         rail = null;
+        RAIL_SHOWN = false;
         super.onDestroy();
     }
 }
