@@ -72,11 +72,36 @@ def collect(name, seen):
         collect(dep, seen)
 
 
+def drop_reduced_motion(css):
+    """Remove @media (prefers-reduced-motion) blocks. On the head unit that
+    query follows the developer option that turns off Android animations,
+    which would freeze the road, tyres and energy flow for good."""
+    out, i = [], 0
+    key = '@media (prefers-reduced-motion'
+    while True:
+        j = css.find(key, i)
+        if j < 0:
+            out.append(css[i:])
+            return ''.join(out)
+        out.append(css[i:j])
+        k = css.index('{', j)
+        depth = 0
+        while True:
+            if css[k] == '{':
+                depth += 1
+            elif css[k] == '}':
+                depth -= 1
+                if depth == 0:
+                    break
+            k += 1
+        i = k + 1
+
+
 def build_page(page):
     comps = {}
     collect(page, comps)
     main = comps.pop(page)
-    styles = [main['helmet']] + [c['helmet'] for c in comps.values()]
+    styles = [drop_reduced_motion(h) for h in [main['helmet']] + [c['helmet'] for c in comps.values()]]
     out = ['<!doctype html>', '<html lang="en">', '<head>', '<meta charset="utf-8">',
            '<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">',
            '<title>%s</title>' % page,

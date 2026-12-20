@@ -26,11 +26,11 @@ button{font-family:inherit;cursor:pointer}
 .th-day{--lights:0}
 .th-night{--lights:1}
 .tread{animation:tread .35s linear infinite}
-@keyframes tread{from{background-position:0 0}to{background-position:0 7px}}
+@keyframes tread{from{background-position:0 0}to{background-position:0 6px}}
 .blink{animation:blink 1s steps(2,start) infinite}
 @keyframes lane{from{stroke-dashoffset:0}to{stroke-dashoffset:40}}
 @keyframes blink{to{visibility:hidden}}
-@media (prefers-reduced-motion: reduce){.lane,.blink,.tread,.clouds,.mv{animation:none}}
+
 </style>
 
 </head>
@@ -109,7 +109,7 @@ button{font-family:inherit;cursor:pointer}
 <sc-if value="{{demo}}" hint-placeholder-val="{{ true }}"><div style="width: 50px; height: 50px; box-sizing: border-box; border-radius: 25px; background: #FFFFFF; border: 6px solid #E5333F; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; color: #12162A">60</div></sc-if>
 <sc-if value="{{showTurn}}" hint-placeholder-val="{{ true }}"><svg class="{{rightCls}}" width="40" height="30" viewBox="0 0 40 30" role="img" aria-label="{{rightLabel}}"><path d="M22 3 L36 15 L22 27 V19 H4 V11 H22 Z" style="fill: {{rightCol}}; filter: {{rightGlow}}"></path></svg></sc-if>
 </div>
-<div style="font-size: 14px; color: var(--mute); margin-top: 6px">km/h</div>
+<div style="font-size: 14px; color: var(--mute); margin-top: 6px">{{speedUnit}}</div>
 <div style="font-size: 92px; font-weight: 700; font-style: italic; line-height: 1; letter-spacing: -0.02em; text-shadow: var(--speed-glow)">{{speedText}}</div>
 <div aria-hidden="true" style="font-size: 92px; font-weight: 700; font-style: italic; line-height: 1; letter-spacing: -0.02em; transform: scaleY(-0.45); transform-origin: top; opacity: .18; height: 42px; overflow: hidden; -webkit-mask-image: linear-gradient(#000, transparent); mask-image: linear-gradient(#000, transparent)">{{speedText}}</div>
 </div>
@@ -182,8 +182,8 @@ button{font-family:inherit;cursor:pointer}
 <img src="img/lights_rear_lit.png" alt="" aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 100%; height: auto; filter: drop-shadow(0 0 3px rgba(255,40,55,.9)); opacity: var(--lights); transition: opacity .6s">
 <div aria-hidden="true" style="position: absolute; left: -18%; right: -18%; top: 24%; height: 34%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,30,50,.45), rgba(255,30,50,0)); filter: blur(10px); mix-blend-mode: screen; opacity: var(--lights); transition: opacity .6s"></div>
 <div aria-hidden="true" style="position: absolute; left: 38.8%; top: 49.1%; width: 22.4%; height: 10%; box-sizing: border-box; border-radius: 3px; background: {{plateBg}}; border: 1px solid #A9B0B8; box-shadow: inset 0 1px 2px rgba(0,0,0,.4); color: {{plateFg}}; display: flex; align-items: center; justify-content: center; font-size: 8px; font-weight: 600; letter-spacing: 0.05em; white-space: nowrap; overflow: hidden">{{plateText}}</div>
-<div class="tread" aria-hidden="true" style="position: absolute; left: 2.6%; top: 90%; width: 13.8%; height: 9.4%; border-radius: 2px; background: repeating-linear-gradient(0deg, rgba(255,255,255,.2) 0 2px, rgba(0,0,0,0) 2px 6px)"></div>
-<div class="tread" aria-hidden="true" style="position: absolute; left: 83.6%; top: 90%; width: 13.8%; height: 9.4%; border-radius: 2px; background: repeating-linear-gradient(0deg, rgba(255,255,255,.2) 0 2px, rgba(0,0,0,0) 2px 6px)"></div>
+<div class="tread" aria-hidden="true" style="position: absolute; left: 2.6%; top: 90%; width: 13.8%; height: 9.4%; border-radius: 2px; background: repeating-linear-gradient(0deg, rgba(255,255,255,.34) 0 2px, rgba(0,0,0,0) 2px 6px)"></div>
+<div class="tread" aria-hidden="true" style="position: absolute; left: 83.6%; top: 90%; width: 13.8%; height: 9.4%; border-radius: 2px; background: repeating-linear-gradient(0deg, rgba(255,255,255,.34) 0 2px, rgba(0,0,0,0) 2px 6px)"></div>
 </div>
 
 <nav aria-label="Apps and climate" style="position: relative; z-index: 1; height: 84px; box-sizing: border-box; padding: 0 36px 14px; display: flex; align-items: center; justify-content: space-between">
@@ -238,7 +238,7 @@ class Component extends DCLogic {
       showEv: true,
       showTurn: true, leftCls: '', leftLabel: 'Left indicator off', leftCol: 'var(--dim)', leftGlow: 'none',
       rightCls: 'blink', rightLabel: 'Right indicator on', rightCol: '#5BE38B', rightGlow: 'drop-shadow(0 0 6px #5BE38B)',
-      speedText: '58',
+      speedText: '58', speedUnit: 'km/h',
       hasRange: true, rangeText: '612', hasBatt: true, battPct: '62%',
       showAc: true, acPass: '22.0°', acDrv: '21.5°',
       hasArt: false, noArt: true, trackTitle: 'Track title', trackArtist: 'Artist name',
@@ -279,6 +279,7 @@ class Component extends DCLogic {
       leftCls: lt.cls, leftLabel: lt.cls ? 'Left indicator on' : 'Left indicator off', leftCol: lt.col, leftGlow: lt.glow,
       rightCls: rt.cls, rightLabel: rt.cls ? 'Right indicator on' : 'Right indicator off', rightCol: rt.col, rightGlow: rt.glow,
       speedText: v == null ? '--' : String(Math.round(v)),
+      speedUnit: v == null ? 'km/h · no speed signal' : 'km/h · ' + (L.speedSource() === 'car' ? 'car' : 'GPS'),
       hasRange: s.range != null, rangeText: s.range != null ? String(s.range) : '',
       hasBatt: s.battLevel != null, battPct: s.battLevel != null ? Math.round(Math.min(8, s.battLevel) / 8 * 100) + '%' : '0%',
       showAc: s.acDriver != null || s.acPassenger != null, acPass: ac(s.acPassenger), acDrv: ac(s.acDriver),

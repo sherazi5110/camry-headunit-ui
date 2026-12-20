@@ -65,7 +65,7 @@ Undo with `adb shell wm overscan reset`. Remove the side buttons with `adb shell
 
 ### Change the side buttons
 
-Hold any side button, or open All apps → **Side buttons**. You can set:
+Hold any side button, or open **Car settings → Side button settings** in this app, or the **Side buttons** icon in the head unit's app list. You can set:
 
 - the side: left or right
 - the size: small, medium or large
@@ -78,7 +78,7 @@ Hold any side button, or open All apps → **Side buttons**. You can set:
 
 | On screen | Source |
 |---|---|
-| Speed, and road and tree movement | CAN speed when the CAN box sends it, otherwise GPS. Everything stops when the car stops. |
+| Speed, and road, tree and tyre movement | CAN speed when the CAN box sends it, otherwise GPS (worked out from position if the GPS gives no speed). Under the speed it says which one is used, or "no speed signal". Everything stops when the car stops. |
 | Map | GPS position on CARTO/OpenStreetMap tiles (needs internet) |
 | Turn card and arrival time | Google Maps navigation notification |
 | Music card and Music page | Whatever app is playing (needs notification access), or songs played from the Music page |

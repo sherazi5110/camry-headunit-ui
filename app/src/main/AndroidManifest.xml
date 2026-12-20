@@ -54,9 +54,15 @@
 
         <activity
             android:name=".RailSettingsActivity"
-            android:exported="false"
+            android:exported="true"
             android:label="Side buttons"
-            android:screenOrientation="landscape" />
+            android:taskAffinity="com.camryhu.launcher.rail"
+            android:screenOrientation="landscape">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
 
         <!-- Plays music files from the head unit and USB drives. -->
         <service

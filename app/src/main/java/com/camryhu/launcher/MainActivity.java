@@ -192,6 +192,9 @@ public class MainActivity extends Activity implements CarInfoClient.Listener, Li
     protected void onResume() {
         super.onResume();
         CustomApps.publish(this);
+        String acc = android.provider.Settings.Secure.getString(getContentResolver(),
+                android.provider.Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
+        LiveState.put("railOn", acc != null && acc.contains(getPackageName() + "/"));
         web.onResume();
         web.resumeTimers();
     }

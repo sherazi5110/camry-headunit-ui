@@ -26,6 +26,10 @@ final class Apps {
             c.startActivity(new Intent(c, AppsActivity.class));
             return;
         }
+        if (l.contains("side button")) {
+            c.startActivity(new Intent(c, RailSettingsActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            return;
+        }
         if (l.contains("car options")) {
             if (launch(c, "com.spd.carinfo.ui", false)) return;
             try {

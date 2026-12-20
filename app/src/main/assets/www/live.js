@@ -23,6 +23,13 @@
       if (s.gps && s.gps.speed != null && now - (s.gps.at || 0) < 6000) return s.gps.speed;
       return null;
     },
+    /** Where speed() comes from: 'car', 'gps' or null. */
+    speedSource: function () {
+      var s = Live.s, now = Date.now();
+      if (s.canSpeed != null && now - (s.canSpeedAt || 0) < 4000) return 'car';
+      if (s.gps && s.gps.speed != null && now - (s.gps.at || 0) < 6000) return 'gps';
+      return null;
+    },
     media: function (action) { if (isApp && HU.media) HU.media(action); },
     open: function (label) { if (isApp) HU.openApp(label); }
   };

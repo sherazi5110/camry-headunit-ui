@@ -52,6 +52,7 @@ final class GpsSource implements LocationListener {
     }
 
     private long lastGpsFix;
+    private Location prevFix;
 
     @Override
     public void onLocationChanged(Location l) {
@@ -65,6 +66,12 @@ final class GpsSource implements LocationListener {
             g.put("lon", l.getLongitude());
             if (l.hasBearing()) g.put("bearing", l.getBearing());
             if (isGps && l.hasSpeed()) g.put("speed", l.getSpeed() * 3.6);
+            else if (isGps && prevFix != null) {
+                // Some head unit GPS chips give no speed: use distance over time.
+                double sec = (l.getTime() - prevFix.getTime()) / 1000.0;
+                if (sec > 0.3 && sec < 10) g.put("speed", Math.min(250, l.distanceTo(prevFix) / sec * 3.6));
+            }
+            if (isGps) prevFix = l;
             g.put("acc", l.getAccuracy());
             g.put("at", System.currentTimeMillis());
         } catch (Exception ignored) { }
