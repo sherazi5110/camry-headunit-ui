@@ -11,6 +11,7 @@
     on: function (fn) { listeners.push(fn); return function () { listeners = listeners.filter(function (f) { return f !== fn; }); }; },
     _set: function (patch) {
       for (var k in patch) Live.s[k] = patch[k];
+      if ('lite' in patch) document.documentElement.classList.toggle('hu-lite', !!patch.lite);
       for (var i = 0; i < listeners.length; i++) {
         try { listeners[i](Live.s); } catch (e) { console.error(e); }
       }

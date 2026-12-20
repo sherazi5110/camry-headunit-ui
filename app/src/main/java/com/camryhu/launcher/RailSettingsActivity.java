@@ -46,10 +46,10 @@ public class RailSettingsActivity extends Activity {
         root.setPadding(dp(32), dp(20), dp(120), dp(32));
         scroll.addView(root);
 
-        TextView title = text("Side buttons", 28);
+        TextView title = text("Head unit setup", 28);
         title.setTypeface(Typeface.DEFAULT_BOLD);
         root.addView(title);
-        root.addView(text("Long-press any side button to come back here.", 15));
+        root.addView(text("Home screen, side buttons, smoother running. Long-press any side button to come back here.", 15));
 
         boolean canWrite = Setup.canWrite(this);
         if (!canWrite) {
@@ -57,6 +57,51 @@ public class RailSettingsActivity extends Activity {
             root.addView(text("Run this once so the app can switch on its side buttons and music access by itself, "
                     + "make other apps move aside for the buttons, and hide the stock top bar:\n" + Setup.GRANT, 15));
         }
+        section("Home screen");
+        CheckBox own = check("Always come back to this home screen, never the old one", prefs.getBoolean("ownHome", true));
+        own.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override public void onCheckedChanged(CompoundButton c, boolean on) { prefs.edit().putBoolean("ownHome", on).apply(); }
+        });
+        root.addView(own);
+        root.addView(text("Works while the side buttons service is on.", 14));
+        root.addView(button("Make this the default home screen", new Runnable() {
+            @Override public void run() {
+                new Thread(new Runnable() { @Override public void run() {
+                    final boolean ok = Setup.makeDefaultHome(RailSettingsActivity.this);
+                    runOnUiThread(new Runnable() { @Override public void run() {
+                        result.setText(ok ? "Done: Home now always opens this screen."
+                                : "Root was refused. From your computer run:\nadb shell cmd package set-home-activity com.camryhu.launcher/com.camryhu.launcher.MainActivity");
+                    } });
+                } }).start();
+            }
+        }));
+
+        section("Smoother running");
+        CheckBox fast = check("Faster animations when opening and closing apps (half the time)", Setup.animationScale(this) < 0.9f);
+        fast.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override public void onCheckedChanged(CompoundButton c, final boolean on) {
+                new Thread(new Runnable() { @Override public void run() {
+                    final boolean ok = Setup.setAnimationScale(RailSettingsActivity.this, on ? 0.5f : 1f);
+                    runOnUiThread(new Runnable() { @Override public void run() {
+                        if (!ok) result.setText("Could not change it. Run the one-time setup command above.");
+                    } });
+                } }).start();
+            }
+        });
+        root.addView(fast);
+        CheckBox lite = check("Lighter effects on this home screen (no blur and glow; easier on the head unit)", prefs.getBoolean("lite", false));
+        lite.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override public void onCheckedChanged(CompoundButton c, boolean on) {
+                prefs.edit().putBoolean("lite", on).apply();
+                LiveState.put("lite", on);
+            }
+        });
+        root.addView(lite);
+        root.addView(button("Turn off apps you don't use", new Runnable() {
+            @Override public void run() { startActivity(new Intent(RailSettingsActivity.this, AppsActivity.class)); }
+        }));
+        root.addView(text("In All apps, hold an app and choose Turn off. Fewer apps running = more memory free.", 14));
+
         boolean enabled = Setup.railEnabled(this);
         section(enabled ? "Status: turned on" : "Status: turned off");
         if (!enabled) {
@@ -126,8 +171,14 @@ public class RailSettingsActivity extends Activity {
             @Override public void onCheckedChanged(CompoundButton c, boolean on) { prefs.edit().putBoolean("reserve", on).apply(); }
         });
         root.addView(reserve);
-        if ("failed".equals(prefs.getString("reserveState", ""))) {
-            root.addView(text("Could not move other apps aside yet: run the one-time setup command above.", 14));
+        {
+            int w = NavRailService.width(this);
+            boolean left = "left".equals(prefs.getString("side", "right"));
+            String cmd = "adb shell wm overscan " + (left ? w + ",0,0,0" : "0,0," + w + ",0");
+            boolean failed = "failed".equals(prefs.getString("reserveState", ""));
+            root.addView(text((failed ? "The app could not do this by itself on this head unit. " : "")
+                    + "If other apps still go under the buttons, run this once from your computer (it stays after restarts):\n" + cmd
+                    + "\nUndo: adb shell wm overscan reset", 14));
         }
 
         section("Head unit's own top bar");

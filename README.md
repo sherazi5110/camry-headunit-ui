@@ -83,6 +83,24 @@ Undo: `adb shell settings put global policy_control null`
 
 The SPD apps are built into the head unit, so they can't be uninstalled, and the head unit's Settings hides them. In this app's **All apps**, hold an app and choose **Turn off this app**. It disappears and stops running; nothing is deleted. Turned-off apps stay at the end of All apps marked "(off)": tap one to turn it back on. Car data, sound, Bluetooth, cameras and system parts are protected and can't be turned off. This uses root; without root it shows the adb command (`adb shell pm disable-user --user 0 <package>`, undo with `adb shell pm enable <package>`).
 
+### Head unit setup screen
+
+Open it from Car settings → **Open head unit setup**, the **HU setup** icon, or by holding any side button. Besides the side buttons it has:
+
+- **Always come back to this home screen**: some head unit apps open the old home screen themselves (for example on Back). The side buttons service notices and brings you back here.
+- **Make this the default home screen** (root, or `adb shell cmd package set-home-activity com.camryhu.launcher/com.camryhu.launcher.MainActivity`)
+- **Faster animations**: opening and closing apps takes half the time.
+- **Lighter effects**: no blur, glow or blending on this home screen, which is easier on the head unit.
+- **Turn off apps you don't use**
+
+### Two notification panels, two Settings apps
+
+The head unit maker added their own pull-down panel and their own Settings app, and left Android's in. Use the head unit's own ones: their Wi-Fi page is the one that connects. In this app:
+
+- the **Quick panel** side button opens the head unit's panel (it swipes down from the top edge for you)
+- All apps lists the head unit's Settings as **Settings** and Android's as **Android settings (advanced)**
+- Wi-Fi and Settings shortcuts open the head unit's Settings
+
 ### Change the side buttons
 
 Hold any side button, or open **Car settings → Side button settings** in this app, or the **Side buttons** icon in the head unit's app list. You can set:
@@ -90,7 +108,7 @@ Hold any side button, or open **Car settings → Side button settings** in this 
 - the side: left or right
 - the size: small, medium or large
 - the position: full height, or a short column at the top, middle or bottom
-- which buttons show, and their order: Back, Home, Recent apps, All apps, Music, Notifications
+- which buttons show, and their order: Back, Home, Recent apps, All apps, Music, Quick panel
 - **Move other apps aside** (on by default): other apps and this home screen get narrower so nothing sits under a full-height column. Needs the one-time setup command above, or root.
 - **Hide the stock top bar**
 

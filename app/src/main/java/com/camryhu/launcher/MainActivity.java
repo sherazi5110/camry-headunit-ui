@@ -233,6 +233,7 @@ public class MainActivity extends Activity implements CarInfoClient.Listener, Li
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
+        if (intent.getBooleanExtra("keepPage", false)) return; // came back from the old home screen
         String url = urlFor(intent);
         if (web != null && web.getUrl() != null && !web.getUrl().equals(url)) web.loadUrl(url);
     }
@@ -258,6 +259,7 @@ public class MainActivity extends Activity implements CarInfoClient.Listener, Li
         super.onResume();
         CustomApps.publish(this);
         Setup.selfEnable(this);
+        LiveState.put("lite", NavRailService.prefs(this).getBoolean("lite", false));
         root.postDelayed(new Runnable() { @Override public void run() { fitBesideRail(); } }, 300);
         String acc = android.provider.Settings.Secure.getString(getContentResolver(),
                 android.provider.Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);

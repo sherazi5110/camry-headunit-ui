@@ -26,6 +26,10 @@ final class Apps {
             c.startActivity(new Intent(c, AppsActivity.class));
             return;
         }
+        if (l.contains("wi-fi") || l.contains("wifi") || l.equals("settings") || l.contains("head unit settings")) {
+            // The head unit's own Settings: its Wi-Fi page is the one that connects.
+            if (launch(c, "com.spd.spdsettings/com.spd.spdsettings.FullscreenActivity", false)) return;
+        }
         if (l.contains("side button")) {
             c.startActivity(new Intent(c, RailSettingsActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             return;

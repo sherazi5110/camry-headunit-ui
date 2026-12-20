@@ -57,7 +57,7 @@
         <activity
             android:name=".RailSettingsActivity"
             android:exported="true"
-            android:label="Side buttons"
+            android:label="HU setup"
             android:taskAffinity="com.camryhu.launcher.rail"
             android:screenOrientation="landscape">
             <intent-filter>

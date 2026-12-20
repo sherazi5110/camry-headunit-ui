@@ -4,3 +4,10 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
 #hu-map .leaflet-control-attribution{font-size:10px;background:rgba(0,0,0,.35);color:#cfd8ea}
 #hu-map .leaflet-control-attribution a{color:#cfd8ea}
 .hu-car{background:none;border:0}
+
+/* Lighter effects (Head unit setup): blur, glow and blending cost the most to draw. */
+html.hu-lite [style*="blur("] { filter: none !important; }
+html.hu-lite [style*="blur("][style*="opacity"] { display: none !important; }
+html.hu-lite * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; text-shadow: none !important; }
+html.hu-lite [style*="mix-blend-mode"] { display: none !important; }
+html.hu-lite .clouds { animation: none !important; }

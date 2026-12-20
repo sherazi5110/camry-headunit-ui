@@ -46,6 +46,9 @@ public class AppsActivity extends Activity {
             if (getPackageName().equals(ri.activityInfo.packageName)) continue;
             Item it = new Item();
             it.label = String.valueOf(ri.loadLabel(pm));
+            // Two Settings apps: the head unit's own one is the one to use (its Wi-Fi connects).
+            if ("com.android.settings".equals(ri.activityInfo.packageName)) it.label = "Android settings (advanced)";
+            else if ("com.spd.spdsettings".equals(ri.activityInfo.packageName)) it.label = "Settings";
             it.pkg = ri.activityInfo.packageName;
             it.cls = ri.activityInfo.name;
             it.icon = ri.loadIcon(pm);
@@ -78,7 +81,7 @@ public class AppsActivity extends Activity {
         log.label = "Car data log";
         log.icon = getDrawable(android.R.drawable.ic_menu_info_details);
         Item rail = new Item();
-        rail.label = "Side buttons";
+        rail.label = "HU setup";
         rail.cls = "rail";
         rail.icon = getDrawable(R.drawable.rail_apps);
         if (pickSlot == 0) { items.add(0, rail); items.add(0, log); }

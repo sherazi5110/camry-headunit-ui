@@ -28,7 +28,7 @@ public class NavRailService extends AccessibilityService
     static final String PREFS = "rail";
     /** Every button the rail can show, in default order. */
     static final String[] KEYS = {"back", "home", "recents", "apps", "music", "notify"};
-    static final String[] LABELS = {"Back", "Home", "Recent apps", "All apps", "Music", "Notifications"};
+    static final String[] LABELS = {"Back", "Home", "Recent apps", "All apps", "Music", "Quick panel"};
     static final String DEFAULT_BUTTONS = "back,home,recents,apps";
 
     private View rail;
@@ -49,6 +49,7 @@ public class NavRailService extends AccessibilityService
     @Override
     protected void onServiceConnected() {
         super.onServiceConnected();
+        Setup.allowInternalApis();
         prefs = prefs(this);
         prefs.registerOnSharedPreferenceChangeListener(this);
         build();
@@ -132,8 +133,8 @@ public class NavRailService extends AccessibilityService
                 action = new Runnable() { @Override public void run() { performGlobalAction(GLOBAL_ACTION_HOME); } }; break;
             case "recents": icon = R.drawable.rail_recents; label = "Recent apps";
                 action = new Runnable() { @Override public void run() { performGlobalAction(GLOBAL_ACTION_RECENTS); } }; break;
-            case "notify": icon = R.drawable.rail_notify; label = "Notifications";
-                action = new Runnable() { @Override public void run() { performGlobalAction(GLOBAL_ACTION_NOTIFICATIONS); } }; break;
+            case "notify": icon = R.drawable.rail_notify; label = "Quick panel";
+                action = new Runnable() { @Override public void run() { openHeadUnitPanel(); } }; break;
             case "apps": icon = R.drawable.rail_apps; label = "All apps";
                 action = new Runnable() { @Override public void run() { open(new Intent(NavRailService.this, AppsActivity.class)); } }; break;
             case "music": icon = R.drawable.rail_music; label = "Music";
@@ -166,12 +167,57 @@ public class NavRailService extends AccessibilityService
         return true;
     }
 
+    /**
+     * Opens the head unit's own pull-down panel (Wi-Fi, Bluetooth, brightness...)
+     * the way a finger does: a swipe down from the top edge. Android's own
+     * "notifications" action would open the plain Android panel instead.
+     */
+    private void openHeadUnitPanel() {
+        final android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
+        final Runnable swipe = new Runnable() {
+            @Override public void run() {
+                android.graphics.Path path = new android.graphics.Path();
+                float x = dm.widthPixels / 2f;
+                path.moveTo(x, 2);
+                path.lineTo(x, dm.heightPixels * 0.6f);
+                android.accessibilityservice.GestureDescription g = new android.accessibilityservice.GestureDescription.Builder()
+                        .addStroke(new android.accessibilityservice.GestureDescription.StrokeDescription(path, 0, 260))
+                        .build();
+                if (!dispatchGesture(g, null, null)) performGlobalAction(GLOBAL_ACTION_NOTIFICATIONS);
+            }
+        };
+        swipe.run();
+        // With the stock bar hidden, the first swipe only shows the bar; the second opens the panel.
+        if (Setup.stockBarHidden(this)) new android.os.Handler().postDelayed(swipe, 450);
+    }
+
     private void open(Intent i) {
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         startActivity(i);
     }
 
-    @Override public void onAccessibilityEvent(AccessibilityEvent event) { }
+    private long lastBounce;
+
+    /**
+     * Some head unit apps open the old home screen (com.spd.home) themselves,
+     * e.g. on Back. When that happens, come back to this one instead.
+     */
+    @Override
+    public void onAccessibilityEvent(AccessibilityEvent event) {
+        if (event == null || event.getEventType() != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return;
+        CharSequence pkg = event.getPackageName();
+        if (pkg == null || !OLD_HOME.equals(pkg.toString())) return;
+        if (!prefs(this).getBoolean("ownHome", true)) return;
+        long now = System.currentTimeMillis();
+        if (now - lastBounce < 1500) return;
+        lastBounce = now;
+        Intent i = new Intent(this, MainActivity.class)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+                .putExtra("keepPage", true);
+        startActivity(i);
+    }
+
+    static final String OLD_HOME = "com.spd.home";
 
     @Override public void onInterrupt() { }
 

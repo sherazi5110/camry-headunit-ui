@@ -55,8 +55,7 @@
     tiles = L.tileLayer(src.url.replace('{theme}', theme), {
       maxZoom: 19, maxNativeZoom: 19, attribution: src.attr
     });
-    // Night look for a map source that has no dark style.
-    host().style.filter = (!src.themed && isNight()) ? 'invert(.92) hue-rotate(180deg) brightness(.9) contrast(.9)' : '';
+
     var failed = 0;
     tiles.on('tileerror', function () {
       failed++;
@@ -68,6 +67,9 @@
       if (note && !/GPS/.test(note.textContent)) setNote('');
     });
     tiles.addTo(map);
+    // Night look for a map source that has no dark style (tiles only, not the box).
+    var pane = tiles.getContainer && tiles.getContainer();
+    if (pane) pane.style.filter = (!src.themed && isNight()) ? 'invert(.92) hue-rotate(180deg) brightness(.9) contrast(.9)' : '';
   }
 
   function host() { return el() || document.body; }

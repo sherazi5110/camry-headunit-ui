@@ -15,6 +15,55 @@ final class Setup {
 
     private Setup() {}
 
+    private static boolean exempted;
+
+    /**
+     * Android 9 blocks apps from calling some internal system methods. Lift
+     * that for this app (only inside its own process) so it can keep a strip
+     * of the screen free for the side buttons without root.
+     */
+    static synchronized void allowInternalApis() {
+        if (exempted) return;
+        exempted = true;
+        try {
+            java.lang.reflect.Method forName = Class.class.getDeclaredMethod("forName", String.class);
+            java.lang.reflect.Method getMethod = Class.class.getDeclaredMethod("getDeclaredMethod", String.class, Class[].class);
+            Class<?> vm = (Class<?>) forName.invoke(null, "dalvik.system.VMRuntime");
+            java.lang.reflect.Method getRuntime = (java.lang.reflect.Method) getMethod.invoke(vm, "getRuntime", null);
+            java.lang.reflect.Method setExempt = (java.lang.reflect.Method) getMethod.invoke(vm, "setHiddenApiExemptions",
+                    new Class[]{String[].class});
+            setExempt.invoke(getRuntime.invoke(null), new Object[]{new String[]{"L"}});
+        } catch (Throwable ignored) { }
+    }
+
+    /** Makes this app the home screen, so Home and Back never lead to the old one. */
+    static boolean makeDefaultHome(Context c) {
+        return su("cmd package set-home-activity " + c.getPackageName() + "/" + MainActivity.class.getName());
+    }
+
+    /** Android's window, transition and animator speeds: 1 = normal, 0.5 = twice as fast. */
+    static boolean setAnimationScale(Context c, float scale) {
+        String v = String.valueOf(scale);
+        if (canWrite(c)) {
+            try {
+                Settings.Global.putString(c.getContentResolver(), Settings.Global.WINDOW_ANIMATION_SCALE, v);
+                Settings.Global.putString(c.getContentResolver(), Settings.Global.TRANSITION_ANIMATION_SCALE, v);
+                Settings.Global.putString(c.getContentResolver(), Settings.Global.ANIMATOR_DURATION_SCALE, v);
+                return true;
+            } catch (Exception ignored) { }
+        }
+        return su("settings put global window_animation_scale " + v + " && settings put global transition_animation_scale " + v
+                + " && settings put global animator_duration_scale " + v);
+    }
+
+    static float animationScale(Context c) {
+        try {
+            return Settings.Global.getFloat(c.getContentResolver(), Settings.Global.WINDOW_ANIMATION_SCALE, 1f);
+        } catch (Exception e) {
+            return 1f;
+        }
+    }
+
     static boolean canWrite(Context c) {
         return c.checkSelfPermission(android.Manifest.permission.WRITE_SECURE_SETTINGS) == PackageManager.PERMISSION_GRANTED;
     }
@@ -81,6 +130,7 @@ final class Setup {
      * instead of under them. Same as "adb shell wm overscan l,t,r,b".
      */
     static boolean overscan(int left, int top, int right, int bottom) {
+        allowInternalApis();
         try {
             Class<?> sm = Class.forName("android.os.ServiceManager");
             Object b = sm.getMethod("getService", String.class).invoke(null, "window");
