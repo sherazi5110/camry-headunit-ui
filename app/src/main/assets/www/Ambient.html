@@ -60,26 +60,34 @@ input[type=range]{accent-color:var(--accent);width:100%;height:28px}
 <img src="img/interior.webp" alt="" style="position: absolute; left: 0; top: 0; width: 700px; height: 412px; filter: brightness({{imgDim}})">
 <svg viewBox="0 0 1200 706" width="700" height="412" role="img" aria-label="{{previewLabel}}" style="position: absolute; left: 0; top: 0; mix-blend-mode: screen; --amb-speed: 5">
 <defs>
-<filter id="ambGlow" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="9"></feGaussianBlur></filter>
+<filter id="ambGlow" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="5"></feGaussianBlur></filter>
 <filter id="ambSoft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="22"></feGaussianBlur></filter>
 <radialGradient id="ambFoot"><stop offset="0" stop-color="#{{c2}}" stop-opacity=".95"></stop><stop offset=".55" stop-color="#{{c2}}" stop-opacity=".35"></stop><stop offset="1" stop-color="#{{c2}}" stop-opacity="0"></stop></radialGradient>
 </defs>
 <g class="{{animCls}}">
-<g style="opacity: {{opDash}}">
-<path d="M36 366 C150 357 330 349 462 352 C492 368 506 448 521 532" fill="none" stroke="#{{c1}}" stroke-width="20" filter="url(#ambGlow)"></path>
-<path d="M36 366 C150 357 330 349 462 352 C492 368 506 448 521 532" fill="none" stroke="#{{c1}}" stroke-width="4" stroke-linecap="round"></path>
-<path d="M1050 372 C1090 366 1130 366 1168 371" fill="none" stroke="#{{c1}}" stroke-width="16" filter="url(#ambGlow)"></path>
-<path d="M1050 372 C1090 366 1130 366 1168 371" fill="none" stroke="#{{c1}}" stroke-width="3" stroke-linecap="round"></path>
+<g style="opacity: {{opUp}}">
+<path d="M30 362 C130 350 300 333 425 322 L700 316" fill="none" stroke="#{{c1}}" stroke-width="10" stroke-linecap="round" filter="url(#ambGlow)" opacity=".85"></path>
+<path d="M30 362 C130 350 300 333 425 322 L700 316" fill="none" stroke="#{{c1}}" stroke-width="3" stroke-linecap="round"></path>
+<path d="M30 362 C130 350 300 333 425 322 L700 316" fill="none" stroke="#FFFFFF" stroke-width="1" stroke-linecap="round" opacity=".45"></path>
+<circle cx="40" cy="292" r="15" fill="#{{c1}}" filter="url(#ambGlow)" opacity=".9"></circle><circle cx="40" cy="292" r="7" fill="#{{c1}}"></circle>
+<circle cx="1046" cy="286" r="15" fill="#{{c1}}" filter="url(#ambGlow)" opacity=".9"></circle><circle cx="1046" cy="286" r="7" fill="#{{c1}}"></circle>
+</g>
+<g style="opacity: {{opLow}}">
+<path d="M32 407 C150 403 320 399 402 401 C440 420 488 478 520 536" fill="none" stroke="#{{c2}}" stroke-width="10" stroke-linecap="round" filter="url(#ambGlow)" opacity=".85"></path>
+<path d="M32 407 C150 403 320 399 402 401 C440 420 488 478 520 536" fill="none" stroke="#{{c2}}" stroke-width="3" stroke-linecap="round"></path>
+<path d="M32 407 C150 403 320 399 402 401 C440 420 488 478 520 536" fill="none" stroke="#FFFFFF" stroke-width="1" stroke-linecap="round" opacity=".45"></path>
 </g>
 <g style="opacity: {{opDoor}}">
-<path d="M0 404 C20 394 40 384 64 377" fill="none" stroke="#{{c1}}" stroke-width="18" filter="url(#ambGlow)"></path>
-<path d="M0 404 C20 394 40 384 64 377" fill="none" stroke="#{{c1}}" stroke-width="4" stroke-linecap="round"></path>
-<path d="M1148 512 C1163 472 1180 442 1200 420" fill="none" stroke="#{{c1}}" stroke-width="18" filter="url(#ambGlow)"></path>
-<path d="M1148 512 C1163 472 1180 442 1200 420" fill="none" stroke="#{{c1}}" stroke-width="4" stroke-linecap="round"></path>
+<path d="M0 393 L32 377" fill="none" stroke="#{{c1}}" stroke-width="10" stroke-linecap="round" filter="url(#ambGlow)" opacity=".85"></path>
+<path d="M0 393 L32 377" fill="none" stroke="#{{c1}}" stroke-width="3" stroke-linecap="round"></path>
+<path d="M0 393 L32 377" fill="none" stroke="#FFFFFF" stroke-width="1" stroke-linecap="round" opacity=".45"></path>
+<path d="M1104 372 C1140 394 1172 418 1200 440" fill="none" stroke="#{{c1}}" stroke-width="10" stroke-linecap="round" filter="url(#ambGlow)" opacity=".85"></path>
+<path d="M1104 372 C1140 394 1172 418 1200 440" fill="none" stroke="#{{c1}}" stroke-width="3" stroke-linecap="round"></path>
+<path d="M1104 372 C1140 394 1172 418 1200 440" fill="none" stroke="#FFFFFF" stroke-width="1" stroke-linecap="round" opacity=".45"></path>
 </g>
 <g style="opacity: {{opFoot}}">
-<ellipse cx="300" cy="640" rx="210" ry="86" fill="url(#ambFoot)" filter="url(#ambSoft)"></ellipse>
-<ellipse cx="820" cy="640" rx="170" ry="74" fill="url(#ambFoot)" filter="url(#ambSoft)"></ellipse>
+<ellipse cx="310" cy="625" rx="200" ry="90" fill="url(#ambFoot)" filter="url(#ambSoft)"></ellipse>
+<ellipse cx="840" cy="645" rx="170" ry="80" fill="url(#ambFoot)" filter="url(#ambSoft)"></ellipse>
 </g>
 </g>
 </svg>
@@ -252,8 +260,8 @@ class Component extends DCLogic {
       modeName: a.power === 0 ? 'off' : modes[a.mode] || modes[0],
       animCls: a.power === 0 ? '' : ['', 'amb-breathe', 'amb-grad', 'amb-strobe', 'amb-auto', 'amb-rhythm'][a.mode] || '',
       imgDim: a.power === 0 ? '0.75' : '0.62',
-      opDash: op(split ? a.bright : a.bright1), opDoor: op(a.bright1), opFoot: op(a.bright2),
-      zoneHint: split ? 'Centre dash · zone 1 doors · zone 2 footwells' : 'Zone 1 dash and doors · zone 2 footwells',
+      opUp: op(split ? a.bright : a.bright1), opLow: op(split ? a.bright : a.bright2), opDoor: op(a.bright1), opFoot: op(a.bright2),
+      zoneHint: split ? 'Centre dash · doors · footwells' : 'Zone 1 upper · zone 2 lower and footwells',
       c1, c2,
       previewLabel: a.power === 0 ? 'Car interior, lights off' : 'Car interior with the dash, door and footwell lights glowing in the chosen colours'
     };
