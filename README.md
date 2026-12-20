@@ -42,6 +42,12 @@ adb shell pm grant com.camryhu.launcher android.permission.ACCESS_FINE_LOCATION
 adb shell cmd notification allow_listener com.camryhu.launcher/com.camryhu.launcher.MediaListener
 ```
 
+**Music files**, so the Music page can list and play songs on the head unit and USB drives. The Music page also has an Allow button.
+
+```
+adb shell pm grant com.camryhu.launcher android.permission.READ_EXTERNAL_STORAGE
+```
+
 **Fixed side buttons** (Back, Home, Recent apps, All apps) on the right edge, in every app.
 
 ```
@@ -57,6 +63,17 @@ adb shell wm overscan 0,0,84,0
 
 Undo with `adb shell wm overscan reset`. Remove the side buttons with `adb shell settings put secure enabled_accessibility_services ""`.
 
+### Change the side buttons
+
+Hold any side button, or open All apps → **Side buttons**. You can set:
+
+- the side: left or right
+- the size: small, medium or large
+- the position: full height, or a short column at the top, middle or bottom
+- which buttons show, and their order: Back, Home, Recent apps, All apps, Music, Notifications
+- **Make room**: moves other apps clear of the buttons (the overscan command above, for the side and size you chose). It uses root; if root is refused, it shows the adb command to run.
+- **Hide stock bar**: hides the head unit's own top bar until you swipe down from the top edge. **Show stock bar** undoes it.
+
 ## What is live
 
 | On screen | Source |
@@ -64,7 +81,7 @@ Undo with `adb shell wm overscan reset`. Remove the side buttons with `adb shell
 | Speed, and road and tree movement | CAN speed when the CAN box sends it, otherwise GPS. Everything stops when the car stops. |
 | Map | GPS position on CARTO/OpenStreetMap tiles (needs internet) |
 | Turn card and arrival time | Google Maps navigation notification |
-| Music card | Whatever app is playing (needs notification access) |
+| Music card and Music page | Whatever app is playing (needs notification access), or songs played from the Music page |
 | Outside temperature, A/C setpoints, turn signals, EV badge, hybrid battery, range | CAN box via the head unit's car service. Hidden until the car sends them. |
 | Hybrid energy arrows | CAN box energy-flow flags |
 | Doors and trunk on Car settings | CAN box door status |
@@ -75,7 +92,7 @@ Not live yet: gear (the CAN box sends a raw code we still need to map) and the s
 
 | Button | Opens |
 |---|---|
-| Music | SPD Media, then Musify or Metrolist |
+| Music | The Music page: songs on the head unit and USB drives (songs, albums, artists, folders, search, shuffle, repeat), plus controls for whatever other app is playing and shortcuts to Musify, Metrolist, NewPipe and Bluetooth |
 | Phone | SPD Bluetooth phone |
 | Two "your app" buttons | Tap to pick an app; hold to change it |
 | Navigation | Google Maps, then Offline Maps |

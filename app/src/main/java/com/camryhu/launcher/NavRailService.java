@@ -1,7 +1,9 @@
 package com.camryhu.launcher;
 
 import android.accessibilityservice.AccessibilityService;
+import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.graphics.PixelFormat;
 import android.view.Gravity;
 import android.view.View;
@@ -11,61 +13,111 @@ import android.widget.ImageButton;
 import android.widget.LinearLayout;
 
 /**
- * A fixed column of buttons on the right edge of the screen (Back, Home,
- * Recent apps, All apps) that stays visible in every app, so you no longer
- * need to swipe down for the hidden top bar.
+ * A fixed column of buttons on the side of the screen that stays visible in
+ * every app, so you no longer need to swipe down for the hidden top bar.
+ * Side, size, position and the buttons shown are set in "Side buttons"
+ * (RailSettingsActivity); long-press any button to open it.
  *
  * Turn on:  adb shell settings put secure enabled_accessibility_services com.camryhu.launcher/com.camryhu.launcher.NavRailService
  *           adb shell settings put secure accessibility_enabled 1
  * Turn off: adb shell settings put secure enabled_accessibility_services ""
  */
-public class NavRailService extends AccessibilityService {
+public class NavRailService extends AccessibilityService
+        implements SharedPreferences.OnSharedPreferenceChangeListener {
+
+    static final String PREFS = "rail";
+    /** Every button the rail can show, in default order. */
+    static final String[] KEYS = {"back", "home", "recents", "apps", "music", "notify"};
+    static final String[] LABELS = {"Back", "Home", "Recent apps", "All apps", "Music", "Notifications"};
+    static final String DEFAULT_BUTTONS = "back,home,recents,apps";
+
     private View rail;
+    private SharedPreferences prefs;
+
+    static SharedPreferences prefs(Context c) {
+        return c.getSharedPreferences(PREFS, MODE_PRIVATE);
+    }
+
+    /** Width of the rail in pixels for the saved size, used for overscan too. */
+    static int width(Context c) {
+        int h = c.getResources().getDisplayMetrics().heightPixels;
+        int size = prefs(c).getInt("size", 1);
+        float f = size == 0 ? 0.09f : size == 2 ? 0.14f : 0.115f; // ~65 / 84 / 100 px at 720 px tall
+        return Math.round(h * f);
+    }
 
     @Override
     protected void onServiceConnected() {
         super.onServiceConnected();
+        prefs = prefs(this);
+        prefs.registerOnSharedPreferenceChangeListener(this);
+        build();
+    }
+
+    @Override
+    public void onSharedPreferenceChanged(SharedPreferences p, String key) {
+        build();
+    }
+
+    private void build() {
         WindowManager wm = (WindowManager) getSystemService(WINDOW_SERVICE);
-        int h = getResources().getDisplayMetrics().heightPixels;
-        int w = Math.round(h * 0.115f); // about 84 px on a 720 px tall screen
+        if (rail != null) { wm.removeView(rail); rail = null; }
+        if (!prefs.getBoolean("on", true)) return;
+
+        String side = prefs.getString("side", "right");
+        String place = prefs.getString("place", "full"); // full, top, center, bottom
+        int w = width(this);
         int btn = Math.round(w * 0.86f);
+        boolean full = "full".equals(place);
 
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setGravity(Gravity.CENTER_HORIZONTAL);
-        col.setBackgroundResource(R.drawable.rail_bg);
+        col.setBackgroundResource(full ? R.drawable.rail_bg : R.drawable.rail_bg_round);
         col.setPadding(0, w / 4, 0, w / 4);
 
-        add(col, R.drawable.rail_back, "Back", btn, new Runnable() {
-            @Override public void run() { performGlobalAction(GLOBAL_ACTION_BACK); }
-        });
-        add(col, R.drawable.rail_home, "Home", btn, new Runnable() {
-            @Override public void run() { performGlobalAction(GLOBAL_ACTION_HOME); }
-        });
-        add(col, R.drawable.rail_recents, "Recent apps", btn, new Runnable() {
-            @Override public void run() { performGlobalAction(GLOBAL_ACTION_RECENTS); }
-        });
-        add(col, R.drawable.rail_apps, "All apps", btn, new Runnable() {
-            @Override public void run() {
-                Intent i = new Intent(NavRailService.this, AppsActivity.class);
-                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                startActivity(i);
-            }
-        });
+        int count = 0;
+        for (String k : prefs.getString("buttons", DEFAULT_BUTTONS).split(",")) {
+            if (addButton(col, k.trim(), btn, full)) count++;
+        }
+        if (count == 0) return;
 
         WindowManager.LayoutParams lp = new WindowManager.LayoutParams(
-                w, WindowManager.LayoutParams.MATCH_PARENT,
+                w, full ? WindowManager.LayoutParams.MATCH_PARENT : WindowManager.LayoutParams.WRAP_CONTENT,
                 WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
                         | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
                         | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
                 PixelFormat.TRANSLUCENT);
-        lp.gravity = Gravity.END | Gravity.TOP;
+        int vert = "top".equals(place) ? Gravity.TOP : "bottom".equals(place) ? Gravity.BOTTOM
+                : "center".equals(place) ? Gravity.CENTER_VERTICAL : Gravity.TOP;
+        lp.gravity = ("left".equals(side) ? Gravity.START : Gravity.END) | vert;
+        if (!full) lp.y = 0;
         wm.addView(col, lp);
         rail = col;
     }
 
-    private void add(LinearLayout col, int icon, String label, int size, final Runnable action) {
+    private boolean addButton(LinearLayout col, String key, int size, boolean stretch) {
+        int icon;
+        String label;
+        final Runnable action;
+        switch (key) {
+            case "back": icon = R.drawable.rail_back; label = "Back";
+                action = new Runnable() { @Override public void run() { performGlobalAction(GLOBAL_ACTION_BACK); } }; break;
+            case "home": icon = R.drawable.rail_home; label = "Home";
+                action = new Runnable() { @Override public void run() { performGlobalAction(GLOBAL_ACTION_HOME); } }; break;
+            case "recents": icon = R.drawable.rail_recents; label = "Recent apps";
+                action = new Runnable() { @Override public void run() { performGlobalAction(GLOBAL_ACTION_RECENTS); } }; break;
+            case "notify": icon = R.drawable.rail_notify; label = "Notifications";
+                action = new Runnable() { @Override public void run() { performGlobalAction(GLOBAL_ACTION_NOTIFICATIONS); } }; break;
+            case "apps": icon = R.drawable.rail_apps; label = "All apps";
+                action = new Runnable() { @Override public void run() { open(new Intent(NavRailService.this, AppsActivity.class)); } }; break;
+            case "music": icon = R.drawable.rail_music; label = "Music";
+                action = new Runnable() { @Override public void run() {
+                    open(new Intent(NavRailService.this, MainActivity.class).putExtra("page", "Music"));
+                } }; break;
+            default: return false;
+        }
         ImageButton b = new ImageButton(this);
         b.setImageResource(icon);
         b.setContentDescription(label);
@@ -76,8 +128,23 @@ public class NavRailService extends AccessibilityService {
         b.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { action.run(); }
         });
-        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(size, 0, 1f);
+        b.setOnLongClickListener(new View.OnLongClickListener() {
+            @Override public boolean onLongClick(View v) {
+                open(new Intent(NavRailService.this, RailSettingsActivity.class));
+                return true;
+            }
+        });
+        LinearLayout.LayoutParams p = stretch
+                ? new LinearLayout.LayoutParams(size, 0, 1f)
+                : new LinearLayout.LayoutParams(size, size);
+        if (!stretch) p.setMargins(0, size / 8, 0, size / 8);
         col.addView(b, p);
+        return true;
+    }
+
+    private void open(Intent i) {
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        startActivity(i);
     }
 
     @Override public void onAccessibilityEvent(AccessibilityEvent event) { }
@@ -86,6 +153,7 @@ public class NavRailService extends AccessibilityService {
 
     @Override
     public void onDestroy() {
+        if (prefs != null) prefs.unregisterOnSharedPreferenceChangeListener(this);
         if (rail != null) ((WindowManager) getSystemService(WINDOW_SERVICE)).removeView(rail);
         rail = null;
         super.onDestroy();

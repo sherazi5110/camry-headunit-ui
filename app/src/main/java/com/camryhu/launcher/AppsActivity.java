@@ -59,7 +59,11 @@ public class AppsActivity extends Activity {
         Item log = new Item();
         log.label = "Car data log";
         log.icon = getDrawable(android.R.drawable.ic_menu_info_details);
-        if (pickSlot == 0) items.add(0, log);
+        Item rail = new Item();
+        rail.label = "Side buttons";
+        rail.cls = "rail";
+        rail.icon = getDrawable(R.drawable.rail_apps);
+        if (pickSlot == 0) { items.add(0, rail); items.add(0, log); }
 
         GridView grid = new GridView(this);
         grid.setBackgroundColor(Color.rgb(8, 14, 34));
@@ -99,6 +103,8 @@ public class AppsActivity extends Activity {
                 if (pickSlot > 0 && it.pkg != null) {
                     CustomApps.set(AppsActivity.this, pickSlot, it.pkg + "/" + it.cls);
                     finish();
+                } else if ("rail".equals(it.cls)) {
+                    startActivity(new Intent(AppsActivity.this, RailSettingsActivity.class));
                 } else if (it.pkg == null) {
                     startActivity(new Intent(AppsActivity.this, CarLogActivity.class));
                 } else {

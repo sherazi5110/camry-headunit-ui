@@ -191,7 +191,9 @@ public class MediaListener extends NotificationListenerService {
             case "pause": t.pause(); break;
             case "next": t.skipToNext(); break;
             case "prev": t.skipToPrevious(); break;
-            default: return false;
+            default:
+                if (!action.startsWith("seek:")) return false;
+                try { t.seekTo(Long.parseLong(action.substring(5))); } catch (NumberFormatException e) { return false; }
         }
         return true;
     }

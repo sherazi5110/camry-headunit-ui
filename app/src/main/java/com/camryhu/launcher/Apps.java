@@ -35,8 +35,8 @@ final class Apps {
             } catch (Exception ignored) { }
         }
         String[] list = null;
-        if (l.contains("phone")) list = PHONE;
-        else if (l.contains("music") || l.contains("media")) list = MUSIC;
+        if (l.contains("phone") || l.contains("bluetooth")) list = PHONE;
+        else if (l.contains("stock music") || l.contains("media")) list = MUSIC;
         else if (l.contains("nav") || l.contains("map")) list = NAVIGATION;
         else if (l.contains("camera")) list = CAMERA;
         else if (l.contains("radio")) list = RADIO;

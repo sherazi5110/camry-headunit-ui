@@ -4,6 +4,8 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
 
     <!-- Android 11+ hides other apps unless asked; the head unit is Android 9 but keep it tidy. -->
     <queries>
@@ -49,6 +51,17 @@
             android:exported="false"
             android:label="Car data log"
             android:screenOrientation="landscape" />
+
+        <activity
+            android:name=".RailSettingsActivity"
+            android:exported="false"
+            android:label="Side buttons"
+            android:screenOrientation="landscape" />
+
+        <!-- Plays music files from the head unit and USB drives. -->
+        <service
+            android:name=".MusicService"
+            android:exported="false" />
 
         <!-- Music now playing + Google Maps directions (needs notification access). -->
         <service

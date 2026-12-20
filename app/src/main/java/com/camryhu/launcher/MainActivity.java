@@ -60,7 +60,7 @@ public class MainActivity extends Activity implements CarInfoClient.Listener, Li
         web.addJavascriptInterface(new Bridge(), "HU");
         setContentView(web);
         hideBars();
-        web.loadUrl(HOME_URL);
+        web.loadUrl(urlFor(getIntent()));
 
         LiveState.addListener(this);
         car = new CarInfoClient(this, this);
@@ -69,10 +69,15 @@ public class MainActivity extends Activity implements CarInfoClient.Listener, Li
         if (GpsSource.hasPermission(this)) gps.start();
         else requestPermissions(new String[]{android.Manifest.permission.ACCESS_FINE_LOCATION}, 1);
         if (!MediaListener.isEnabled(this)) LiveState.put("mediaStatus", "no-access");
+        LiveState.put("storage", MusicLibrary.hasPermission(this));
     }
 
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
+        if (requestCode == 2) {
+            LiveState.put("storage", MusicLibrary.hasPermission(this));
+            return;
+        }
         if (GpsSource.hasPermission(this)) gps.start();
         else LiveState.put("gpsStatus", "Location permission needed");
     }
@@ -113,12 +118,26 @@ public class MainActivity extends Activity implements CarInfoClient.Listener, Li
         if (!HOST.equals(uri.getHost())) return null;
         String path = uri.getPath();
         if (path == null || path.contains("..")) return null;
+        if (path.startsWith("/art/")) return serveArt(path.substring(5));
         try {
             InputStream in = getAssets().open(path.substring(1));
             return new WebResourceResponse(mime(path), mime(path).startsWith("text/") ? "utf-8" : null, in);
         } catch (IOException e) {
             return new WebResourceResponse("text/plain", "utf-8", 404, "Not found", null, null);
         }
+    }
+
+    /** Album covers for the Music page: /art/<albumId>. */
+    private WebResourceResponse serveArt(String id) {
+        try {
+            android.graphics.Bitmap b = MusicLibrary.art(this, Long.parseLong(id), 400);
+            if (b != null) {
+                java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+                b.compress(android.graphics.Bitmap.CompressFormat.JPEG, 85, out);
+                return new WebResourceResponse("image/jpeg", null, new java.io.ByteArrayInputStream(out.toByteArray()));
+            }
+        } catch (Exception ignored) { }
+        return new WebResourceResponse("text/plain", "utf-8", 404, "Not found", null, null);
     }
 
     private static String mime(String p) {
@@ -149,7 +168,15 @@ public class MainActivity extends Activity implements CarInfoClient.Listener, Li
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
-        if (web != null && web.getUrl() != null && !web.getUrl().equals(HOME_URL)) web.loadUrl(HOME_URL);
+        String url = urlFor(intent);
+        if (web != null && web.getUrl() != null && !web.getUrl().equals(url)) web.loadUrl(url);
+    }
+
+    /** Home, or a page named in the intent (the Music side button, the music notification). */
+    private static String urlFor(Intent i) {
+        String page = i == null ? null : i.getStringExtra("page");
+        if (page != null && page.matches("[A-Za-z]+")) return "https://" + HOST + "/www/" + page + ".html";
+        return HOME_URL;
     }
 
     @Override
@@ -195,7 +222,8 @@ public class MainActivity extends Activity implements CarInfoClient.Listener, Li
             runOnUiThread(new Runnable() {
                 @Override
                 public void run() {
-                    Apps.openFor(MainActivity.this, label);
+                    if ("music".equalsIgnoreCase(label)) web.loadUrl("https://" + HOST + "/www/Music.html");
+                    else Apps.openFor(MainActivity.this, label);
                 }
             });
         }
@@ -228,9 +256,32 @@ public class MainActivity extends Activity implements CarInfoClient.Listener, Li
                         android.widget.Toast.makeText(MainActivity.this,
                                 "Music controls need notification access (see the README)", android.widget.Toast.LENGTH_LONG).show();
                     }
-                    if ("toggle".equals(action) || "play".equals(action)) Apps.openFor(MainActivity.this, "Music");
+                    if ("toggle".equals(action) || "play".equals(action)) web.loadUrl("https://" + HOST + "/www/Music.html");
                 }
             });
+        }
+
+        /** Songs on the head unit: {permission, songs:[[id,title,artist,album,albumId,ms,folder],...]}. */
+        @JavascriptInterface
+        public String library(boolean refresh) {
+            return MusicLibrary.toJson(MainActivity.this, refresh);
+        }
+
+        /** Ask for storage access so the Music page can list songs. */
+        @JavascriptInterface
+        public void askStorage() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    requestPermissions(new String[]{android.Manifest.permission.READ_EXTERNAL_STORAGE}, 2);
+                }
+            });
+        }
+
+        /** Local player commands as JSON, e.g. {"cmd":"play","ids":[..],"index":3}, {"cmd":"seek","ms":1000}. */
+        @JavascriptInterface
+        public void local(String json) {
+            MusicService.command(MainActivity.this, json);
         }
 
         @JavascriptInterface
