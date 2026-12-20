@@ -127,6 +127,9 @@ public class ScreenActivity extends Activity implements CarInfoClient.Listener, 
         spdMedia = new SpdMediaClient(this);
         spdMedia.connect();
         Setup.selfEnable(this);
+        Odometer.init(this);
+        AmbientLight.get(this).start();
+        LiveState.put("memFreeMb", Cleaner.availMb(this));
         gps = new GpsSource(this);
         if (GpsSource.hasPermission(this)) gps.start();
         else requestPermissions(new String[]{android.Manifest.permission.ACCESS_FINE_LOCATION}, 1);
@@ -318,6 +321,20 @@ public class ScreenActivity extends Activity implements CarInfoClient.Listener, 
     }
 
     class Bridge {
+        /** Lights page commands, JSON. */
+        @JavascriptInterface
+        public void ambient(String json) { AmbientLight.get(ScreenActivity.this).command(json); }
+
+        /** Dashboard odometer reading typed by the driver. */
+        @JavascriptInterface
+        public void odoSet(double km) { Odometer.set(km); }
+
+        @JavascriptInterface
+        public void freeMemory() { Cleaner.run(ScreenActivity.this); }
+
+        @JavascriptInterface
+        public double memFree() { return Cleaner.availMb(ScreenActivity.this); }
+
         /** Where the home page's map card is, in CSS px; show=false hides the hosted widget. */
         @JavascriptInterface
         public void widgetRect(float x, float y, float w, float h, boolean show) { mapWidget.place(x, y, w, h, show); }
@@ -334,6 +351,8 @@ public class ScreenActivity extends Activity implements CarInfoClient.Listener, 
                 @Override
                 public void run() {
                     if ("music".equalsIgnoreCase(label)) web.loadUrl("https://" + HOST + "/www/Music.html");
+                    else if ("lights".equalsIgnoreCase(label) || "ambient lights".equalsIgnoreCase(label)) web.loadUrl("https://" + HOST + "/www/Ambient.html");
+                    else if ("free memory".equalsIgnoreCase(label)) Cleaner.run(ScreenActivity.this);
                     else Apps.openFor(ScreenActivity.this, label);
                 }
             });

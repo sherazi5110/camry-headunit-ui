@@ -77,6 +77,8 @@ final class GpsSource implements LocationListener {
         } catch (Exception ignored) { }
         LiveState.put("gps", g);
         LiveState.put("gpsStatus", null);
+        if (g.has("speed")) Odometer.onSpeed(g.optDouble("speed"), false);
+        if (isGps || l.getAccuracy() < 50) SpeedLimit.get(ctx).onFix(l.getLatitude(), l.getLongitude(), l.hasBearing() && l.getSpeed() > 2 ? l.getBearing() : Double.NaN);
     }
 
     @Override public void onStatusChanged(String provider, int status, Bundle extras) { }

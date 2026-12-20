@@ -109,11 +109,11 @@ button{font-family:inherit;cursor:pointer}
 <div style="position: absolute; left: 0; right: 0; top: 6px; display: flex; flex-direction: column; align-items: center">
 <div style="display: flex; align-items: center; gap: 80px">
 <sc-if value="{{showTurn}}" hint-placeholder-val="{{ true }}"><svg class="{{leftCls}}" width="40" height="30" viewBox="0 0 40 30" role="img" aria-label="{{leftLabel}}"><path d="M18 3 L4 15 L18 27 V19 H36 V11 H18 Z" style="fill: {{leftCol}}; filter: {{leftGlow}}"></path></svg></sc-if>
-<sc-if value="{{demo}}" hint-placeholder-val="{{ true }}"><div style="width: 50px; height: 50px; box-sizing: border-box; border-radius: 25px; background: #FFFFFF; border: 6px solid #E5333F; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; color: #12162A">60</div></sc-if>
+<sc-if value="{{showLimit}}" hint-placeholder-val="{{ true }}"><div role="img" aria-label="Speed limit {{limitText}} km/h" style="width: 54px; height: 54px; box-sizing: border-box; border-radius: 27px; background: #FFFFFF; border: 6px solid #E5333F; display: flex; align-items: center; justify-content: center; font-size: {{limitSize}}; font-weight: 700; color: #12162A; box-shadow: {{limitGlow}}">{{limitText}}</div></sc-if>
 <sc-if value="{{showTurn}}" hint-placeholder-val="{{ true }}"><svg class="{{rightCls}}" width="40" height="30" viewBox="0 0 40 30" role="img" aria-label="{{rightLabel}}"><path d="M22 3 L36 15 L22 27 V19 H4 V11 H22 Z" style="fill: {{rightCol}}; filter: {{rightGlow}}"></path></svg></sc-if>
 </div>
 <div style="font-size: 14px; color: var(--mute); margin-top: 6px">{{speedUnit}}</div>
-<div style="font-size: 92px; font-weight: 700; font-style: italic; line-height: 1; letter-spacing: -0.02em; text-shadow: var(--speed-glow)">{{speedText}}</div>
+<div style="font-size: 92px; font-weight: 700; font-style: italic; line-height: 1; letter-spacing: -0.02em; text-shadow: var(--speed-glow); color: {{speedColor}}; transition: color .3s">{{speedText}}</div>
 <div aria-hidden="true" style="font-size: 92px; font-weight: 700; font-style: italic; line-height: 1; letter-spacing: -0.02em; transform: scaleY(-0.45); transform-origin: top; opacity: .18; height: 42px; overflow: hidden; -webkit-mask-image: linear-gradient(#000, transparent); mask-image: linear-gradient(#000, transparent)">{{speedText}}</div>
 </div>
 
@@ -199,7 +199,7 @@ button{font-family:inherit;cursor:pointer}
 <img src="img/lights_rear_lit.png" alt="" aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 100%; height: auto; filter: blur(7px) brightness(1.6); opacity: var(--lights); transition: opacity .6s">
 <img src="img/lights_rear_lit.png" alt="" aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 100%; height: auto; filter: drop-shadow(0 0 3px rgba(255,40,55,.9)); opacity: var(--lights); transition: opacity .6s">
 <div aria-hidden="true" style="position: absolute; left: -18%; right: -18%; top: 24%; height: 34%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,30,50,.45), rgba(255,30,50,0)); filter: blur(10px); mix-blend-mode: screen; opacity: var(--lights); transition: opacity .6s"></div>
-<div aria-hidden="true" style="position: absolute; left: 38.8%; top: 49.1%; width: 22.4%; height: 10%; box-sizing: border-box; border-radius: 3px; background: {{plateBg}}; border: 1px solid #A9B0B8; box-shadow: inset 0 1px 2px rgba(0,0,0,.4); color: {{plateFg}}; display: flex; align-items: center; justify-content: center; font-size: 8px; font-weight: 600; letter-spacing: 0.05em; white-space: nowrap; overflow: hidden">{{plateText}}</div>
+<div aria-hidden="true" style="position: absolute; left: 38.8%; top: 49.1%; width: 22.4%; height: 10%; box-sizing: border-box; border-radius: 3px; background: {{plateBg}}; border: 1px solid #A9B0B8; box-shadow: inset 0 0 0 1px {{plateBg}}, inset 0 0 0 1.5px {{plateLine}}, inset 0 1px 2px rgba(0,0,0,.3); color: {{plateFg}}; display: flex; flex-direction: column; align-items: center; justify-content: center; white-space: nowrap; overflow: hidden; line-height: 1"><span style="font-size: 7.5px; font-weight: 600; letter-spacing: 0.04em">{{plateShown}}</span><sc-if value="{{plateSub}}" hint-placeholder-val="{{ false }}"><span style="font-size: 2.6px; font-weight: 700; letter-spacing: 0.1em; margin-top: 1px">N.T. OUTBACK AUSTRALIA</span></sc-if></div>
 <div class="tread" aria-hidden="true" style="position: absolute; left: 2.6%; top: 87.5%; width: 13.8%; height: 12.5%; border-radius: 3px 3px 6px 6px; background: repeating-linear-gradient(180deg, #08090B 0 3px, #4A4E57 3px 4px, #1A1C21 4px 6px); box-shadow: inset 5px 0 4px rgba(0,0,0,.85), inset -5px 0 4px rgba(0,0,0,.85), inset 0 -2px 3px rgba(0,0,0,.9)"></div>
 <div class="tread" aria-hidden="true" style="position: absolute; left: 83.6%; top: 87.5%; width: 13.8%; height: 12.5%; border-radius: 3px 3px 6px 6px; background: repeating-linear-gradient(180deg, #08090B 0 3px, #4A4E57 3px 4px, #1A1C21 4px 6px); box-shadow: inset 5px 0 4px rgba(0,0,0,.85), inset -5px 0 4px rgba(0,0,0,.85), inset 0 -2px 3px rgba(0,0,0,.9)"></div>
 </div>
@@ -212,7 +212,7 @@ button{font-family:inherit;cursor:pointer}
 <a href="#" aria-label="Phone" style="width: 80px; height: 56px; border-radius: 16px; display: flex; align-items: center; justify-content: center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" style="stroke: var(--mute)" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h4l2 5-3 2a11 11 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z"></path></svg></a>
 <sc-for list="{{customs}}" as="c" hint-placeholder-count="2"><button type="button" aria-label="{{c.label}}" onPointerdown="{{c.down}}" onClick="{{c.tap}}" style="width: 80px; height: 56px; border-radius: 16px; border: 0; padding: 0; background: transparent; display: flex; align-items: center; justify-content: center"><sc-if value="{{c.icon}}"><img src="{{c.icon}}" alt="" style="width: 34px; height: 34px; border-radius: 8px"></sc-if><sc-if value="{{c.empty}}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" style="stroke: var(--mute)" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4" stroke-dasharray="3 3"></rect><path d="M12 9v6M9 12h6"></path></svg></sc-if></button></sc-for>
 <a href="Energy.html" aria-label="Hybrid energy" style="width: 80px; height: 56px; border-radius: 16px; display: flex; align-items: center; justify-content: center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" style="stroke: var(--mute)" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"></path></svg></a>
-<a href="Settings.html" aria-label="Car settings" style="width: 80px; height: 56px; border-radius: 16px; display: flex; align-items: center; justify-content: center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" style="stroke: var(--mute)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 16l1.5-5A2 2 0 0 1 8.4 9.6h7.2a2 2 0 0 1 1.9 1.4L19 16"></path><path d="M3 16h18v3H3z"></path><circle cx="7" cy="19" r="1.5"></circle><circle cx="17" cy="19" r="1.5"></circle></svg></a>
+<a href="Settings.html" aria-label="Car settings" style="width: 80px; height: 56px; border-radius: 16px; display: flex; align-items: center; justify-content: center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" style="stroke: var(--mute)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 16l1.5-5A2 2 0 0 1 8.4 9.6h7.2a2 2 0 0 1 1.9 1.4L19 16"></path><path d="M3 16h18v3H3z"></path><circle cx="7" cy="19" r="1.5"></circle><circle cx="17" cy="19" r="1.5"></circle></svg></a><a href="Ambient.html" aria-label="Ambient lights" style="width: 80px; height: 56px; border-radius: 16px; display: flex; align-items: center; justify-content: center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" style="stroke: var(--mute)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15c3-4 6-6 9-6s6 2 9 6"></path><path d="M6 19h12"></path><path d="M12 3v2M5.6 5.6l1.4 1.4M18.4 5.6L17 7"></path></svg></a>
 <a href="#" aria-label="Navigation" style="width: 80px; height: 56px; border-radius: 16px; display: flex; align-items: center; justify-content: center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" style="stroke: var(--mute)" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l8 19-8-4-8 4z"></path></svg></a>
 <a href="#" aria-label="All apps" style="width: 80px; height: 56px; border-radius: 16px; display: flex; align-items: center; justify-content: center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" style="stroke: var(--mute)" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"></rect><rect x="14" y="4" width="6" height="6" rx="1"></rect><rect x="4" y="14" width="6" height="6" rx="1"></rect><rect x="14" y="14" width="6" height="6" rx="1"></rect></svg></a>
 </div>
@@ -220,7 +220,7 @@ button{font-family:inherit;cursor:pointer}
 </nav>
 </div>
 </template>
-<script type="text/x-dc" data-dc-script="__main" data-props="{&quot;theme&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;gr&quot;, &quot;auto&quot;, &quot;day&quot;, &quot;night&quot;], &quot;default&quot;: &quot;auto&quot;}, &quot;plate&quot;: {&quot;editor&quot;: &quot;text&quot;, &quot;default&quot;: &quot;CG46Ch&quot;}, &quot;plateStyle&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;Black&quot;, &quot;White&quot;], &quot;default&quot;: &quot;Black&quot;}, &quot;$preview&quot;: {&quot;width&quot;: 1920, &quot;height&quot;: 720}}">
+<script type="text/x-dc" data-dc-script="__main" data-props="{&quot;theme&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;gr&quot;, &quot;auto&quot;, &quot;day&quot;, &quot;night&quot;], &quot;default&quot;: &quot;auto&quot;}, &quot;plate&quot;: {&quot;editor&quot;: &quot;text&quot;, &quot;default&quot;: &quot;CA12BC&quot;}, &quot;plateStyle&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;NT&quot;, &quot;Black&quot;, &quot;White&quot;], &quot;default&quot;: &quot;NT&quot;}, &quot;$preview&quot;: {&quot;width&quot;: 1920, &quot;height&quot;: 720}}">
 class Component extends DCLogic {
   constructor(p) { super(p); this.state = { playing: true, themeMode: null, now: Date.now() }; }
   componentDidMount() {
@@ -289,7 +289,7 @@ class Component extends DCLogic {
       showEv: true,
       showTurn: true, leftCls: '', leftLabel: 'Left indicator off', leftCol: 'var(--dim)', leftGlow: 'none',
       rightCls: 'blink', rightLabel: 'Right indicator on', rightCol: '#5BE38B', rightGlow: 'drop-shadow(0 0 6px #5BE38B)',
-      speedText: '58', speedUnit: 'km/h',
+      speedText: '58', speedUnit: 'km/h', showLimit: true, limitText: '60', limitSize: '19px', limitGlow: 'none', speedColor: 'var(--fg)',
       hasRange: true, rangeText: '612', hasBatt: true, battPct: '62%',
       showAc: true, acPass: '22.0°', acDrv: '21.5°',
       hasArt: false, noArt: true, trackTitle: 'Track title', trackArtist: 'Artist name',
@@ -331,7 +331,14 @@ class Component extends DCLogic {
       leftCls: lt.cls, leftLabel: lt.cls ? 'Left indicator on' : 'Left indicator off', leftCol: lt.col, leftGlow: lt.glow,
       rightCls: rt.cls, rightLabel: rt.cls ? 'Right indicator on' : 'Right indicator off', rightCol: rt.col, rightGlow: rt.glow,
       speedText: v == null ? '--' : String(Math.round(v)),
-      speedUnit: v == null ? 'km/h · no speed signal' : 'km/h · ' + (L.speedSource() === 'car' ? 'car' : 'GPS'),
+      ...(() => {
+        const lim = s.speedLimit && s.speedLimit.kmh;
+        const over = lim && v != null && v > lim + 2;
+        return { showLimit: !!lim, limitText: lim ? String(lim) : '', limitSize: lim >= 100 ? '16px' : '19px',
+          limitGlow: over ? '0 0 0 4px rgba(229,51,63,.35), 0 0 18px rgba(229,51,63,.8)' : 'none',
+          speedColor: over ? '#FF3B3B' : 'var(--fg)' };
+      })(),
+      speedUnit: (v == null ? 'km/h · no speed signal' : 'km/h · ' + (L.speedSource() === 'car' ? 'car' : 'GPS')) + (s.speedLimit && s.speedLimit.road ? ' · ' + s.speedLimit.road : ''),
       hasRange: s.range != null, rangeText: s.range != null ? String(s.range) : '',
       hasBatt: s.battLevel != null, battPct: s.battLevel != null ? Math.round(Math.min(8, s.battLevel) / 8 * 100) + '%' : '0%',
       showAc: s.acDriver != null || s.acPassenger != null || s.acPower === 0,
@@ -367,8 +374,16 @@ class Component extends DCLogic {
       ...this.themeVals(),
       ...(L ? this.liveVals(L) : this.demoVals()),
       plateText: (this.state.saved ? this.state.saved.text : (this.props.plate ?? 'MY CAMRY')) || ' ',
-      plateBg: ((this.state.saved ? this.state.saved.style : this.props.plateStyle) === 'White') ? '#F4F6F8' : '#0E0F12',
-      plateFg: ((this.state.saved ? this.state.saved.style : this.props.plateStyle) === 'White') ? '#111418' : '#F2F4F7',
+      ...(() => {
+        const st = (this.state.saved ? this.state.saved.style : this.props.plateStyle) || 'NT';
+        const t = (this.state.saved ? this.state.saved.text : (this.props.plate ?? 'MY CAMRY')) || ' ';
+        return {
+          plateBg: st === 'Black' ? '#0E0F12' : '#F7F7F4',
+          plateFg: st === 'NT' ? '#E8401C' : st === 'White' ? '#111418' : '#F2F4F7',
+          plateLine: st === 'NT' ? '#E8401C' : 'transparent', plateSub: st === 'NT',
+          plateShown: ((t, st) => st === 'NT' && /^[A-Z]{2}[0-9]{2}[A-Z]{2}$/.test(t) ? t.slice(0, 2) + '·' + t.slice(2, 4) + '·' + t.slice(4) : t)(t, st)
+        };
+      })(),
       clock: ((h % 12) || 12) + ':' + String(d.getMinutes()).padStart(2, '0'),
       ampm: h < 12 ? 'AM' : 'PM'
     };

@@ -76,8 +76,10 @@ input[type=range]{accent-color:var(--accent);width:100%;height:28px}
 </div>
 </sc-for>
 </div></sc-if>
-<sc-if value="{{live}}" hint-placeholder-val="{{ false }}"><h2 style="margin: 0 0 12px; font-size: 14px; font-weight: 600; color: var(--mute); letter-spacing: 0.04em; text-transform: uppercase">Car options</h2><div style="background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 18px; padding: 18px 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px"><div><div style="font-size: 17px; font-weight: 500">Locks, lights, sound and other car options</div><div style="font-size: 13px; color: var(--mute); margin-top: 3px">Changed in the head unit's own car settings for now. Switches here come once their CAN codes are confirmed for your car.</div></div><div style="display: flex; gap: 10px; flex-shrink: 0"><button type="button" onClick="{{openCarOptions}}" style="height: 48px; flex-shrink: 0; padding: 0 20px; border-radius: 14px; border: 1px solid var(--line); background: var(--on); color: var(--fg); font: 600 16px Rubik, sans-serif">Open car settings</button><button type="button" onClick="{{openSound}}" style="height: 48px; flex-shrink: 0; padding: 0 20px; border-radius: 14px; border: 1px solid var(--line); background: var(--on); color: var(--fg); font: 600 16px Rubik, sans-serif">Open sound settings</button></div></div><h2 style="margin: 22px 0 12px; font-size: 14px; font-weight: 600; color: var(--mute); letter-spacing: 0.04em; text-transform: uppercase">Head unit setup</h2><div style="background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 18px; padding: 18px 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px"><div><div style="font-size: 17px; font-weight: 500">Side buttons, home screen, smoother running, hide the stock top bar</div><div style="font-size: 13px; color: var(--mute); margin-top: 3px">{{railHint}}</div></div><button type="button" onClick="{{openRail}}" style="height: 48px; flex-shrink: 0; padding: 0 20px; border-radius: 14px; border: 1px solid var(--line); background: var(--on); color: var(--fg); font: 600 16px Rubik, sans-serif">Open head unit setup</button></div></sc-if>
-<h2 style="margin: 22px 0 12px; font-size: 14px; font-weight: 600; color: var(--mute); letter-spacing: 0.04em; text-transform: uppercase">Gear and drive mode</h2>
+<sc-if value="{{live}}" hint-placeholder-val="{{ false }}"><sc-if value="{{tabCar}}" hint-placeholder-val="{{ true }}"><h2 style="margin: 0 0 12px; font-size: 14px; font-weight: 600; color: var(--mute); letter-spacing: 0.04em; text-transform: uppercase">Car options</h2><div style="background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 18px; padding: 18px 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px"><div><div style="font-size: 17px; font-weight: 500">Locks, lights, sound and other car options</div><div style="font-size: 13px; color: var(--mute); margin-top: 3px">Changed in the head unit's own car settings for now. Switches here come once their CAN codes are confirmed for your car.</div></div><div style="display: flex; gap: 10px; flex-shrink: 0"><button type="button" onClick="{{openCarOptions}}" style="height: 48px; flex-shrink: 0; padding: 0 20px; border-radius: 14px; border: 1px solid var(--line); background: var(--on); color: var(--fg); font: 600 16px Rubik, sans-serif">Open car settings</button><button type="button" onClick="{{openSound}}" style="height: 48px; flex-shrink: 0; padding: 0 20px; border-radius: 14px; border: 1px solid var(--line); background: var(--on); color: var(--fg); font: 600 16px Rubik, sans-serif">Open sound settings</button></div></div></sc-if><sc-if value="{{tabUnit}}" hint-placeholder-val="{{ false }}"><h2 style="margin: 0 0 12px; font-size: 14px; font-weight: 600; color: var(--mute); letter-spacing: 0.04em; text-transform: uppercase">Head unit setup</h2><div style="background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 18px; padding: 18px 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px"><div><div style="font-size: 17px; font-weight: 500">Side buttons, home screen, smoother running, hide the stock top bar</div><div style="font-size: 13px; color: var(--mute); margin-top: 3px">{{railHint}}</div></div><button type="button" onClick="{{openRail}}" style="height: 48px; flex-shrink: 0; padding: 0 20px; border-radius: 14px; border: 1px solid var(--line); background: var(--on); color: var(--fg); font: 600 16px Rubik, sans-serif">Open head unit setup</button></div></sc-if></sc-if>
+<sc-if value="{{tabDrive}}" hint-placeholder-val="{{ false }}"><h2 style="margin: 0 0 12px; font-size: 14px; font-weight: 600; color: var(--mute); letter-spacing: 0.04em; text-transform: uppercase">Odometer</h2><div style="background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 18px; padding: 18px 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px"><div style="min-width: 0"><div style="font-size: 28px; font-weight: 600; letter-spacing: 0.02em">{{odoBig}}</div><div style="font-size: 13px; color: var(--mute); margin-top: 3px">{{odoHint}}</div></div><div style="display: flex; gap: 8px; align-items: center; flex-shrink: 0"><input type="number" inputmode="decimal" min="0" step="1" value="{{odoDraft}}" onInput="{{odoType}}" aria-label="Dashboard odometer reading in km" placeholder="Dashboard km" style="width: 170px; height: 48px; box-sizing: border-box; border-radius: 12px; border: 1px solid var(--line); background: var(--panel2); color: var(--fg); font: 600 18px Rubik, sans-serif; padding: 0 14px"><button type="button" onClick="{{odoSave}}" style="height: 48px; padding: 0 20px; flex-shrink: 0; border-radius: 12px; border: 0; background: var(--accent); color: #FFFFFF; font: 600 16px Rubik, sans-serif">{{odoSaveText}}</button></div></div></sc-if>
+<sc-if value="{{tabUnit}}" hint-placeholder-val="{{ false }}"><h2 style="margin: 22px 0 12px; font-size: 14px; font-weight: 600; color: var(--mute); letter-spacing: 0.04em; text-transform: uppercase">Ambient lights and memory</h2><div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px"><div style="background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 18px; padding: 18px 20px; display: flex; min-width: 0; align-items: center; justify-content: space-between; gap: 16px"><div style="min-width: 0"><div style="font-size: 17px; font-weight: 500">Ambient lights</div><div style="font-size: 13px; color: var(--mute); margin-top: 3px">{{ambHint}}</div></div><button type="button" onClick="{{openLights}}" style="height: 48px; padding: 0 20px; flex-shrink: 0; border-radius: 12px; border: 0; background: var(--on); color: var(--fg); font: 600 16px Rubik, sans-serif">Open</button></div><div style="background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 18px; padding: 18px 20px; display: flex; min-width: 0; align-items: center; justify-content: space-between; gap: 16px"><div style="min-width: 0"><div style="font-size: 17px; font-weight: 500">Free memory</div><div style="font-size: 13px; color: var(--mute); margin-top: 3px">{{memHint}}</div></div><button type="button" onClick="{{freeMem}}" style="height: 48px; padding: 0 20px; flex-shrink: 0; border-radius: 12px; border: 0; background: var(--on); color: var(--fg); font: 600 16px Rubik, sans-serif">{{memBtn}}</button></div></div></sc-if>
+<sc-if value="{{tabDrive}}" hint-placeholder-val="{{ false }}"><h2 style="margin: 22px 0 12px; font-size: 14px; font-weight: 600; color: var(--mute); letter-spacing: 0.04em; text-transform: uppercase">Gear and drive mode</h2>
 <div style="background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 18px; padding: 4px 20px">
 <sc-for list="{{calRows}}" as="r" hint-placeholder-count="2">
 <div style="min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-bottom: {{r.line}}">
@@ -88,16 +90,17 @@ input[type=range]{accent-color:var(--accent);width:100%;height:28px}
 </div>
 </sc-for>
 <div style="min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-top: 1px solid var(--line)"><div style="font-size: 13px; color: var(--mute)">Put the car in each gear and mode, then tap what the dashboard shows. It remembers.</div><button type="button" onClick="{{calReset}}" style="height: 40px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: var(--fg); font-size: 14px; flex-shrink: 0">Start over</button></div>
-</div>
-<h2 style="margin: 22px 0 12px; font-size: 14px; font-weight: 600; color: var(--mute); letter-spacing: 0.04em; text-transform: uppercase">Number plate</h2>
+</div></sc-if>
+<sc-if value="{{tabCar}}" hint-placeholder-val="{{ true }}"><h2 style="margin: 22px 0 12px; font-size: 14px; font-weight: 600; color: var(--mute); letter-spacing: 0.04em; text-transform: uppercase">Number plate</h2>
 <div style="background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 18px; padding: 12px 20px; display: flex; align-items: center; gap: 16px">
-<div aria-hidden="true" style="width: 132px; height: 46px; flex-shrink: 0; box-sizing: border-box; border-radius: 7px; background: {{plateBg}}; border: 2px solid #A9B0B8; color: {{plateFg}}; display: flex; align-items: center; justify-content: center; font-size: 19px; font-weight: 600; letter-spacing: 0.08em; white-space: nowrap; overflow: hidden">{{plateText}}</div>
+<div aria-hidden="true" style="width: 156px; height: 52px; flex-shrink: 0; box-sizing: border-box; border-radius: 7px; background: {{plateBg}}; border: 2px solid #A9B0B8; box-shadow: inset 0 0 0 2px {{plateBg}}, inset 0 0 0 3px {{plateLine}}; color: {{plateFg}}; display: flex; flex-direction: column; align-items: center; justify-content: center; white-space: nowrap; overflow: hidden"><span style="font-size: {{plateSize}}; font-weight: 600; letter-spacing: 0.06em; line-height: 1">{{plateShown}}</span><sc-if value="{{plateSub}}" hint-placeholder-val="{{ false }}"><span style="font-size: 7.5px; font-weight: 600; letter-spacing: 0.12em; margin-top: 3px">N.T. OUTBACK AUSTRALIA</span></sc-if></div>
 <label style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--mute)">Shown on the car on the home screen
 <input type="text" maxlength="9" value="{{plateText}}" onInput="{{setPlate}}" aria-label="Number plate text" style="height: 44px; box-sizing: border-box; border-radius: 10px; border: 1px solid var(--line); background: var(--panel2); color: var(--fg); font-family: inherit; font-size: 17px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; padding: 0 12px"></label>
 <div style="display: flex; background: var(--panel2); border-radius: 12px; padding: 4px; gap: 4px; flex-shrink: 0">
 <sc-for list="{{plateStyles}}" as="p" hint-placeholder-count="2"><button type="button" onClick="{{p.pick}}" aria-pressed="{{p.pressed}}" style="min-width: 70px; height: 44px; border: 0; border-radius: 9px; background: {{p.bg}}; color: {{p.fg}}; font-size: 15px; font-weight: 500">{{p.label}}</button></sc-for>
 </div>
 </div>
+</sc-if>
 </sc-if>
 
 <sc-if value="{{isDisplay}}" hint-placeholder-val="{{ false }}">
@@ -150,7 +153,7 @@ input[type=range]{accent-color:var(--accent);width:100%;height:28px}
 <h2 style="margin: 0; font-size: 14px; font-weight: 600; color: var(--mute); letter-spacing: 0.04em; text-transform: uppercase">Vehicle status</h2>
 <div style="flex: 1; min-height: 0; background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 18px; display: grid; grid-template-columns: minmax(0, 1fr) 220px minmax(0, 1fr); align-items: center; padding: 16px 20px; gap: 8px">
 <div style="display: flex; flex-direction: column; gap: 90px; text-align: right">
-<div><div style="font-size: 13px; color: var(--mute)">Front left</div><div style="font-size: 16px; font-weight: 600; color: {{fl.color}}">{{fl.text}}</div></div>
+<div><div style="font-size: 13px; color: var(--mute)">Front left · passenger</div><div style="font-size: 16px; font-weight: 600; color: {{fl.color}}">{{fl.text}}</div></div>
 <div><div style="font-size: 13px; color: var(--mute)">Rear left</div><div style="font-size: 16px; font-weight: 600; color: {{rl.color}}">{{rl.text}}</div></div>
 </div>
 <div style="height: 330px; display: flex; flex-direction: column; justify-content: center">
@@ -168,7 +171,7 @@ input[type=range]{accent-color:var(--accent);width:100%;height:28px}
 <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
 <div style="background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 14px; padding: 12px 14px"><div style="font-size: 13px; color: var(--mute)">Trunk</div><div style="font-size: 16px; font-weight: 500; margin-top: 2px; color: {{trunkColor}}">{{trunkText}}</div></div>
 <div style="background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 14px; padding: 12px 14px"><div style="font-size: 13px; color: var(--mute)">Outside</div><div style="font-size: 16px; font-weight: 500; margin-top: 2px">{{outText}}</div></div>
-<sc-if value="{{demo}}" hint-placeholder-val="{{ true }}"><div style="background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 14px; padding: 12px 14px"><div style="font-size: 13px; color: var(--mute)">Odometer</div><div style="font-size: 16px; font-weight: 500; margin-top: 2px">[km]</div></div></sc-if>
+<div style="background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 14px; padding: 12px 14px"><div style="font-size: 13px; color: var(--mute)">Odometer</div><div style="font-size: 16px; font-weight: 500; margin-top: 2px">{{odoBig}}</div></div>
 </div>
 </aside>
 </div>
@@ -198,7 +201,7 @@ class Component extends DCLogic {
   }
   loadPlate() {
     try { const p = JSON.parse(localStorage.getItem('hu.plate') || 'null'); if (p && typeof p.text === 'string') return p; } catch (e) {}
-    return { text: 'MY CAMRY', style: 'Black' };
+    return { text: 'MY CAMRY', style: 'NT' };
   }
   savePlate(p) {
     this.setState({ plate: p });
@@ -220,7 +223,7 @@ class Component extends DCLogic {
       return { label, hint, on: v ? 'true' : 'false', justify: v ? 'flex-end' : 'flex-start', track: v ? 'var(--accent)' : 'var(--track)', line: i < list.length - 1 ? '1px solid var(--line)' : '0',
         toggle: () => this.setState({ on: { ...s.on, [id]: !v } }) };
     });
-    const tabs = (this.live() ? [['vehicle', 'Vehicle']] : [['vehicle', 'Vehicle'], ['display', 'Display and camera'], ['sound', 'Sound'], ['can', 'CAN-bus']]).map(([id, label]) => ({
+    const tabs = (this.live() ? [['vehicle', 'Vehicle'], ['drive', 'Driving'], ['unit', 'Head unit']] : [['vehicle', 'Vehicle'], ['display', 'Display and camera'], ['sound', 'Sound'], ['can', 'CAN-bus']]).map(([id, label]) => ({
       label, pressed: s.tab === id ? 'true' : 'false', bg: s.tab === id ? 'var(--on)' : 'transparent', fg: s.tab === id ? 'var(--fg)' : 'var(--mute)', dot: s.tab === id ? 'var(--accent)' : 'var(--track)',
       pick: () => this.setState({ tab: id }) }));
     const canRows = [['Decoder', '[Decoder brand]'], ['Vehicle profile', 'Toyota Camry 2018+'], ['Amplifier', s.amp], ['MCU version', '[Your MCU version]'], ['Status', 'Receiving data']]
@@ -240,6 +243,26 @@ class Component extends DCLogic {
     ];
     return {
       ...this.themeVals(),
+      ...(() => {
+        const odo = L && L.s.odo;
+        const am = L && L.s.ambient;
+        const cl = L && L.s.cleanup;
+        const fmtKm = (k) => Math.floor(k).toLocaleString('en-AU') + ' km';
+        const draft = this.state.odoDraft;
+        return {
+          odoBig: odo ? fmtKm(odo.km) : L ? 'Not set yet' : '48,213 km',
+          odoHint: odo ? (odo.source === 'car' ? 'From the car' : 'Counted by the head unit from your dashboard reading. Type it again any time to correct it.') : 'Your car does not send the odometer. Type the reading from the dashboard once and the head unit keeps counting.',
+          odoDraft: draft == null ? '' : draft,
+          odoType: (e) => this.setState({ odoDraft: e.target.value }),
+          odoSaveText: odo ? 'Correct' : 'Set',
+          odoSave: () => { const v = parseFloat(String(this.state.odoDraft || '').replace(/[^0-9.]/g, '')); if (L && isFinite(v) && v > 0) { try { HU.odoSet(v); } catch (e) {} this.setState({ odoDraft: '' }); } },
+          ambHint: !L ? 'Connected · GR red' : am && am.status === 'connected' ? 'Connected · ' + (am.name || 'Light kit') : am && am.mac ? 'Not connected · reconnects by itself' : 'Set up the Bluetooth light kit',
+          openLights: () => L && L.open('Lights'),
+          memHint: cl && cl.state === 'running' ? 'Closing background apps...' : cl && cl.state === 'done' ? 'Done: closed ' + cl.closed + ' apps, ' + cl.freedMb + ' MB freed' : 'Closes background apps when the head unit feels slow',
+          memBtn: cl && cl.state === 'running' ? 'Working...' : 'Free now',
+          freeMem: () => { if (L) { try { HU.freeMemory(); } catch (e) {} } }
+        };
+      })(),
       calRows, calReset: () => { if (L) { L.forget('gear'); L.forget('mode'); } this.setState({ cal: Date.now() }); },
       demo: !L, live: !!L,
       openCarOptions: () => L && L.open('Car options'),
@@ -253,10 +276,12 @@ class Component extends DCLogic {
       outText: L ? (L.s.outTemp != null ? Math.round(L.s.outTemp) + '°C' : '--') : '24°C',
       tabs,
       plateText: s.plate.text,
-      plateBg: s.plate.style === 'White' ? '#F4F6F8' : '#0E0F12', plateFg: s.plate.style === 'White' ? '#111418' : '#F2F4F7',
+      plateBg: s.plate.style === 'Black' ? '#0E0F12' : '#F7F7F4', plateFg: s.plate.style === 'NT' ? '#E8401C' : s.plate.style === 'White' ? '#111418' : '#F2F4F7',
+      plateLine: s.plate.style === 'NT' ? '#E8401C' : 'transparent', plateSub: s.plate.style === 'NT',
+      plateShown: ((t, st) => st === 'NT' && /^[A-Z]{2}[0-9]{2}[A-Z]{2}$/.test(t) ? t.slice(0, 2) + '·' + t.slice(2, 4) + '·' + t.slice(4) : t)(s.plate.text, s.plate.style), plateSize: s.plate.style === 'NT' ? '21px' : '19px',
       setPlate: (e) => this.savePlate({ ...s.plate, text: String(e.target.value || '').toUpperCase().slice(0, 9) }),
-      plateStyles: ['Black', 'White'].map((label) => ({ label, pressed: s.plate.style === label ? 'true' : 'false', bg: s.plate.style === label ? 'var(--on)' : 'transparent', fg: s.plate.style === label ? 'var(--fg)' : 'var(--mute)', pick: () => this.savePlate({ ...s.plate, style: label }) })),
-      isVehicle: s.tab === 'vehicle', isDisplay: s.tab === 'display', isSound: s.tab === 'sound', isCan: s.tab === 'can',
+      plateStyles: [['NT', 'NT Outback'], ['Black', 'Black'], ['White', 'White']].map(([id, label]) => ({ label, pressed: s.plate.style === id ? 'true' : 'false', bg: s.plate.style === id ? 'var(--on)' : 'transparent', fg: s.plate.style === id ? 'var(--fg)' : 'var(--mute)', pick: () => this.savePlate({ ...s.plate, style: id }) })),
+      isVehicle: s.tab === 'vehicle' || (!!L && (s.tab === 'drive' || s.tab === 'unit')), tabCar: s.tab === 'vehicle', tabDrive: s.tab === 'drive', tabUnit: s.tab === 'unit', isDisplay: s.tab === 'display', isSound: s.tab === 'sound', isCan: s.tab === 'can',
       lockItems: sw([['speedLock', 'Lock doors when driving', 'Locks at about 20 km/h'], ['parkUnlock', 'Unlock in Park', 'All doors unlock when you shift to P'], ['twoStep', 'Two-step unlock', 'First press unlocks the driver door only']]),
       lightItems: sw([['welcome', 'Welcome lighting', 'Lights come on when you unlock']]),
       displayItems: sw([['guides', 'Reverse camera guidelines', 'Fixed distance lines'], ['dynGuides', 'Dynamic guidelines', 'Lines follow the steering angle'], ['sensors', 'Parking sensor pop-up', 'Shows when an object is near'], ['climate', 'Climate pop-up', 'Shows when you change the temperature or fan'], ['doors', 'Door-open pop-up', 'Shows which door is open']]),

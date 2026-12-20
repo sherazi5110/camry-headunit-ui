@@ -129,6 +129,12 @@ Hold any side button, or open **Car settings → Side button settings** in this 
 | Range | Boxes that send tenths of a km are scaled down. |
 | Google Maps on the map card | Tap "Google Maps" under the map, then "Choose widget". Android asks once to allow it. This shows Google Maps' own home-screen widget (Google decides what's in it). Needs Google Maps installed. "Map" switches back to the built-in map. |
 
+| Speed limit sign | OpenStreetMap road data (free Overpass API) for the road you're on. The speed turns red when you're more than 2 km/h over. Downloads about 2 x 2 km squares as you drive and keeps them, so roads you've driven work without internet. Roads with no limit tagged in OpenStreetMap show no sign. |
+| Odometer (Car settings → Driving) | The CAN box profile for this car doesn't send the odometer. Type the dashboard reading once; the head unit adds the distance driven (CAN speed, or GPS). Correct it any time. |
+| Ambient lights (dock button, or Car settings → Head unit) | Bluetooth LE light kit used by the "AmbientLight" app. Tap Search, then the kit. It reconnects by itself after that. Power Off/On/Auto, colour for all lights or zone 1 (dash) / zone 2 (doors and footwells), brightness 0–9, effects (single colour, breathe, gradient, strobe, automatic, music rhythm), speed, scenes, and "Follow drive mode" (Sport red, Eco green). The kit talks to one app at a time: close the AmbientLight app first. |
+| Free memory (Car settings → Head unit, or the apps screen) | Closes apps running in the background (root) and clears the system cache. Keeps the head unit's own parts, this launcher, the keyboard, what's playing and the navigation app while guiding. |
+| Number plate | Car settings → Vehicle. "NT Outback" style (white, orange-red letters, N.T. OUTBACK AUSTRALIA) is the default; also Black and White. |
+
 Not live yet: the switches on Car settings (they do not change the car yet).
 
 ## Themes

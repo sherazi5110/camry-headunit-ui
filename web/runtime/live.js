@@ -110,6 +110,20 @@
     pop.classList.add('show');
   }
 
+  /* Ambient lights follow the drive mode when turned on in the Lights page. */
+  var lastMode = null;
+  function followDriveMode(s) {
+    var m = s.modeName;
+    if (!m || m === lastMode) return;
+    var first = lastMode === null;
+    lastMode = m;
+    if (first || !isApp || !HU.ambient) return;
+    try { if (localStorage.getItem('hu.ambient.match') !== '1') return; } catch (e) { return; }
+    var a = s.ambient || {};
+    var rgb = m === 'Sport' ? 'e0182d' : m === 'Eco' ? '2fd36b' : (a.rgb || 'ffffff');
+    HU.ambient(JSON.stringify({ cmd: 'color', zone: 'all', rgb: rgb, temp: m !== 'Normal' }));
+  }
+
   function derive(s) {
     var g = s.gearRaw;
     if (g == null) s.gearName = null;
@@ -125,6 +139,7 @@
       s.modeName = mm[d] || MODE_GUESS[d] || null;
       s.modeSure = !!mm[d];
     }
+    followDriveMode(s);
   }
 
   /* Animations that show the car moving run at a rate that follows the

@@ -84,14 +84,25 @@ public class AppsActivity extends Activity {
         rail.label = "HU setup";
         rail.cls = "rail";
         rail.icon = getDrawable(R.drawable.rail_apps);
-        if (pickSlot == 0) { items.add(0, rail); items.add(0, log); }
+        Item lights = new Item();
+        lights.label = "Ambient lights";
+        lights.cls = "lights";
+        lights.icon = getDrawable(android.R.drawable.ic_menu_view);
+        Item clean = new Item();
+        clean.label = "Free memory";
+        clean.cls = "clean";
+        clean.icon = getDrawable(android.R.drawable.ic_menu_delete);
+        if (pickSlot == 0) { items.add(0, rail); items.add(0, log); items.add(0, clean); items.add(0, lights); }
 
         GridView grid = new GridView(this);
-        grid.setBackgroundColor(Color.rgb(8, 14, 34));
         grid.setNumColumns(GridView.AUTO_FIT);
-        grid.setColumnWidth(dp(150));
-        grid.setVerticalSpacing(dp(12));
-        grid.setPadding(dp(24), dp(24), dp(24), dp(24));
+        grid.setColumnWidth(dp(168));
+        grid.setVerticalSpacing(dp(14));
+        grid.setHorizontalSpacing(dp(14));
+        grid.setStretchMode(GridView.STRETCH_COLUMN_WIDTH);
+        grid.setPadding(dp(24), dp(8), dp(24), dp(24));
+        grid.setClipToPadding(false);
+        grid.setSelector(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
         grid.setAdapter(new BaseAdapter() {
             @Override public int getCount() { return items.size(); }
             @Override public Object getItem(int p) { return items.get(p); }
@@ -99,17 +110,34 @@ public class AppsActivity extends Activity {
 
             @Override
             public View getView(int p, View v, ViewGroup parent) {
+                Item it = items.get(p);
+                boolean tool = it.pkg == null || "rail".equals(it.cls) || "lights".equals(it.cls) || "clean".equals(it.cls);
                 LinearLayout box = new LinearLayout(AppsActivity.this);
                 box.setOrientation(LinearLayout.VERTICAL);
-                box.setGravity(Gravity.CENTER_HORIZONTAL);
-                box.setPadding(0, dp(8), 0, dp(8));
+                box.setGravity(Gravity.CENTER);
+                box.setPadding(dp(10), dp(16), dp(10), dp(14));
+                box.setMinimumHeight(dp(150));
+                android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+                bg.setCornerRadius(dp(18));
+                bg.setColor(tool ? Color.argb(46, 224, 24, 45) : Color.rgb(22, 23, 27));
+                bg.setStroke(dp(1), tool ? Color.argb(110, 224, 24, 45) : Color.rgb(44, 47, 54));
+                android.graphics.drawable.GradientDrawable pressed = new android.graphics.drawable.GradientDrawable();
+                pressed.setCornerRadius(dp(18));
+                pressed.setColor(Color.rgb(40, 42, 48));
+                pressed.setStroke(dp(1), Color.rgb(224, 24, 45));
+                android.graphics.drawable.StateListDrawable st = new android.graphics.drawable.StateListDrawable();
+                st.addState(new int[]{android.R.attr.state_pressed}, pressed);
+                st.addState(new int[]{}, bg);
+                box.setBackground(st);
                 ImageView img = new ImageView(AppsActivity.this);
-                img.setImageDrawable(items.get(p).icon);
-                box.addView(img, new LinearLayout.LayoutParams(dp(72), dp(72)));
+                img.setImageDrawable(it.icon);
+                if (tool && it.pkg == null) img.setColorFilter(Color.WHITE);
+                box.addView(img, new LinearLayout.LayoutParams(dp(64), dp(64)));
                 TextView t = new TextView(AppsActivity.this);
-                t.setText(items.get(p).label);
-                t.setTextColor(Color.WHITE);
-                t.setTextSize(16);
+                t.setText(it.label);
+                t.setTextColor(it.off ? Color.rgb(120, 124, 132) : Color.rgb(242, 243, 245));
+                t.setTextSize(15);
+                t.setPadding(0, dp(10), 0, 0);
                 t.setGravity(Gravity.CENTER);
                 t.setSingleLine(true);
                 t.setEllipsize(TextUtils.TruncateAt.END);
@@ -126,6 +154,13 @@ public class AppsActivity extends Activity {
                 } else if (pickSlot > 0 && it.pkg != null) {
                     CustomApps.set(AppsActivity.this, pickSlot, it.pkg + "/" + it.cls);
                     finish();
+                } else if ("lights".equals(it.cls)) {
+                    startActivity(new Intent(AppsActivity.this, MainActivity.class).putExtra("page", "Ambient"));
+                    finish();
+                } else if ("clean".equals(it.cls)) {
+                    Cleaner.run(AppsActivity.this);
+                    android.widget.Toast.makeText(AppsActivity.this, "Closing background apps...", android.widget.Toast.LENGTH_SHORT).show();
+                    view.postDelayed(new Runnable() { @Override public void run() { recreate(); } }, 3000);
                 } else if ("rail".equals(it.cls)) {
                     startActivity(new Intent(AppsActivity.this, RailSettingsActivity.class));
                 } else if (it.pkg == null) {
@@ -160,7 +195,45 @@ public class AppsActivity extends Activity {
                 return true;
             }
         });
-        setContentView(grid);
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setBackgroundColor(Color.rgb(12, 13, 16));
+        LinearLayout bar = new LinearLayout(this);
+        bar.setGravity(Gravity.CENTER_VERTICAL);
+        bar.setPadding(dp(24), dp(14), dp(24), dp(14));
+        TextView back = new TextView(this);
+        back.setText("\u2039");
+        back.setTextSize(30);
+        back.setTextColor(Color.WHITE);
+        back.setGravity(Gravity.CENTER);
+        android.graphics.drawable.GradientDrawable bb = new android.graphics.drawable.GradientDrawable();
+        bb.setCornerRadius(dp(12));
+        bb.setColor(Color.rgb(22, 23, 27));
+        bb.setStroke(dp(1), Color.rgb(44, 47, 54));
+        back.setBackground(bb);
+        back.setContentDescription("Back");
+        back.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { finish(); } });
+        bar.addView(back, new LinearLayout.LayoutParams(dp(48), dp(48)));
+        TextView title = new TextView(this);
+        title.setText(pickSlot > 0 ? "Choose an app for the dock" : "Apps");
+        title.setTextSize(24);
+        title.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        title.setTextColor(Color.WHITE);
+        title.setPadding(dp(16), 0, 0, 0);
+        bar.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
+        TextView hint = new TextView(this);
+        hint.setText(pickSlot > 0 ? "" : "Hold an app for more options");
+        hint.setTextSize(14);
+        hint.setTextColor(Color.rgb(154, 158, 168));
+        bar.addView(hint);
+        root.addView(bar);
+        View line = new View(this);
+        line.setBackgroundColor(Color.rgb(44, 47, 54));
+        root.addView(line, new LinearLayout.LayoutParams(-1, dp(1)));
+        View gap = new View(this);
+        root.addView(gap, new LinearLayout.LayoutParams(-1, dp(16)));
+        root.addView(grid, new LinearLayout.LayoutParams(-1, 0, 1));
+        setContentView(root);
     }
 
     private int dp(int v) {

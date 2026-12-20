@@ -28,6 +28,8 @@ final class CarValues {
     static final int DRIVE_MODE = 100104;      // int, 2-bit drive mode from the CAN box (Eco / Normal / Sport)
     static final int POWER_MODE = 120526;      // int 0/1
     static final int AC_POWER = 30000;         // int 0 off, 1 on
+    // Odometer totals some CAN box profiles send (not the Hiworld Toyota one).
+    static final int TOTAL_MILEAGE = 100363, TOTAL_MILEAGE_EV = 160007, TOTAL_MILEAGE_EV2 = 160170;
 
     static final int T_INT = 9, T_FLOAT = 10, T_BUNDLE = 12;
 
@@ -66,6 +68,7 @@ final class CarValues {
                     p.put("canSpeed", kmh);
                     p.put("canSpeedAt", System.currentTimeMillis());
                     LiveState.apply(p);
+                    Odometer.onSpeed(kmh, true);
                     break;
                 }
                 case GEAR:
@@ -80,6 +83,15 @@ final class CarValues {
                 case BATTERY_LEVEL:
                     LiveState.put("battLevel", ((Number) v).intValue());
                     break;
+                case TOTAL_MILEAGE:
+                case TOTAL_MILEAGE_EV:
+                case TOTAL_MILEAGE_EV2: {
+                    double t = v instanceof Number ? ((Number) v).doubleValue()
+                            : v instanceof JSONObject ? ((JSONObject) v).optDouble("value", -1) : -1;
+                    if (v instanceof JSONObject && ((JSONObject) v).optInt("unit") == 1) t *= 1.609;
+                    if (t > 0) Odometer.fromCar(t);
+                    break;
+                }
                 case DRIVE_MODE:
                     LiveState.put("driveModeRaw", ((Number) v).intValue());
                     break;
