@@ -30,6 +30,12 @@ To remove the app completely: `adb uninstall com.camryhu.launcher`
 
 Run these once after installing. Each one is optional, and each can be undone.
 
+**Recommended first: let the app set itself up.** This one command lets the app turn on its own music access and side buttons, move other apps aside for the side buttons, and hide the stock top bar. You then don't need the other commands below.
+
+```
+adb shell pm grant com.camryhu.launcher android.permission.WRITE_SECURE_SETTINGS
+```
+
 **Location**, for the live map and GPS speed. The app also asks on first start.
 
 ```
@@ -63,6 +69,20 @@ adb shell wm overscan 0,0,84,0
 
 Undo with `adb shell wm overscan reset`. Remove the side buttons with `adb shell settings put secure enabled_accessibility_services ""`.
 
+### Hide the stock top bar
+
+In Side buttons, tick **Hide the stock top bar**. It then only appears when you swipe down from the top edge. Or from a computer:
+
+```
+adb shell settings put global policy_control immersive.full=*
+```
+
+Undo: `adb shell settings put global policy_control null`
+
+### Turn off stock apps you don't use
+
+The SPD apps are built into the head unit, so they can't be uninstalled, and the head unit's Settings hides them. In this app's **All apps**, hold an app and choose **Turn off this app**. It disappears and stops running; nothing is deleted. Turned-off apps stay at the end of All apps marked "(off)": tap one to turn it back on. Car data, sound, Bluetooth, cameras and system parts are protected and can't be turned off. This uses root; without root it shows the adb command (`adb shell pm disable-user --user 0 <package>`, undo with `adb shell pm enable <package>`).
+
 ### Change the side buttons
 
 Hold any side button, or open **Car settings → Side button settings** in this app, or the **Side buttons** icon in the head unit's app list. You can set:
@@ -71,17 +91,17 @@ Hold any side button, or open **Car settings → Side button settings** in this 
 - the size: small, medium or large
 - the position: full height, or a short column at the top, middle or bottom
 - which buttons show, and their order: Back, Home, Recent apps, All apps, Music, Notifications
-- **Make room**: moves other apps clear of the buttons (the overscan command above, for the side and size you chose). It uses root; if root is refused, it shows the adb command to run.
-- **Hide stock bar**: hides the head unit's own top bar until you swipe down from the top edge. **Show stock bar** undoes it.
+- **Move other apps aside** (on by default): other apps and this home screen get narrower so nothing sits under a full-height column. Needs the one-time setup command above, or root.
+- **Hide the stock top bar**
 
 ## What is live
 
 | On screen | Source |
 |---|---|
 | Speed, and road, tree and tyre movement | CAN speed when the CAN box sends it, otherwise GPS (worked out from position if the GPS gives no speed). Under the speed it says which one is used, or "no speed signal". Everything stops when the car stops. |
-| Map | GPS position on CARTO/OpenStreetMap tiles (needs internet) |
+| Map | GPS position on CARTO/OpenStreetMap tiles. Needs internet (Wi-Fi or your phone's hotspot) the first time; every area shown is saved on the head unit (up to 300 MB) and works without internet after. If it can't load, the map says why. |
 | Turn card and arrival time | Google Maps navigation notification |
-| Music card and Music page | Whatever app is playing (needs notification access), or songs played from the Music page |
+| Music card and Music page | The head unit's own Music app and songs played from the Music page work straight away. Other apps (Musify, Bluetooth...) need notification access (the one-time setup turns it on). |
 | Outside temperature, A/C setpoints, turn signals, EV badge, hybrid battery, range | CAN box via the head unit's car service. Hidden until the car sends them. |
 | Hybrid energy arrows | CAN box energy-flow flags |
 | Doors and trunk on Car settings | CAN box door status |

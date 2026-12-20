@@ -56,12 +56,35 @@ public class NavRailService extends AccessibilityService
 
     @Override
     public void onSharedPreferenceChanged(SharedPreferences p, String key) {
+        if ("reserveState".equals(key)) return;
         build();
+    }
+
+    /** Space kept free for the rail, so other apps sit beside it: {left, right}. */
+    private static int[] applied = {-1, -1};
+
+    static void reserve(final Context c, boolean on) {
+        final SharedPreferences p = prefs(c);
+        int w = width(c);
+        boolean left = "left".equals(p.getString("side", "right"));
+        boolean full = "full".equals(p.getString("place", "full"));
+        // Only a full-height rail needs a strip of its own.
+        final int l = on && full && left && p.getBoolean("reserve", true) ? w : 0;
+        final int r = on && full && !left && p.getBoolean("reserve", true) ? w : 0;
+        if (applied[0] == l && applied[1] == r) return;
+        applied = new int[]{l, r};
+        new Thread(new Runnable() {
+            @Override public void run() {
+                boolean ok = Setup.overscan(l, 0, r, 0);
+                p.edit().putString("reserveState", ok ? "ok" : "failed").apply();
+            }
+        }).start();
     }
 
     private void build() {
         WindowManager wm = (WindowManager) getSystemService(WINDOW_SERVICE);
         if (rail != null) { wm.removeView(rail); rail = null; }
+        reserve(this, prefs.getBoolean("on", true));
         if (!prefs.getBoolean("on", true)) return;
 
         String side = prefs.getString("side", "right");
@@ -87,7 +110,8 @@ public class NavRailService extends AccessibilityService
                 WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
                         | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
-                        | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+                        | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS
+                        | 0x02000000 /* FLAG_LAYOUT_IN_OVERSCAN: sit in the strip kept free for us */,
                 PixelFormat.TRANSLUCENT);
         int vert = "top".equals(place) ? Gravity.TOP : "bottom".equals(place) ? Gravity.BOTTOM
                 : "center".equals(place) ? Gravity.CENTER_VERTICAL : Gravity.TOP;
@@ -154,6 +178,7 @@ public class NavRailService extends AccessibilityService
     @Override
     public void onDestroy() {
         if (prefs != null) prefs.unregisterOnSharedPreferenceChangeListener(this);
+        reserve(this, false);
         if (rail != null) ((WindowManager) getSystemService(WINDOW_SERVICE)).removeView(rail);
         rail = null;
         super.onDestroy();

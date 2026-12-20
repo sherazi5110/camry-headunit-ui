@@ -37,23 +37,48 @@
     });
   }
 
-  function setTiles() {
+  // Map sources, tried in order when one keeps failing.
+  var SOURCES = [
+    // Fetched and stored on the head unit by the app (TileCache.java).
+    { url: '/tile/carto/{theme}/{z}/{x}/{y}.png', attr: '&copy; OpenStreetMap &copy; CARTO', themed: true },
+    { url: '/tile/osm/std/{z}/{x}/{y}.png', attr: '&copy; OpenStreetMap', themed: false }
+  ];
+  var srcIndex = 0, loadedOnce = false;
+
+  function setTiles(force) {
     var theme = isNight() ? 'dark_all' : 'voyager';
-    if (theme === tileTheme) return;
-    tileTheme = theme;
+    var key = srcIndex + ':' + theme;
+    if (key === tileTheme && !force) return;
+    tileTheme = key;
     if (tiles) map.removeLayer(tiles);
-    tiles = L.tileLayer('https://{s}.basemaps.cartocdn.com/' + theme + '/{z}/{x}/{y}{r}.png', {
-      subdomains: 'abcd', maxZoom: 19, detectRetina: true,
-      attribution: '&copy; OpenStreetMap &copy; CARTO'
+    var src = SOURCES[srcIndex];
+    tiles = L.tileLayer(src.url.replace('{theme}', theme), {
+      maxZoom: 19, maxNativeZoom: 19, attribution: src.attr
     });
+    // Night look for a map source that has no dark style.
+    host().style.filter = (!src.themed && isNight()) ? 'invert(.92) hue-rotate(180deg) brightness(.9) contrast(.9)' : '';
     var failed = 0;
-    tiles.on('tileerror', function () { failed++; if (failed > 3) setNote('Map needs an internet connection'); });
-    tiles.on('tileload', function () { failed = 0; if (note && note.textContent.indexOf('internet') >= 0) setNote(''); });
+    tiles.on('tileerror', function () {
+      failed++;
+      if (failed > 6 && !loadedOnce && srcIndex < SOURCES.length - 1) { srcIndex++; setTiles(true); return; }
+      if (failed > 3) setNote(Live.s.mapError || 'Map tiles could not load (check internet)');
+    });
+    tiles.on('tileload', function () {
+      failed = 0; loadedOnce = true;
+      if (note && !/GPS/.test(note.textContent)) setNote('');
+    });
     tiles.addTo(map);
   }
 
+  function host() { return el() || document.body; }
+
   function init() {
     var host = el();
+    // The page can rebuild the map box; start again on the new one.
+    if (map && host && map.getContainer() !== host) {
+      try { map.remove(); } catch (e) {}
+      map = null; marker = null; tiles = null; tileTheme = null; note = null;
+    }
     if (!host || map) return !!map;
     map = L.map(host, { zoomControl: false, attributionControl: true, zoomSnap: 0.5 });
     map.attributionControl.setPrefix(false);
@@ -97,4 +122,10 @@
   }, 100);
   // Theme can change with the clock.
   setInterval(function () { if (map) setTiles(); }, 30000);
+  // The map box can change size (page fit, panels); keep the map filling it.
+  setInterval(function () {
+    if (!map) return;
+    if (el() && map.getContainer() !== el()) { update(Live.s); return; }
+    map.invalidateSize(false);
+  }, 2000);
 })();

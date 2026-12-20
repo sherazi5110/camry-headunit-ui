@@ -101,6 +101,13 @@ public class MediaListener extends NotificationListenerService {
     private void pick(List<MediaController> list) {
         MediaController best = null;
         if (list != null) {
+            // This app's own player reports itself directly (NowPlaying.fromLocal).
+            list = new java.util.ArrayList<>(list);
+            for (java.util.Iterator<MediaController> it = list.iterator(); it.hasNext(); ) {
+                if (getPackageName().equals(it.next().getPackageName())) it.remove();
+            }
+        }
+        if (list != null) {
             for (MediaController c : list) {
                 PlaybackState st = c.getPlaybackState();
                 if (st != null && st.getState() == PlaybackState.STATE_PLAYING) { best = c; break; }
@@ -123,13 +130,13 @@ public class MediaListener extends NotificationListenerService {
     private void publish() {
         MediaController c = current;
         if (c == null) {
-            LiveState.put("media", null);
+            NowPlaying.fromSession(null);
             return;
         }
         MediaMetadata md = c.getMetadata();
         PlaybackState st = c.getPlaybackState();
         if (md == null && (st == null || st.getState() == PlaybackState.STATE_NONE || st.getState() == PlaybackState.STATE_STOPPED)) {
-            LiveState.put("media", null);
+            NowPlaying.fromSession(null);
             return;
         }
         JSONObject m = new JSONObject();
@@ -164,7 +171,7 @@ public class MediaListener extends NotificationListenerService {
             }
             m.put("art", lastArt == null ? JSONObject.NULL : lastArt);
         } catch (Exception ignored) { }
-        LiveState.put("media", m);
+        NowPlaying.fromSession(m);
     }
 
     private String appName(String pkg) {

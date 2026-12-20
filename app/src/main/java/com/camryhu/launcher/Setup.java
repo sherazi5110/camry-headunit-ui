@@ -1,0 +1,106 @@
+package com.camryhu.launcher;
+
+import android.content.Context;
+import android.content.pm.PackageManager;
+import android.provider.Settings;
+
+/**
+ * System switches the app can flip itself once it has the "write secure
+ * settings" permission, given once from a computer:
+ *   adb shell pm grant com.camryhu.launcher android.permission.WRITE_SECURE_SETTINGS
+ * Without it, root (su) is tried, and failing that the adb command is shown.
+ */
+final class Setup {
+    static final String GRANT = "adb shell pm grant com.camryhu.launcher android.permission.WRITE_SECURE_SETTINGS";
+
+    private Setup() {}
+
+    static boolean canWrite(Context c) {
+        return c.checkSelfPermission(android.Manifest.permission.WRITE_SECURE_SETTINGS) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private static String listener(Context c) { return c.getPackageName() + "/" + MediaListener.class.getName(); }
+
+    private static String rail(Context c) { return c.getPackageName() + "/" + NavRailService.class.getName(); }
+
+    /** Turns on music/notification access for this app, if allowed to. */
+    static void selfEnable(Context c) {
+        if (!canWrite(c)) return;
+        try {
+            String cur = Settings.Secure.getString(c.getContentResolver(), "enabled_notification_listeners");
+            if (cur == null || !cur.contains(listener(c))) {
+                Settings.Secure.putString(c.getContentResolver(), "enabled_notification_listeners",
+                        cur == null || cur.isEmpty() ? listener(c) : cur + ":" + listener(c));
+            }
+        } catch (Exception ignored) { }
+    }
+
+    static boolean railEnabled(Context c) {
+        String s = Settings.Secure.getString(c.getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
+        return s != null && s.contains(rail(c));
+    }
+
+    /** Switches the side buttons' accessibility service on or off. */
+    static boolean setRail(Context c, boolean on) {
+        String cur = Settings.Secure.getString(c.getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
+        StringBuilder sb = new StringBuilder();
+        if (cur != null) for (String part : cur.split(":")) {
+            if (part.isEmpty() || part.equals(rail(c))) continue;
+            sb.append(sb.length() > 0 ? ":" : "").append(part);
+        }
+        if (on) sb.append(sb.length() > 0 ? ":" : "").append(rail(c));
+        if (canWrite(c)) {
+            try {
+                Settings.Secure.putString(c.getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES, sb.toString());
+                if (on) Settings.Secure.putInt(c.getContentResolver(), Settings.Secure.ACCESSIBILITY_ENABLED, 1);
+                return true;
+            } catch (Exception ignored) { }
+        }
+        return su("settings put secure enabled_accessibility_services '" + sb + "'"
+                + (on ? " && settings put secure accessibility_enabled 1" : ""));
+    }
+
+    static boolean stockBarHidden(Context c) {
+        String v = Settings.Global.getString(c.getContentResolver(), "policy_control");
+        return v != null && v.contains("immersive");
+    }
+
+    /** Hides the head unit's own top bar in every app (swipe down from the top edge to show it). */
+    static boolean setStockBarHidden(Context c, boolean hide) {
+        if (canWrite(c)) {
+            try {
+                Settings.Global.putString(c.getContentResolver(), "policy_control", hide ? "immersive.full=*" : null);
+                return true;
+            } catch (Exception ignored) { }
+        }
+        return su("settings put global policy_control " + (hide ? "immersive.full=*" : "null"));
+    }
+
+    /**
+     * Shrinks the area other apps use, so they sit beside the side buttons
+     * instead of under them. Same as "adb shell wm overscan l,t,r,b".
+     */
+    static boolean overscan(int left, int top, int right, int bottom) {
+        try {
+            Class<?> sm = Class.forName("android.os.ServiceManager");
+            Object b = sm.getMethod("getService", String.class).invoke(null, "window");
+            Class<?> stub = Class.forName("android.view.IWindowManager$Stub");
+            Object wm = stub.getMethod("asInterface", android.os.IBinder.class).invoke(null, b);
+            wm.getClass().getMethod("setOverscan", int.class, int.class, int.class, int.class, int.class)
+                    .invoke(wm, 0, left, top, right, bottom);
+            return true;
+        } catch (Throwable ignored) { }
+        return su(left + top + right + bottom == 0 ? "wm overscan reset"
+                : "wm overscan " + left + "," + top + "," + right + "," + bottom);
+    }
+
+    /** Runs a command as root; false if root is missing or refused. Blocks briefly. */
+    static boolean su(String cmd) {
+        try {
+            Process p = Runtime.getRuntime().exec(new String[]{"su", "-c", cmd});
+            return p.waitFor() == 0;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+}

@@ -51,12 +51,27 @@ public class RailSettingsActivity extends Activity {
         root.addView(title);
         root.addView(text("Long-press any side button to come back here.", 15));
 
-        boolean enabled = serviceEnabled();
-        section(enabled ? "Status: turned on" : "Status: turned off in Accessibility");
+        boolean canWrite = Setup.canWrite(this);
+        if (!canWrite) {
+            section("One-time setup from your computer");
+            root.addView(text("Run this once so the app can switch on its side buttons and music access by itself, "
+                    + "make other apps move aside for the buttons, and hide the stock top bar:\n" + Setup.GRANT, 15));
+        }
+        boolean enabled = Setup.railEnabled(this);
+        section(enabled ? "Status: turned on" : "Status: turned off");
         if (!enabled) {
-            root.addView(text("Turn on \"" + getString(R.string.nav_rail) + "\" in Accessibility, or run:\n"
-                    + "adb shell settings put secure enabled_accessibility_services com.camryhu.launcher/com.camryhu.launcher.NavRailService\n"
-                    + "adb shell settings put secure accessibility_enabled 1", 14));
+            root.addView(button("Turn on side buttons", new Runnable() {
+                @Override public void run() {
+                    new Thread(new Runnable() { @Override public void run() {
+                        final boolean ok = Setup.setRail(RailSettingsActivity.this, true);
+                        runOnUiThread(new Runnable() { @Override public void run() {
+                            if (!ok) result.setText("Could not turn them on. Run the command above, or turn on \""
+                                    + getString(R.string.nav_rail) + "\" in Accessibility settings.");
+                            else render();
+                        } });
+                    } }).start();
+                }
+            }));
             root.addView(button("Open Accessibility settings", new Runnable() {
                 @Override public void run() {
                     try { startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)); } catch (Exception ignored) { }
@@ -104,24 +119,32 @@ public class RailSettingsActivity extends Activity {
             root.addView(row);
         }
 
-        section("Keep apps clear of the buttons");
-        root.addView(text("Shrinks the screen area other apps use, so nothing sits under the buttons. "
-                + "Uses root (the head unit may ask to allow it).", 14));
-        LinearLayout r = new LinearLayout(this);
-        r.addView(button("Make room", new Runnable() { @Override public void run() { overscan(true); } }));
-        r.addView(button("Undo", new Runnable() { @Override public void run() { overscan(false); } }));
-        root.addView(r);
+        section("Other apps");
+        CheckBox reserve = check("Move other apps aside so nothing sits under the buttons (full height only)",
+                prefs.getBoolean("reserve", true));
+        reserve.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override public void onCheckedChanged(CompoundButton c, boolean on) { prefs.edit().putBoolean("reserve", on).apply(); }
+        });
+        root.addView(reserve);
+        if ("failed".equals(prefs.getString("reserveState", ""))) {
+            root.addView(text("Could not move other apps aside yet: run the one-time setup command above.", 14));
+        }
 
         section("Head unit's own top bar");
-        root.addView(text("Hide the stock top bar so it only appears when you swipe down from the top edge.", 14));
-        LinearLayout r2 = new LinearLayout(this);
-        r2.addView(button("Hide stock bar", new Runnable() { @Override public void run() {
-            su("settings put global policy_control immersive.full=*");
-        } }));
-        r2.addView(button("Show stock bar", new Runnable() { @Override public void run() {
-            su("settings put global policy_control null");
-        } }));
-        root.addView(r2);
+        CheckBox bar = check("Hide the stock top bar (swipe down from the top edge to show it)", Setup.stockBarHidden(this));
+        bar.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override public void onCheckedChanged(CompoundButton c, final boolean on) {
+                new Thread(new Runnable() { @Override public void run() {
+                    final boolean ok = Setup.setStockBarHidden(RailSettingsActivity.this, on);
+                    runOnUiThread(new Runnable() { @Override public void run() {
+                        result.setText(ok ? (on ? "Stock top bar hidden." : "Stock top bar shown.")
+                                : "Could not change it. Run the one-time setup command above, or:\nadb shell settings put global policy_control "
+                                + (on ? "immersive.full=*" : "null"));
+                    } });
+                } }).start();
+            }
+        });
+        root.addView(bar);
 
         result = text("", 14);
         result.setTextColor(Color.rgb(140, 200, 255));
@@ -129,33 +152,7 @@ public class RailSettingsActivity extends Activity {
         setContentView(scroll);
     }
 
-    private void overscan(boolean on) {
-        int w = NavRailService.width(this);
-        boolean left = "left".equals(prefs.getString("side", "right"));
-        String cmd = !on ? "wm overscan reset"
-                : left ? "wm overscan " + w + ",0,0,0" : "wm overscan 0,0," + w + ",0";
-        su(cmd);
-    }
 
-    /** Runs a shell command as root; shows the adb command if root is refused. */
-    private void su(final String cmd) {
-        result.setText("Running: " + cmd);
-        new Thread(new Runnable() {
-            @Override public void run() {
-                String msg;
-                try {
-                    Process p = Runtime.getRuntime().exec(new String[]{"su", "-c", cmd});
-                    int code = p.waitFor();
-                    msg = code == 0 ? "Done: " + cmd
-                            : "Root was refused. From your computer run:\nadb shell " + cmd;
-                } catch (Exception e) {
-                    msg = "Root is not available to this app. From your computer run:\nadb shell " + cmd;
-                }
-                final String m = msg;
-                runOnUiThread(new Runnable() { @Override public void run() { result.setText(m); } });
-            }
-        }).start();
-    }
 
     private void move(List<String> all, List<String> order, int pos, int dir) {
         int to = pos + dir;
@@ -205,10 +202,6 @@ public class RailSettingsActivity extends Activity {
         root.addView(row);
     }
 
-    private boolean serviceEnabled() {
-        String s = Settings.Secure.getString(getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
-        return s != null && s.contains(getPackageName() + "/");
-    }
 
     private void section(String s) {
         TextView t = text(s, 18);

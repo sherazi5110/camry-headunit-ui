@@ -29,6 +29,41 @@ public class MainActivity extends Activity implements CarInfoClient.Listener, Li
     private WebView web;
     private CarInfoClient car;
     private GpsSource gps;
+    private SpdMediaClient spdMedia;
+    private android.widget.FrameLayout root;
+    private final android.content.SharedPreferences.OnSharedPreferenceChangeListener railPrefs =
+            new android.content.SharedPreferences.OnSharedPreferenceChangeListener() {
+                @Override public void onSharedPreferenceChanged(android.content.SharedPreferences p, String k) {
+                    root.postDelayed(new Runnable() { @Override public void run() { fitBesideRail(); } }, 600);
+                }
+            };
+
+    /**
+     * When the side buttons cover part of this screen (no strip kept free for
+     * them), shrink the page so nothing sits under them.
+     */
+    private void fitBesideRail() {
+        if (root == null) return;
+        android.content.SharedPreferences p = NavRailService.prefs(this);
+        boolean on = Setup.railEnabled(this) && p.getBoolean("on", true) && "full".equals(p.getString("place", "full"));
+        int padL = 0, padR = 0;
+        if (on) {
+            android.graphics.Point real = new android.graphics.Point();
+            getWindowManager().getDefaultDisplay().getRealSize(real);
+            int[] loc = new int[2];
+            root.getLocationOnScreen(loc);
+            int w = NavRailService.width(this);
+            int width = root.getWidth();
+            if ("left".equals(p.getString("side", "right"))) padL = Math.max(0, w - loc[0]);
+            else padR = Math.max(0, loc[0] + width - (real.x - w));
+        }
+        android.widget.FrameLayout.LayoutParams lp = (android.widget.FrameLayout.LayoutParams) web.getLayoutParams();
+        if (lp.leftMargin != padL || lp.rightMargin != padR) {
+            lp.leftMargin = padL;
+            lp.rightMargin = padR;
+            web.setLayoutParams(lp);
+        }
+    }
     private final org.json.JSONObject pending = new org.json.JSONObject();
     private boolean flushQueued;
 
@@ -58,13 +93,26 @@ public class MainActivity extends Activity implements CarInfoClient.Listener, Li
             }
         });
         web.addJavascriptInterface(new Bridge(), "HU");
-        setContentView(web);
+        root = new android.widget.FrameLayout(this);
+        root.setBackgroundColor(0xFF000000);
+        root.addView(web, new android.widget.FrameLayout.LayoutParams(-1, -1));
+        setContentView(root);
+        root.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
+            @Override
+            public void onLayoutChange(View v, int l, int t, int r, int b, int ol, int ot, int or, int ob) {
+                if (r - l != or - ol) fitBesideRail();
+            }
+        });
+        NavRailService.prefs(this).registerOnSharedPreferenceChangeListener(railPrefs);
         hideBars();
         web.loadUrl(urlFor(getIntent()));
 
         LiveState.addListener(this);
         car = new CarInfoClient(this, this);
         car.connect();
+        spdMedia = new SpdMediaClient(this);
+        spdMedia.connect();
+        Setup.selfEnable(this);
         gps = new GpsSource(this);
         if (GpsSource.hasPermission(this)) gps.start();
         else requestPermissions(new String[]{android.Manifest.permission.ACCESS_FINE_LOCATION}, 1);
@@ -119,12 +167,29 @@ public class MainActivity extends Activity implements CarInfoClient.Listener, Li
         String path = uri.getPath();
         if (path == null || path.contains("..")) return null;
         if (path.startsWith("/art/")) return serveArt(path.substring(5));
+        if (path.equals("/spdart")) return serveFile(SpdMediaClient.artPath);
+        if (path.startsWith("/tile/")) return TileCache.serve(this, path);
         try {
             InputStream in = getAssets().open(path.substring(1));
             return new WebResourceResponse(mime(path), mime(path).startsWith("text/") ? "utf-8" : null, in);
         } catch (IOException e) {
             return new WebResourceResponse("text/plain", "utf-8", 404, "Not found", null, null);
         }
+    }
+
+    /** The stock player's current cover; only that one file is served. */
+    private WebResourceResponse serveFile(String file) {
+        try {
+            if (file != null) {
+                android.graphics.Bitmap b = android.graphics.BitmapFactory.decodeFile(file);
+                if (b != null) {
+                    java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+                    b.compress(android.graphics.Bitmap.CompressFormat.JPEG, 85, out);
+                    return new WebResourceResponse("image/jpeg", null, new java.io.ByteArrayInputStream(out.toByteArray()));
+                }
+            }
+        } catch (Exception ignored) { }
+        return new WebResourceResponse("text/plain", "utf-8", 404, "Not found", null, null);
     }
 
     /** Album covers for the Music page: /art/<albumId>. */
@@ -192,6 +257,8 @@ public class MainActivity extends Activity implements CarInfoClient.Listener, Li
     protected void onResume() {
         super.onResume();
         CustomApps.publish(this);
+        Setup.selfEnable(this);
+        root.postDelayed(new Runnable() { @Override public void run() { fitBesideRail(); } }, 300);
         String acc = android.provider.Settings.Secure.getString(getContentResolver(),
                 android.provider.Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
         LiveState.put("railOn", acc != null && acc.contains(getPackageName() + "/"));
@@ -208,8 +275,10 @@ public class MainActivity extends Activity implements CarInfoClient.Listener, Li
     @Override
     protected void onDestroy() {
         LiveState.removeListener(this);
+        NavRailService.prefs(this).unregisterOnSharedPreferenceChangeListener(railPrefs);
         gps.stop();
         car.disconnect();
+        spdMedia.disconnect();
         web.destroy();
         super.onDestroy();
     }
@@ -254,12 +323,10 @@ public class MainActivity extends Activity implements CarInfoClient.Listener, Li
             runOnUiThread(new Runnable() {
                 @Override
                 public void run() {
-                    if (MediaListener.command(action)) return;
-                    if (!MediaListener.isEnabled(MainActivity.this)) {
-                        android.widget.Toast.makeText(MainActivity.this,
-                                "Music controls need notification access (see the README)", android.widget.Toast.LENGTH_LONG).show();
-                    }
-                    if ("toggle".equals(action) || "play".equals(action)) web.loadUrl("https://" + HOST + "/www/Music.html");
+                    if (NowPlaying.command(MainActivity.this, action)) return;
+                    // Nothing known to be playing: open the Music page to pick something.
+                    if (("toggle".equals(action) || "play".equals(action)) && web.getUrl() != null
+                            && !web.getUrl().endsWith("/Music.html")) web.loadUrl("https://" + HOST + "/www/Music.html");
                 }
             });
         }

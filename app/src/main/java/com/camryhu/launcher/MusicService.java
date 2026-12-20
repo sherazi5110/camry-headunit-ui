@@ -49,6 +49,7 @@ public class MusicService extends Service {
     private boolean shuffle;
     private int repeat; // 0 off, 1 all, 2 one
     private boolean prepared;
+    private boolean hasCover;
 
     /** Page commands: {"cmd":"play","ids":[..],"index":n} | toggle | next | prev | seek(ms) | shuffle | repeat. */
     static void command(Context c, String json) {
@@ -97,7 +98,7 @@ public class MusicService extends Service {
             switch (o.optString("cmd")) {
                 case "play": {
                     JSONArray ids = o.optJSONArray("ids");
-                    if (ids == null) return;
+                    if (ids == null) { play(); return; }
                     original.clear();
                     for (int i = 0; i < ids.length(); i++) original.add(ids.getLong(i));
                     long first = original.isEmpty() ? -1 : original.get(Math.max(0, Math.min(o.optInt("index"), original.size() - 1)));
@@ -106,6 +107,7 @@ public class MusicService extends Service {
                     break;
                 }
                 case "toggle": if (player != null && player.isPlaying()) pause(); else play(); break;
+                case "pause": pause(); break;
                 case "next": next(true); break;
                 case "prev": prev(); break;
                 case "seek": seek(o.optLong("ms")); break;
@@ -154,6 +156,7 @@ public class MusicService extends Service {
         });
         player.prepareAsync();
         android.graphics.Bitmap cover = MusicLibrary.art(this, s.albumId, 320);
+        hasCover = cover != null;
         session.setMetadata(new MediaMetadata.Builder()
                 .putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, cover)
                 .putString(MediaMetadata.METADATA_KEY_TITLE, s.title)
@@ -241,7 +244,7 @@ public class MusicService extends Service {
                 o.put("title", s.title);
                 o.put("artist", s.artist);
                 o.put("album", s.album);
-                o.put("art", "https://" + MainActivity.HOST + "/art/" + s.albumId);
+                o.put("art", hasCover ? "https://" + MainActivity.HOST + "/art/" + s.albumId : JSONObject.NULL);
                 o.put("dur", s.duration);
                 o.put("pos", pos);
                 o.put("posAt", System.currentTimeMillis());
@@ -256,6 +259,7 @@ public class MusicService extends Service {
             o.put("index", index);
         } catch (Exception ignored) { }
         LiveState.put("localMedia", o);
+        NowPlaying.fromLocal(o.has("title") ? o : null);
         getSystemService(NotificationManager.class).notify(1, buildNotification());
     }
 
@@ -286,6 +290,7 @@ public class MusicService extends Service {
         if (focus != null) audio.abandonAudioFocusRequest(focus);
         session.release();
         instance = null;
+        NowPlaying.fromLocal(null);
         super.onDestroy();
     }
 

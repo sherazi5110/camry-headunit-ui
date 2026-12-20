@@ -30,6 +30,7 @@ public class AppsActivity extends Activity {
     private static final class Item {
         String label, pkg, cls;
         Drawable icon;
+        boolean off; // turned off; tap to turn back on
     }
 
     private final List<Item> items = new ArrayList<>();
@@ -56,6 +57,23 @@ public class AppsActivity extends Activity {
                 return a.label.compareToIgnoreCase(b.label);
             }
         });
+        if (pickSlot == 0) {
+            // Apps that were turned off, last, so they can be turned back on.
+            List<Item> offList = new ArrayList<>();
+            for (android.content.pm.ApplicationInfo ai : pm.getInstalledApplications(PackageManager.MATCH_DISABLED_COMPONENTS)) {
+                if (ai.enabled || pm.getLaunchIntentForPackage(ai.packageName) != null) continue;
+                Intent li = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setPackage(ai.packageName);
+                if (pm.queryIntentActivities(li, PackageManager.MATCH_DISABLED_COMPONENTS).isEmpty()) continue;
+                Item it = new Item();
+                it.label = ai.loadLabel(pm) + " (off)";
+                it.pkg = ai.packageName;
+                it.off = true;
+                it.icon = ai.loadIcon(pm);
+                it.icon.mutate().setAlpha(90);
+                offList.add(it);
+            }
+            items.addAll(offList);
+        }
         Item log = new Item();
         log.label = "Car data log";
         log.icon = getDrawable(android.R.drawable.ic_menu_info_details);
@@ -100,7 +118,9 @@ public class AppsActivity extends Activity {
             @Override
             public void onItemClick(AdapterView<?> parent, View view, int p, long id) {
                 Item it = items.get(p);
-                if (pickSlot > 0 && it.pkg != null) {
+                if (it.off) {
+                    confirmSwitch(it, true);
+                } else if (pickSlot > 0 && it.pkg != null) {
                     CustomApps.set(AppsActivity.this, pickSlot, it.pkg + "/" + it.cls);
                     finish();
                 } else if ("rail".equals(it.cls)) {
@@ -112,10 +132,74 @@ public class AppsActivity extends Activity {
                 }
             }
         });
+        grid.setOnItemLongClickListener(new AdapterView.OnItemLongClickListener() {
+            @Override
+            public boolean onItemLongClick(AdapterView<?> parent, View view, int p, long id) {
+                final Item it = items.get(p);
+                if (it.pkg == null || pickSlot > 0) return false;
+                if (it.off) { confirmSwitch(it, true); return true; }
+                new android.app.AlertDialog.Builder(AppsActivity.this)
+                        .setTitle(it.label)
+                        .setItems(new String[]{"App info", "Turn off this app"}, new android.content.DialogInterface.OnClickListener() {
+                            @Override public void onClick(android.content.DialogInterface d, int which) {
+                                if (which == 0) {
+                                    try {
+                                        startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                                android.net.Uri.parse("package:" + it.pkg)));
+                                    } catch (Exception e) {
+                                        android.widget.Toast.makeText(AppsActivity.this, "App info is not available on this head unit", android.widget.Toast.LENGTH_LONG).show();
+                                    }
+                                } else {
+                                    confirmSwitch(it, false);
+                                }
+                            }
+                        }).show();
+                return true;
+            }
+        });
         setContentView(grid);
     }
 
     private int dp(int v) {
         return Math.round(v * getResources().getDisplayMetrics().density);
+    }
+
+    /** Parts of the head unit that must keep running: car data, top bar, sound, Bluetooth, cameras, theme switcher. */
+    private static final String[] PROTECTED = {"com.spd.carinfo", "com.spd.systemui", "com.android.systemui", "com.spd.media",
+            "com.spd.bt", "com.spd.bluetooth", "com.spd.avm", "com.spd.dvr", "com.spd.home", "com.spd.uiswitcher",
+            "com.spd.spdsettings", "com.android.settings", "com.spd.keylearn", "com.spd.iot", "com.txznet", "com.android", "android"};
+
+    static boolean isProtected(String pkg) {
+        for (String p : PROTECTED) if (pkg.equals(p) || pkg.startsWith(p + ".")) return true;
+        return pkg.contains("launcher") || pkg.contains("inputmethod") || pkg.contains("carinfo");
+    }
+
+    /** Turns an app off (it disappears, nothing is deleted) or back on, with root. */
+    private void confirmSwitch(final Item it, final boolean on) {
+        if (!on && isProtected(it.pkg)) {
+            new android.app.AlertDialog.Builder(this).setTitle(it.label)
+                    .setMessage("This app is part of the head unit (car data, sound, Bluetooth, cameras or the system), so it can't be turned off here.")
+                    .setPositiveButton("OK", null).show();
+            return;
+        }
+        final String cmd = (on ? "pm enable " : "pm disable-user --user 0 ") + it.pkg;
+        new android.app.AlertDialog.Builder(this)
+                .setTitle(on ? "Turn " + it.label.replace(" (off)", "") + " back on?" : "Turn off " + it.label + "?")
+                .setMessage(on ? "It will show in the app list again."
+                        : "It disappears from the app lists and stops running. Nothing is deleted: it stays at the end of this list as (off), and you can turn it back on there.")
+                .setPositiveButton(on ? "Turn on" : "Turn off", new android.content.DialogInterface.OnClickListener() {
+                    @Override public void onClick(android.content.DialogInterface d, int w) {
+                        new Thread(new Runnable() { @Override public void run() {
+                            final boolean ok = Setup.su(cmd);
+                            runOnUiThread(new Runnable() { @Override public void run() {
+                                if (ok) recreate();
+                                else new android.app.AlertDialog.Builder(AppsActivity.this).setTitle("Root was refused")
+                                        .setMessage("Run this from your computer instead:\n\nadb shell " + cmd)
+                                        .setPositiveButton("OK", null).show();
+                            } });
+                        } }).start();
+                    }
+                })
+                .setNegativeButton("Cancel", null).show();
     }
 }
