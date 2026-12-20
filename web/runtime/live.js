@@ -11,6 +11,8 @@
     on: function (fn) { listeners.push(fn); return function () { listeners = listeners.filter(function (f) { return f !== fn; }); }; },
     _set: function (patch) {
       for (var k in patch) Live.s[k] = patch[k];
+      derive(Live.s);
+      if ('doors' in patch) doorPopup(Live.s.doors);
       if ('lite' in patch) document.documentElement.classList.toggle('hu-lite', !!patch.lite);
       for (var i = 0; i < listeners.length; i++) {
         try { listeners[i](Live.s); } catch (e) { console.error(e); }
@@ -31,10 +33,99 @@
       if (s.gps && s.gps.speed != null && now - (s.gps.at || 0) < 6000) return 'gps';
       return null;
     },
+    /** Learned meaning of the car's gear / drive-mode numbers ('gear' or 'mode'). */
+    learned: function (kind) { return readMap(kind); },
+    /** Tell the app what the current raw number means, e.g. learn('gear', 'P'). */
+    learn: function (kind, name) {
+      var raw = kind === 'gear' ? Live.s.gearRaw : Live.s.driveModeRaw;
+      if (raw == null) return false;
+      var m = readMap(kind);
+      for (var k in m) if (m[k] === name) delete m[k];
+      m[raw] = name;
+      try { localStorage.setItem('hu.map.' + kind, JSON.stringify(m)); } catch (e) {}
+      Live._set({});
+      return true;
+    },
+    forget: function (kind) { try { localStorage.removeItem('hu.map.' + kind); } catch (e) {} Live._set({}); },
     media: function (action) { if (isApp && HU.media) HU.media(action); },
     open: function (label) { if (isApp) HU.openApp(label); }
   };
   window.Live = Live;
+
+  /* The CAN box sends the gear and drive mode as plain numbers whose meaning
+   * differs between boxes. Use what the driver taught us in Car settings,
+   * then letters sent as text codes, then the most common numbering. */
+  var GEAR_GUESS = { 0: 'P', 1: 'R', 2: 'N', 3: 'D', 4: 'B', 5: 'S' };
+  var MODE_GUESS = { 0: 'Normal', 1: 'Eco', 2: 'Sport' };
+  function readMap(kind) {
+    try { return JSON.parse(localStorage.getItem('hu.map.' + kind) || '{}') || {}; } catch (e) { return {}; }
+  }
+  /* Door pop-up: the car seen from above, open doors swung out, shown over
+   * any page while a door, the boot or the bonnet is open. The car is right-
+   * hand drive, so the driver's door is front right. */
+  var DOORS = [
+    ['fr', 'Driver door', 'top2_door_fr.png', 84.27, 25.33, 21.55, '65.8% 0%', -50],
+    ['rr', 'Rear right door', 'top2_door_rr.png', 84.08, 49.58, 14.56, '98.7% 0%', -50],
+    ['fl', 'Front passenger door', 'top2_door_fl.png', 1.17, 26.75, 21.75, '32.1% 0%', 50],
+    ['rl', 'Rear left door', 'top2_door_rl.png', 8.16, 50.67, 14.76, '0% 0%', 50]
+  ];
+  var pop = null, popHide = 0;
+  function buildPopup() {
+    var el = document.createElement('div');
+    el.className = 'hu-door-pop';
+    el.setAttribute('role', 'status');
+    el.setAttribute('aria-live', 'polite');
+    var car = '<div class="hu-door-car"><img src="img/top2_body.png" alt="">';
+    DOORS.forEach(function (d) {
+      car += '<img class="hu-door" data-k="' + d[0] + '" src="img/' + d[2] + '" alt="" style="left:' + d[3] + '%;top:' + d[4] + '%;width:' + d[5] + '%;transform-origin:' + d[6] + '">';
+    });
+    car += '<div class="hu-boot" data-k="trunk"></div><div class="hu-boot hu-bonnet" data-k="hood"></div></div>';
+    el.innerHTML = car + '<div class="hu-door-text"><div class="hu-door-title"></div><div class="hu-door-sub"></div></div>';
+    document.body.appendChild(el);
+    return el;
+  }
+  function doorPopup(d) {
+    if (!document.body || /Settings\.html/.test(location.pathname)) return;
+    var keys = ['fr', 'fl', 'rr', 'rl', 'trunk', 'hood'];
+    var names = { fr: 'Driver door', fl: 'Front passenger door', rr: 'Rear right door', rl: 'Rear left door', trunk: 'Boot', hood: 'Bonnet' };
+    var open = d ? keys.filter(function (k) { return !!d[k]; }) : [];
+    if (!pop) { if (!open.length) return; pop = buildPopup(); }
+    clearTimeout(popHide);
+    if (!open.length) {
+      pop.querySelector('.hu-door-title').textContent = 'All closed';
+      pop.querySelector('.hu-door-sub').textContent = '';
+      [].forEach.call(pop.querySelectorAll('[data-k]'), function (n) { n.classList.remove('open'); });
+      popHide = setTimeout(function () { pop.classList.remove('show'); }, 900);
+      return;
+    }
+    DOORS.forEach(function (x) {
+      var n = pop.querySelector('[data-k="' + x[0] + '"]'), o = !!d[x[0]];
+      n.classList.toggle('open', o);
+      n.style.transform = 'rotate(' + (o ? x[7] : 0) + 'deg)';
+    });
+    ['trunk', 'hood'].forEach(function (k) { pop.querySelector('[data-k="' + k + '"]').classList.toggle('open', !!d[k]); });
+    pop.querySelector('.hu-door-title').textContent = open.length === 1 ? names[open[0]] + ' open' : open.length + ' open';
+    pop.querySelector('.hu-door-sub').textContent = open.length === 1 ? 'Close it to hide this' : open.map(function (k) { return names[k]; }).join(', ');
+    void pop.offsetWidth;
+    pop.classList.add('show');
+  }
+
+  function derive(s) {
+    var g = s.gearRaw;
+    if (g == null) s.gearName = null;
+    else {
+      var gm = readMap('gear');
+      s.gearName = gm[g] || ('PRNDSB'.indexOf(String.fromCharCode(g)) >= 0 && g > 64 ? String.fromCharCode(g) : GEAR_GUESS[g] || null);
+      s.gearSure = !!gm[g];
+    }
+    var d = s.driveModeRaw;
+    if (d == null) s.modeName = null;
+    else {
+      var mm = readMap('mode');
+      s.modeName = mm[d] || MODE_GUESS[d] || null;
+      s.modeSure = !!mm[d];
+    }
+  }
 
   /* Animations that show the car moving run at a rate that follows the
    * real speed, and stop when the car stops. Ambient ones (clouds, stars,

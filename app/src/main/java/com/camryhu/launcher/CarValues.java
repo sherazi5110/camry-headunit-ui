@@ -25,6 +25,9 @@ final class CarValues {
     static final int EV_MODE = 100602;         // int 0/1
     static final int RANGE = 100011;           // bundle: value, unit
     static final int AVG_SPEED = 100001;
+    static final int DRIVE_MODE = 100104;      // int, 2-bit drive mode from the CAN box (Eco / Normal / Sport)
+    static final int POWER_MODE = 120526;      // int 0/1
+    static final int AC_POWER = 30000;         // int 0 off, 1 on
 
     static final int T_INT = 9, T_FLOAT = 10, T_BUNDLE = 12;
 
@@ -33,6 +36,7 @@ final class CarValues {
             {CURRENT_SPEED, 0, T_FLOAT}, {GEAR, 0, T_INT}, {TURN_SIGNAL, 0, T_INT},
             {DOORS, 0, T_BUNDLE}, {OUT_TEMP, 0, T_BUNDLE}, {AC_TEMP, 0, T_BUNDLE}, {AC_TEMP, 1, T_BUNDLE},
             {BATTERY_LEVEL, 0, T_INT}, {ENERGY_FLOW, 0, T_BUNDLE}, {EV_MODE, 0, T_INT}, {RANGE, 0, T_BUNDLE},
+            {DRIVE_MODE, 0, T_INT}, {AC_POWER, 0, T_INT},
     };
 
     /** Codes the car has actually sent at least once (so a 0 from a read is real). */
@@ -76,13 +80,25 @@ final class CarValues {
                 case BATTERY_LEVEL:
                     LiveState.put("battLevel", ((Number) v).intValue());
                     break;
+                case DRIVE_MODE:
+                    LiveState.put("driveModeRaw", ((Number) v).intValue());
+                    break;
+                case POWER_MODE:
+                    LiveState.put("powerMode", ((Number) v).intValue());
+                    break;
+                case AC_POWER:
+                    LiveState.put("acPower", ((Number) v).intValue());
+                    break;
                 case EV_MODE:
                     LiveState.put("evMode", ((Number) v).intValue());
                     break;
                 case DOORS: {
                     JSONObject b = (JSONObject) v, d = new JSONObject();
-                    d.put("fl", b.optInt("frontLeft"));
-                    d.put("fr", b.optInt("frontRight"));
+                    // The CAN box profile is written for left-hand-drive cars: on this
+                    // right-hand-drive Camry its "front left" is the driver's door,
+                    // which is on the right. The rear doors come through correctly.
+                    d.put("fl", b.optInt("frontRight"));
+                    d.put("fr", b.optInt("frontLeft"));
                     d.put("rl", b.optInt("rearLeft"));
                     d.put("rr", b.optInt("rearRight"));
                     d.put("trunk", b.optInt("trunk"));
@@ -102,6 +118,8 @@ final class CarValues {
                     JSONObject b = (JSONObject) v;
                     if (!b.has("value")) break;
                     double t = b.optDouble("value");
+                    // 254 is what the CAN box sends for "no value" (A/C off), not a real HI.
+                    if (t >= 254) { LiveState.put(arg == 1 ? "acPassenger" : "acDriver", null); break; }
                     double min = b.optDouble("min", Double.NaN), max = b.optDouble("max", Double.NaN);
                     if (!Double.isNaN(min) && t < min) t = -1;      // shown as LO
                     else if (!Double.isNaN(max) && t > max) t = 99; // shown as HI
@@ -113,7 +131,13 @@ final class CarValues {
                     break;
                 case RANGE: {
                     JSONObject b = (JSONObject) v;
-                    if (b.has("value")) LiveState.put("range", b.optInt("value"));
+                    if (!b.has("value")) break;
+                    int km = b.optInt("value");
+                    // Some CAN boxes send the range in tenths of a km (2280 for 228 km).
+                    // No car this size goes 1500 km on a tank, so scale those down.
+                    if (km > 1500) km = Math.round(km / 10f);
+                    if (b.optInt("unit") == 1) km = Math.round(km * 1.609f); // miles
+                    LiveState.put("range", km);
                     break;
                 }
                 case AVG_SPEED:

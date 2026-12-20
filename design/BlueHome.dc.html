@@ -25,6 +25,7 @@ button{font-family:inherit;cursor:pointer}
 .lane{stroke-dasharray:18 22;animation:lane .9s linear infinite}
 .th-day{--lights:0}
 .th-night{--lights:1}
+.th-gr{--bg:repeating-linear-gradient(45deg, rgba(255,255,255,.022) 0 2px, transparent 2px 5px),repeating-linear-gradient(-45deg, rgba(0,0,0,.32) 0 2px, transparent 2px 5px),radial-gradient(120% 100% at 50% 0%, #1D1F24 0%, #0E0F12 55%, #060607 100%);--fg:#F2F3F5;--mute:#9A9EA8;--dim:#3A3D45;--panel:rgba(20,21,25,.88);--panel2:rgba(10,11,13,.92);--line:#33363E;--track:#2A2C31;--accent:#E0182D;--accent-glow:rgba(224,24,45,.5);--on:rgba(224,24,45,.18);--shadow:0 0 0 1px rgba(224,24,45,.08),0 10px 30px rgba(0,0,0,.55);--soft:#1A1C20;--ink:#0B0B0D;--sky-a:#060607;--sky-b:#2A1216;--sun:0;--moon:0;--stars:0;--hill:#131417;--hill2:#18191D;--ground-a:#0F1012;--ground-b:#050506;--road-a:#1B1D21;--road-b:#2C2F35;--edge:#E0182D;--edge-glow:#FF2A3D;--lane:#D9DCE2;--pool:0;--fog:#3A1218;--fog-op:.45;--cloud:#16171B;--cloud-hi:#24262B;--leaf1:#23262B;--leaf2:#1B1D21;--leaf3:#141518;--pine1:#1F2125;--pine2:#151619;--trunk:#2A2224;--wall1:#202227;--wall2:#17181C;--roof:#2B1D20;--roof2:#1F1517;--bld1:#17181C;--bld2:#101114;--win:#C9CDD4;--tail:1;--car-fx:drop-shadow(0 14px 22px rgba(0,0,0,.7)) drop-shadow(0 0 16px rgba(224,24,45,.22));--speed-glow:0 0 26px rgba(224,24,45,.55);--map-bg:#0E0F12;--map-bld:#1B1D22;--map-bld2:#24262C;--map-road:#2F3238;--route:#E0182D;--route-core:#FF6A78;--route-glow:rgba(224,24,45,.6);--tint:linear-gradient(180deg, rgba(120,120,128,.35) 0%, rgba(60,60,66,.45) 60%, rgba(10,10,12,.7) 100%);--tint-mode:multiply;--car-bright:.95;--art:linear-gradient(150deg, #E0182D 0%, #8E0F1D 50%, #1A1C20 100%);--art2:linear-gradient(180deg, #2A2C31, #141518);--prog:linear-gradient(90deg, #A30F20, #FF2A3D);--ev-bg:#E0182D;--ev-fg:#FFFFFF;--sel:rgba(224,24,45,.14);--knob:#FFFFFF;--gear-on:#FFFFFF;--lights:1}
 .tread{animation:tread .22s linear infinite}
 @keyframes tread{from{background-position:0 0}to{background-position:0 -6px}}
 .bob{animation:bob .5s ease-in-out infinite alternate}
@@ -50,8 +51,8 @@ button{font-family:inherit;cursor:pointer}
 </div>
 <div style="display: flex; align-items: center; gap: 28px">
 <sc-if value="{{showGear}}" hint-placeholder-val="{{ true }}"><div aria-label="{{gearLabel}}" style="display: flex; gap: 14px; font-size: 17px; font-weight: 600; letter-spacing: 0.06em"><sc-for list="{{gears}}" as="g" hint-placeholder-count="4"><span style="color: {{g.color}}; text-shadow: {{g.glow}}">{{g.k}}</span></sc-for></div></sc-if>
-<sc-if value="{{demo}}" hint-placeholder-val="{{ true }}"><span style="font-size: 17px; font-weight: 500">Eco</span></sc-if>
-<sc-if value="{{showEv}}" hint-placeholder-val="{{ true }}"><span style="font-size: 13px; font-weight: 600; color: #0A1640; background: #4AB3FF; border-radius: 8px; padding: 3px 9px; box-shadow: 0 0 14px rgba(74,179,255,.6)">EV</span></sc-if>
+<sc-if value="{{showMode}}" hint-placeholder-val="{{ true }}"><span aria-label="Drive mode {{modeText}}" style="font-size: 17px; font-weight: 500; color: {{modeColor}}">{{modeText}}</span></sc-if>
+<sc-if value="{{showEv}}" hint-placeholder-val="{{ true }}"><span style="font-size: 13px; font-weight: 600; color: var(--ev-fg, #0A1640); background: var(--ev-bg, #4AB3FF); border-radius: 8px; padding: 3px 9px; box-shadow: 0 0 14px rgba(74,179,255,.6)">EV</span></sc-if>
 </div>
 <div style="display: flex; justify-content: flex-end; align-items: center; gap: 20px">
 <sc-if value="{{demo}}" hint-placeholder-val="{{ true }}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#5BE38B" stroke-width="1.8" stroke-linecap="round" role="img" aria-label="Headlights on"><path d="M12 6c-4 0-6 2.7-6 6s2 6 6 6c1.2 0 2-.4 2-1V7c0-.6-.8-1-2-1z"></path><path d="M17 8h4M17 12h4M17 16h4"></path></svg></sc-if>
@@ -70,9 +71,9 @@ button{font-family:inherit;cursor:pointer}
 <img src="{{artUrl}}" alt="" style="position: absolute; left: 85px; top: 0; width: 190px; height: 190px; object-fit: cover; border-radius: 14px; box-shadow: 0 18px 40px rgba(0,0,0,.45), 0 0 30px rgba(74,140,255,.35)">
 </sc-if>
 <sc-if value="{{noArt}}" hint-placeholder-val="{{ true }}">
-<div style="position: absolute; left: 0; top: 22px; width: 120px; height: 146px; border-radius: 12px; background: linear-gradient(160deg, #2D4FB8, #1A1F6B 60%, #5E2A8F); opacity: .55"></div>
-<div style="position: absolute; right: 0; top: 22px; width: 120px; height: 146px; border-radius: 12px; background: linear-gradient(200deg, #3B2B8F, #12205C 60%, #1F6FB8); opacity: .55"></div>
-<div style="position: absolute; left: 90px; top: 0; width: 180px; height: 190px; border-radius: 14px; background: linear-gradient(150deg, #4AB3FF 0%, #2A4ED8 45%, #6A2FB0 100%); box-shadow: 0 18px 40px rgba(0,0,0,.45), 0 0 30px rgba(74,140,255,.35); display: flex; align-items: center; justify-content: center">
+<div style="position: absolute; left: 0; top: 22px; width: 120px; height: 146px; border-radius: 12px; background: var(--art2, linear-gradient(160deg, #2D4FB8, #1A1F6B 60%, #5E2A8F)); opacity: .55"></div>
+<div style="position: absolute; right: 0; top: 22px; width: 120px; height: 146px; border-radius: 12px; background: var(--art2, linear-gradient(200deg, #3B2B8F, #12205C 60%, #1F6FB8)); opacity: .55"></div>
+<div style="position: absolute; left: 90px; top: 0; width: 180px; height: 190px; border-radius: 14px; background: var(--art, linear-gradient(150deg, #4AB3FF 0%, #2A4ED8 45%, #6A2FB0 100%)); box-shadow: 0 18px 40px rgba(0,0,0,.45), 0 0 30px rgba(74,140,255,.35); display: flex; align-items: center; justify-content: center">
 <svg width="70" height="70" viewBox="0 0 24 24" fill="none" style="stroke: var(--fg)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
 </div>
 </sc-if>
@@ -84,7 +85,7 @@ button{font-family:inherit;cursor:pointer}
 <sc-if value="{{hasProgress}}" hint-placeholder-val="{{ true }}">
 <div style="width: 100%; display: flex; align-items: center; gap: 14px; font-size: 14px; color: var(--mute)">
 <span>{{posText}}</span>
-<div style="flex: 1; height: 4px; border-radius: 2px; background: var(--track); position: relative"><div style="width: {{progPct}}; height: 4px; border-radius: 2px; background: linear-gradient(90deg, #2A6BFF, #4AB3FF); box-shadow: 0 0 10px #3D8BFF"></div><div style="position: absolute; left: {{progPct}}; top: -5px; width: 14px; height: 14px; margin-left: -7px; border-radius: 7px; background: #4AB3FF; box-shadow: 0 0 12px #4AB3FF"></div></div>
+<div style="flex: 1; height: 4px; border-radius: 2px; background: var(--track); position: relative"><div style="width: {{progPct}}; height: 4px; border-radius: 2px; background: var(--prog, linear-gradient(90deg, #2A6BFF, #4AB3FF)); box-shadow: 0 0 10px var(--accent-glow, #3D8BFF)"></div><div style="position: absolute; left: {{progPct}}; top: -5px; width: 14px; height: 14px; margin-left: -7px; border-radius: 7px; background: var(--knob, #4AB3FF); box-shadow: 0 0 12px var(--accent-glow, #4AB3FF)"></div></div>
 <span>{{durText}}</span>
 </div>
 </sc-if>
@@ -142,7 +143,7 @@ button{font-family:inherit;cursor:pointer}
 <div><div style="font-size: 26px; font-weight: 600">450 <span style="font-size: 16px; color: var(--mute); font-weight: 400">m</span></div><div style="font-size: 14px; color: var(--mute)">Turn left onto [Street name]</div></div>
 </div>
 <div style="position: absolute; left: 200px; top: 470px; width: 56px; height: 56px; border-radius: 28px; background: #FFFFFF; box-shadow: 0 0 0 10px rgba(61,123,255,.25), 0 0 30px rgba(61,123,255,.6); display: flex; align-items: center; justify-content: center">
-<svg width="26" height="26" viewBox="0 0 24 24" role="img" aria-label="Your position"><path d="M12 3l7 17-7-4-7 4z" fill="#2A6BFF"></path></svg>
+<svg width="26" height="26" viewBox="0 0 24 24" role="img" aria-label="Your position"><path d="M12 3l7 17-7-4-7 4z" fill="var(--accent)"></path></svg>
 </div>
 <div style="position: absolute; left: 470px; top: 236px"><svg width="26" height="32" viewBox="0 0 26 32" role="img" aria-label="Charging station"><path d="M13 31C13 31 2 19 2 12a11 11 0 0 1 22 0c0 7-11 19-11 19z" fill="#2BB673" style="filter: drop-shadow(0 0 6px #5BE38B)"></path><path d="M14 6l-5 8h4l-1 6 5-8h-4z" fill="#FFFFFF"></path></svg></div>
 <div style="position: absolute; left: 96px; top: 100px"><svg width="26" height="32" viewBox="0 0 26 32" role="img" aria-label="Fuel station"><path d="M13 31C13 31 2 19 2 12a11 11 0 0 1 22 0c0 7-11 19-11 19z" fill="#2A6BFF" style="filter: drop-shadow(0 0 6px #3D7BFF)"></path><path d="M9 7h6v10H9zM15 10h2v5" fill="none" stroke="#FFFFFF" stroke-width="1.6"></path></svg></div>
@@ -156,11 +157,26 @@ button{font-family:inherit;cursor:pointer}
 <div style="min-width: 0"><div style="font-size: 24px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{navTitle}}</div><div style="font-size: 14px; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{navText}}</div></div>
 </div>
 <sc-if value="{{navEta}}">
-<div style="position: absolute; right: 20px; bottom: 20px; z-index: 600; background: var(--panel); border: 1px solid var(--line); backdrop-filter: blur(6px); border-radius: 14px; padding: 10px 16px; font-size: 15px; font-weight: 600">{{navEta}}</div>
+<div style="position: absolute; right: 20px; bottom: 80px; z-index: 600; background: var(--panel); border: 1px solid var(--line); backdrop-filter: blur(6px); border-radius: 14px; padding: 10px 16px; font-size: 15px; font-weight: 600">{{navEta}}</div>
 </sc-if>
+</sc-if>
+<sc-if value="{{gMode}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; z-index: 650; background: var(--map-bg)">
+<div id="hu-gw" style="position: absolute; left: 0; top: 0; right: 0; bottom: 76px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center; padding: 24px; box-sizing: border-box">
+<svg width="44" height="44" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="stroke: var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"></path><circle cx="12" cy="10" r="2.6"></circle></svg>
+<div style="font-size: 20px; font-weight: 600">{{gTitle}}</div>
+<div style="font-size: 14px; color: var(--mute); max-width: 380px; line-height: 1.45">{{gHint}}</div>
+<sc-if value="{{gCanChoose}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{gChoose}}" style="height: 48px; padding: 0 22px; border: 0; border-radius: 14px; background: var(--accent); color: #FFFFFF; font: 600 16px Rubik, sans-serif">{{gChooseText}}</button></sc-if>
+</div>
+</div>
 </sc-if>
 <sc-if value="{{live}}" hint-placeholder-val="{{ false }}">
-<button type="button" onClick="{{openNav}}" aria-label="Open navigation" style="position: absolute; left: 20px; bottom: 20px; z-index: 600; height: 44px; padding: 0 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); font: 600 15px Rubik, sans-serif; display: flex; align-items: center; gap: 8px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" style="stroke: var(--fg)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z"></path></svg>Navigate</button>
+<div role="group" aria-label="Map card shows" style="position: absolute; right: 20px; bottom: 16px; z-index: 700; display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line)">
+<sc-for list="{{mapModes}}" as="m" hint-placeholder-count="2"><button type="button" onClick="{{m.pick}}" aria-pressed="{{m.pressed}}" style="height: 40px; padding: 0 14px; border: 0; border-radius: 10px; background: {{m.bg}}; color: {{m.fg}}; font: 600 14px Rubik, sans-serif">{{m.label}}</button></sc-for>
+</div>
+</sc-if>
+<sc-if value="{{live}}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{openNav}}" aria-label="Open navigation" style="position: absolute; left: 20px; bottom: 16px; z-index: 700; height: 44px; padding: 0 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); font: 600 15px Rubik, sans-serif; display: flex; align-items: center; gap: 8px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" style="stroke: var(--fg)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z"></path></svg>Navigate</button>
 </sc-if>
 </section>
 </main>
@@ -199,7 +215,7 @@ button{font-family:inherit;cursor:pointer}
 </nav>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props="{&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;auto&quot;,&quot;day&quot;,&quot;night&quot;],&quot;default&quot;:&quot;night&quot;},&quot;plate&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;CG46Ch&quot;},&quot;plateStyle&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Black&quot;,&quot;White&quot;],&quot;default&quot;:&quot;Black&quot;},&quot;$preview&quot;:{&quot;width&quot;:1920,&quot;height&quot;:720}}">
+<script type="text/x-dc" data-dc-script data-props="{&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;gr&quot;,&quot;auto&quot;,&quot;day&quot;,&quot;night&quot;],&quot;default&quot;:&quot;gr&quot;},&quot;plate&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;CG46Ch&quot;},&quot;plateStyle&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Black&quot;,&quot;White&quot;],&quot;default&quot;:&quot;Black&quot;},&quot;$preview&quot;:{&quot;width&quot;:1920,&quot;height&quot;:720}}">
 class Component extends DCLogic {
   constructor(p) { super(p); this.state = { playing: true, themeMode: null, now: Date.now() }; }
   componentDidMount() {
@@ -207,22 +223,55 @@ class Component extends DCLogic {
     this.onStore = () => this.setState({ saved: this.readPlate() });
     window.addEventListener('storage', this.onStore);
     if (this.live()) this.offLive = window.Live.on(() => this.setState({ now: Date.now() }));
+    if (this.live() && window.HU && HU.widgetRect) {
+      this.gwTick = setInterval(() => this.placeWidget(), 700);
+      this.placeWidget();
+    }
     this.setState({ saved: this.readPlate() });
   }
   live() { return window.Live && window.Live.isApp ? window.Live : null; }
   readPlate() { try { const p = JSON.parse(localStorage.getItem('hu.plate') || 'null'); return p && typeof p.text === 'string' ? p : null; } catch (e) { return null; } }
-  componentWillUnmount() { clearInterval(this.tick); window.removeEventListener('storage', this.onStore); if (this.offLive) this.offLive(); }
+  mapMode() { try { return localStorage.getItem('hu.mapMode') === 'google' ? 'google' : 'map'; } catch (e) { return 'map'; } }
+  /* Keep the Google Maps widget (a real Android view on top of the page) lined up with the card. */
+  placeWidget() {
+    const slot = document.getElementById('hu-gw');
+    const L = this.live();
+    const show = !!(slot && L && L.s.mapWidget && this.mapMode() === 'google' && !document.hidden);
+    const r = show ? slot.getBoundingClientRect() : { left: 0, top: 0, width: 0, height: 0 };
+    const key = show + ':' + [r.left, r.top, r.width, r.height].map(Math.round).join(',');
+    if (key === this.gwKey) return;
+    this.gwKey = key;
+    try { HU.widgetRect(r.left, r.top, r.width, r.height, show); } catch (e) {}
+  }
+  componentWillUnmount() { clearInterval(this.gwTick); clearInterval(this.tick); window.removeEventListener('storage', this.onStore); if (this.offLive) this.offLive(); }
   themeVals() {
-    const pick = this.state.themeMode || (() => { try { return localStorage.getItem('hu.theme'); } catch (e) { return null; } })() || this.props.theme || 'auto';
+    let pick = this.state.themeMode || (() => { try { return localStorage.getItem('hu.theme'); } catch (e) { return null; } })() || this.props.theme || 'gr';
+    if (!['gr', 'auto', 'day', 'night'].includes(pick)) pick = 'gr';
     const h = new Date().getHours();
+    const gr = pick === 'gr';
     const day = pick === 'day' || (pick === 'auto' && h >= 6 && h < 18);
-    const next = { auto: 'day', day: 'night', night: 'auto' }[pick];
-    const name = pick === 'auto' ? (day ? 'Auto, day' : 'Auto, night') : (day ? 'Day' : 'Night');
+    const next = { gr: 'auto', auto: 'day', day: 'night', night: 'gr' }[pick];
+    const name = gr ? 'GR Sport' : pick === 'auto' ? (day ? 'Auto, day' : 'Auto, night') : (day ? 'Day' : 'Night');
     return {
-      themeCls: 'th-root ' + (day ? 'th-day' : 'th-night'),
+      themeCls: 'th-root ' + (day ? 'th-day' : 'th-night') + (gr ? ' th-gr' : ''),
       isDay: day, isNight: !day, themeName: name,
-      themeLabel: 'Theme: ' + name + '. Switch to ' + next,
+      themeLabel: 'Theme: ' + name + '. Switch to ' + ({ gr: 'GR Sport' }[next] || next),
       cycleTheme: () => (() => { try { localStorage.setItem('hu.theme', next); } catch (e) {} this.setState({ themeMode: next }); })()
+    };
+  }
+
+  mapVals(L) {
+    const mode = this.mapMode();
+    const s = L.s;
+    const set = (m) => { try { localStorage.setItem('hu.mapMode', m); } catch (e) {} this.gwKey = null; this.setState({ mapMode: m }); setTimeout(() => this.placeWidget(), 50); };
+    const on = (m) => mode === m;
+    return {
+      gMode: mode === 'google',
+      gTitle: s.mapWidget ? 'Loading ' + s.mapWidget : s.mapsInstalled === false ? 'Google Maps is not installed' : 'Add the Google Maps widget',
+      gHint: s.mapWidget ? 'If it stays empty, open Google Maps once and sign in, or choose the widget again.' : s.mapsInstalled === false ? 'Install Google Maps from the Play Store, or pick another app\'s widget for this card.' : 'Shows Google Maps\' own widget here. Android asks once to allow it.',
+      gCanChoose: true, gChooseText: s.mapWidget ? 'Choose again' : 'Choose widget',
+      gChoose: () => { try { HU.widgetChoose(); } catch (e) {} },
+      mapModes: [['map', 'Map'], ['google', 'Google Maps']].map(([m, label]) => ({ label, pressed: on(m) ? 'true' : 'false', bg: on(m) ? 'var(--accent)' : 'transparent', fg: on(m) ? '#FFFFFF' : 'var(--mute)', pick: () => set(m) }))
     };
   }
 
@@ -230,8 +279,8 @@ class Component extends DCLogic {
     return {
       demo: true, live: false,
       showTemp: true, tempText: '24',
-      showGear: true, gearLabel: 'Gear D',
-      gears: ['P', 'R', 'N', 'D'].map((k) => ({ k, color: k === 'D' ? '#5BE38B' : 'var(--dim)', glow: k === 'D' ? '0 0 10px #5BE38B' : 'none' })),
+      showGear: true, gearLabel: 'Gear D', showMode: true, modeText: 'Eco', modeColor: '#5BE38B',
+      gears: ['P', 'R', 'N', 'D'].map((k) => ({ k, color: k === 'D' ? 'var(--gear-on, #5BE38B)' : 'var(--dim)', glow: k === 'D' ? '0 0 10px var(--gear-on, #5BE38B)' : 'none' })),
       showEv: true,
       showTurn: true, leftCls: '', leftLabel: 'Left indicator off', leftCol: 'var(--dim)', leftGlow: 'none',
       rightCls: 'blink', rightLabel: 'Right indicator on', rightCol: '#5BE38B', rightGlow: 'drop-shadow(0 0 6px #5BE38B)',
@@ -270,7 +319,8 @@ class Component extends DCLogic {
       demo: false, live: true,
       showTemp: s.outTemp != null, tempText: s.outTemp != null ? String(Math.round(s.outTemp)) : '',
       showGear: !!gearName, gearLabel: 'Gear ' + (gearName || ''),
-      gears: ['P', 'R', 'N', 'D'].map((k) => ({ k, color: k === gearName ? '#5BE38B' : 'var(--dim)', glow: k === gearName ? '0 0 10px #5BE38B' : 'none' })),
+      gears: (['P', 'R', 'N', 'D'].includes(gearName) || !gearName ? ['P', 'R', 'N', 'D'] : ['P', 'R', 'N', 'D', gearName]).map((k) => ({ k, color: k === gearName ? 'var(--gear-on, #5BE38B)' : 'var(--dim)', glow: k === gearName ? '0 0 10px var(--gear-on, #5BE38B)' : 'none' })),
+      showMode: !!s.modeName, modeText: s.modeName || '', modeColor: s.modeName === 'Sport' ? 'var(--accent)' : s.modeName === 'Eco' ? '#5BE38B' : 'var(--fg)',
       showEv: s.evMode === 1,
       showTurn: turn != null,
       leftCls: lt.cls, leftLabel: lt.cls ? 'Left indicator on' : 'Left indicator off', leftCol: lt.col, leftGlow: lt.glow,
@@ -279,7 +329,8 @@ class Component extends DCLogic {
       speedUnit: v == null ? 'km/h · no speed signal' : 'km/h · ' + (L.speedSource() === 'car' ? 'car' : 'GPS'),
       hasRange: s.range != null, rangeText: s.range != null ? String(s.range) : '',
       hasBatt: s.battLevel != null, battPct: s.battLevel != null ? Math.round(Math.min(8, s.battLevel) / 8 * 100) + '%' : '0%',
-      showAc: s.acDriver != null || s.acPassenger != null, acPass: ac(s.acPassenger), acDrv: ac(s.acDriver),
+      showAc: s.acDriver != null || s.acPassenger != null || s.acPower === 0,
+      acPass: s.acPower === 0 || s.acPassenger == null ? 'Off' : ac(s.acPassenger), acDrv: s.acPower === 0 || s.acDriver == null ? 'Off' : ac(s.acDriver),
       hasArt: !!(m && m.art), noArt: !(m && m.art), artUrl: m && m.art ? m.art : '',
       trackTitle: m ? (m.title || 'Unknown track') : 'Nothing playing',
       trackArtist: m ? (m.artist || m.appName || '') : 'Tap play to open your music',
@@ -291,6 +342,7 @@ class Component extends DCLogic {
       navActive: !!nav, navIcon: nav && nav.icon ? nav.icon : null,
       navTitle: nav ? nav.title || '' : '', navText: nav ? nav.text || '' : '', navEta: nav && nav.sub ? nav.sub : null,
       openNav: () => L.open('Navigation'),
+      ...this.mapVals(L),
       customs: [1, 2].map((n) => {
         const c = (s.customApps || []).find((x) => x.slot === n);
         return {

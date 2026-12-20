@@ -33,6 +33,8 @@ button{font-family:inherit;cursor:pointer}
 .th-night{--lights:1;--glass:linear-gradient(170deg, rgba(36,54,100,.9) 0%, rgba(6,10,24,.94) 45%, rgba(2,4,12,.96) 100%);--glass-mode:normal}
 .th-day{--car-tone:sepia(.12) saturate(1.1) brightness(1.03)}
 .th-night{--car-tone:brightness(.74) sepia(.35) hue-rotate(168deg) saturate(1.35)}
+.th-gr{--bg:repeating-linear-gradient(45deg, rgba(255,255,255,.022) 0 2px, transparent 2px 5px),repeating-linear-gradient(-45deg, rgba(0,0,0,.32) 0 2px, transparent 2px 5px),radial-gradient(120% 100% at 50% 0%, #1D1F24 0%, #0E0F12 55%, #060607 100%);--fg:#F2F3F5;--mute:#9A9EA8;--dim:#3A3D45;--panel:rgba(20,21,25,.88);--panel2:rgba(10,11,13,.92);--line:#33363E;--track:#2A2C31;--accent:#E0182D;--accent-glow:rgba(224,24,45,.5);--on:rgba(224,24,45,.18);--shadow:0 0 0 1px rgba(224,24,45,.08),0 10px 30px rgba(0,0,0,.55);--soft:#1A1C20;--ink:#0B0B0D;--sky-a:#060607;--sky-b:#2A1216;--sun:0;--moon:0;--stars:0;--hill:#131417;--hill2:#18191D;--ground-a:#0F1012;--ground-b:#050506;--road-a:#1B1D21;--road-b:#2C2F35;--edge:#E0182D;--edge-glow:#FF2A3D;--lane:#D9DCE2;--pool:0;--fog:#3A1218;--fog-op:.45;--cloud:#16171B;--cloud-hi:#24262B;--leaf1:#23262B;--leaf2:#1B1D21;--leaf3:#141518;--pine1:#1F2125;--pine2:#151619;--trunk:#2A2224;--wall1:#202227;--wall2:#17181C;--roof:#2B1D20;--roof2:#1F1517;--bld1:#17181C;--bld2:#101114;--win:#C9CDD4;--tail:1;--car-fx:drop-shadow(0 14px 22px rgba(0,0,0,.7)) drop-shadow(0 0 16px rgba(224,24,45,.22));--speed-glow:0 0 26px rgba(224,24,45,.55);--map-bg:#0E0F12;--map-bld:#1B1D22;--map-bld2:#24262C;--map-road:#2F3238;--route:#E0182D;--route-core:#FF6A78;--route-glow:rgba(224,24,45,.6);--tint:linear-gradient(180deg, rgba(120,120,128,.35) 0%, rgba(60,60,66,.45) 60%, rgba(10,10,12,.7) 100%);--tint-mode:multiply;--car-bright:.95;--art:linear-gradient(150deg, #E0182D 0%, #8E0F1D 50%, #1A1C20 100%);--art2:linear-gradient(180deg, #2A2C31, #141518);--prog:linear-gradient(90deg, #A30F20, #FF2A3D);--ev-bg:#E0182D;--ev-fg:#FFFFFF;--sel:rgba(224,24,45,.14);--knob:#FFFFFF;--gear-on:#FFFFFF;--lights:1}
+.th-gr{--glass:linear-gradient(170deg, rgba(60,26,32,.9) 0%, rgba(12,12,14,.95) 45%, rgba(4,4,5,.97) 100%);--glass-mode:normal;--car-tone:brightness(.92) saturate(.9)}
 .rv{animation-direction:reverse}
 .off{stroke:transparent}
 .pulse{animation:pulse 1.6s ease-in-out infinite}
@@ -175,18 +177,20 @@ body{margin:0}
 </div>
 </div>
 </template>
-<script type="text/x-dc" data-dc-script="__main" data-props="{&quot;theme&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;auto&quot;, &quot;day&quot;, &quot;night&quot;], &quot;default&quot;: &quot;auto&quot;}, &quot;$preview&quot;: {&quot;width&quot;: 1920, &quot;height&quot;: 720}}">
+<script type="text/x-dc" data-dc-script="__main" data-props="{&quot;theme&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;gr&quot;, &quot;auto&quot;, &quot;day&quot;, &quot;night&quot;], &quot;default&quot;: &quot;auto&quot;}, &quot;$preview&quot;: {&quot;width&quot;: 1920, &quot;height&quot;: 720}}">
 class Component extends DCLogic {
   themeVals() {
-    const pick = this.state.themeMode || (() => { try { return localStorage.getItem('hu.theme'); } catch (e) { return null; } })() || this.props.theme || 'auto';
+    let pick = this.state.themeMode || (() => { try { return localStorage.getItem('hu.theme'); } catch (e) { return null; } })() || this.props.theme || 'gr';
+    if (!['gr', 'auto', 'day', 'night'].includes(pick)) pick = 'gr';
     const h = new Date().getHours();
+    const gr = pick === 'gr';
     const day = pick === 'day' || (pick === 'auto' && h >= 6 && h < 18);
-    const next = { auto: 'day', day: 'night', night: 'auto' }[pick];
-    const name = pick === 'auto' ? (day ? 'Auto, day' : 'Auto, night') : (day ? 'Day' : 'Night');
+    const next = { gr: 'auto', auto: 'day', day: 'night', night: 'gr' }[pick];
+    const name = gr ? 'GR Sport' : pick === 'auto' ? (day ? 'Auto, day' : 'Auto, night') : (day ? 'Day' : 'Night');
     return {
-      themeCls: 'th-root ' + (day ? 'th-day' : 'th-night'),
+      themeCls: 'th-root ' + (day ? 'th-day' : 'th-night') + (gr ? ' th-gr' : ''),
       isDay: day, isNight: !day, themeName: name,
-      themeLabel: 'Theme: ' + name + '. Switch to ' + next,
+      themeLabel: 'Theme: ' + name + '. Switch to ' + ({ gr: 'GR Sport' }[next] || next),
       cycleTheme: () => (() => { try { localStorage.setItem('hu.theme', next); } catch (e) {} this.setState({ themeMode: next }); })()
     };
   }
@@ -244,6 +248,7 @@ class Component extends DCLogic {
       if (s.battLevel != null) readings.push({ label: 'Hybrid battery', value: Math.round(Math.min(8, s.battLevel) / 8 * 100), unit: '%' });
       if (s.outTemp != null) readings.push({ label: 'Outside', value: String(Math.round(s.outTemp)), unit: '°C' });
       if (s.evMode != null) readings.push({ label: 'EV mode', value: s.evMode === 1 ? 'On' : 'Off', unit: '' });
+      if (s.modeName) readings.push({ label: 'Drive mode', value: s.modeName, unit: '' });
       if (s.avgSpeed != null) readings.push({ label: 'Average speed', value: String(s.avgSpeed), unit: 'km/h' });
       if (v != null) readings.push({ label: 'Speed', value: String(Math.round(v)), unit: 'km/h' });
       liveExtra = { readings, noReadings: readings.length === 0, source: s.canStatus || '' };

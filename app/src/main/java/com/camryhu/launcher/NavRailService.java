@@ -53,7 +53,11 @@ public class NavRailService extends AccessibilityService
         prefs = prefs(this);
         prefs.registerOnSharedPreferenceChangeListener(this);
         build();
+        doors = new DoorOverlay(this);
+        doors.start();
     }
+
+    private DoorOverlay doors;
 
     @Override
     public void onSharedPreferenceChanged(SharedPreferences p, String key) {
@@ -265,6 +269,7 @@ public class NavRailService extends AccessibilityService
     @Override
     public void onDestroy() {
         if (prefs != null) prefs.unregisterOnSharedPreferenceChangeListener(this);
+        if (doors != null) doors.stop();
         reserve(this, false);
         if (rail != null) ((WindowManager) getSystemService(WINDOW_SERVICE)).removeView(rail);
         rail = null;

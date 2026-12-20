@@ -33,7 +33,7 @@
       iconSize: [56, 56],
       iconAnchor: [28, 28],
       html: '<div style="width:56px;height:56px;border-radius:28px;background:#fff;box-shadow:0 0 0 10px rgba(61,123,255,.25),0 0 30px rgba(61,123,255,.6);display:flex;align-items:center;justify-content:center">' +
-        '<svg width="26" height="26" viewBox="0 0 24 24" style="transform:rotate(' + (deg || 0) + 'deg)"><path d="M12 3l7 17-7-4-7 4z" fill="#2A6BFF"/></svg></div>'
+        '<svg width="26" height="26" viewBox="0 0 24 24" style="transform:rotate(' + (deg || 0) + 'deg)"><path d="M12 3l7 17-7-4-7 4z" fill="var(--accent,#2A6BFF)"/></svg></div>'
     });
   }
 

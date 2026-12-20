@@ -31,6 +31,8 @@ public class ScreenActivity extends Activity implements CarInfoClient.Listener, 
     private GpsSource gps;
     private SpdMediaClient spdMedia;
     private android.widget.FrameLayout root;
+    private MapWidget mapWidget;
+    static volatile boolean resumed;
     private final android.content.SharedPreferences.OnSharedPreferenceChangeListener railPrefs =
             new android.content.SharedPreferences.OnSharedPreferenceChangeListener() {
                 @Override public void onSharedPreferenceChanged(android.content.SharedPreferences p, String k) {
@@ -94,6 +96,11 @@ public class ScreenActivity extends Activity implements CarInfoClient.Listener, 
             }
 
             @Override
+            public void onPageStarted(WebView view, String url, android.graphics.Bitmap icon) {
+                if (mapWidget != null) mapWidget.place(0, 0, 0, 0, false);
+            }
+
+            @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
                 return !HOST.equals(req.getUrl().getHost());
             }
@@ -103,6 +110,7 @@ public class ScreenActivity extends Activity implements CarInfoClient.Listener, 
         root.setBackgroundColor(0xFF000000);
         root.addView(web, new android.widget.FrameLayout.LayoutParams(-1, -1));
         setContentView(root);
+        mapWidget = new MapWidget(this, root, web);
         root.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
             @Override
             public void onLayoutChange(View v, int l, int t, int r, int b, int ol, int ot, int or, int ob) {
@@ -263,6 +271,9 @@ public class ScreenActivity extends Activity implements CarInfoClient.Listener, 
     @Override
     protected void onResume() {
         super.onResume();
+        resumed = true;
+        DoorOverlay.ownScreenShown();
+        mapWidget.start();
         CustomApps.publish(this);
         Setup.selfEnable(this);
         LiveState.put("lite", NavRailService.prefs(this).getBoolean("lite", false));
@@ -277,6 +288,8 @@ public class ScreenActivity extends Activity implements CarInfoClient.Listener, 
 
     @Override
     protected void onPause() {
+        resumed = false;
+        mapWidget.stop();
         if (root != null) root.removeCallbacks(railWatch);
         web.onPause();
         super.onPause();
@@ -298,7 +311,23 @@ public class ScreenActivity extends Activity implements CarInfoClient.Listener, 
     public void onCarValue(int id, String jsonValue) { }
 
     /** Called from the pages as HU.openApp('Music') etc. */
+    @Override
+    protected void onActivityResult(int req, int result, Intent data) {
+        if (mapWidget != null && mapWidget.onResult(req, result, data)) return;
+        super.onActivityResult(req, result, data);
+    }
+
     class Bridge {
+        /** Where the home page's map card is, in CSS px; show=false hides the hosted widget. */
+        @JavascriptInterface
+        public void widgetRect(float x, float y, float w, float h, boolean show) { mapWidget.place(x, y, w, h, show); }
+
+        @JavascriptInterface
+        public void widgetChoose() { mapWidget.choose(); }
+
+        @JavascriptInterface
+        public void widgetRemove() { mapWidget.forget(); }
+
         @JavascriptInterface
         public void openApp(final String label) {
             runOnUiThread(new Runnable() {

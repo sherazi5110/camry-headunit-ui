@@ -19,6 +19,7 @@ button{font-family:inherit;cursor:pointer}
 input[type=range]{accent-color:var(--accent);width:100%;height:28px}
 .th-day{--lights:0}
 .th-night{--lights:1}
+.th-gr{--bg:repeating-linear-gradient(45deg, rgba(255,255,255,.022) 0 2px, transparent 2px 5px),repeating-linear-gradient(-45deg, rgba(0,0,0,.32) 0 2px, transparent 2px 5px),radial-gradient(120% 100% at 50% 0%, #1D1F24 0%, #0E0F12 55%, #060607 100%);--fg:#F2F3F5;--mute:#9A9EA8;--dim:#3A3D45;--panel:rgba(20,21,25,.88);--panel2:rgba(10,11,13,.92);--line:#33363E;--track:#2A2C31;--accent:#E0182D;--accent-glow:rgba(224,24,45,.5);--on:rgba(224,24,45,.18);--shadow:0 0 0 1px rgba(224,24,45,.08),0 10px 30px rgba(0,0,0,.55);--soft:#1A1C20;--ink:#0B0B0D;--sky-a:#060607;--sky-b:#2A1216;--sun:0;--moon:0;--stars:0;--hill:#131417;--hill2:#18191D;--ground-a:#0F1012;--ground-b:#050506;--road-a:#1B1D21;--road-b:#2C2F35;--edge:#E0182D;--edge-glow:#FF2A3D;--lane:#D9DCE2;--pool:0;--fog:#3A1218;--fog-op:.45;--cloud:#16171B;--cloud-hi:#24262B;--leaf1:#23262B;--leaf2:#1B1D21;--leaf3:#141518;--pine1:#1F2125;--pine2:#151619;--trunk:#2A2224;--wall1:#202227;--wall2:#17181C;--roof:#2B1D20;--roof2:#1F1517;--bld1:#17181C;--bld2:#101114;--win:#C9CDD4;--tail:1;--car-fx:drop-shadow(0 14px 22px rgba(0,0,0,.7)) drop-shadow(0 0 16px rgba(224,24,45,.22));--speed-glow:0 0 26px rgba(224,24,45,.55);--map-bg:#0E0F12;--map-bld:#1B1D22;--map-bld2:#24262C;--map-road:#2F3238;--route:#E0182D;--route-core:#FF6A78;--route-glow:rgba(224,24,45,.6);--tint:linear-gradient(180deg, rgba(120,120,128,.35) 0%, rgba(60,60,66,.45) 60%, rgba(10,10,12,.7) 100%);--tint-mode:multiply;--car-bright:.95;--art:linear-gradient(150deg, #E0182D 0%, #8E0F1D 50%, #1A1C20 100%);--art2:linear-gradient(180deg, #2A2C31, #141518);--prog:linear-gradient(90deg, #A30F20, #FF2A3D);--ev-bg:#E0182D;--ev-fg:#FFFFFF;--sel:rgba(224,24,45,.14);--knob:#FFFFFF;--gear-on:#FFFFFF;--lights:1}
 </style>
 </helmet>
 <div class="{{themeCls}}" style="width: 1920px; height: 720px; box-sizing: border-box; font-family: Rubik, system-ui, sans-serif; display: flex; flex-direction: column">
@@ -76,6 +77,18 @@ input[type=range]{accent-color:var(--accent);width:100%;height:28px}
 </sc-for>
 </div></sc-if>
 <sc-if value="{{live}}" hint-placeholder-val="{{ false }}"><h2 style="margin: 0 0 12px; font-size: 14px; font-weight: 600; color: var(--mute); letter-spacing: 0.04em; text-transform: uppercase">Car options</h2><div style="background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 18px; padding: 18px 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px"><div><div style="font-size: 17px; font-weight: 500">Locks, lights, sound and other car options</div><div style="font-size: 13px; color: var(--mute); margin-top: 3px">Changed in the head unit's own car settings for now. Switches here come once their CAN codes are confirmed for your car.</div></div><div style="display: flex; gap: 10px; flex-shrink: 0"><button type="button" onClick="{{openCarOptions}}" style="height: 48px; flex-shrink: 0; padding: 0 20px; border-radius: 14px; border: 1px solid var(--line); background: var(--on); color: var(--fg); font: 600 16px Rubik, sans-serif">Open car settings</button><button type="button" onClick="{{openSound}}" style="height: 48px; flex-shrink: 0; padding: 0 20px; border-radius: 14px; border: 1px solid var(--line); background: var(--on); color: var(--fg); font: 600 16px Rubik, sans-serif">Open sound settings</button></div></div><h2 style="margin: 22px 0 12px; font-size: 14px; font-weight: 600; color: var(--mute); letter-spacing: 0.04em; text-transform: uppercase">Head unit setup</h2><div style="background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 18px; padding: 18px 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px"><div><div style="font-size: 17px; font-weight: 500">Side buttons, home screen, smoother running, hide the stock top bar</div><div style="font-size: 13px; color: var(--mute); margin-top: 3px">{{railHint}}</div></div><button type="button" onClick="{{openRail}}" style="height: 48px; flex-shrink: 0; padding: 0 20px; border-radius: 14px; border: 1px solid var(--line); background: var(--on); color: var(--fg); font: 600 16px Rubik, sans-serif">Open head unit setup</button></div></sc-if>
+<h2 style="margin: 22px 0 12px; font-size: 14px; font-weight: 600; color: var(--mute); letter-spacing: 0.04em; text-transform: uppercase">Gear and drive mode</h2>
+<div style="background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 18px; padding: 4px 20px">
+<sc-for list="{{calRows}}" as="r" hint-placeholder-count="2">
+<div style="min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-bottom: {{r.line}}">
+<div style="min-width: 0"><div style="font-size: 17px; font-weight: 500">{{r.title}}</div><div style="font-size: 13px; color: var(--mute); margin-top: 3px">{{r.hint}}</div></div>
+<div role="group" aria-label="{{r.group}}" style="display: flex; background: var(--panel2); border-radius: 12px; padding: 4px; gap: 4px; flex-shrink: 0">
+<sc-for list="{{r.btns}}" as="b" hint-placeholder-count="4"><button type="button" onClick="{{b.pick}}" aria-pressed="{{b.pressed}}" style="min-width: 58px; height: 44px; border: 0; border-radius: 9px; font-size: 15px; font-weight: 600; background: {{b.bg}}; color: {{b.fg}}">{{b.label}}</button></sc-for>
+</div>
+</div>
+</sc-for>
+<div style="min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-top: 1px solid var(--line)"><div style="font-size: 13px; color: var(--mute)">Put the car in each gear and mode, then tap what the dashboard shows. It remembers.</div><button type="button" onClick="{{calReset}}" style="height: 40px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: var(--fg); font-size: 14px; flex-shrink: 0">Start over</button></div>
+</div>
 <h2 style="margin: 22px 0 12px; font-size: 14px; font-weight: 600; color: var(--mute); letter-spacing: 0.04em; text-transform: uppercase">Number plate</h2>
 <div style="background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 18px; padding: 12px 20px; display: flex; align-items: center; gap: 16px">
 <div aria-hidden="true" style="width: 132px; height: 46px; flex-shrink: 0; box-sizing: border-box; border-radius: 7px; background: {{plateBg}}; border: 2px solid #A9B0B8; color: {{plateFg}}; display: flex; align-items: center; justify-content: center; font-size: 19px; font-weight: 600; letter-spacing: 0.08em; white-space: nowrap; overflow: hidden">{{plateText}}</div>
@@ -161,18 +174,20 @@ input[type=range]{accent-color:var(--accent);width:100%;height:28px}
 </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props="{&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;auto&quot;,&quot;day&quot;,&quot;night&quot;],&quot;default&quot;:&quot;night&quot;},&quot;$preview&quot;:{&quot;width&quot;:1920,&quot;height&quot;:720}}">
+<script type="text/x-dc" data-dc-script data-props="{&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;gr&quot;,&quot;auto&quot;,&quot;day&quot;,&quot;night&quot;],&quot;default&quot;:&quot;gr&quot;},&quot;$preview&quot;:{&quot;width&quot;:1920,&quot;height&quot;:720}}">
 class Component extends DCLogic {
   themeVals() {
-    const pick = this.state.themeMode || (() => { try { return localStorage.getItem('hu.theme'); } catch (e) { return null; } })() || this.props.theme || 'auto';
+    let pick = this.state.themeMode || (() => { try { return localStorage.getItem('hu.theme'); } catch (e) { return null; } })() || this.props.theme || 'gr';
+    if (!['gr', 'auto', 'day', 'night'].includes(pick)) pick = 'gr';
     const h = new Date().getHours();
+    const gr = pick === 'gr';
     const day = pick === 'day' || (pick === 'auto' && h >= 6 && h < 18);
-    const next = { auto: 'day', day: 'night', night: 'auto' }[pick];
-    const name = pick === 'auto' ? (day ? 'Auto, day' : 'Auto, night') : (day ? 'Day' : 'Night');
+    const next = { gr: 'auto', auto: 'day', day: 'night', night: 'gr' }[pick];
+    const name = gr ? 'GR Sport' : pick === 'auto' ? (day ? 'Auto, day' : 'Auto, night') : (day ? 'Day' : 'Night');
     return {
-      themeCls: 'th-root ' + (day ? 'th-day' : 'th-night'),
+      themeCls: 'th-root ' + (day ? 'th-day' : 'th-night') + (gr ? ' th-gr' : ''),
       isDay: day, isNight: !day, themeName: name,
-      themeLabel: 'Theme: ' + name + '. Switch to ' + next,
+      themeLabel: 'Theme: ' + name + '. Switch to ' + ({ gr: 'GR Sport' }[next] || next),
       cycleTheme: () => (() => { try { localStorage.setItem('hu.theme', next); } catch (e) {} this.setState({ themeMode: next }); })()
     };
   }
@@ -214,8 +229,18 @@ class Component extends DCLogic {
     const trunkOpen = ld ? !!ld.trunk : false;
     const canStatus = L ? (L.s.canStatus || 'Not connected') : '';
     const canOk = L ? /^Connected/.test(canStatus) : true;
+    const ls = L ? L.s : { gearRaw: 3, gearName: 'D', gearSure: false, driveModeRaw: 1, modeName: 'Eco', modeSure: false };
+    const calBtns = (kind, names, cur, raw) => names.map((label) => ({ label, pressed: cur === label ? 'true' : 'false',
+      bg: cur === label ? 'var(--accent)' : 'transparent', fg: cur === label ? '#FFFFFF' : 'var(--mute)',
+      pick: () => { if (L && L.learn(kind, label)) this.setState({ cal: Date.now() }); } }));
+    const calHint = (raw, sure, what) => raw == null ? 'Waiting for the car to send it. Change ' + what + ' once.' : 'Car sends code ' + raw + (sure ? ' · set by you' : ' · best guess, tap to correct');
+    const calRows = [
+      { title: 'Gear: ' + (ls.gearName || '--'), hint: calHint(ls.gearRaw, ls.gearSure, 'gear'), group: 'Which gear is the car in', btns: calBtns('gear', ['P', 'R', 'N', 'D', 'S', 'B'], ls.gearName, ls.gearRaw), line: '1px solid var(--line)' },
+      { title: 'Drive mode: ' + (ls.modeName || '--'), hint: calHint(ls.driveModeRaw, ls.modeSure, 'drive mode'), group: 'Which drive mode is on', btns: calBtns('mode', ['Eco', 'Normal', 'Sport'], ls.modeName, ls.driveModeRaw), line: '0' }
+    ];
     return {
       ...this.themeVals(),
+      calRows, calReset: () => { if (L) { L.forget('gear'); L.forget('mode'); } this.setState({ cal: Date.now() }); },
       demo: !L, live: !!L,
       openCarOptions: () => L && L.open('Car options'),
       openSound: () => L && L.open('Sound'),

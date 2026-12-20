@@ -122,9 +122,18 @@ Hold any side button, or open **Car settings → Side button settings** in this 
 | Music card and Music page | The head unit's own Music app and songs played from the Music page work straight away. Other apps (Musify, Bluetooth...) need notification access (the one-time setup turns it on). |
 | Outside temperature, A/C setpoints, turn signals, EV badge, hybrid battery, range | CAN box via the head unit's car service. Hidden until the car sends them. |
 | Hybrid energy arrows | CAN box energy-flow flags |
-| Doors and trunk on Car settings | CAN box door status |
+| Doors and trunk on Car settings | CAN box door status. Front doors are swapped for right-hand drive (driver = front right). |
+| Door pop-up | Slides down at the top when a door, the boot or the bonnet opens, and goes away when everything is closed. Shows over other apps too while the side buttons are on. |
+| Gear (P R N D) and drive mode (Eco / Normal / Sport) | CAN box codes. The app guesses what each code means; if it's wrong, open Car settings → Gear and drive mode, put the car in each gear and mode, and tap what the dashboard shows. The gear appears after the first shift. |
+| A/C | Shows "Off" when the climate is off. |
+| Range | Boxes that send tenths of a km are scaled down. |
+| Google Maps on the map card | Tap "Google Maps" under the map, then "Choose widget". Android asks once to allow it. This shows Google Maps' own home-screen widget (Google decides what's in it). Needs Google Maps installed. "Map" switches back to the built-in map. |
 
-Not live yet: gear (the CAN box sends a raw code we still need to map) and the switches on Car settings (they do not change the car yet).
+Not live yet: the switches on Car settings (they do not change the car yet).
+
+## Themes
+
+GR Sport (default): charcoal carbon-fibre look with red accents to match the GR Sport interior. The theme button on each page steps through GR Sport → Auto → Day → Night and remembers your choice.
 
 ## Dock buttons
 
