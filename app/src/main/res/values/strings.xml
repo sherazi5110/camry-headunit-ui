@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Camry HU</string>
+    <string name="nav_rail">Camry HU side buttons</string>
+    <string name="nav_rail_desc">Shows Back, Home and Recent apps buttons fixed on the right edge of the screen, in every app.</string>
+    <string name="media_access">Camry HU music and directions</string>
 </resources>

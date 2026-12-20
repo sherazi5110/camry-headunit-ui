@@ -50,6 +50,11 @@ final class CarInfoClient {
     private static final int LOG_MAX = 400;
     static volatile String status = "Not connected";
 
+    private static void setStatus(String st) {
+        status = st;
+        LiveState.put("canStatus", st);
+    }
+
     private final Context ctx;
     private final Listener listener;
     private final Handler main = new Handler(Looper.getMainLooper());
@@ -65,9 +70,9 @@ final class CarInfoClient {
         Intent i = new Intent(SERVICE_ACTION).setPackage(SERVICE_PKG);
         try {
             bound = ctx.bindService(i, conn, Context.BIND_AUTO_CREATE);
-            status = bound ? "Connecting..." : "Car data service not found";
+            setStatus(bound ? "Connecting..." : "Car data service not found");
         } catch (SecurityException e) {
-            status = "Not allowed to connect: " + e.getMessage();
+            setStatus("Not allowed to connect: " + e.getMessage());
             bound = false;
         }
         if (!bound) {
@@ -78,6 +83,7 @@ final class CarInfoClient {
 
     void disconnect() {
         main.removeCallbacksAndMessages(null);
+        pollThread.quitSafely();
         if (remote != null) transactRegister(TX_UNREGISTER);
         if (bound) {
             try { ctx.unbindService(conn); } catch (Exception ignored) { }
@@ -90,15 +96,17 @@ final class CarInfoClient {
         @Override
         public void onServiceConnected(ComponentName name, IBinder service) {
             remote = service;
-            status = "Connected";
+            setStatus("Connected");
             log("Connected to " + name.flattenToShortString());
             transactRegister(TX_REGISTER);
+            main.removeCallbacks(poll);
+            main.post(poll);
         }
 
         @Override
         public void onServiceDisconnected(ComponentName name) {
             remote = null;
-            status = "Disconnected, retrying";
+            setStatus("Disconnected, retrying");
             log(status);
         }
     };
@@ -115,13 +123,87 @@ final class CarInfoClient {
             reply.readException();
             if (code == TX_REGISTER) log("Subscribed to " + GROUPS.length + " data groups");
         } catch (RemoteException | RuntimeException e) {
-            status = "Subscribe failed: " + e;
+            setStatus("Subscribe failed: " + e);
             log(status);
         } finally {
             reply.recycle();
             data.recycle();
         }
     }
+
+    /* ---------- reading current values ----------
+     * The service only calls back when a value changes, so a parked car
+     * sends almost nothing. Every 2 s we also ask for the values the pages
+     * use, with the type each Toyota CAN box profile stores. */
+        private final android.os.HandlerThread pollThread = new android.os.HandlerThread("car-poll");
+    private Handler pollHandler;
+    private final java.util.HashMap<Long, Boolean> readable = new java.util.HashMap<>();
+    private final java.util.HashMap<Long, String> lastPolled = new java.util.HashMap<>();
+
+    private final Runnable poll = new Runnable() {
+        @Override
+        public void run() {
+            if (pollHandler == null) {
+                pollThread.start();
+                pollHandler = new Handler(pollThread.getLooper());
+            }
+            pollHandler.post(new Runnable() {
+                @Override
+                public void run() {
+                    if (remote == null) return;
+                    for (int[] q : CarValues.POLL) readOne(q[0], q[1], q[2]);
+                }
+            });
+            main.postDelayed(this, 2000);
+        }
+    };
+
+    private void readOne(int id, int arg, int tx) {
+        long key = ((long) id << 8) | (arg & 0xff);
+        if (Boolean.FALSE.equals(readable.get(key))) return;
+        Parcel data = Parcel.obtain();
+        Parcel reply = Parcel.obtain();
+        try {
+            data.writeInterfaceToken(IFACE);
+            data.writeInt(id);
+            data.writeInt(arg);
+            IBinder r = remote;
+            if (r == null) return;
+            r.transact(tx, data, reply, 0);
+            reply.readException();
+            String json;
+            if (tx == CarValues.T_INT) json = String.valueOf(reply.readInt());
+            else if (tx == CarValues.T_FLOAT) {
+                float f = reply.readFloat();
+                json = Float.isNaN(f) || Float.isInfinite(f) ? "0" : String.valueOf(f);
+            } else {
+                Bundle b = reply.readInt() != 0 ? Bundle.CREATOR.createFromParcel(reply) : null;
+                JSONObject o = new JSONObject();
+                if (b != null) {
+                    for (String k : b.keySet()) {
+                        try { o.put(k, JSONObject.wrap(b.get(k))); } catch (Exception ignored) { }
+                    }
+                }
+                json = o.toString();
+            }
+            readable.put(key, true);
+            String prev = lastPolled.put(key, json);
+            if (!json.equals(prev)) {
+                log("read " + id + (arg != 0 ? "/" + arg : "") + "  " + CarIds.name(ctx, id) + " = " + json);
+                CarValues.onValue(id, json, arg, false);
+            }
+        } catch (RemoteException | RuntimeException e) {
+            // This CAN box profile stores another type (or nothing) for the code: stop asking.
+            readable.put(key, false);
+            log("read " + id + " not available (" + e.getClass().getSimpleName() + ")");
+        } finally {
+            reply.recycle();
+            data.recycle();
+        }
+    }
+
+    private static int lastExtra;
+
 
     /** Hand-written binder stub matching the service's callback interface. */
     private final Binder callback = new Binder() {
@@ -140,6 +222,7 @@ final class CarInfoClient {
                 case 1: {
                     int v = data.readInt();
                     int extra = data.readInt();
+                    lastExtra = extra;
                     json = String.valueOf(v);
                     text = v + "  (arg " + extra + ")";
                     break;
@@ -147,6 +230,7 @@ final class CarInfoClient {
                 case 2: {
                     float v = data.readFloat();
                     int extra = data.readInt();
+                    lastExtra = extra;
                     json = Float.isNaN(v) || Float.isInfinite(v) ? "null" : String.valueOf(v);
                     text = v + "  (arg " + extra + ")";
                     break;
@@ -154,6 +238,7 @@ final class CarInfoClient {
                 case 3: {
                     String v = data.readString();
                     int extra = data.readInt();
+                    lastExtra = extra;
                     json = JSONObject.quote(v == null ? "" : v);
                     text = "\"" + v + "\"  (arg " + extra + ")";
                     break;
@@ -161,6 +246,7 @@ final class CarInfoClient {
                 default: {
                     Bundle b = data.readInt() != 0 ? Bundle.CREATOR.createFromParcel(data) : null;
                     int extra = data.readInt();
+                    lastExtra = extra;
                     JSONObject o = new JSONObject();
                     if (b != null) {
                         for (String k : b.keySet()) {
@@ -174,6 +260,7 @@ final class CarInfoClient {
             if (reply != null) reply.writeNoException();
             log(id + "  " + CarIds.name(ctx, id) + " = " + text);
             listener.onCarValue(id, json);
+            CarValues.onValue(id, json, lastExtra, true);
             return true;
         }
     };

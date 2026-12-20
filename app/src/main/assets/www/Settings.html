@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <title>Settings</title>
 <link rel="stylesheet" href="fonts/rubik.css">
+<link rel="stylesheet" href="leaflet.css">
 <link rel="stylesheet" href="app.css">
 
 
@@ -44,7 +45,7 @@ body{margin:0}
 <sc-if value="{{isNight}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z" fill="#CFE0FF"></path></svg></sc-if>
 <span>{{themeName}}</span></button>
 <div style="display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--mute); background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 8px 14px">
-<span style="width: 8px; height: 8px; border-radius: 4px; background: #6FD08C"></span>CAN-bus connected · Camry 2018+
+<span style="width: 8px; height: 8px; border-radius: 4px; background: {{canDot}}"></span>{{canBadge}}
 </div>
 </div>
 </header>
@@ -158,14 +159,14 @@ body{margin:0}
 <div><div style="font-size: 13px; color: var(--mute)">Rear right</div><div style="font-size: 16px; font-weight: 600; color: {{rr.color}}">{{rr.text}}</div></div>
 </div>
 </div>
-<div style="display: flex; align-items: center; gap: 8px">
+<sc-if value="{{demo}}" hint-placeholder-val="{{ true }}"><div style="display: flex; align-items: center; gap: 8px">
 <span style="font-size: 13px; color: var(--mute); margin-right: 4px">Test a door</span>
 <sc-for list="{{doorBtns}}" as="d" hint-placeholder-count="4"><button type="button" onClick="{{d.toggle}}" aria-pressed="{{d.pressed}}" style="height: 44px; flex: 1; border-radius: 12px; border: 1px solid {{d.border}}; background: {{d.bg}}; color: var(--fg); font-size: 14px; font-weight: 500">{{d.label}}</button></sc-for>
-</div>
+</div></sc-if>
 <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
-<div style="background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 14px; padding: 12px 14px"><div style="font-size: 13px; color: var(--mute)">Trunk</div><div style="font-size: 16px; font-weight: 500; margin-top: 2px">Closed</div></div>
-<div style="background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 14px; padding: 12px 14px"><div style="font-size: 13px; color: var(--mute)">Outside</div><div style="font-size: 16px; font-weight: 500; margin-top: 2px">24°C</div></div>
-<div style="background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 14px; padding: 12px 14px"><div style="font-size: 13px; color: var(--mute)">Odometer</div><div style="font-size: 16px; font-weight: 500; margin-top: 2px">[km]</div></div>
+<div style="background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 14px; padding: 12px 14px"><div style="font-size: 13px; color: var(--mute)">Trunk</div><div style="font-size: 16px; font-weight: 500; margin-top: 2px; color: {{trunkColor}}">{{trunkText}}</div></div>
+<div style="background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 14px; padding: 12px 14px"><div style="font-size: 13px; color: var(--mute)">Outside</div><div style="font-size: 16px; font-weight: 500; margin-top: 2px">{{outText}}</div></div>
+<sc-if value="{{demo}}" hint-placeholder-val="{{ true }}"><div style="background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 14px; padding: 12px 14px"><div style="font-size: 13px; color: var(--mute)">Odometer</div><div style="font-size: 16px; font-weight: 500; margin-top: 2px">[km]</div></div></sc-if>
 </div>
 </aside>
 </div>
@@ -199,8 +200,16 @@ class Component extends DCLogic {
     this.setState({ plate: p });
     try { localStorage.setItem('hu.plate', JSON.stringify(p)); } catch (e) {}
   }
+  componentDidMount() {
+    if (this.live()) this.offLive = this.live().on(() => this.setState({ t: Date.now() }));
+  }
+  componentWillUnmount() { if (this.offLive) this.offLive(); }
+  live() { return window.Live && window.Live.isApp ? window.Live : null; }
   renderVals() {
-    const s = this.state;
+    const L = this.live();
+    const st = this.state;
+    const ld = L && L.s.doors;
+    const s = ld ? { ...st, doors: { fl: !!ld.fl, fr: !!ld.fr, rl: !!ld.rl, rr: !!ld.rr } } : L ? { ...st, doors: { fl: false, fr: false, rl: false, rr: false } } : st;
     const seg = (cur, label, key) => ({ label, pressed: cur === label ? 'true' : 'false', bg: cur === label ? 'var(--on)' : 'transparent', fg: cur === label ? 'var(--fg)' : 'var(--mute)', pick: () => this.setState({ [key]: label }) });
     const sw = (list) => list.map(([id, label, hint], i) => {
       const v = !!s.on[id];
@@ -213,8 +222,17 @@ class Component extends DCLogic {
     const canRows = [['Decoder', '[Decoder brand]'], ['Vehicle profile', 'Toyota Camry 2018+'], ['Amplifier', s.amp], ['MCU version', '[Your MCU version]'], ['Status', 'Receiving data']]
       .map(([k, v], i, a) => ({ k, v, line: i < a.length - 1 ? '1px solid var(--line)' : '0' }));
     const door = (k) => ({ [k]: { open: s.doors[k], text: s.doors[k] ? 'Open' : 'Closed', color: s.doors[k] ? '#FF9F43' : 'var(--fg)' } });
+    const trunkOpen = ld ? !!ld.trunk : false;
+    const canStatus = L ? (L.s.canStatus || 'Not connected') : '';
+    const canOk = L ? /^Connected/.test(canStatus) : true;
     return {
       ...this.themeVals(),
+      demo: !L,
+      canBadge: L ? 'Car data: ' + canStatus : 'CAN-bus connected · Camry 2018+',
+      canDot: canOk ? '#6FD08C' : '#FF9F43',
+      trunkText: ld ? (trunkOpen ? 'Open' : 'Closed') : (L ? '--' : 'Closed'),
+      trunkColor: trunkOpen ? '#FF9F43' : 'var(--fg)',
+      outText: L ? (L.s.outTemp != null ? Math.round(L.s.outTemp) + '°C' : '--') : '24°C',
       tabs,
       plateText: s.plate.text,
       plateBg: s.plate.style === 'White' ? '#F4F6F8' : '#0E0F12', plateFg: s.plate.style === 'White' ? '#111418' : '#F2F4F7',
@@ -271,7 +289,9 @@ class Component extends DCLogic {
   }
 }
 </script>
-<script src="car.js"></script>
+<script src="live.js"></script>
+<script src="leaflet.js"></script>
 <script src="dc-lite.js"></script>
+<script src="map.js"></script>
 </body>
 </html>

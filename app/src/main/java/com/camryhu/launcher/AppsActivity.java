@@ -25,6 +25,8 @@ import java.util.List;
 
 /** Plain app drawer, plus the car data log as the first tile. */
 public class AppsActivity extends Activity {
+    static final String EXTRA_PICK_SLOT = "pickSlot";
+    private int pickSlot;
     private static final class Item {
         String label, pkg, cls;
         Drawable icon;
@@ -35,6 +37,8 @@ public class AppsActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        pickSlot = getIntent().getIntExtra(EXTRA_PICK_SLOT, 0);
+        if (pickSlot > 0) setTitle("Choose an app for the dock");
         final PackageManager pm = getPackageManager();
         Intent q = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
         for (ResolveInfo ri : pm.queryIntentActivities(q, 0)) {
@@ -55,7 +59,7 @@ public class AppsActivity extends Activity {
         Item log = new Item();
         log.label = "Car data log";
         log.icon = getDrawable(android.R.drawable.ic_menu_info_details);
-        items.add(0, log);
+        if (pickSlot == 0) items.add(0, log);
 
         GridView grid = new GridView(this);
         grid.setBackgroundColor(Color.rgb(8, 14, 34));
@@ -92,7 +96,10 @@ public class AppsActivity extends Activity {
             @Override
             public void onItemClick(AdapterView<?> parent, View view, int p, long id) {
                 Item it = items.get(p);
-                if (it.pkg == null) {
+                if (pickSlot > 0 && it.pkg != null) {
+                    CustomApps.set(AppsActivity.this, pickSlot, it.pkg + "/" + it.cls);
+                    finish();
+                } else if (it.pkg == null) {
                     startActivity(new Intent(AppsActivity.this, CarLogActivity.class));
                 } else {
                     Apps.launch(AppsActivity.this, it.pkg + "/" + it.cls);

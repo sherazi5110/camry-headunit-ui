@@ -26,13 +26,58 @@ adb shell cmd package set-home-activity com.spd.home/.FullscreenActivity
 
 To remove the app completely: `adb uninstall com.camryhu.launcher`
 
+## One-time setup on the head unit
+
+Run these once after installing. Each one is optional, and each can be undone.
+
+**Location**, for the live map and GPS speed. The app also asks on first start.
+
+```
+adb shell pm grant com.camryhu.launcher android.permission.ACCESS_FINE_LOCATION
+```
+
+**Notification access**, for the music card (title, artist, cover, progress, controls) and Google Maps turn directions on the map.
+
+```
+adb shell cmd notification allow_listener com.camryhu.launcher/com.camryhu.launcher.MediaListener
+```
+
+**Fixed side buttons** (Back, Home, Recent apps, All apps) on the right edge, in every app.
+
+```
+adb shell settings put secure enabled_accessibility_services com.camryhu.launcher/com.camryhu.launcher.NavRailService
+adb shell settings put secure accessibility_enabled 1
+```
+
+To keep other apps from drawing under the side buttons (optional):
+
+```
+adb shell wm overscan 0,0,84,0
+```
+
+Undo with `adb shell wm overscan reset`. Remove the side buttons with `adb shell settings put secure enabled_accessibility_services ""`.
+
+## What is live
+
+| On screen | Source |
+|---|---|
+| Speed, and road and tree movement | CAN speed when the CAN box sends it, otherwise GPS. Everything stops when the car stops. |
+| Map | GPS position on CARTO/OpenStreetMap tiles (needs internet) |
+| Turn card and arrival time | Google Maps navigation notification |
+| Music card | Whatever app is playing (needs notification access) |
+| Outside temperature, A/C setpoints, turn signals, EV badge, hybrid battery, range | CAN box via the head unit's car service. Hidden until the car sends them. |
+| Hybrid energy arrows | CAN box energy-flow flags |
+| Doors and trunk on Car settings | CAN box door status |
+
+Not live yet: gear (the CAN box sends a raw code we still need to map) and the switches on Car settings (they do not change the car yet).
+
 ## Dock buttons
 
 | Button | Opens |
 |---|---|
 | Music | SPD Media, then Musify or Metrolist |
 | Phone | SPD Bluetooth phone |
-| Camera | SPD 360 camera, then DVR |
+| Two "your app" buttons | Tap to pick an app; hold to change it |
 | Navigation | Google Maps, then Offline Maps |
 | All apps | App drawer (first tile: Car data log) |
 

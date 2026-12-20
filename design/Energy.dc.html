@@ -66,7 +66,7 @@ button{font-family:inherit;cursor:pointer}
 <div style="font-size: 20px; font-weight: 600; color: {{modeColor}}">{{modeName}}</div>
 <div style="font-size: 14px; color: var(--mute); margin-top: 2px">{{modeText}}</div>
 </div>
-<button type="button" onClick="{{toggleAuto}}" aria-pressed="{{autoPressed}}" style="height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--track); background: {{autoBg}}; color: var(--fg); font-size: 14px; font-weight: 500; flex-shrink: 0">{{autoLabel}}</button>
+<sc-if value="{{demo}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{toggleAuto}}" aria-pressed="{{autoPressed}}" style="height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--track); background: {{autoBg}}; color: var(--fg); font-size: 14px; font-weight: 500; flex-shrink: 0">{{autoLabel}}</button></sc-if>
 </div>
 
 <div style="position: relative; flex: 1; min-height: 420px; margin: 0 -20px; overflow: hidden; display: flex; align-items: center; justify-content: center">
@@ -104,19 +104,32 @@ button{font-family:inherit;cursor:pointer}
 <div style="position: absolute; left: 102px; top: 226px; width: 96px; height: 46px; box-sizing: border-box; border-radius: 10px; background: var(--panel2); border: 2px solid {{bBorder}}; display: flex; align-items: center; justify-content: center; gap: 3px; box-shadow: 0 0 14px {{bGlow}}">
 <sc-for list="{{cells}}" as="c" hint-placeholder-count="8"><div style="width: 7px; height: 24px; border-radius: 2px; background: {{c.bg}}"></div></sc-for>
 </div>
-<span style="position: absolute; left: 86px; top: 188px; width: 128px; text-align: center; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 3px 0; font-size: 15px; font-weight: 600">Battery {{batt}}%</span>
+<span style="position: absolute; left: 86px; top: 188px; width: 128px; text-align: center; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 3px 0; font-size: 15px; font-weight: 600">Battery {{battText}}</span>
 <div style="position: absolute; left: 16px; bottom: 12px; display: flex; gap: 16px; font-size: 13px; color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 5px 12px"><span style="display: flex; align-items: center; gap: 6px"><span style="width: 18px; height: 5px; border-radius: 3px; background: #FF4A4A"></span>Engine power</span><span style="display: flex; align-items: center; gap: 6px"><span style="width: 18px; height: 5px; border-radius: 3px; background: #2FD36B"></span>Electric power</span></div>
 </div>
 </div>
 
-<div role="group" aria-label="Show a mode" style="display: flex; gap: 8px; justify-content: center; flex-wrap: wrap">
+<sc-if value="{{demo}}" hint-placeholder-val="{{ true }}"><div role="group" aria-label="Show a mode" style="display: flex; gap: 8px; justify-content: center; flex-wrap: wrap">
 <sc-for list="{{chips}}" as="m" hint-placeholder-count="6">
 <button type="button" onClick="{{m.pick}}" aria-pressed="{{m.pressed}}" style="height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid {{m.border}}; background: {{m.bg}}; color: {{m.fg}}; font-size: 14px; font-weight: 500">{{m.label}}</button>
 </sc-for>
-</div>
+</div></sc-if>
 </section>
 
 <aside style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; min-height: 0">
+<sc-if value="{{live}}" hint-placeholder-val="{{ false }}">
+<section aria-label="Live readings" style="grid-column: 1 / -1; background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 20px; padding: 18px 20px; display: flex; flex-direction: column">
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<h2 style="margin: 0; font-size: 16px; font-weight: 600">Live readings</h2>
+<span style="font-size: 12px; color: var(--mute)">{{source}}</span>
+</div>
+<div style="margin-top: 14px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<sc-for list="{{readings}}" as="r"><div style="background: var(--panel2); border: 1px solid var(--line); border-radius: 14px; padding: 14px"><div style="font-size: 13px; color: var(--mute)">{{r.label}}</div><div style="font-family: Rubik, sans-serif; font-size: 26px; font-weight: 600; margin-top: 4px">{{r.value}}<span style="font-size: 13px; color: var(--mute); font-family: Rubik, sans-serif"> {{r.unit}}</span></div></div></sc-for>
+</div>
+<sc-if value="{{noReadings}}"><div style="margin-top: 18px; font-size: 15px; color: var(--mute); line-height: 1.5">No readings from the car yet. Values appear here as soon as the CAN box sends them.</div></sc-if>
+</section>
+</sc-if>
+<sc-if value="{{demo}}" hint-placeholder-val="{{ true }}">
 <section aria-label="Consumption" style="background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 20px; padding: 18px 20px">
 <div style="display: flex; justify-content: space-between; align-items: baseline">
 <h2 style="margin: 0; font-size: 16px; font-weight: 600">Last 30 minutes</h2>
@@ -144,6 +157,7 @@ button{font-family:inherit;cursor:pointer}
 <div style="background: var(--panel2); border: 1px solid var(--line); border-radius: 14px; padding: 14px"><div style="font-size: 13px; color: var(--mute)">Distance</div><div style="font-family: Rubik, sans-serif; font-size: 26px; font-weight: 600; margin-top: 4px">18.4<span style="font-size: 13px; color: var(--mute); font-family: Rubik, sans-serif"> km</span></div></div>
 </div>
 </section>
+</sc-if>
 </aside>
 </div>
 </div>
@@ -164,7 +178,8 @@ class Component extends DCLogic {
     };
   }
 
-  constructor(p) { super(p); this.state = { mode: 'hybrid', auto: true }; this.order = ['ev', 'hybrid', 'engine', 'charge', 'regen', 'stop']; }
+  constructor(p) { super(p); this.state = { mode: 'hybrid', auto: !(window.Live && window.Live.isApp) }; this.order = ['ev', 'hybrid', 'engine', 'charge', 'regen', 'stop']; }
+  live() { return window.Live && window.Live.isApp ? window.Live : null; }
   componentDidMount() {
     this.mq = window.matchMedia('(prefers-reduced-motion: reduce)');
     this.timer = setInterval(() => {
@@ -172,8 +187,9 @@ class Component extends DCLogic {
       const i = this.order.indexOf(this.state.mode);
       this.setState({ mode: this.order[(i + 1) % this.order.length] });
     }, 3500);
+    if (this.live()) this.offLive = this.live().on(() => this.setState({ t: Date.now() }));
   }
-  componentWillUnmount() { clearInterval(this.timer); }
+  componentWillUnmount() { clearInterval(this.timer); if (this.offLive) this.offLive(); }
   renderVals() {
     const O = '#FF4A4A', B = '#2FD36B', T = '#2FD36B', W = 'var(--fg)', DIM = 'var(--track)';
     const M = {
@@ -184,22 +200,57 @@ class Component extends DCLogic {
       regen:  { name: 'Recovering energy', text: 'Slowing down turns the motor into a generator, sending energy back to the battery.', c: T, e: null, g: null, b: [T, 1], w: [T, 1], speed: 41 },
       stop:   { name: 'Stopped', text: 'No energy is moving. The engine is off.', c: 'var(--mute)', e: null, g: null, b: null, w: null, speed: 0 }
     };
-    const m = M[this.state.mode];
+    const L = this.live();
+    let m = M[this.state.mode];
+    let liveExtra = {};
+    if (L) {
+      const s = L.s, v = L.speed(), f = s.energy;
+      const on = (k) => f && Number(f[k]) > 0;
+      if (f && Object.keys(f).some((k) => Number(f[k]) > 0)) {
+        const regen = on('wheelMotor') || on('wheelBattery');
+        const e = on('engineWheel') ? O : null;
+        const g = on('engineMotor') ? O : null;
+        const b = on('batteryMotor') ? [B, 0] : on('motorBattery') ? [regen ? T : O, 1] : null;
+        const w = on('motorWheel') ? [B, 0] : regen ? [T, 1] : null;
+        let name, text, c;
+        if (regen) { name = 'Recovering energy'; text = 'Slowing down turns the motor into a generator, sending energy back to the battery.'; c = T; }
+        else if (e && (w || b)) { name = 'Hybrid'; text = 'The engine and the electric motor drive the front wheels together.'; c = W; }
+        else if (e && g) { name = 'Engine charging'; text = 'The engine drives the wheels and turns the generator to charge the battery.'; c = O; }
+        else if (e) { name = 'Engine'; text = 'The engine drives the front wheels.'; c = O; }
+        else if (g) { name = 'Charging'; text = 'The engine is charging the battery.'; c = O; }
+        else { name = 'Electric only'; text = 'The battery powers the electric motor, which turns the front wheels. The engine is off.'; c = B; }
+        m = { name, text, c, e, g, b, w, speed: v };
+      } else if (v != null && v >= 1) {
+        m = { name: 'Driving', text: 'Waiting for energy flow data from the car.', c: 'var(--fg)', e: null, g: null, b: null, w: null, speed: v };
+      } else {
+        m = { ...M.stop, text: v == null ? 'No speed or energy data from the car yet.' : 'No energy is moving.' };
+      }
+      m.speed = v;
+      const readings = [];
+      if (s.range != null) readings.push({ label: 'Range', value: String(s.range), unit: 'km' });
+      if (s.battLevel != null) readings.push({ label: 'Hybrid battery', value: Math.round(Math.min(8, s.battLevel) / 8 * 100), unit: '%' });
+      if (s.outTemp != null) readings.push({ label: 'Outside', value: String(Math.round(s.outTemp)), unit: '°C' });
+      if (s.evMode != null) readings.push({ label: 'EV mode', value: s.evMode === 1 ? 'On' : 'Off', unit: '' });
+      if (s.avgSpeed != null) readings.push({ label: 'Average speed', value: String(s.avgSpeed), unit: 'km/h' });
+      if (v != null) readings.push({ label: 'Speed', value: String(Math.round(v)), unit: 'km/h' });
+      liveExtra = { readings, noReadings: readings.length === 0, source: s.canStatus || '' };
+    }
     const cls = (x) => (x ? (x[1] ? 'fl rv' : 'fl') : 'off');
-    const batt = 62;
-    const filled = Math.round(batt / 12.5);
+    const batt = L ? (L.s.battLevel != null ? Math.round(Math.min(8, L.s.battLevel) / 8 * 100) : null) : 62;
+    const filled = batt == null ? 0 : Math.round(batt / 12.5);
     const names = { ev: 'Electric', hybrid: 'Hybrid', engine: 'Engine', charge: 'Charging', regen: 'Recovering', stop: 'Stopped' };
     const heights = [40, 55, 30, 70, 45, 25, 60, 35, 50, 20, 65, 40, 30, 55, 35];
     const regenAt = [2, 5, 9, 13];
     return {
       ...this.themeVals(),
-      speed: m.speed,
+      ...liveExtra, demo: !L, live: !!L, battText: batt == null ? '--' : batt + '%',
+      speed: m.speed == null ? '--' : Math.round(m.speed),
       modeName: m.name, modeText: m.text, modeColor: m.c,
       eCls: m.e ? 'fl' : 'off', eCol: m.e || DIM, eArr: m.e ? 'arr' : 'arr off',
       gArr: m.g ? 'arr' : 'arr off', bArr: m.b ? (m.b[1] ? 'arr rv' : 'arr') : 'arr off', wArr: m.w ? (m.w[1] ? 'arr rv' : 'arr') : 'arr off',
       eGlow: m.e ? 'rgba(255,74,74,.55)' : 'transparent', bGlow: m.b ? 'rgba(47,211,107,.5)' : 'transparent', mGlow: (m.w || m.g || m.b) ? 'rgba(47,211,107,.5)' : 'transparent',
-      roadCls: this.state.mode !== 'stop' ? 'rdash' : '',
-      stageCls: this.state.mode !== 'stop' ? 'moving' : 'parked',
+      roadCls: m.name !== M.stop.name ? 'rdash' : '',
+      stageCls: m.name !== M.stop.name ? 'moving' : 'parked',
       gCls: m.g ? 'fl' : 'off', gCol: m.g || DIM,
       bCls: cls(m.b), bCol: m.b ? m.b[0] : DIM,
       wCls: cls(m.w), wCol: m.w ? m.w[0] : DIM,
@@ -209,7 +260,7 @@ class Component extends DCLogic {
       bBorder: m.b ? m.b[0] : 'var(--track)',
       frontRing: (m.e || m.w) ? (m.w && m.w[1] ? T : (m.e ? O : B)) : 'var(--track)',
       rearRing: 'var(--track)',
-      spinning: this.state.mode !== 'stop',
+      spinning: m.name !== M.stop.name,
       batt,
       cells: [0, 1, 2, 3, 4, 5, 6, 7].map((i) => ({ bg: i < filled ? (m.b && m.b[1] ? m.b[0] : B) : 'var(--on)' })),
       bars: heights.map((h, i) => ({ h: h + '%', regen: regenAt.includes(i) ? T : 'transparent' })),

@@ -20,7 +20,7 @@ import java.io.IOException;
 import java.io.InputStream;
 
 /** Home screen: shows the design pages full screen in a WebView. */
-public class MainActivity extends Activity implements CarInfoClient.Listener {
+public class MainActivity extends Activity implements CarInfoClient.Listener, LiveState.Listener {
     /** Pages are served from this made-up https origin so images, masks and
      *  localStorage all behave as they do on the web. */
     static final String HOST = "appassets.androidplatform.net";
@@ -28,6 +28,9 @@ public class MainActivity extends Activity implements CarInfoClient.Listener {
 
     private WebView web;
     private CarInfoClient car;
+    private GpsSource gps;
+    private final org.json.JSONObject pending = new org.json.JSONObject();
+    private boolean flushQueued;
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
     @Override
@@ -59,9 +62,52 @@ public class MainActivity extends Activity implements CarInfoClient.Listener {
         hideBars();
         web.loadUrl(HOME_URL);
 
+        LiveState.addListener(this);
         car = new CarInfoClient(this, this);
         car.connect();
+        gps = new GpsSource(this);
+        if (GpsSource.hasPermission(this)) gps.start();
+        else requestPermissions(new String[]{android.Manifest.permission.ACCESS_FINE_LOCATION}, 1);
+        if (!MediaListener.isEnabled(this)) LiveState.put("mediaStatus", "no-access");
     }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
+        if (GpsSource.hasPermission(this)) gps.start();
+        else LiveState.put("gpsStatus", "Location permission needed");
+    }
+
+    /** Collect changes and send them to the page at most ~6 times a second. */
+    @Override
+    public void onPatch(org.json.JSONObject patch) {
+        synchronized (pending) {
+            java.util.Iterator<String> it = patch.keys();
+            while (it.hasNext()) {
+                String k = it.next();
+                try { pending.put(k, patch.get(k)); } catch (Exception ignored) { }
+            }
+            if (flushQueued) return;
+            flushQueued = true;
+        }
+        web.postDelayed(flush, 150);
+    }
+
+    private final Runnable flush = new Runnable() {
+        @Override
+        public void run() {
+            String json;
+            synchronized (pending) {
+                flushQueued = false;
+                if (pending.length() == 0) return;
+                json = pending.toString();
+                java.util.Iterator<String> it = pending.keys();
+                java.util.List<String> keys = new java.util.ArrayList<>();
+                while (it.hasNext()) keys.add(it.next());
+                for (String k : keys) pending.remove(k);
+            }
+            web.evaluateJavascript("window.Live&&Live._set(" + json + ")", null);
+        }
+    };
 
     private WebResourceResponse serveAsset(Uri uri) {
         if (!HOST.equals(uri.getHost())) return null;
@@ -118,6 +164,7 @@ public class MainActivity extends Activity implements CarInfoClient.Listener {
     @Override
     protected void onResume() {
         super.onResume();
+        CustomApps.publish(this);
         web.onResume();
         web.resumeTimers();
     }
@@ -130,21 +177,16 @@ public class MainActivity extends Activity implements CarInfoClient.Listener {
 
     @Override
     protected void onDestroy() {
+        LiveState.removeListener(this);
+        gps.stop();
         car.disconnect();
         web.destroy();
         super.onDestroy();
     }
 
-    /** Car data arrives on a binder thread; hand it to the page. */
+    /** Raw car values only go to the log screen; named values reach the page through LiveState. */
     @Override
-    public void onCarValue(final int id, final String jsonValue) {
-        web.post(new Runnable() {
-            @Override
-            public void run() {
-                web.evaluateJavascript("window.Car&&Car._push(" + id + "," + jsonValue + ")", null);
-            }
-        });
-    }
+    public void onCarValue(int id, String jsonValue) { }
 
     /** Called from the pages as HU.openApp('Music') etc. */
     class Bridge {
@@ -154,6 +196,39 @@ public class MainActivity extends Activity implements CarInfoClient.Listener {
                 @Override
                 public void run() {
                     Apps.openFor(MainActivity.this, label);
+                }
+            });
+        }
+
+        /** Dock "your app" buttons: slot 1 or 2; change = long press. */
+        @JavascriptInterface
+        public void customApp(final int slot, final boolean change) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    CustomApps.tap(MainActivity.this, slot, change);
+                }
+            });
+        }
+
+        /** Full current state, read by live.js when a page loads. */
+        @JavascriptInterface
+        public String state() {
+            return LiveState.snapshot();
+        }
+
+        /** toggle, play, pause, next, prev for the app that is playing. */
+        @JavascriptInterface
+        public void media(final String action) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    if (MediaListener.command(action)) return;
+                    if (!MediaListener.isEnabled(MainActivity.this)) {
+                        android.widget.Toast.makeText(MainActivity.this,
+                                "Music controls need notification access (see the README)", android.widget.Toast.LENGTH_LONG).show();
+                    }
+                    if ("toggle".equals(action) || "play".equals(action)) Apps.openFor(MainActivity.this, "Music");
                 }
             });
         }

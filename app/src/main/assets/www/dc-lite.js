@@ -68,8 +68,11 @@
     };
   }
 
+  // Block templates live in an inert document so <img src="{{x}}"> inside
+  // them never loads before the hole is filled.
+  var inertDoc = document.implementation.createHTMLDocument('');
   function takeChildren(el) {
-    var frag = document.createDocumentFragment();
+    var frag = inertDoc.createDocumentFragment();
     while (el.firstChild) frag.appendChild(el.firstChild);
     return frag;
   }

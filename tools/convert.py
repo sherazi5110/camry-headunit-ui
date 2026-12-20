@@ -81,6 +81,7 @@ def build_page(page):
            '<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">',
            '<title>%s</title>' % page,
            '<link rel="stylesheet" href="fonts/rubik.css">',
+           '<link rel="stylesheet" href="leaflet.css">',
            '<link rel="stylesheet" href="app.css">']
     out += styles
     out += ['</head>', '<body>', '<div id="dc-stage"></div>']
@@ -91,7 +92,8 @@ def build_page(page):
         out.append('<template data-dc-component="%s">%s</template>' % (cname, c['body']))
         out.append('<script type="text/x-dc" data-dc-script="%s" data-props="%s">%s</script>'
                    % (cname, html.escape(c['props'], quote=True), c['script']))
-    out += ['<script src="car.js"></script>', '<script src="dc-lite.js"></script>', '</body>', '</html>']
+    out += ['<script src="live.js"></script>', '<script src="leaflet.js"></script>',
+            '<script src="dc-lite.js"></script>', '<script src="map.js"></script>', '</body>', '</html>']
     with open(os.path.join(OUT, page + '.html'), 'w', encoding='utf-8') as f:
         f.write('\n'.join(out))
 

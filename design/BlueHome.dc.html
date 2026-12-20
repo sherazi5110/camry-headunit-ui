@@ -39,7 +39,7 @@ button{font-family:inherit;cursor:pointer}
 
 <header style="position: relative; z-index: 1; height: 60px; box-sizing: border-box; padding: 0 36px; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center">
 <div style="display: flex; align-items: center; gap: 22px; font-size: 18px">
-<span style="display: flex; align-items: center; gap: 8px"><svg width="22" height="22" viewBox="0 0 24 24" style="fill: var(--mute)" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.1 11 3.5 3.5 0 0 0 7 18z"></path></svg><b style="font-weight: 600">24°</b><span style="color: var(--mute)">C</span></span>
+<sc-if value="{{showTemp}}" hint-placeholder-val="{{ true }}"><span style="display: flex; align-items: center; gap: 8px" aria-label="Outside temperature"><svg width="22" height="22" viewBox="0 0 24 24" style="fill: var(--mute)" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.1 11 3.5 3.5 0 0 0 7 18z"></path></svg><b style="font-weight: 600">{{tempText}}°</b><span style="color: var(--mute)">C</span></span></sc-if>
 <span><b style="font-weight: 600">{{clock}}</b> <span style="color: var(--mute); font-size: 14px">{{ampm}}</span></span>
 <button type="button" onClick="{{cycleTheme}}" aria-label="{{themeLabel}}" style="height: 40px; display: flex; align-items: center; gap: 8px; padding: 0 14px; border-radius: 20px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); font-size: 14px; font-weight: 500">
 <sc-if value="{{isDay}}" hint-placeholder-val="{{ true }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F5A623" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="#FFC94A"></circle><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></sc-if>
@@ -47,14 +47,14 @@ button{font-family:inherit;cursor:pointer}
 <span>{{themeName}}</span></button>
 </div>
 <div style="display: flex; align-items: center; gap: 28px">
-<div aria-label="Gear D" style="display: flex; gap: 14px; font-size: 17px; font-weight: 600; letter-spacing: 0.06em"><span style="color: var(--dim)">P</span><span style="color: var(--dim)">R</span><span style="color: var(--dim)">N</span><span style="color: #5BE38B; text-shadow: 0 0 10px #5BE38B">D</span></div>
-<span style="font-size: 17px; font-weight: 500">Eco</span>
-<span style="font-size: 13px; font-weight: 600; color: #0A1640; background: #4AB3FF; border-radius: 8px; padding: 3px 9px; box-shadow: 0 0 14px rgba(74,179,255,.6)">EV</span>
+<sc-if value="{{showGear}}" hint-placeholder-val="{{ true }}"><div aria-label="{{gearLabel}}" style="display: flex; gap: 14px; font-size: 17px; font-weight: 600; letter-spacing: 0.06em"><sc-for list="{{gears}}" as="g" hint-placeholder-count="4"><span style="color: {{g.color}}; text-shadow: {{g.glow}}">{{g.k}}</span></sc-for></div></sc-if>
+<sc-if value="{{demo}}" hint-placeholder-val="{{ true }}"><span style="font-size: 17px; font-weight: 500">Eco</span></sc-if>
+<sc-if value="{{showEv}}" hint-placeholder-val="{{ true }}"><span style="font-size: 13px; font-weight: 600; color: #0A1640; background: #4AB3FF; border-radius: 8px; padding: 3px 9px; box-shadow: 0 0 14px rgba(74,179,255,.6)">EV</span></sc-if>
 </div>
 <div style="display: flex; justify-content: flex-end; align-items: center; gap: 20px">
-<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#5BE38B" stroke-width="1.8" stroke-linecap="round" role="img" aria-label="Headlights on"><path d="M12 6c-4 0-6 2.7-6 6s2 6 6 6c1.2 0 2-.4 2-1V7c0-.6-.8-1-2-1z"></path><path d="M17 8h4M17 12h4M17 16h4"></path></svg>
-<svg width="26" height="26" viewBox="0 0 24 24" fill="none" style="stroke: var(--dim)" stroke-width="1.8" stroke-linecap="round" role="img" aria-label="Auto hold off"><circle cx="12" cy="12" r="8"></circle><path d="M9 9v6M15 9v6M9 12h6"></path></svg>
-<svg width="22" height="22" viewBox="0 0 24 24" fill="none" style="stroke: var(--mute)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Bluetooth connected"><path d="M7 7l10 10-5 5V2l5 5L7 17"></path></svg>
+<sc-if value="{{demo}}" hint-placeholder-val="{{ true }}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#5BE38B" stroke-width="1.8" stroke-linecap="round" role="img" aria-label="Headlights on"><path d="M12 6c-4 0-6 2.7-6 6s2 6 6 6c1.2 0 2-.4 2-1V7c0-.6-.8-1-2-1z"></path><path d="M17 8h4M17 12h4M17 16h4"></path></svg></sc-if>
+<sc-if value="{{demo}}" hint-placeholder-val="{{ true }}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" style="stroke: var(--dim)" stroke-width="1.8" stroke-linecap="round" role="img" aria-label="Auto hold off"><circle cx="12" cy="12" r="8"></circle><path d="M9 9v6M15 9v6M9 12h6"></path></svg></sc-if>
+<sc-if value="{{demo}}" hint-placeholder-val="{{ true }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" style="stroke: var(--mute)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Bluetooth connected"><path d="M7 7l10 10-5 5V2l5 5L7 17"></path></svg></sc-if>
 </div>
 </header>
 
@@ -62,28 +62,37 @@ button{font-family:inherit;cursor:pointer}
 
 <section aria-label="Now playing" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 0 40px; background: var(--panel); border: 1px solid var(--line); border-radius: 26px; box-shadow: var(--shadow), 0 12px 40px rgba(0,0,0,.18); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px)">
 <div aria-hidden="true" style="position: relative; width: 360px; height: 190px">
+<sc-if value="{{hasArt}}" hint-placeholder-val="{{ false }}">
+<img src="{{artUrl}}" alt="" style="position: absolute; left: 0; top: 22px; width: 146px; height: 146px; object-fit: cover; border-radius: 12px; opacity: .35; filter: blur(6px)">
+<img src="{{artUrl}}" alt="" style="position: absolute; right: 0; top: 22px; width: 146px; height: 146px; object-fit: cover; border-radius: 12px; opacity: .35; filter: blur(6px)">
+<img src="{{artUrl}}" alt="" style="position: absolute; left: 85px; top: 0; width: 190px; height: 190px; object-fit: cover; border-radius: 14px; box-shadow: 0 18px 40px rgba(0,0,0,.45), 0 0 30px rgba(74,140,255,.35)">
+</sc-if>
+<sc-if value="{{noArt}}" hint-placeholder-val="{{ true }}">
 <div style="position: absolute; left: 0; top: 22px; width: 120px; height: 146px; border-radius: 12px; background: linear-gradient(160deg, #2D4FB8, #1A1F6B 60%, #5E2A8F); opacity: .55"></div>
 <div style="position: absolute; right: 0; top: 22px; width: 120px; height: 146px; border-radius: 12px; background: linear-gradient(200deg, #3B2B8F, #12205C 60%, #1F6FB8); opacity: .55"></div>
 <div style="position: absolute; left: 90px; top: 0; width: 180px; height: 190px; border-radius: 14px; background: linear-gradient(150deg, #4AB3FF 0%, #2A4ED8 45%, #6A2FB0 100%); box-shadow: 0 18px 40px rgba(0,0,0,.45), 0 0 30px rgba(74,140,255,.35); display: flex; align-items: center; justify-content: center">
 <svg width="70" height="70" viewBox="0 0 24 24" fill="none" style="stroke: var(--fg)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
 </div>
+</sc-if>
 </div>
-<div style="text-align: center">
-<div style="font-size: 24px; font-weight: 600">Track title</div>
-<div style="font-size: 16px; color: var(--mute); margin-top: 4px">Artist name</div>
+<div style="text-align: center; max-width: 100%">
+<div style="font-size: 24px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{trackTitle}}</div>
+<div style="font-size: 16px; color: var(--mute); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{trackArtist}}</div>
 </div>
+<sc-if value="{{hasProgress}}" hint-placeholder-val="{{ true }}">
 <div style="width: 100%; display: flex; align-items: center; gap: 14px; font-size: 14px; color: var(--mute)">
-<span>1:24</span>
-<div style="flex: 1; height: 4px; border-radius: 2px; background: var(--track); position: relative"><div style="width: 38%; height: 4px; border-radius: 2px; background: linear-gradient(90deg, #2A6BFF, #4AB3FF); box-shadow: 0 0 10px #3D8BFF"></div><div style="position: absolute; left: 38%; top: -5px; width: 14px; height: 14px; margin-left: -7px; border-radius: 7px; background: #4AB3FF; box-shadow: 0 0 12px #4AB3FF"></div></div>
-<span>3:41</span>
+<span>{{posText}}</span>
+<div style="flex: 1; height: 4px; border-radius: 2px; background: var(--track); position: relative"><div style="width: {{progPct}}; height: 4px; border-radius: 2px; background: linear-gradient(90deg, #2A6BFF, #4AB3FF); box-shadow: 0 0 10px #3D8BFF"></div><div style="position: absolute; left: {{progPct}}; top: -5px; width: 14px; height: 14px; margin-left: -7px; border-radius: 7px; background: #4AB3FF; box-shadow: 0 0 12px #4AB3FF"></div></div>
+<span>{{durText}}</span>
 </div>
+</sc-if>
 <div style="display: flex; align-items: center; gap: 44px">
-<button type="button" aria-label="Previous track" style="width: 52px; height: 52px; border: 0; background: transparent; display: flex; align-items: center; justify-content: center"><svg width="26" height="26" viewBox="0 0 24 24" style="fill: var(--fg)" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z"></path></svg></button>
+<button type="button" aria-label="Previous track" onClick="{{prevTrack}}" style="width: 52px; height: 52px; border: 0; background: transparent; display: flex; align-items: center; justify-content: center"><svg width="26" height="26" viewBox="0 0 24 24" style="fill: var(--fg)" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z"></path></svg></button>
 <button type="button" aria-label="{{playLabel}}" onClick="{{togglePlay}}" style="width: 60px; height: 60px; border-radius: 30px; border: 1px solid var(--line); background: var(--on); box-shadow: 0 0 20px var(--accent-glow); display: flex; align-items: center; justify-content: center">
 <sc-if value="{{playing}}" hint-placeholder-val="{{ true }}"><svg width="24" height="24" viewBox="0 0 24 24" style="fill: var(--fg)" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"></path></svg></sc-if>
 <sc-if value="{{paused}}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" viewBox="0 0 24 24" style="fill: var(--fg)" aria-hidden="true"><path d="M7 4l13 8-13 8z"></path></svg></sc-if>
 </button>
-<button type="button" aria-label="Next track" style="width: 52px; height: 52px; border: 0; background: transparent; display: flex; align-items: center; justify-content: center"><svg width="26" height="26" viewBox="0 0 24 24" style="fill: var(--fg)" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z"></path></svg></button>
+<button type="button" aria-label="Next track" onClick="{{nextTrack}}" style="width: 52px; height: 52px; border: 0; background: transparent; display: flex; align-items: center; justify-content: center"><svg width="26" height="26" viewBox="0 0 24 24" style="fill: var(--fg)" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z"></path></svg></button>
 </div>
 </section>
 
@@ -91,27 +100,28 @@ button{font-family:inherit;cursor:pointer}
 
 <div style="position: absolute; left: 0; right: 0; top: 6px; display: flex; flex-direction: column; align-items: center">
 <div style="display: flex; align-items: center; gap: 80px">
-<svg width="40" height="30" viewBox="0 0 40 30" role="img" aria-label="Left indicator off"><path d="M18 3 L4 15 L18 27 V19 H36 V11 H18 Z" style="fill: var(--dim)"></path></svg>
-<div style="width: 50px; height: 50px; box-sizing: border-box; border-radius: 25px; background: #FFFFFF; border: 6px solid #E5333F; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; color: #12162A">60</div>
-<svg class="blink" width="40" height="30" viewBox="0 0 40 30" role="img" aria-label="Right indicator on"><path d="M22 3 L36 15 L22 27 V19 H4 V11 H22 Z" fill="#5BE38B" style="filter: drop-shadow(0 0 6px #5BE38B)"></path></svg>
+<sc-if value="{{showTurn}}" hint-placeholder-val="{{ true }}"><svg class="{{leftCls}}" width="40" height="30" viewBox="0 0 40 30" role="img" aria-label="{{leftLabel}}"><path d="M18 3 L4 15 L18 27 V19 H36 V11 H18 Z" style="fill: {{leftCol}}; filter: {{leftGlow}}"></path></svg></sc-if>
+<sc-if value="{{demo}}" hint-placeholder-val="{{ true }}"><div style="width: 50px; height: 50px; box-sizing: border-box; border-radius: 25px; background: #FFFFFF; border: 6px solid #E5333F; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; color: #12162A">60</div></sc-if>
+<sc-if value="{{showTurn}}" hint-placeholder-val="{{ true }}"><svg class="{{rightCls}}" width="40" height="30" viewBox="0 0 40 30" role="img" aria-label="{{rightLabel}}"><path d="M22 3 L36 15 L22 27 V19 H4 V11 H22 Z" style="fill: {{rightCol}}; filter: {{rightGlow}}"></path></svg></sc-if>
 </div>
 <div style="font-size: 14px; color: var(--mute); margin-top: 6px">km/h</div>
-<div style="font-size: 92px; font-weight: 700; font-style: italic; line-height: 1; letter-spacing: -0.02em; text-shadow: var(--speed-glow)">58</div>
-<div aria-hidden="true" style="font-size: 92px; font-weight: 700; font-style: italic; line-height: 1; letter-spacing: -0.02em; transform: scaleY(-0.45); transform-origin: top; opacity: .18; height: 42px; overflow: hidden; -webkit-mask-image: linear-gradient(#000, transparent); mask-image: linear-gradient(#000, transparent)">58</div>
+<div style="font-size: 92px; font-weight: 700; font-style: italic; line-height: 1; letter-spacing: -0.02em; text-shadow: var(--speed-glow)">{{speedText}}</div>
+<div aria-hidden="true" style="font-size: 92px; font-weight: 700; font-style: italic; line-height: 1; letter-spacing: -0.02em; transform: scaleY(-0.45); transform-origin: top; opacity: .18; height: 42px; overflow: hidden; -webkit-mask-image: linear-gradient(#000, transparent); mask-image: linear-gradient(#000, transparent)">{{speedText}}</div>
 </div>
 
 <div style="position: absolute; left: 50%; top: 196px; width: 360px; margin-left: -180px; display: flex; flex-direction: column; align-items: center; gap: 8px">
-<div style="font-size: 20px; font-weight: 600">612 <span style="font-size: 14px; color: var(--mute); font-weight: 400">km range</span></div>
-<div style="width: 100%; display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--mute)">
+<sc-if value="{{hasRange}}" hint-placeholder-val="{{ true }}"><div style="font-size: 20px; font-weight: 600">{{rangeText}} <span style="font-size: 14px; color: var(--mute); font-weight: 400">km range</span></div></sc-if>
+<sc-if value="{{hasBatt}}" hint-placeholder-val="{{ true }}"><div style="width: 100%; display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--mute)">
 <span>Battery</span>
-<div style="flex: 1; height: 6px; border-radius: 3px; background: var(--track)"><div style="width: 62%; height: 6px; border-radius: 3px; background: linear-gradient(90deg, #2BB673, #5BE38B); box-shadow: 0 0 10px #5BE38B"></div></div>
-<span style="color: var(--fg); font-weight: 600">62%</span>
-</div>
+<div style="flex: 1; height: 6px; border-radius: 3px; background: var(--track)"><div style="width: {{battPct}}; height: 6px; border-radius: 3px; background: linear-gradient(90deg, #2BB673, #5BE38B); box-shadow: 0 0 10px #5BE38B"></div></div>
+<span style="color: var(--fg); font-weight: 600">{{battPct}}</span>
+</div></sc-if>
 </div>
 </section>
 
 <section aria-label="Navigation" style="position: relative; overflow: hidden; border-radius: 26px; border: 1px solid var(--line); box-shadow: var(--shadow), 0 12px 40px rgba(0,0,0,.2)">
-<svg width="100%" height="100%" viewBox="0 0 640 580" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="position: absolute; inset: 0">
+<div id="hu-map" style="position: absolute; inset: 0; background: var(--map-bg)"></div>
+<sc-if value="{{demo}}" hint-placeholder-val="{{ true }}"><svg width="100%" height="100%" viewBox="0 0 640 580" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="position: absolute; inset: 0">
 <rect x="0" y="0" width="640" height="580" style="fill: var(--map-bg)"></rect>
 <g style="fill: var(--map-bld); stroke: var(--map-bld2)" stroke-width="1">
 <path d="M40 60 L180 40 L200 140 L60 160 Z"></path><path d="M240 30 L380 20 L392 110 L256 124 Z"></path><path d="M430 40 L600 30 L610 130 L440 140 Z"></path>
@@ -137,6 +147,19 @@ button{font-family:inherit;cursor:pointer}
 <div style="position: absolute; right: 20px; bottom: 20px; display: flex; gap: 20px; align-items: center; background: var(--panel); border: 1px solid var(--line); backdrop-filter: blur(6px); border-radius: 14px; padding: 10px 16px; font-size: 15px">
 <span><b style="font-weight: 600">1:02</b> <span style="color: var(--mute)">arrive</span></span><span><b style="font-weight: 600">14 min</b></span><span><b style="font-weight: 600">9.8 km</b></span>
 </div>
+</sc-if>
+<sc-if value="{{navActive}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 50%; top: 18px; z-index: 600; transform: translateX(-50%); max-width: 460px; display: flex; align-items: center; gap: 14px; background: var(--panel); border: 1px solid var(--line); backdrop-filter: blur(6px); border-radius: 16px; padding: 10px 18px; box-shadow: var(--shadow)">
+<sc-if value="{{navIcon}}"><img src="{{navIcon}}" alt="" style="width: 40px; height: 40px; flex-shrink: 0"></sc-if>
+<div style="min-width: 0"><div style="font-size: 24px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{navTitle}}</div><div style="font-size: 14px; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{navText}}</div></div>
+</div>
+<sc-if value="{{navEta}}">
+<div style="position: absolute; right: 20px; bottom: 20px; z-index: 600; background: var(--panel); border: 1px solid var(--line); backdrop-filter: blur(6px); border-radius: 14px; padding: 10px 16px; font-size: 15px; font-weight: 600">{{navEta}}</div>
+</sc-if>
+</sc-if>
+<sc-if value="{{live}}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{openNav}}" aria-label="Open navigation" style="position: absolute; left: 20px; bottom: 20px; z-index: 600; height: 44px; padding: 0 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); font: 600 15px Rubik, sans-serif; display: flex; align-items: center; gap: 8px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" style="stroke: var(--fg)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z"></path></svg>Navigate</button>
+</sc-if>
 </section>
 </main>
 <svg aria-hidden="true" width="1920" height="720" viewBox="0 0 1920 720" style="position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: var(--lights); mix-blend-mode: screen; transition: opacity .6s"><defs><linearGradient id="hbBeam" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FFF6DC" stop-opacity=".95"></stop><stop offset=".55" stop-color="#FFF6DC" stop-opacity=".5"></stop><stop offset="1" stop-color="#FFF6DC" stop-opacity="0"></stop></linearGradient><radialGradient id="hbPool"><stop offset="0" stop-color="#FFFBEA" stop-opacity=".75"></stop><stop offset="1" stop-color="#FFFBEA" stop-opacity="0"></stop></radialGradient><filter id="hbSoft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"></feGaussianBlur></filter><filter id="hbHaze" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="16"></feGaussianBlur></filter></defs><polygon points="770,610 1150,610 985,344 935,344" fill="url(#hbBeam)" opacity=".5" filter="url(#hbHaze)"></polygon><line x1="812" y1="578" x2="910" y2="406" stroke="url(#hbBeam)" stroke-width="7" stroke-linecap="round" filter="url(#hbSoft)" style="stroke: #FFF4D6" opacity=".55"></line><line x1="1094" y1="578" x2="1004" y2="406" stroke-width="7" stroke-linecap="round" filter="url(#hbSoft)" style="stroke: #FFF4D6" opacity=".45"></line><line x1="742" y1="700" x2="800" y2="600" stroke-width="9" stroke-linecap="round" filter="url(#hbSoft)" style="stroke: #FF2A3C" opacity=".6"></line><line x1="1150" y1="700" x2="1104" y2="600" stroke-width="9" stroke-linecap="round" filter="url(#hbSoft)" style="stroke: #FF2A3C" opacity=".5"></line><polygon points="872,580 988,580 961,350 949,350" fill="url(#hbBeam)" filter="url(#hbSoft)"></polygon><polygon points="932,580 1048,580 971,350 959,350" fill="url(#hbBeam)" filter="url(#hbSoft)"></polygon><ellipse cx="944" cy="432" rx="40" ry="10" fill="url(#hbPool)"></ellipse><ellipse cx="976" cy="432" rx="40" ry="10" fill="url(#hbPool)"></ellipse><ellipse cx="960" cy="392" rx="30" ry="6" fill="url(#hbPool)" opacity=".7"></ellipse></svg>
@@ -159,18 +182,18 @@ button{font-family:inherit;cursor:pointer}
 </div>
 
 <nav aria-label="Apps and climate" style="position: relative; z-index: 1; height: 84px; box-sizing: border-box; padding: 0 36px 14px; display: flex; align-items: center; justify-content: space-between">
-<div style="width: 200px"><div style="font-size: 12px; color: var(--mute)">Passenger</div><div style="font-size: 26px; font-weight: 600">22.0°</div></div>
+<div style="width: 200px"><sc-if value="{{showAc}}" hint-placeholder-val="{{ true }}"><div style="font-size: 12px; color: var(--mute)">Passenger</div><div style="font-size: 26px; font-weight: 600">{{acPass}}</div></sc-if></div>
 <div style="display: flex; gap: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 22px; padding: 6px; box-shadow: var(--shadow)">
 <a href="BlueHome.dc.html" aria-label="Home" style="width: 80px; height: 56px; border-radius: 16px; background: var(--on); display: flex; align-items: center; justify-content: center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" style="stroke: var(--fg)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg></a>
 <a href="#" aria-label="Music" style="width: 80px; height: 56px; border-radius: 16px; display: flex; align-items: center; justify-content: center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" style="stroke: var(--mute)" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg></a>
 <a href="#" aria-label="Phone" style="width: 80px; height: 56px; border-radius: 16px; display: flex; align-items: center; justify-content: center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" style="stroke: var(--mute)" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h4l2 5-3 2a11 11 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z"></path></svg></a>
-<a href="#" aria-label="Camera" style="width: 80px; height: 56px; border-radius: 16px; display: flex; align-items: center; justify-content: center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" style="stroke: var(--mute)" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3z"></path><circle cx="12" cy="13" r="4"></circle></svg></a>
+<sc-for list="{{customs}}" as="c" hint-placeholder-count="2"><button type="button" aria-label="{{c.label}}" onPointerdown="{{c.down}}" onClick="{{c.tap}}" style="width: 80px; height: 56px; border-radius: 16px; border: 0; padding: 0; background: transparent; display: flex; align-items: center; justify-content: center"><sc-if value="{{c.icon}}"><img src="{{c.icon}}" alt="" style="width: 34px; height: 34px; border-radius: 8px"></sc-if><sc-if value="{{c.empty}}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" style="stroke: var(--mute)" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4" stroke-dasharray="3 3"></rect><path d="M12 9v6M9 12h6"></path></svg></sc-if></button></sc-for>
 <a href="Energy.dc.html" aria-label="Hybrid energy" style="width: 80px; height: 56px; border-radius: 16px; display: flex; align-items: center; justify-content: center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" style="stroke: var(--mute)" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"></path></svg></a>
 <a href="Settings.dc.html" aria-label="Car settings" style="width: 80px; height: 56px; border-radius: 16px; display: flex; align-items: center; justify-content: center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" style="stroke: var(--mute)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 16l1.5-5A2 2 0 0 1 8.4 9.6h7.2a2 2 0 0 1 1.9 1.4L19 16"></path><path d="M3 16h18v3H3z"></path><circle cx="7" cy="19" r="1.5"></circle><circle cx="17" cy="19" r="1.5"></circle></svg></a>
 <a href="#" aria-label="Navigation" style="width: 80px; height: 56px; border-radius: 16px; display: flex; align-items: center; justify-content: center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" style="stroke: var(--mute)" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l8 19-8-4-8 4z"></path></svg></a>
 <a href="#" aria-label="All apps" style="width: 80px; height: 56px; border-radius: 16px; display: flex; align-items: center; justify-content: center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" style="stroke: var(--mute)" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"></rect><rect x="14" y="4" width="6" height="6" rx="1"></rect><rect x="4" y="14" width="6" height="6" rx="1"></rect><rect x="14" y="14" width="6" height="6" rx="1"></rect></svg></a>
 </div>
-<div style="width: 200px; text-align: right"><div style="font-size: 12px; color: var(--mute)">Driver</div><div style="font-size: 26px; font-weight: 600">21.5°</div></div>
+<div style="width: 200px; text-align: right"><sc-if value="{{showAc}}" hint-placeholder-val="{{ true }}"><div style="font-size: 12px; color: var(--mute)">Driver</div><div style="font-size: 26px; font-weight: 600">{{acDrv}}</div></sc-if></div>
 </nav>
 </div>
 </x-dc>
@@ -178,13 +201,15 @@ button{font-family:inherit;cursor:pointer}
 class Component extends DCLogic {
   constructor(p) { super(p); this.state = { playing: true, themeMode: null, now: Date.now() }; }
   componentDidMount() {
-    this.tick = setInterval(() => this.setState({ now: Date.now(), saved: this.readPlate() }), 30000);
+    this.tick = setInterval(() => this.setState({ now: Date.now(), saved: this.readPlate() }), this.live() ? 1000 : 30000);
     this.onStore = () => this.setState({ saved: this.readPlate() });
     window.addEventListener('storage', this.onStore);
+    if (this.live()) this.offLive = window.Live.on(() => this.setState({ now: Date.now() }));
     this.setState({ saved: this.readPlate() });
   }
+  live() { return window.Live && window.Live.isApp ? window.Live : null; }
   readPlate() { try { const p = JSON.parse(localStorage.getItem('hu.plate') || 'null'); return p && typeof p.text === 'string' ? p : null; } catch (e) { return null; } }
-  componentWillUnmount() { clearInterval(this.tick); window.removeEventListener('storage', this.onStore); }
+  componentWillUnmount() { clearInterval(this.tick); window.removeEventListener('storage', this.onStore); if (this.offLive) this.offLive(); }
   themeVals() {
     const pick = this.state.themeMode || this.props.theme || 'auto';
     const h = new Date().getHours();
@@ -199,19 +224,93 @@ class Component extends DCLogic {
     };
   }
 
+  demoVals() {
+    return {
+      demo: true, live: false,
+      showTemp: true, tempText: '24',
+      showGear: true, gearLabel: 'Gear D',
+      gears: ['P', 'R', 'N', 'D'].map((k) => ({ k, color: k === 'D' ? '#5BE38B' : 'var(--dim)', glow: k === 'D' ? '0 0 10px #5BE38B' : 'none' })),
+      showEv: true,
+      showTurn: true, leftCls: '', leftLabel: 'Left indicator off', leftCol: 'var(--dim)', leftGlow: 'none',
+      rightCls: 'blink', rightLabel: 'Right indicator on', rightCol: '#5BE38B', rightGlow: 'drop-shadow(0 0 6px #5BE38B)',
+      speedText: '58',
+      hasRange: true, rangeText: '612', hasBatt: true, battPct: '62%',
+      showAc: true, acPass: '22.0°', acDrv: '21.5°',
+      hasArt: false, noArt: true, trackTitle: 'Track title', trackArtist: 'Artist name',
+      hasProgress: true, posText: '1:24', durText: '3:41', progPct: '38%',
+      playing: this.state.playing, paused: !this.state.playing,
+      playLabel: this.state.playing ? 'Pause' : 'Play',
+      togglePlay: () => this.setState({ playing: !this.state.playing }),
+      prevTrack: null, nextTrack: null,
+      navActive: false, navIcon: null, navTitle: '', navText: '', navEta: null, openNav: null,
+      customs: [1, 2].map((n) => ({ label: 'Add an app to this button', icon: null, empty: true, down: null, tap: null }))
+    };
+  }
+
+  liveVals(L) {
+    const s = L.s, now = this.state.now;
+    const fmtT = (ms) => { const t = Math.max(0, Math.floor(ms / 1000)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+    const v = L.speed();
+    const turn = s.turn;
+    const side = (on) => ({ cls: on ? 'blink' : '', col: on ? '#5BE38B' : 'var(--dim)', glow: on ? 'drop-shadow(0 0 6px #5BE38B)' : 'none' });
+    const lt = side(turn === 1 || turn === 3), rt = side(turn === 2 || turn === 3);
+    const ac = (t) => (t == null ? '' : t <= -1 ? 'LO' : t >= 99 ? 'HI' : (Math.round(t * 2) / 2).toFixed(1) + '°');
+    const m = s.media;
+    let pos = 0, dur = 0;
+    if (m) {
+      dur = m.dur || 0;
+      pos = (m.pos || 0) + (m.playing ? (Date.now() - (m.posAt || Date.now())) * (m.rate || 1) : 0);
+      if (dur) pos = Math.min(pos, dur);
+    }
+    const gearName = s.gearName;
+    const nav = s.nav;
+    return {
+      demo: false, live: true,
+      showTemp: s.outTemp != null, tempText: s.outTemp != null ? String(Math.round(s.outTemp)) : '',
+      showGear: !!gearName, gearLabel: 'Gear ' + (gearName || ''),
+      gears: ['P', 'R', 'N', 'D'].map((k) => ({ k, color: k === gearName ? '#5BE38B' : 'var(--dim)', glow: k === gearName ? '0 0 10px #5BE38B' : 'none' })),
+      showEv: s.evMode === 1,
+      showTurn: turn != null,
+      leftCls: lt.cls, leftLabel: lt.cls ? 'Left indicator on' : 'Left indicator off', leftCol: lt.col, leftGlow: lt.glow,
+      rightCls: rt.cls, rightLabel: rt.cls ? 'Right indicator on' : 'Right indicator off', rightCol: rt.col, rightGlow: rt.glow,
+      speedText: v == null ? '--' : String(Math.round(v)),
+      hasRange: s.range != null, rangeText: s.range != null ? String(s.range) : '',
+      hasBatt: s.battLevel != null, battPct: s.battLevel != null ? Math.round(Math.min(8, s.battLevel) / 8 * 100) + '%' : '0%',
+      showAc: s.acDriver != null || s.acPassenger != null, acPass: ac(s.acPassenger), acDrv: ac(s.acDriver),
+      hasArt: !!(m && m.art), noArt: !(m && m.art), artUrl: m && m.art ? m.art : '',
+      trackTitle: m ? (m.title || 'Unknown track') : 'Nothing playing',
+      trackArtist: m ? (m.artist || m.appName || '') : 'Tap play to open your music',
+      hasProgress: !!(m && dur > 0), posText: fmtT(pos), durText: fmtT(dur), progPct: dur ? (pos / dur * 100).toFixed(1) + '%' : '0%',
+      playing: !!(m && m.playing), paused: !(m && m.playing),
+      playLabel: m && m.playing ? 'Pause' : 'Play',
+      togglePlay: () => (m ? L.media('toggle') : L.open('Music')),
+      prevTrack: () => L.media('prev'), nextTrack: () => L.media('next'),
+      navActive: !!nav, navIcon: nav && nav.icon ? nav.icon : null,
+      navTitle: nav ? nav.title || '' : '', navText: nav ? nav.text || '' : '', navEta: nav && nav.sub ? nav.sub : null,
+      openNav: () => L.open('Navigation'),
+      customs: [1, 2].map((n) => {
+        const c = (s.customApps || []).find((x) => x.slot === n);
+        return {
+          label: c ? c.label + ' (hold to change)' : 'Add an app to this button',
+          icon: c && c.icon ? c.icon : null, empty: !(c && c.icon),
+          down: () => { this.pressAt = Date.now(); },
+          tap: () => { const long = this.pressAt && Date.now() - this.pressAt > 600; this.pressAt = 0; window.HU.customApp(n, !!long); }
+        };
+      })
+    };
+  }
+
   renderVals() {
     const d = new Date(this.state.now), h = d.getHours();
+    const L = this.live();
     return {
       ...this.themeVals(),
+      ...(L ? this.liveVals(L) : this.demoVals()),
       plateText: (this.state.saved ? this.state.saved.text : (this.props.plate ?? 'MY CAMRY')) || ' ',
       plateBg: ((this.state.saved ? this.state.saved.style : this.props.plateStyle) === 'White') ? '#F4F6F8' : '#0E0F12',
       plateFg: ((this.state.saved ? this.state.saved.style : this.props.plateStyle) === 'White') ? '#111418' : '#F2F4F7',
       clock: ((h % 12) || 12) + ':' + String(d.getMinutes()).padStart(2, '0'),
-      ampm: h < 12 ? 'AM' : 'PM',
-      playing: this.state.playing,
-      paused: !this.state.playing,
-      playLabel: this.state.playing ? 'Pause' : 'Play',
-      togglePlay: () => this.setState({ playing: !this.state.playing })
+      ampm: h < 12 ? 'AM' : 'PM'
     };
   }
 }
