@@ -60,7 +60,8 @@ input[type=range]{accent-color:var(--accent);width:100%;height:28px}
 <img src="img/interior.webp" alt="" style="position: absolute; left: 0; top: 0; width: 700px; height: 412px; filter: brightness({{imgDim}})">
 <div class="{{animCls}}" role="img" aria-label="{{previewLabel}}" style="position: absolute; left: 0; top: 0; width: 700px; height: 412px; mix-blend-mode: screen">
 <div style="position: absolute; inset: 0; opacity: {{opFoot}}; pointer-events: none"><div style="position: absolute; inset: 0; background: #{{c2}}; -webkit-mask-image: url(img/glow_feet.webp); mask-image: url(img/glow_feet.webp); -webkit-mask-size: 100% 100%; mask-size: 100% 100%"></div></div>
-<div style="position: absolute; inset: 0; opacity: {{opLow}}; filter: drop-shadow(0 0 3px #{{c2}}) drop-shadow(0 0 6px #{{c2}}); pointer-events: none"><div style="position: absolute; inset: 0; background: #{{c2}}; -webkit-mask-image: url(img/glow_lower.webp); mask-image: url(img/glow_lower.webp); -webkit-mask-size: 100% 100%; mask-size: 100% 100%"></div></div>
+<div style="position: absolute; inset: 0; opacity: {{opFoot}}; pointer-events: none"><div style="position: absolute; inset: 0; background: #{{c2}}; -webkit-mask-image: url(img/glow_pillar.webp); mask-image: url(img/glow_pillar.webp); -webkit-mask-size: 100% 100%; mask-size: 100% 100%"></div></div>
+<div style="position: absolute; inset: 0; opacity: {{opLow}}; filter: drop-shadow(0 0 3px #{{c1}}) drop-shadow(0 0 6px #{{c1}}); pointer-events: none"><div style="position: absolute; inset: 0; background: #{{c1}}; -webkit-mask-image: url(img/glow_lower.webp); mask-image: url(img/glow_lower.webp); -webkit-mask-size: 100% 100%; mask-size: 100% 100%"></div></div>
 <div style="position: absolute; inset: 0; opacity: {{opUp}}; filter: drop-shadow(0 0 3px #{{c1}}) drop-shadow(0 0 6px #{{c1}}); pointer-events: none"><div style="position: absolute; inset: 0; background: #{{c1}}; -webkit-mask-image: url(img/glow_upper.webp); mask-image: url(img/glow_upper.webp); -webkit-mask-size: 100% 100%; mask-size: 100% 100%"></div></div>
 <div style="position: absolute; inset: 0; opacity: {{opDoor}}; pointer-events: none"><div style="position: absolute; inset: 0; background: #{{c1}}; -webkit-mask-image: url(img/glow_door.webp); mask-image: url(img/glow_door.webp); -webkit-mask-size: 100% 100%; mask-size: 100% 100%"></div></div>
 </div>
@@ -95,7 +96,7 @@ input[type=range]{accent-color:var(--accent);width:100%;height:28px}
 <input type="range" min="0" max="359" value="{{hue}}" onInput="{{setHue}}" aria-label="Colour, any shade" style="display: block; width: 100%; margin-top: 14px; height: 34px; accent-color: #{{curHex}}; background: linear-gradient(90deg, #ff0000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff, #ff0000); border-radius: 17px; -webkit-appearance: none; appearance: none">
 </div>
 <div><h2 style="font-size: 14px; font-weight: 600; color: var(--mute); letter-spacing: 0.04em; text-transform: uppercase; margin: 0 0 10px">Brightness</h2>
-<sc-for list="{{brights}}" as="r" hint-placeholder-count="3"><label style="display: flex; align-items: center; gap: 14px; height: 50px"><span style="width: 150px; flex-shrink: 0; font-size: 15px">{{r.label}}</span><input type="range" min="0" max="9" step="1" value="{{r.v}}" onInput="{{r.set}}" aria-label="{{r.aria}}" style="flex: 1"><span style="width: 24px; text-align: right; font-size: 16px; font-weight: 600">{{r.v}}</span></label></sc-for>
+<sc-for list="{{brights}}" as="r" hint-placeholder-count="3"><label style="display: flex; align-items: center; gap: 14px; height: 50px"><span style="width: 190px; flex-shrink: 0; font-size: 15px">{{r.label}}</span><input type="range" min="0" max="9" step="1" value="{{r.v}}" onInput="{{r.set}}" aria-label="{{r.aria}}" style="flex: 1"><span style="width: 24px; text-align: right; font-size: 16px; font-weight: 600">{{r.v}}</span></label></sc-for>
 </div>
 </section>
 
@@ -223,7 +224,7 @@ class Component extends DCLogic {
       swatches: SW.map(([hex, label]) => ({ hex, label, pressed: hex === cur ? 'true' : 'false', ring: hex === cur ? '0 0 0 3px var(--panel), 0 0 0 5px var(--fg), 0 0 18px #' + hex : 'inset 0 0 0 1px rgba(255,255,255,.12)', pick: () => this.send({ cmd: 'color', zone: z, rgb: hex }) })),
       hue: String(Component.hueOf(cur)), curHex: cur,
       setHue: (e) => this.send({ cmd: 'color', zone: z, rgb: Component.hsv(Number(e.target.value)) }, 'hue'),
-      brights: [['all', split ? 'Centre · dash' : 'All', a.bright], ['1', split ? 'Doors' : 'Zone 1 · upper', a.bright1], ['2', split ? 'Footwells' : 'Zone 2 · lower', a.bright2]]
+      brights: [['all', split ? 'Centre · dash' : 'All', a.bright], ['1', split ? 'Doors' : 'Zone 1 · dash, door', a.bright1], ['2', split ? 'Pillars, footwells' : 'Zone 2 · pillars, feet', a.bright2]]
         .map(([zone, label, v]) => ({ label, v: String(v == null ? 9 : v), aria: label + ' brightness, 0 to 9', set: (e) => this.send({ cmd: 'bright', zone, v: Number(e.target.value) }, 'bright' + zone) })),
       controlBtns: seg([[0, 'Car and phone'], [1, 'Phone only']], a.control || 0, (v) => this.send({ cmd: 'control', v })),
       splitBtns: seg([[0, 'Up and down'], [1, 'Front and back']], split, (v) => this.send({ cmd: 'split', v })),
@@ -233,8 +234,8 @@ class Component extends DCLogic {
       modeName: a.power === 0 ? 'off' : modes[a.mode] || modes[0],
       animCls: a.power === 0 ? '' : ['', 'amb-breathe', 'amb-grad', 'amb-strobe', 'amb-auto', 'amb-rhythm'][a.mode] || '',
       imgDim: a.power === 0 ? '0.75' : '0.62',
-      opUp: op(split ? a.bright : a.bright1), opLow: op(split ? a.bright : a.bright2), opDoor: op(a.bright1), opFoot: op(a.bright2),
-      zoneHint: split ? 'Centre dash · doors · footwells' : 'Zone 1 upper · zone 2 lower and footwells',
+      opUp: op(split ? a.bright : a.bright1), opLow: op(split ? a.bright : a.bright1), opDoor: op(a.bright1), opFoot: op(a.bright2),
+      zoneHint: split ? 'Centre dash · door · pillars and footwells' : 'Zone 1 dash and door · zone 2 pillars and footwells',
       c1, c2,
       previewLabel: a.power === 0 ? 'Car interior, lights off' : 'Car interior with the dash, door and footwell lights glowing in the chosen colours'
     };
