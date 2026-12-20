@@ -83,6 +83,9 @@ public class ScreenActivity extends Activity implements CarInfoClient.Listener, 
         web = new WebView(this);
         web.setBackgroundColor(0xFF000000);
         WebSettings s = web.getSettings();
+        s.setMinimumFontSize(1);
+        s.setMinimumLogicalFontSize(1);
+        s.setTextZoom(100);
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
         s.setMediaPlaybackRequiresUserGesture(false);
