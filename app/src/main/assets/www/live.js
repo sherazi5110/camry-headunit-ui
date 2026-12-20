@@ -38,7 +38,7 @@
   /* Animations that show the car moving run at a rate that follows the
    * real speed, and stop when the car stops. Ambient ones (clouds, stars,
    * energy arrows) are left alone. */
-  var MOTION = { approach: 1, lane: 1, tread: 1, cvspin: 1, rdash: 1, par: 1 };
+  var MOTION = { approach: 1, lane: 1, tread: 1, bob: 1, cvspin: 1, rdash: 1, par: 1 };
   var REF_KMH = 60; // speed the designs were animated for
   var lastRate = -1;
   function motion() {
