@@ -218,7 +218,7 @@ class Component extends DCLogic {
   readPlate() { try { const p = JSON.parse(localStorage.getItem('hu.plate') || 'null'); return p && typeof p.text === 'string' ? p : null; } catch (e) { return null; } }
   componentWillUnmount() { clearInterval(this.tick); window.removeEventListener('storage', this.onStore); if (this.offLive) this.offLive(); }
   themeVals() {
-    const pick = this.state.themeMode || this.props.theme || 'auto';
+    const pick = this.state.themeMode || (() => { try { return localStorage.getItem('hu.theme'); } catch (e) { return null; } })() || this.props.theme || 'auto';
     const h = new Date().getHours();
     const day = pick === 'day' || (pick === 'auto' && h >= 6 && h < 18);
     const next = { auto: 'day', day: 'night', night: 'auto' }[pick];
@@ -227,7 +227,7 @@ class Component extends DCLogic {
       themeCls: 'th-root ' + (day ? 'th-day' : 'th-night'),
       isDay: day, isNight: !day, themeName: name,
       themeLabel: 'Theme: ' + name + '. Switch to ' + next,
-      cycleTheme: () => this.setState({ themeMode: next })
+      cycleTheme: () => (() => { try { localStorage.setItem('hu.theme', next); } catch (e) {} this.setState({ themeMode: next }); })()
     };
   }
 

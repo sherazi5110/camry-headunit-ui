@@ -165,7 +165,7 @@ button{font-family:inherit;cursor:pointer}
 <script type="text/x-dc" data-dc-script data-props="{&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;auto&quot;,&quot;day&quot;,&quot;night&quot;],&quot;default&quot;:&quot;day&quot;},&quot;$preview&quot;:{&quot;width&quot;:1920,&quot;height&quot;:720}}">
 class Component extends DCLogic {
   themeVals() {
-    const pick = this.state.themeMode || this.props.theme || 'auto';
+    const pick = this.state.themeMode || (() => { try { return localStorage.getItem('hu.theme'); } catch (e) { return null; } })() || this.props.theme || 'auto';
     const h = new Date().getHours();
     const day = pick === 'day' || (pick === 'auto' && h >= 6 && h < 18);
     const next = { auto: 'day', day: 'night', night: 'auto' }[pick];
@@ -174,7 +174,7 @@ class Component extends DCLogic {
       themeCls: 'th-root ' + (day ? 'th-day' : 'th-night'),
       isDay: day, isNight: !day, themeName: name,
       themeLabel: 'Theme: ' + name + '. Switch to ' + next,
-      cycleTheme: () => this.setState({ themeMode: next })
+      cycleTheme: () => (() => { try { localStorage.setItem('hu.theme', next); } catch (e) {} this.setState({ themeMode: next }); })()
     };
   }
 
