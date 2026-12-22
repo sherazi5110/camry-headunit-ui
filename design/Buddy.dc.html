@@ -39,6 +39,15 @@ button{font-family:inherit;cursor:pointer}
 @keyframes bdShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-12px)}75%{transform:translateX(12px)}}
 @keyframes bdUp{0%{transform:translateY(0) scale(.6);opacity:0}20%{opacity:1}100%{transform:translateY(-220px) scale(1.2);opacity:0}}
 @keyframes bdZ{0%{transform:translate(0,0) scale(.6);opacity:0}25%{opacity:1}100%{transform:translate(80px,-160px) scale(1.4);opacity:0}}
+#bd-fuelAlarm{position:absolute;inset:0;pointer-events:none;z-index:4;display:none}
+#bd-fuelAlarm.on{display:block}
+#bd-fuelAlarm .ring{position:absolute;inset:0;border:14px solid #FF8A1F;border-radius:20px;box-shadow:inset 0 0 120px rgba(255,90,20,.55);animation:bdFuelFlash 1s steps(2) infinite}
+#bd-fuelAlarm .word{position:absolute;top:520px;font:900 92px/1 Rubik,sans-serif;color:#FF8A1F;text-shadow:0 0 30px rgba(255,120,30,.8);letter-spacing:2px;animation:bdFuelWord .8s ease-in-out infinite alternate}
+#bd-fuelAlarm .left{left:540px;transform:rotate(-8deg)}
+#bd-fuelAlarm .right{right:540px;transform:rotate(8deg);animation-delay:.4s}
+@keyframes bdFuelFlash{0%{opacity:1}100%{opacity:.25}}
+@keyframes bdFuelWord{from{scale:1}to{scale:1.15}}
+@keyframes bdPumpDrain{from{height:100%}to{height:8%}}
 @keyframes bdFall{0%{transform:translateY(-40px) rotate(0);opacity:0}10%{opacity:1}100%{transform:translateY(760px) rotate(540deg);opacity:1}}
 @keyframes bdFlash{0%,100%{opacity:0;transform:scale(.6)}15%,45%{opacity:1;transform:scale(1.1)}}
 @keyframes bdSpin{to{transform:rotate(360deg)}}
@@ -61,6 +70,7 @@ button{font-family:inherit;cursor:pointer}
 .bd-a-nod{animation:bdNod 1.6s ease-in-out infinite}
 .bd-a-proud{animation:bdProud 2.4s ease-in-out infinite}
 .bd-a-lean{animation:bdLean 3s ease-in-out infinite}
+.bd-a-rant{animation:bdShake .16s linear infinite}
 .bd-shake{animation:bdShake .12s linear 6!important}
 .bd-chip{height:44px;padding:0 16px;border-radius:22px;border:1px solid #23262D;background:#0E0F12;color:#C9CED8;font:500 15px Rubik,sans-serif}
 .bd-chip:active{background:#1B1D22}
@@ -86,6 +96,7 @@ button{font-family:inherit;cursor:pointer}
 <div id="bd-thermo" class="bd-fx" style="left: 30px; top: 300px; width: 220px; height: 80px"><svg width="220" height="80" viewBox="0 0 220 80" aria-hidden="true"><g transform="rotate(-18 0 40)"><rect x="10" y="32" width="190" height="16" rx="8" fill="#F4F8FF"></rect><rect x="16" y="36" width="120" height="8" rx="4" fill="#FF3B3B"></rect><circle cx="202" cy="40" r="14" fill="#FF3B3B" stroke="#F4F8FF" stroke-width="4"></circle></g></svg></div>
 <div id="bd-ice" class="bd-fx" style="left: -150px; top: -120px; width: 300px; height: 90px"><svg width="300" height="90" viewBox="0 0 300 90" aria-hidden="true"><rect x="10" y="10" width="280" height="70" rx="34" fill="#9FD3FF" opacity=".9"></rect><path d="M60 30h40M140 30h40M220 30h20" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"></path></svg></div>
 <div id="bd-rose" class="bd-fx" style="left: 360px; top: 150px; width: 120px; height: 220px"><svg width="120" height="220" viewBox="0 0 60 110" aria-hidden="true" style="animation: bdRose 2s ease-in-out infinite; transform-origin: 30px 110px"><path d="M30 40v66" stroke="#3FAE5A" stroke-width="5"></path><path d="M30 70c-14-8-22-2-24 6 10 2 18 0 24-6z" fill="#3FAE5A"></path><path d="M30 6c14 0 22 10 22 20 0 12-10 18-22 18S8 38 8 26C8 16 16 6 30 6z" fill="#E0182D"></path><path d="M20 20c6-6 16-6 20 2M18 30c8 4 18 2 24-6" stroke="#9E0F1D" stroke-width="3" fill="none"></path></svg></div>
+<div id="bd-pump" class="bd-fx" style="left: 330px; top: 170px; width: 110px; height: 140px"><svg width="110" height="140" viewBox="0 0 44 56" aria-hidden="true" style="animation: bdBlinkBatt 1.4s ease-in-out infinite"><rect x="4" y="6" width="24" height="44" rx="4" fill="#1C2028" stroke="#FF8A1F" stroke-width="2.5"></rect><rect x="8" y="10" width="16" height="10" rx="2" fill="#0B0D12"></rect><rect x="2" y="48" width="28" height="6" rx="2" fill="#FF8A1F"></rect><path d="M28 16h5a4 4 0 0 1 4 4v18a3 3 0 0 0 6 0V18l-5-6" fill="none" stroke="#FF8A1F" stroke-width="2.5" stroke-linecap="round"></path><clipPath id="bd-pumpClip"><rect x="9" y="24" width="14" height="20" rx="2"></rect></clipPath><g clip-path="url(#bd-pumpClip)"><rect x="9" y="24" width="14" height="20" fill="#3A1A08"></rect><rect id="bd-pumpLevel" x="9" y="24" width="14" height="20" fill="#FF8A1F" style="transform-origin: 50% 100%; transform-box: fill-box"></rect></g></svg></div>
 <div id="bd-batt" class="bd-fx" style="left: 330px; top: -90px; width: 120px; height: 60px"><svg width="120" height="60" viewBox="0 0 60 30" aria-hidden="true" style="animation: bdBlinkBatt 1s ease-in-out infinite"><rect x="2" y="4" width="50" height="22" rx="5" fill="none" stroke="#F4F8FF" stroke-width="3"></rect><rect x="53" y="11" width="5" height="8" rx="2" fill="#F4F8FF"></rect><rect x="6" y="8" width="9" height="14" rx="2" fill="#FF3B3B"></rect></svg></div>
 <div id="bd-dots" class="bd-fx" style="left: 280px; top: -150px; width: 220px; height: 120px"><svg width="220" height="120" viewBox="0 0 220 120" aria-hidden="true"><circle cx="20" cy="104" r="10" fill="#F4F8FF"></circle><circle cx="50" cy="78" r="15" fill="#F4F8FF"></circle><ellipse cx="140" cy="44" rx="78" ry="42" fill="#F4F8FF"></ellipse><circle cx="108" cy="44" r="9" fill="#0B0D12" style="animation: bdDots 1.2s infinite"></circle><circle cx="140" cy="44" r="9" fill="#0B0D12" style="animation: bdDots 1.2s .2s infinite"></circle><circle cx="172" cy="44" r="9" fill="#0B0D12" style="animation: bdDots 1.2s .4s infinite"></circle></svg></div>
 <div id="bd-dizzyL" class="bd-fx" style="left: -270px; top: 60px; width: 140px; height: 140px"><svg width="140" height="140" viewBox="-20 -20 40 40" aria-hidden="true" style="animation: bdSpin 1s linear infinite"><path d="M0 0c2 0 3 2 2 4s-5 2-6-1 2-8 7-8 9 5 8 10-6 9-12 8" fill="none" stroke="#000" stroke-width="3.4" stroke-linecap="round"></path></svg></div>
@@ -100,12 +111,14 @@ button{font-family:inherit;cursor:pointer}
 <svg width="210" height="210" viewBox="0 0 64 64" style="position: absolute; left: 1460px; top: 330px; transform: scaleX(-1); animation: bdPunchR .7s ease-in-out .35s infinite"><path d="M14 30c0-14 8-22 20-22s20 8 20 20c0 10-6 16-12 18v8H22v-8c-5-3-8-9-8-16z" fill="#E0182D"></path><path d="M14 30c-6 0-8 6-4 10s10 2 10-4" fill="#B0101F"></path><rect x="20" y="50" width="24" height="10" rx="3" fill="#F2F2F2"></rect></svg>
 </div>
 
+<div id="bd-fuelAlarm" aria-hidden="true"><div class="ring"></div><div class="word left">FUEL!</div><div class="word right">FUEL!</div></div>
 <div id="bd-bubble" role="status" aria-live="polite"></div>
 <div id="bd-heard" style="position: absolute; left: 50%; bottom: 30px; transform: translateX(-50%); font-size: 17px; color: #6E7685; min-height: 22px"></div>
 
 <div role="status" aria-label="{{speedLabel}}" style="position: absolute; left: 50%; top: 20px; transform: translateX(-50%); height: 56px; display: flex; align-items: center; gap: 12px; padding: 0 22px; border-radius: 28px; background: #0E0F12; border: 1px solid {{speedBorder}}; z-index: 5">
 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="{{speedCol}}" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 16a8 8 0 1 1 16 0"></path><path d="M12 16l4-5"></path></svg>
 <span style="font-size: 26px; font-weight: 600; color: {{speedCol}}">{{speedText}}</span><span style="font-size: 15px; color: #6E7685">km/h</span>
+<sc-if value="{{hasRange}}" hint-placeholder-val="{{ true }}"><span style="width: 1px; height: 26px; background: #2A2E37; margin: 0 4px"></span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="{{rangeCol}}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16M3 21h13M15 9h2a2 2 0 0 1 2 2v6a1.5 1.5 0 0 0 3 0V8l-3-3M7 7h5v4H7z"></path></svg><span style="font-size: 24px; font-weight: 600; color: {{rangeCol}}">{{rangeText}}</span><span style="font-size: 15px; color: #6E7685">km left</span></sc-if>
 <span style="font-size: 15px; color: #8B93A3; margin-left: 6px">{{moodName}}</span>
 </div>
 
@@ -116,16 +129,30 @@ button{font-family:inherit;cursor:pointer}
 <div style="position: absolute; left: 24px; top: 90px; width: 540px; max-height: 610px; overflow-y: auto; display: flex; flex-wrap: wrap; gap: 8px; z-index: 6; padding: 12px; border-radius: 22px; background: rgba(10,11,14,.94); border: 1px solid #23262D; box-sizing: border-box">
 <sc-for list="{{moods}}" as="m" hint-placeholder-count="20"><button type="button" class="bd-chip" onClick="{{m.tap}}">{{m.label}}</button></sc-for>
 <sc-if value="{{demo}}" hint-placeholder-val="{{ true }}"><div style="width: 100%; font-size: 13px; color: #6E7685; margin-top: 6px">Pretend car speed (preview only)</div>
-<sc-for list="{{simSpeeds}}" as="v" hint-placeholder-count="6"><button type="button" class="bd-chip" onClick="{{v.tap}}">{{v.label}}</button></sc-for></sc-if>
-<div style="width: 100%; font-size: 13px; color: #6E7685; line-height: 1.5; margin-top: 6px">Say: hello · fight · how are you · tell me a joke · a fact · sing · dance · I love you · are you sick · good night · wake up · what time is it · weather · how fast · thank you · bye</div>
+<sc-for list="{{simSpeeds}}" as="v" hint-placeholder-count="6"><button type="button" class="bd-chip" onClick="{{v.tap}}">{{v.label}}</button></sc-for>
+<div style="width: 100%; font-size: 13px; color: #6E7685; margin-top: 6px">Pretend fuel range (preview only)</div>
+<sc-for list="{{simRanges}}" as="v" hint-placeholder-count="5"><button type="button" class="bd-chip" onClick="{{v.tap}}">{{v.label}}</button></sc-for></sc-if>
+<div style="width: 100%; font-size: 13px; color: #6E7685; line-height: 1.5; margin-top: 6px">Say: hello · fight · how are you · tell me a joke · a fact · sing · dance · I love you · are you sick · good night · wake up · what time is it · weather · how fast · fuel · call me Sam · thank you · bye</div>
 </div>
 </sc-if>
 
 <div style="position: absolute; right: 24px; top: 20px; display: flex; gap: 10px; z-index: 5">
+<button type="button" onClick="{{openName}}" aria-label="What Pip calls you" style="height: 56px; padding: 0 20px; border-radius: 28px; background: #0E0F12; border: 1px solid #23262D; color: #C9CED8; font: 500 16px Rubik, sans-serif">{{nameText}}</button>
 <button type="button" onClick="{{toggleAlways}}" aria-pressed="{{alwaysPressed}}" style="height: 56px; padding: 0 20px; border-radius: 28px; background: {{alwaysBg}}; border: 1px solid #23262D; color: {{alwaysFg}}; font: 500 16px Rubik, sans-serif">Keep listening</button>
 <button type="button" onClick="{{toggleSfx}}" aria-pressed="{{sfxPressed}}" aria-label="Cute sounds" style="height: 56px; padding: 0 20px; border-radius: 28px; background: {{sfxBg}}; border: 1px solid #23262D; color: {{sfxFg}}; font: 500 16px Rubik, sans-serif">Sounds</button>
 <button type="button" onClick="{{toggleEngine}}" aria-label="{{engineLabel}}" style="height: 56px; padding: 0 20px; border-radius: 28px; background: #0E0F12; border: 1px solid #23262D; color: #C9CED8; font: 500 16px Rubik, sans-serif">{{engineText}}</button>
 <button type="button" onClick="{{toggleVoice}}" aria-pressed="{{voicePressed}}" aria-label="Talk out loud" style="width: 56px; height: 56px; border-radius: 28px; background: #0E0F12; border: 1px solid #23262D; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="{{voiceCol}}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"></path><path d="{{voicePath}}"></path></svg></button>
+</div>
+
+<div id="bd-name" role="dialog" aria-label="What should Pip call you?" style="display: {{nameDisp}}; position: absolute; left: 50%; top: 150px; transform: translateX(-50%); width: 560px; padding: 28px; border-radius: 28px; background: #121419; border: 1px solid #2A2E37; box-shadow: 0 30px 80px rgba(0,0,0,.7); z-index: 20; font-family: Rubik, sans-serif">
+<div style="font: 600 26px Rubik, sans-serif; color: #fff; margin-bottom: 6px">What should Pip call you?</div>
+<div style="font-size: 15px; color: #8A93A3; margin-bottom: 18px">Pip uses this name instead of "driver". You can also say "Pip, call me Sam".</div>
+<input id="bd-nameIn" type="text" maxlength="24" autocomplete="off" placeholder="Your name" style="width: 100%; box-sizing: border-box; height: 64px; border-radius: 18px; border: 1px solid #353A45; background: #0A0B0E; color: #fff; padding: 0 20px; font: 500 24px Rubik, sans-serif; outline-color: #22D3EE">
+<div style="display: flex; gap: 12px; margin-top: 18px; justify-content: flex-end">
+<button type="button" id="bd-nameClear" style="height: 56px; padding: 0 22px; border-radius: 28px; background: transparent; border: 1px solid #353A45; color: #C9CED8; font: 500 17px Rubik, sans-serif">Use "driver"</button>
+<button type="button" id="bd-nameCancel" style="height: 56px; padding: 0 22px; border-radius: 28px; background: transparent; border: 1px solid #353A45; color: #C9CED8; font: 500 17px Rubik, sans-serif">Cancel</button>
+<button type="button" id="bd-nameSave" style="height: 56px; padding: 0 28px; border-radius: 28px; background: #22D3EE; border: 0; color: #04222A; font: 600 17px Rubik, sans-serif">Save</button>
+</div>
 </div>
 
 <button type="button" onClick="{{listen}}" aria-label="{{micLabel}}" style="position: absolute; right: 36px; bottom: 36px; width: 96px; height: 96px; border-radius: 48px; border: 0; background: {{micBg}}; display: flex; align-items: center; justify-content: center; z-index: 5; {{micAnim}}"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="{{micFg}}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></button>
@@ -179,11 +206,15 @@ class Component extends DCLogic {
       bored:     { L: e({ lidDown: .5, dx: -70 }), R: e({ lidDown: .5, dx: -70 }), mouth: 'M -40 6 L 40 6', color: '#8A94A8' },
       worried:   { L: e({ h: 240, lid: -14, lidDown: .18 }), R: e({ h: 240, lid: -14, lidDown: .18 }), mouth: 'M -50 14 C -25 0 25 0 50 14', color: '#FFB547' },
       sick:      { L: e({ h: 180, lid: -16, lidDown: .42 }), R: e({ h: 180, lid: -16, lidDown: .42 }), mouth: 'M -50 10 C -30 0 -10 20 10 10 C 30 0 40 16 50 10', color: '#8FD66B' },
+      fuel:      { L: e({ w: 260, h: 270, r: 110, sparkle: 1 }), R: e({ w: 260, h: 270, r: 110, sparkle: 1 }), mouth: 'M -60 -6 C -36 52 36 52 60 -6 Z', color: '#FF8A1F' },
       hungry:    { L: e({ h: 230, lid: -10, lidDown: .2, dy: -40 }), R: e({ h: 230, lid: -10, lidDown: .2, dy: -40 }), mouth: 'M -40 0 C -20 30 20 30 40 0 Z', color: '#FFB547' },
       hiccup:    { L: e({ w: 240, h: 270, r: 100 }), R: e({ w: 240, h: 270, r: 100 }), mouth: 'M -14 6 C -14 -12 14 -12 14 6 C 14 24 -14 24 -14 6 Z', color: '#7FE3FF' },
       dance:     { L: e({ cheek: .45 }), R: e({ cheek: .45 }), mouth: GRIN, color: '#5BF0A0' },
       singing:   { L: e({ h: 40, r: 20 }), R: e({ h: 40, r: 20 }), mouth: 'M -26 0 C -26 -30 26 -30 26 0 C 26 40 -26 40 -26 0 Z', color: '#5BF0A0' },
       celebrate: { L: e({ cheek: .5, sparkle: 1 }), R: e({ cheek: .5, sparkle: 1 }), mouth: OPEN, color: '#FFD23E' },
+      pleading:  { L: e({ w: 270, h: 280, r: 120, lid: -10, lidDown: .08, sparkle: 1 }), R: e({ w: 270, h: 280, r: 120, lid: -10, lidDown: .08, sparkle: 1 }), mouth: 'M -36 14 C -18 2 18 2 36 14', color: '#7FB8FF' },
+      ranting:   { L: e({ h: 210, lid: 26, lidDown: .36 }), R: e({ h: 210, lid: 26, lidDown: .36 }), mouth: 'M -70 -6 C -40 40 40 40 70 -6 Z', color: '#FF4B4B' },
+      sulky:     { L: e({ lid: 14, lidDown: .45, dx: -80 }), R: e({ lid: 14, lidDown: .45, dx: -80 }), mouth: 'M -30 14 C -15 4 15 4 30 14', color: '#9A8CD8' },
       attention: { L: e({ w: 280, h: 290, r: 100, sparkle: 1 }), R: e({ w: 280, h: 290, r: 100, sparkle: 1 }), mouth: OPEN, color: '#3EE8FF' }
     };
   }
@@ -208,7 +239,10 @@ class Component extends DCLogic {
     singing:   { anim: 'sway', fx: ['note'], sound: 'sing', say: ['La la laaa!', 'Driving down the highway, la la la!', 'Doo be doo be doo!'] },
     bored:     { anim: 'float', sound: 'sigh', say: ['Booored...', 'Is it home time yet?', 'Nothing to do...'] },
     lonely:    { anim: 'droop', fx: ['tear'], sound: 'lonely', say: ['Is anyone there...?', 'I feel a bit lonely...', 'Tap me? Just once?'], wait: true, tapSay: 'You\'re here! I missed you!', tapMood: 'love' },
-    attention: { anim: 'jump', fx: ['bang'], sound: 'alarm', loop: 'alarm', say: ['Hey! Hey! Look at me!', 'Psst! Over here!', 'Helloooo? Tap me!'], wait: true, tapSay: 'Yay, you noticed me!', tapMood: 'celebrate' },
+    attention: { anim: 'jump', fx: ['bang'], sound: 'alarm', loop: 'alarm', say: ['Hey! Hey! Look at me!', 'Psst! Over here!', 'Helloooo? Tap me or say hello Pip!', 'Yoo-hoo! Pip wants to play!'], wait: true, chain: true, tapSay: 'Yay, you noticed me!', tapMood: 'celebrate' },
+    pleading:  { anim: 'float', sound: 'whine', loop: 'whine', say: ['Hellooo? Pleeease?', 'Just one little tap?', 'Pip is waiting...', 'Pretty please with batteries on top?'], wait: true, chain: true, tapSay: 'Yay! There you are!', tapMood: 'celebrate' },
+    ranting:   { anim: 'rant', props: ['anger', 'gloves'], sound: 'rant', loop: 'rant', say: ['Blah blah blah! Nobody listens to Pip!', 'Hmph! Blah blah blah blah!', 'I\'m talking to YOU! Blah blah blah!', 'Grr! Blah! Blah! BLAH!'], wait: true, chain: true, tapSay: 'Hmph... fine. I forgive you.', tapMood: 'shy' },
+    sulky:     { anim: 'float', sound: 'sigh', say: ['Fine. I\'m not talking to you.', 'Hmph.', 'Not looking at you...'], wait: true, chain: true, tapSay: 'Okay, okay... I\'m happy you\'re back!', tapMood: 'happy' },
     fight:     { anim: 'float', props: ['anger', 'gloves'], sound: 'fight', loop: 'punch', say: ['Put \'em up! Let\'s fight!', 'I\'m in a fighting mood!', 'Bring it on!'] },
     angry:     { anim: 'shake', props: ['anger'], sound: 'angry', say: ['Grrr! Hmph!', 'I\'m cross!', 'Grumble grumble...'] },
     sad:       { anim: 'droop', fx: ['tear'], sound: 'sad', say: ['I feel a bit sad...', 'Sniff...'] },
@@ -220,6 +254,8 @@ class Component extends DCLogic {
     sleep:     { anim: 'float', fx: ['z'], sound: 'sleepy', say: ['Zzz... zzz...'], wait: true, tapSay: 'Huh?! Five more minutes...', tapMood: 'yawn' },
     yawn:      { anim: 'float', sound: 'yawn', say: ['Yaaawn!'] },
     sick:      { anim: 'wobble', props: ['thermo', 'ice', 'blush', 'sweat'], sound: 'sneeze', loop: 'cough', say: ['I think I\'ve got a fever...', 'Achoo! My circuits feel hot...', 'Not feeling well... can you look after me?'], wait: true, tapSay: 'Thanks for looking after me. Feeling better!', tapMood: 'happy' },
+    lowfuel:   { face: 'worried', anim: 'float', props: ['pump'], sound: 'gulp', say: ['Fuel is getting low ⛽', 'Hmm, my tummy... I mean the tank... is rumbling ⛽'] },
+    fuel:      { anim: 'jump', props: ['pump'], fx: ['fuel'], sound: 'fuelcall', loop: 'fuelcall', say: ['FUEL! FUEL! ⛽⛽ Let\'s find a petrol station! 🚗💨', 'Petrol time! ⛽ Pull into the next servo please! 🙏', 'Tank says feed me! ⛽😋 Petrol pump, here we come!'], wait: true, tapSay: 'Okay! Next servo it is! ⛽👍', tapMood: 'happy' },
     hungry:    { anim: 'float', props: ['batt'], sound: 'growl', say: ['My battery is hungry...', 'Could eat a whole power station!', 'Snack time? Electrons please!'] },
     hiccup:    { anim: 'float', sound: 'hiccup', loop: 'hiccup', say: ['Hic! Oh no... hic!', 'I\'ve got the hic... hiccups!'] },
     dizzy:     { anim: 'wobble', props: ['dizzy'], sound: 'dizzy', say: ['Whoaaa, everything is spinning!'] },
@@ -257,9 +293,17 @@ class Component extends DCLogic {
   ]; }
 
   componentDidMount() {
+    this.$ = (id) => document.getElementById(id);
+    {
+      const d = this.$('bd-name'), i = this.$('bd-nameIn'), close = () => { this.setState({ nameOpen: false }); i.blur(); };
+      this.$('bd-nameSave').onclick = () => { const v = i.value.trim(); close(); if (v) this.setName(v); };
+      this.$('bd-nameClear').onclick = () => { close(); this.setName(''); };
+      this.$('bd-nameCancel').onclick = close;
+      i.onkeydown = (e) => { if (e.key === 'Enter') this.$('bd-nameSave').click(); if (e.key === 'Escape') close(); };
+    }
     this.mood = 'neutral';
     this.lastTouch = Date.now();
-    this.nextRandom = Date.now() + 15000;
+    this.nextRandom = Date.now() + 30000;
     this.look = [0, 0];
     this.speedHist = [];
     this.lastSpeedTalk = 0;
@@ -274,7 +318,7 @@ class Component extends DCLogic {
       const held = Date.now() - downAt;
       this.touched();
       const m = Component.MOODS[this.mood];
-      if (this.waiting && m && m.wait) { this.waiting = false; this.sfx('tap'); return this.play(m.tapMood || 'happy', m.tapSay); }
+      if (this.answered()) return;
       if (held > 650) { this.sfx('tickle'); return this.play('shy', 'Hehe, that tickles!'); }
       taps = taps.filter((t) => Date.now() - t < 1200).concat([Date.now()]);
       if (taps.length >= 4) { taps = []; return this.play('dizzy', 'Whoa, stop poking, I\'m dizzy!'); }
@@ -319,6 +363,37 @@ class Component extends DCLogic {
     return this.state.simSpeed != null ? this.state.simSpeed : null;
   }
 
+  range() {
+    const L = this.live();
+    if (L) { const r = L.s.range; return r != null && isFinite(r) ? +r : null; }
+    return this.state.simRange != null ? this.state.simRange : null;
+  }
+
+  /* Fuel range: a word at 200 and 150 km, the full FUEL! FUEL! alarm at 100 km and again at 50 and 25. */
+  fuelReact(r, now) {
+    const prev = this.lastRange;
+    this.lastRange = r;
+    if (prev == null) { this.fuelDone = [200, 150, 100, 50, 25].filter((k) => r <= k).slice(0, -1); if (r > 100) return; }
+    else if (r > prev + 60) { this.fuelDone = []; this.fuelAlarm(false); this.waiting = false; this.play('celebrate', this.pick(['Yum yum! Full tank! 😋⛽✨', 'Ahh, tank\'s full! ' + Math.round(r) + ' km to go! 🚗💨', 'Burp! Thanks for the fuel! ⛽😊'])); this.sfx('yum'); return; }
+    const step = [200, 150, 100, 50, 25].find((k) => r <= k && !(this.fuelDone || []).includes(k));
+    if (step == null) return;
+    this.fuelDone = (this.fuelDone || []).concat([200, 150, 100, 50, 25].filter((k) => k >= step));
+    const km = Math.round(r);
+    if (step >= 150) {
+      if (this.waiting && Component.MOODS[this.mood] && Component.MOODS[this.mood].chain) return;
+      this.waiting = false;
+      this.play('lowfuel', step === 200 ? 'Only ' + km + ' km of fuel left ⛽ Keep an eye out for a servo 👀' : km + ' km left... my tummy is rumbling ⛽😟 Out here servos can be far apart!');
+    } else {
+      this.waiting = false;
+      this.play('fuel', step === 100 ? 'FUEL! FUEL! ⛽⛽ Only ' + km + ' km left! Let\'s go to a petrol pump! 🚗💨' : step === 50 ? 'FUEL! FUEL! ⛽🚨 ' + km + ' km left! Petrol station, NOW please! 🙏' : 'Running on fumes! 😱⛽ ' + km + ' km! Find a servo fast! 🚨');
+    }
+    this.nextRandom = now + 60000;
+  }
+
+  fuelAlarm(on) {
+    const a = this.$('bd-fuelAlarm'); if (a) a.classList.toggle('on', !!on);
+  }
+
   limit() { const L = this.live(); return L ? (L.s.speedLimit ? L.s.speedLimit.kmh : null) : (this.state.simSpeed != null ? 110 : null); }
 
   /* ---------- every second: speed reactions and random moods ---------- */
@@ -334,11 +409,20 @@ class Component extends DCLogic {
       this.speedHist = this.speedHist.filter((x) => now - x.t < 30000);
       this.speedReact(v, now);
     }
-    if (this.talking || this.busy || this.waiting) return;
+    if (this.simRangeTarget != null && this.state.simRange !== this.simRangeTarget) {
+      const cur = this.state.simRange, d = this.simRangeTarget - cur;
+      this.setState({ simRange: d > 0 || Math.abs(d) <= 6 ? this.simRangeTarget : cur - 6 });
+    }
+    const rg = this.range();
+    if (rg != null) this.fuelReact(rg, now);
+    this.fuelAlarm(this.mood === 'fuel');
+    if (this.mood === 'fuel' && Math.random() < .5) this.spawn('fuel');
+    if (this.waiting) { this.nag(now); return; }
+    if (this.talking || this.busy) return;
     const quiet = now - this.lastTouch;
     const moving = v != null && v > 5;
     if (now > this.nextRandom) {
-      this.nextRandom = now + 25000 + Math.random() * 45000;
+      this.nextRandom = now + 45000 + Math.random() * 55000;
       let list = Component.RANDOM;
       if (moving) list = list.filter(([m]) => !['sleep', 'sleepy', 'lonely', 'bored', 'sick'].includes(m));
       if (quiet > 240000 && !moving) list = [['sleep', 4], ['sleepy', 3], ['lonely', 2], ['bored', 2], ['attention', 2]];
@@ -354,6 +438,31 @@ class Component extends DCLogic {
     }
   }
 
+  /* Waiting for a tap or a word. Attention gets more and more upset when ignored:
+     calling, then pleading, then an angry "blah blah blah" rant with boxing gloves, then sulking. */
+  nag(now) {
+    const m = Component.MOODS[this.mood] || {};
+    if (this.talking) return;
+    const waited = now - (this.waitStart || now);
+    if (m.chain) {
+      const stage = waited < 30000 ? 'attention' : waited < 55000 ? 'pleading' : waited < 90000 ? 'ranting' : 'sulky';
+      if (stage !== this.mood) { this.play(stage); return; }
+    }
+    const every = { fuel: 10000, attention: 8000, pleading: 9000, ranting: 6500, sulky: 20000, lonely: 15000, sick: 15000, sleep: 0 }[this.mood];
+    if (every && now - (this.lastNag || 0) > every) { this.lastNag = now; this.say(this.pick(m.say)); }
+  }
+
+  /* Tapping or talking to Pip while it waits. */
+  answered() {
+    const m = Component.MOODS[this.mood];
+    if (!this.waiting || !m || !m.wait) return false;
+    this.waiting = false;
+    this.nextRandom = Date.now() + 60000;
+    this.sfx('tap');
+    this.play(m.tapMood || 'happy', m.tapSay);
+    return true;
+  }
+
   ago(ms) { const now = Date.now(); const old = this.speedHist.find((x) => now - x.t <= ms + 600 && now - x.t >= ms - 600); return old ? old.v : null; }
 
   speedReact(v, now) {
@@ -361,6 +470,7 @@ class Component extends DCLogic {
     const lim = this.limit();
     const talk = (mood, text, gap) => {
       if (now - this.lastSpeedTalk < (gap || 15000)) return false;
+      if (this.waiting && gap !== 3000) return false;
       this.lastSpeedTalk = now; this.waiting = false;
       this.play(mood, text); this.nextRandom = now + 30000; return true;
     };
@@ -385,90 +495,116 @@ class Component extends DCLogic {
   soundOff() { try { return localStorage.getItem('hu.buddySfx') === 'off'; } catch (e) { return false; } }
 
   ac() {
-    if (!this._ac) { try { this._ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } }
+    if (!this._ac) {
+      try {
+        const a = this._ac = new (window.AudioContext || window.webkitAudioContext)();
+        // Everything goes through a soft filter and a gentle compressor, so no sound is harsh.
+        const lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 4200; lp.Q.value = 0.4;
+        const comp = a.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 4;
+        lp.connect(comp); comp.connect(a.destination);
+        this._out = lp;
+      } catch (e) { return null; }
+    }
     if (this._ac.state === 'suspended') this._ac.resume();
     return this._ac;
   }
 
-  tone(f1, f2, dur, t = 0, type = 'sine', vol = 0.18) {
+  /* One cute note: glides from f1 to f2, soft attack and release; vib adds a little warble. */
+  tone(f1, f2, dur, t = 0, type = 'sine', vol = 0.16, vib = 0) {
     const a = this.ac(); if (!a || this.soundOff() || !f1) return;
     const o = a.createOscillator(), g = a.createGain(), t0 = a.currentTime + t;
     o.type = type;
     o.frequency.setValueAtTime(f1, t0);
-    o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t0 + dur);
+    o.frequency.exponentialRampToValueAtTime(Math.max(30, f2), t0 + dur * 0.9);
+    if (vib) {
+      const l = a.createOscillator(), lg = a.createGain();
+      l.frequency.value = 9; lg.gain.value = f1 * vib;
+      l.connect(lg); lg.connect(o.frequency); l.start(t0); l.stop(t0 + dur + 0.05);
+    }
     g.gain.setValueAtTime(0.0001, t0);
-    g.gain.exponentialRampToValueAtTime(vol, t0 + Math.min(0.02, dur / 4));
+    g.gain.exponentialRampToValueAtTime(vol, t0 + Math.min(0.025, dur / 3));
+    g.gain.setValueAtTime(vol, t0 + dur * 0.6);
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-    o.connect(g); g.connect(a.destination);
-    o.start(t0); o.stop(t0 + dur + 0.02);
+    o.connect(g); g.connect(this._out);
+    o.start(t0); o.stop(t0 + dur + 0.05);
   }
 
-  noise(dur, t = 0, from = 2000, to = 300, vol = 0.25) {
+  noise(dur, t = 0, from = 2000, to = 300, vol = 0.12) {
     const a = this.ac(); if (!a || this.soundOff()) return;
     const len = Math.floor(a.sampleRate * dur), buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
     for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
     const src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(), t0 = a.currentTime + t;
-    src.buffer = buf; f.type = 'bandpass'; f.Q.value = 1.2;
+    src.buffer = buf; f.type = 'bandpass'; f.Q.value = 2;
     f.frequency.setValueAtTime(from, t0); f.frequency.exponentialRampToValueAtTime(to, t0 + dur);
-    g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-    src.connect(f); f.connect(g); g.connect(a.destination);
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    src.connect(f); f.connect(g); g.connect(this._out);
     src.start(t0);
   }
 
+  /* Short rising "chirp" and "boop", the building blocks of Pip's voice. */
+  chirp(f, t = 0, vol = 0.15, up = 1.6, len = 0.09) { this.tone(f, f * up, len, t, 'sine', vol, 0.02); }
+  boop(f, t = 0, vol = 0.15, len = 0.12) { this.tone(f * 1.15, f, len, t, 'triangle', vol); }
+
   sfx(name) {
-    const T = (...x) => this.tone(...x), N = (...x) => this.noise(...x);
-    const notes = (list, gap, type = 'square', vol = .07, len) => list.forEach((f, i) => T(f, f, len || gap * .9, i * gap, type, vol));
+    const T = (...x) => this.tone(...x), N = (...x) => this.noise(...x), C = (...x) => this.chirp(...x), B = (...x) => this.boop(...x);
+    const mel = (list, gap, len, type = 'triangle', vol = .1, vib = .01) => list.forEach((f, i) => f && T(f, f * 1.01, len || gap * .85, i * gap, type, vol, vib));
     switch (name) {
-      case 'hello': T(600, 1200, .09); T(900, 1600, .1, .1); T(1300, 2100, .12, .22); break;
-      case 'happy': T(700, 1300, .08); T(1100, 1700, .1, .09); break;
-      case 'laugh': for (let i = 0; i < 6; i++) T(1300 - i * 60, 900 - i * 50, .07, i * .1, 'triangle', .2); break;
-      case 'love': notes([1047, 1319, 1568, 2093], .11, 'sine', .14, .22); break;
-      case 'heart': T(1800, 2400, .08, 0, 'sine', .06); break;
-      case 'sad': T(700, 380, .45, 0, 'triangle', .16); T(500, 300, .5, .45, 'triangle', .12); break;
-      case 'lonely': T(520, 440, .6, 0, 'sine', .1); T(440, 330, .8, .6, 'sine', .08); break;
-      case 'angry': for (let i = 0; i < 4; i++) T(140, 110, .09, i * .1, 'sawtooth', .12); break;
-      case 'fight': N(.18, 0, 3000, 400, .3); T(200, 70, .14, .15, 'square', .2); N(.18, .45, 3000, 400, .3); T(200, 70, .14, .6, 'square', .2); break;
-      case 'punch': N(.14, 0, 2600, 500, .2); T(180, 60, .12, .1, 'square', .14); break;
-      case 'surprised': T(300, 1500, .22, 0, 'sine', .2); T(1500, 1700, .08, .22); break;
-      case 'shiver': for (let i = 0; i < 12; i++) T(300 + (i % 2) * 60, 320, .04, i * .05, 'square', .05); break;
-      case 'worried': T(900, 700, .1, 0, 'triangle', .14); T(900, 700, .1, .14, 'triangle', .14); break;
-      case 'confused': T(600, 900, .12); T(900, 500, .14, .15); T(500, 1100, .16, .32); break;
-      case 'sleepy': T(500, 250, .7, 0, 'sine', .1); break;
-      case 'yawn': T(300, 600, .4, 0, 'sine', .1); T(600, 220, .7, .4, 'sine', .1); break;
-      case 'snore': N(.9, 0, 400, 200, .07); T(90, 70, .9, 0, 'sawtooth', .025); break;
-      case 'wake': T(400, 1200, .15); T(800, 1800, .12, .15); break;
-      case 'wink': T(1400, 2200, .06); T(2200, 1800, .05, .07); break;
-      case 'dizzy': for (let i = 0; i < 10; i++) T(600 + 300 * Math.sin(i), 600 + 300 * Math.sin(i + 1), .08, i * .08, 'sine', .12); break;
-      case 'shy': T(900, 1300, .12, 0, 'sine', .12); T(1300, 1100, .14, .14, 'sine', .1); break;
-      case 'curious': T(500, 900, .14); T(900, 1400, .12, .18); break;
-      case 'cool': notes([392, 523], .12, 'square', .08); break;
-      case 'chill': notes([262, 330, 392, 494], .18, 'sine', .07, .7); break;
-      case 'sparkle': for (let i = 0; i < 6; i++) T(1800 + i * 200, 2600 + i * 200, .05, i * .06, 'sine', .07); break;
-      case 'power': T(200, 1800, .5, 0, 'sawtooth', .06); T(1800, 2200, .1, .5, 'square', .06); break;
-      case 'whistle': T(2000, 2600, .12, 0, 'sine', .14); T(2000, 2600, .3, .18, 'sine', .14); break;
-      case 'beeps': [880, 1320, 660, 1760, 990, 1480].forEach((f, i) => T(f, f, .06, i * .08, 'square', .05)); break;
-      case 'thinking': for (let i = 0; i < 3; i++) T(700, 700, .05, i * .35, 'sine', .07); break;
-      case 'boing': T(150, 600, .12, 0, 'sine', .2); T(600, 200, .3, .12, 'sine', .14); break;
-      case 'sneaky': notes([392, 0, 466, 0, 523, 494], .12, 'triangle', .1, .08); break;
-      case 'fanfare': notes([523, 659, 784], .12, 'square', .08); T(1047, 1047, .45, .36, 'square', .08); break;
-      case 'dance': notes([523, 659, 784, 1047, 784, 659, 523, 784], .14, 'square', .07); break;
-      case 'sing': notes([659, 784, 880, 784, 659, 587], .22, 'sine', .1, .2); break;
-      case 'sigh': T(500, 220, .8, 0, 'sine', .08); N(.6, 0, 1200, 300, .05); break;
-      case 'alarm': for (let i = 0; i < 3; i++) T(1200, 1600, .08, i * .16, 'square', .06); break;
-      case 'sneeze': T(400, 900, .4, 0, 'sine', .08); N(.25, .45, 5000, 800, .35); T(300, 120, .2, .45, 'sawtooth', .1); break;
-      case 'cough': N(.12, 0, 900, 300, .25); N(.12, .2, 900, 300, .22); break;
-      case 'growl': T(80, 60, .6, 0, 'sawtooth', .07); T(60, 90, .5, .6, 'sawtooth', .06); break;
-      case 'hiccup': T(500, 1400, .06, 0, 'sine', .18); break;
-      case 'vroom': T(80, 260, .7, 0, 'sawtooth', .08); T(160, 520, .7, 0, 'square', .03); break;
-      case 'screech': N(.5, 0, 5000, 3000, .12); break;
-      case 'pop': T(400, 900, .06, 0, 'sine', .14); break;
-      case 'note': T(1200 + Math.random() * 600, 1400, .06, 0, 'triangle', .04); break;
-      case 'tear': T(1500, 900, .1, 0, 'sine', .04); break;
-      case 'blink': T(2600, 2400, .02, 0, 'sine', .015); break;
-      case 'tap': T(1000, 1500, .05, 0, 'sine', .1); break;
-      case 'tickle': for (let i = 0; i < 4; i++) T(1500 + i * 150, 1900 + i * 150, .06, i * .07, 'sine', .12); break;
-      case 'mic': T(880, 1320, .08, 0, 'sine', .12); break;
-      case 'babble': { const n = 4 + Math.floor(Math.random() * 3); for (let i = 0; i < n; i++) { const f = 700 + Math.random() * 900; T(f, f * (0.8 + Math.random() * 0.6), .06, i * .075, 'sine', .1); } break; }
+      case 'hello': C(880, 0, .16, 1.5); C(1175, .12, .16, 1.5); C(1568, .26, .16, 1.35, .14); break;
+      case 'happy': C(1046, 0, .15); C(1397, .1, .15, 1.4); break;
+      case 'laugh': for (let i = 0; i < 6; i++) C(1500 - i * 70, i * .09, .14, 1.25, .07); break;
+      case 'love': mel([1047, 1319, 1568, 2093], .13, .26, 'sine', .11, .02); break;
+      case 'kiss': C(2200, 0, .1, 1.3, .05); break;
+      case 'heart': C(2093, 0, .05, 1.2, .06); break;
+      case 'sad': T(880, 620, .5, 0, 'sine', .12, .03); T(700, 520, .6, .5, 'sine', .1, .03); break;
+      case 'lonely': T(784, 660, .6, 0, 'sine', .09, .02); T(660, 523, .8, .7, 'sine', .08, .02); break;
+      case 'whine': T(900, 1300, .35, 0, 'sine', .12, .03); T(1300, 900, .45, .35, 'sine', .1, .03); break;
+      case 'angry': for (let i = 0; i < 3; i++) B(420 - i * 30, i * .13, .15, .11); break;
+      case 'rant': for (let i = 0; i < 7; i++) { const f = 500 + Math.random() * 350; T(f * 1.2, f * .85, .08, i * .085, 'triangle', .13); } break;
+      case 'fight': C(600, 0, .14, .5, .12); N(.12, .02, 1600, 600, .07); C(700, .32, .14, .5, .12); N(.12, .34, 1600, 600, .07); break;
+      case 'punch': T(500, 220, .1, 0, 'triangle', .14); N(.08, 0, 1500, 700, .05); break;
+      case 'surprised': T(500, 1600, .2, 0, 'sine', .16); C(1600, .2, .12, 1.2); break;
+      case 'shiver': for (let i = 0; i < 10; i++) T(900 + (i % 2) * 80, 900, .045, i * .055, 'sine', .07); break;
+      case 'worried': B(880, 0, .12); B(784, .15, .12); break;
+      case 'confused': C(700, 0, .12, 1.3); T(910, 600, .15, .14, 'sine', .12); C(600, .32, .13, 1.8, .14); break;
+      case 'sleepy': T(700, 400, .8, 0, 'sine', .08, .015); break;
+      case 'yawn': T(400, 800, .45, 0, 'sine', .09, .01); T(800, 350, .8, .45, 'sine', .09, .01); break;
+      case 'snore': T(180, 150, .9, 0, 'sine', .06, .03); N(.8, 0, 600, 300, .02); T(1200, 1600, .1, .95, 'sine', .04); break;
+      case 'wake': C(700, 0, .14, 1.5); C(1050, .14, .14, 1.5); break;
+      case 'wink': C(1568, 0, .12, 1.3, .06); C(2093, .08, .1, .9, .06); break;
+      case 'dizzy': for (let i = 0; i < 9; i++) T(900 + 300 * Math.sin(i), 900 + 300 * Math.sin(i + 1), .09, i * .09, 'sine', .1, .02); break;
+      case 'shy': T(1046, 1318, .15, 0, 'sine', .1, .02); T(1318, 1175, .18, .16, 'sine', .08, .02); break;
+      case 'curious': C(784, 0, .13, 1.2); C(988, .16, .14, 1.5, .12); break;
+      case 'cool': mel([523, 659, 784], .11, .14, 'triangle', .09, 0); break;
+      case 'chill': mel([523, 659, 784, 988], .2, .7, 'sine', .06, .008); break;
+      case 'sparkle': for (let i = 0; i < 6; i++) C(1800 + i * 220, i * .06, .06, 1.2, .05); break;
+      case 'power': T(400, 1800, .45, 0, 'triangle', .08); C(1800, .45, .12, 1.3); break;
+      case 'whistle': T(1800, 2400, .12, 0, 'sine', .1, .01); T(1800, 2400, .28, .18, 'sine', .1, .01); break;
+      case 'beeps': [1046, 1568, 1318, 2093, 1175, 1760].forEach((f, i) => T(f, f, .06, i * .08, 'sine', .08)); break;
+      case 'thinking': for (let i = 0; i < 3; i++) B(1046, i * .35, .08, .07); break;
+      case 'boing': T(220, 880, .1, 0, 'sine', .16); T(880, 330, .35, .1, 'sine', .12, .05); break;
+      case 'sneaky': mel([784, 0, 932, 0, 1046, 988], .12, .07, 'triangle', .09, 0); break;
+      case 'fanfare': mel([784, 988, 1175], .12, .11, 'triangle', .09, 0); T(1568, 1580, .5, .36, 'triangle', .09, .015); break;
+      case 'dance': mel([784, 988, 1175, 1568, 1175, 988, 784, 1175], .14, .1, 'triangle', .08, 0); break;
+      case 'sing': mel([988, 1175, 1318, 1175, 988, 880], .24, .22, 'sine', .1, .02); break;
+      case 'sigh': T(700, 380, .8, 0, 'sine', .07, .01); N(.5, 0, 1400, 500, .025); break;
+      case 'alarm': C(1318, 0, .12, 1.25); C(1568, .14, .12, 1.25); C(1318, .28, .12, 1.25); break;
+      case 'sneeze': C(900, 0, .1, 1.25, .18); C(1100, .2, .1, 1.3, .2); N(.18, .46, 4000, 1500, .12); T(1600, 700, .16, .46, 'sine', .12); break;
+      case 'cough': B(620, 0, .1, .08); B(560, .14, .1, .08); break;
+      case 'growl': T(160, 130, .5, 0, 'triangle', .08, .06); T(130, 170, .4, .5, 'triangle', .07, .06); break;
+      case 'hiccup': C(800, 0, .16, 1.7, .07); break;
+      case 'vroom': T(140, 420, .7, 0, 'triangle', .1, .02); T(280, 840, .7, 0, 'sine', .04); break;
+      case 'screech': T(2400, 1800, .4, 0, 'sine', .06, .03); break;
+      case 'gulp': T(600, 300, .15, 0, 'sine', .12); T(500, 250, .15, .22, 'sine', .1); break;
+      case 'fuelcall': C(988, 0, .14, 1.3); C(988, .18, .14, 1.3); T(1318, 1568, .25, .38, 'triangle', .12, .02); break;
+      case 'yum': C(784, 0, .13, 1.3); C(1046, .12, .13, 1.3); T(1318, 1400, .35, .26, 'sine', .11, .03); break;
+      case 'pop': C(660, 0, .1, 1.6, .05); break;
+      case 'note': C(1300 + Math.random() * 500, 0, .04, 1.1, .06); break;
+      case 'tear': T(1800, 1100, .12, 0, 'sine', .04); break;
+      case 'blink': break;
+      case 'tap': C(1175, 0, .1, 1.3, .05); break;
+      case 'tickle': for (let i = 0; i < 4; i++) C(1500 + i * 160, i * .07, .1, 1.25, .06); break;
+      case 'mic': C(988, 0, .1, 1.4); break;
+      case 'babble': { const n = 4 + Math.floor(Math.random() * 3); for (let i = 0; i < n; i++) { const f = 900 + Math.random() * 800; T(f, f * (0.85 + Math.random() * 0.5), .065, i * .08, 'sine', .08, .02); } break; }
       default: break;
     }
   }
@@ -494,7 +630,7 @@ class Component extends DCLogic {
     on('bd-blushL', props.has('blush')); on('bd-blushR', props.has('blush')); on('bd-anger', props.has('anger')); on('bd-sweat', props.has('sweat'));
     on('bd-glasses', props.has('glasses')); on('bd-dizzyL', props.has('dizzy')); on('bd-dizzyR', props.has('dizzy')); on('bd-gloves', props.has('gloves'));
     on('bd-nerd', props.has('nerd')); on('bd-band', props.has('band')); on('bd-thermo', props.has('thermo')); on('bd-ice', props.has('ice'));
-    on('bd-rose', props.has('rose')); on('bd-batt', props.has('batt')); on('bd-dots', props.has('dots')); on('bd-tongue', props.has('tongue'));
+    on('bd-rose', props.has('rose')); on('bd-batt', props.has('batt')); on('bd-pump', props.has('pump')); { const lv = this.$('bd-pumpLevel'), rg = this.range(); if (lv) lv.style.transform = 'scaleY(' + (rg == null ? .3 : Math.max(.05, Math.min(1, rg / 600))) + ')'; } on('bd-dots', props.has('dots')); on('bd-tongue', props.has('tongue'));
     ['bd-eyeL', 'bd-eyeR'].forEach((id) => this.$(id).classList.toggle('bd-sparkle', !!f.L.sparkle));
     const faceEl = this.$('bd-face');
     faceEl.className = m.anim && m.anim !== 'float' && m.anim !== 'shake' ? 'bd-a-' + m.anim : 'bd-float';
@@ -507,7 +643,7 @@ class Component extends DCLogic {
       this.fxT = setInterval(() => fx.forEach((k) => this.spawn(k)), every[fx[0]] || 600);
     }
     if (m.loop) {
-      const gap = { punch: 700, alarm: 1800, cough: 3500, hiccup: 2600 }[m.loop] || 2000;
+      const gap = { punch: 700, alarm: 2600, cough: 3500, hiccup: 2600, whine: 5000, rant: 1400 }[m.loop] || 2000;
       this.loopT = setInterval(() => {
         this.sfx(m.loop);
         if (m.loop === 'hiccup') { const h = this.$('bd-head'); h.style.marginTop = '-40px'; setTimeout(() => { h.style.marginTop = ''; }, 140); }
@@ -564,6 +700,7 @@ class Component extends DCLogic {
     if (kind === 'formula') { const f = this.pick(['E=mc²', 'π≈3.14', '√2', '∑n', 'a²+b²=c²', '01101', 'F=ma', 'Δv']); x = 420 + Math.random() * 1080; y = 380 + Math.random() * 180; html = '<div style="font:600 34px Rubik,sans-serif;color:#7FE3FF;white-space:nowrap">' + f + '</div>'; anim = 'bdUp 3s ease-out forwards'; }
     if (kind === 'q') { x = 1250 + Math.random() * 120; y = 80 + Math.random() * 60; html = '<div style="font:700 80px Rubik,sans-serif;color:#C9A2FF">?</div>'; anim = 'bdUp 2.4s ease-out forwards'; }
     if (kind === 'bang') { x = this.pick([560, 1300]); y = 60 + Math.random() * 80; html = '<div style="font:800 96px Rubik,sans-serif;color:#3EE8FF;text-shadow:0 0 20px rgba(62,232,255,.7)">!</div>'; anim = 'bdFlash .7s ease-out forwards'; }
+    if (kind === 'fuel') { x = 80 + Math.random() * 1760; y = -60; html = '<div style="font-size:' + (50 + Math.random() * 40) + 'px">' + this.pick(['⛽', '⛽', '⛽', '🚗', '💨', '😋', '🛢️']) + '</div>'; anim = 'bdFall ' + (2.4 + Math.random() * 1.6) + 's linear forwards'; }
     if (kind === 'confetti') { x = Math.random() * 1920; y = -40; const c = this.pick(['#FF5C9A', '#FFD23E', '#3EE8FF', '#5BF0A0', '#B98CFF', '#E0182D']); html = '<div style="width:16px;height:26px;border-radius:3px;background:' + c + '"></div>'; anim = 'bdFall ' + (2.2 + Math.random() * 1.5) + 's linear forwards'; }
     d.style.cssText = 'position:absolute;left:' + x + 'px;top:' + y + 'px;animation:' + anim;
     d.innerHTML = html;
@@ -586,8 +723,12 @@ class Component extends DCLogic {
     if (text === false) line = null;
     this.say(line);
     this.waiting = !!m.wait;
-    if (m.wait) { this.moodT = setTimeout(() => { if (this.mood === name && name !== 'sleep') this.say(this.pick(m.say)); }, 14000); return; }
-    const hold = ms || Math.max(5000, line ? line.length * 80 + 2500 : 5000);
+    if (m.wait) {
+      if (!m.chain || name === 'attention') this.waitStart = Date.now();
+      this.lastNag = Date.now();
+      return;
+    }
+    const hold = ms || Math.max(12000, line ? line.length * 90 + 6000 : 12000);
     this.moodT = setTimeout(() => this.setFace('neutral'), hold);
   }
 
@@ -599,15 +740,40 @@ class Component extends DCLogic {
     clearTimeout(this.bubbleT); clearTimeout(this.talkT);
     if (!text) { b.classList.remove('bd-pop'); return; }
     b.classList.remove('bd-pop'); void b.offsetWidth;
+    text = this.personal(text);
     b.textContent = text;
     b.classList.add('bd-pop');
     this.sfx('pop');
     this.bubbleT = setTimeout(() => b.classList.remove('bd-pop'), Math.max(3500, text.length * 85 + 1800));
     setTimeout(() => this.sfx('babble'), 120);
+    text = text.replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '').replace(/\s+/g, ' ').trim();
     if (this.voiceOff()) { this.talkMouth(text); return; }
     if (this.engine() === 'robot') { this.espeak(text); return; }
     this.phoneVoice(text);
     this.talkMouth(text);
+  }
+
+  name() { try { return (localStorage.getItem('hu.buddyName') || '').trim(); } catch (e) { return ''; } }
+
+  setName(n) {
+    n = String(n || '').trim().replace(/\s+/g, ' ').slice(0, 24);
+    if (n) n = n.charAt(0).toUpperCase() + n.slice(1);
+    try { if (n) localStorage.setItem('hu.buddyName', n); else localStorage.removeItem('hu.buddyName'); } catch (e) {}
+    this.setState({ t: Date.now() });
+    this.play('happy', n ? this.pick(['Nice to meet you, ' + n + '!', n + '! I love that name!', 'Okay! You\'re ' + n + ' now!']) : 'Okay, I\'ll call you driver!');
+  }
+
+  /* Puts the chosen name in place of "driver" and adds it to some greetings. */
+  personal(text) {
+    const n = this.name();
+    if (!text || !n) return text;
+    return String(text).replace(/\b([Tt]he best |[Mm]y )?driver\b/g, (m, pre) => (pre && /best/i.test(pre) ? pre : '') + n)
+      .replace(/^(Hello|Hi there|G'day mate|Good (morning|afternoon|evening))!/, (m, w) => (w === "G'day mate" ? "G'day" : w) + ', ' + n + '!');
+  }
+
+  openName() {
+    const d = this.$('bd-name'), i = this.$('bd-nameIn'); if (!d) return;
+    i.value = this.name(); this.setState({ nameOpen: true }); setTimeout(() => i.focus(), 50);
   }
 
   engine() { try { return localStorage.getItem('hu.buddyEngine') === 'phone' ? 'phone' : 'robot'; } catch (e) { return 'robot'; } }
@@ -679,12 +845,21 @@ class Component extends DCLogic {
   /* ---------- spoken commands ---------- */
   hear(raw) {
     this.touched();
-    this.waiting = false;
-    this.nextRandom = Date.now() + 40000;
     const t = ' ' + String(raw).toLowerCase().replace(/[^a-z0-9' ]/g, ' ') + ' ';
+    if (this.waiting) {
+      const greet = /\b(hello|hi|hey|pip|g day|sorry|here|okay|ok)\b/.test(t);
+      this.answered();
+      if (greet) { const heardEl = this.$('bd-heard'); if (heardEl) heardEl.textContent = '"' + raw + '"'; return; }
+      setTimeout(() => this.hear(raw), 3500);
+      return;
+    }
+    this.nextRandom = Date.now() + 60000;
     const heardEl = this.$('bd-heard'); if (heardEl) heardEl.textContent = '"' + raw + '"';
     const has = (...w) => w.some((x) => t.indexOf(x) >= 0);
     const P = (a) => this.pick(a);
+    const nm = String(raw).match(/(?:call me|my name is|my name's|i am called)\s+([a-z][a-z' -]{0,23})/i);
+    if (nm) return this.setName(nm[1].replace(/\b(please|pip)\b/gi, '').trim());
+    if (has('my name', 'who am i')) return this.play('happy', this.name() ? 'You\'re ' + this.name() + ', of course!' : 'I call you driver. Say "call me" and your name!');
     if (has(' wake ', 'wake up')) return this.play('yawn', P(['Yaaawn... I\'m up!', 'Huh? I\'m awake! Mostly.']));
     if (has('good night', ' sleep', 'go to bed', 'nap')) return this.play('sleep', 'Good night... zzz');
     if (has('fight', 'punch', ' box', 'boxing', 'battle')) return this.play('fight', P(['Fight! Put \'em up!', 'Let\'s fight! I\'m ready!', 'Bring it on!']), 6000);
@@ -719,6 +894,12 @@ class Component extends DCLogic {
     if (has(' time')) return this.play('curious', 'It\'s ' + new Date().toLocaleTimeString('en-AU', { hour: 'numeric', minute: '2-digit' }) + '.');
     if (has(' date', ' day is', 'what day')) return this.play('curious', 'Today is ' + new Date().toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'long' }) + '.');
     if (has('weather', 'temperature', ' hot', ' rain')) return this.play('thinking', this.weatherLine());
+    if (has('fuel', 'petrol', 'range', 'how far', 'tank')) {
+      const rg = this.range();
+      if (rg == null) return this.play('confused', 'I can\'t see the fuel gauge right now ⛽❓');
+      const km = Math.round(rg);
+      return rg <= 100 ? this.play('fuel', 'Only ' + km + ' km left! ⛽ Petrol pump please! 🚗💨') : rg <= 200 ? this.play('lowfuel', km + ' km left. Time to think about a servo ⛽') : this.play('happy', km + ' km of fuel left. We\'re good! ⛽😊');
+    }
     if (has('how fast', 'speed')) {
       const sp = this.speed();
       return this.play(sp > 110 ? 'worried' : 'curious', sp != null ? 'We\'re doing ' + Math.round(sp) + ' kilometres an hour.' + (sp > 110 ? ' Careful!' : '') : 'I can\'t feel the speed right now.');
@@ -756,12 +937,18 @@ class Component extends DCLogic {
       faceLabel: this.state.faceLabel || 'Robot buddy Pip',
       moodName: this.state.moodName || '',
       speedText: v == null ? '--' : String(Math.round(v)),
+      hasRange: this.range() != null, rangeText: this.range() != null ? String(Math.round(this.range())) : '',
+      rangeCol: this.range() == null ? '#8B93A3' : this.range() <= 100 ? '#FF5A3C' : this.range() <= 200 ? '#FF8A1F' : '#C9CED8',
       speedLabel: v == null ? 'No speed signal' : 'Speed ' + Math.round(v) + ' km/h',
       speedCol: over ? '#FF3B3B' : v != null && v > 3 ? '#3EE8FF' : '#C9CED8',
       speedBorder: over ? '#FF3B3B' : '#23262D',
       showMore: !!this.state.more, moreText: this.state.more ? 'Hide' : 'Play', moreLabel: this.state.more ? 'Hide the mood buttons' : 'Show mood buttons',
       toggleMore: () => this.setState({ more: !this.state.more }),
-      moods: moods.map((m) => ({ label: m[0].toUpperCase() + m.slice(1), tap: () => { this.touched(); this.waiting = false; this.nextRandom = Date.now() + 40000; this.play(m); } })),
+      moods: moods.map((m) => ({ label: m[0].toUpperCase() + m.slice(1), tap: () => { this.touched(); this.waiting = false; this.nextRandom = Date.now() + 60000; this.play(m); } })),
+      simRanges: [['260 km', 260], ['200 km', 200], ['100 km', 100], ['40 km', 40], ['Fill up', 620]].map(([label, k]) => ({ label, tap: () => {
+        if (this.state.simRange == null || k > this.state.simRange) this.setState({ simRange: k });
+        this.simRangeTarget = k;
+      } })),
       simSpeeds: [['Parked', 0], ['30', 30], ['65', 65], ['100', 100], ['135', 135], ['Hard brake', 'brake']].map(([label, s]) => ({ label, tap: () => {
         if (s === 'brake') { const v2 = Math.max(0, (this.state.simSpeed || 60) - 45); this.simTarget = v2; this.setState({ simSpeed: v2 }); return; }
         if (this.state.simSpeed == null) this.setState({ simSpeed: 0 });
@@ -789,6 +976,9 @@ class Component extends DCLogic {
       },
       sfxPressed: this.soundOff() ? 'false' : 'true', sfxBg: this.soundOff() ? '#0E0F12' : '#3EE8FF', sfxFg: this.soundOff() ? '#C9CED8' : '#000000',
       toggleSfx: () => { try { localStorage.setItem('hu.buddySfx', this.soundOff() ? 'on' : 'off'); } catch (e) {} if (!this.soundOff()) this.sfx('happy'); this.setState({ t: Date.now() }); },
+      nameDisp: this.state.nameOpen ? 'block' : 'none',
+      nameText: this.name() ? 'Name: ' + this.name() : 'Your name',
+      openName: () => this.openName(),
       engineText: this.engine() === 'robot' ? 'Robot voice' : 'Phone voice',
       engineLabel: 'Voice: ' + (this.engine() === 'robot' ? 'Pip\'s robot voice' : 'the head unit\'s voice') + '. Tap to switch',
       toggleEngine: () => { try { localStorage.setItem('hu.buddyEngine', this.engine() === 'robot' ? 'phone' : 'robot'); } catch (e) {} this.setState({ t: Date.now() }); this.say(this.engine() === 'robot' ? 'Beep boop! This is my robot voice!' : 'This is the head unit voice.'); },
