@@ -430,6 +430,7 @@ class Component extends DCLogic {
   ]; }
 
   componentDidMount() {
+    this.miraLoad();
     this.$ = (id) => document.getElementById(id);
     {
       const d = this.$('bd-name'), i = this.$('bd-nameIn'), close = () => { this.setState({ nameOpen: false }); i.blur(); };
@@ -1187,6 +1188,35 @@ class Component extends DCLogic {
     if (window.speechSynthesis) { try { speechSynthesis.cancel(); } catch (e) {} }
   }
 
+  /* Mira (Piper voice, CC0): real laughs, sighs, gasps, groans and throat-clears, rendered at build time into mira/. */
+  static get MIRA() { return { laugh: 'laugh', silly: 'laugh', cheeky: 'laugh', naughty: 'laugh', celebrate: 'laugh', sad: 'sigh', bored: 'sigh', lonely: 'sigh', sulky: 'sigh',
+    sleepy: 'sigh', drama: 'sigh', pleading: 'sigh', surprised: 'gasp', scared: 'gasp', sick: 'groan', angry: 'groan', ranting: 'groan', wee: 'groan', hungry: 'groan',
+    teacher: 'throat', police: 'throat', doctor: 'throat', smart: 'throat' }; }
+
+  miraLoad() {
+    if (this.miraIdx !== undefined) return;
+    this.miraIdx = null; this.miraBuf = {};
+    try { fetch('mira/index.json').then((r) => r.ok ? r.json() : null).then((j) => { this.miraIdx = j; }).catch(() => {}); } catch (e) {}
+  }
+
+  /* Plays one clip of a group, a little higher so it sounds like Pip. Returns true when it plays. */
+  mira(group) {
+    const list = this.miraIdx && this.miraIdx[group];
+    if (!list || !list.length || this.soundOff() || this.musicOn()) return false;
+    const a = this.ac(); if (!a) return false;
+    const file = this.bag('mira.' + group, list);
+    const go = (buf) => {
+      const src = a.createBufferSource(), g = a.createGain();
+      src.buffer = buf; src.playbackRate.value = 1.22; g.gain.value = .9;
+      src.connect(g); g.connect(this._out); src.start();
+      this.clipUntil = Date.now() + buf.duration / 1.22 * 1000;
+    };
+    if (this.miraBuf[file]) { go(this.miraBuf[file]); return true; }
+    fetch('mira/' + file).then((r) => r.arrayBuffer()).then((ab) => a.decodeAudioData(ab, (b) => { this.miraBuf[file] = b; go(b); })).catch(() => {});
+    this.clipUntil = Date.now() + 1500;
+    return true;
+  }
+
   ago(ms) { const now = Date.now(); const old = this.speedHist.find((x) => now - x.t <= ms + 600 && now - x.t >= ms - 600); return old ? old.v : null; }
 
   speedReact(v, now) {
@@ -1514,7 +1544,9 @@ class Component extends DCLogic {
     this.setFace(name, this.bag('anim.' + name, m.anim));
     if (name !== 'neutral') this.lastRealMood = name;
     const snd = this.bag('sound.' + name, m.sound);
-    if (snd && snd !== 'none') this.sfx(name === 'happy' && text && /hello|hi there|g'day/i.test(text) ? 'hello' : was === 'sleep' && name !== 'sleep' ? 'wake' : snd);
+    const mg = Component.MIRA[name];
+    if (mg && Math.random() < .7 && this.mira(mg)) { /* Mira does the sound */ }
+    else if (snd && snd !== 'none') this.sfx(name === 'happy' && text && /hello|hi there|g'day/i.test(text) ? 'hello' : was === 'sleep' && name !== 'sleep' ? 'wake' : snd);
     const picked = m.foods ? this.bag('food', m.foods) : m.drinks ? this.bag('drinkpick', m.drinks) : null;
     if (picked) this.showTools([picked]);
     const NAMES = { burger: 'a burger 🍔', pizza: 'pizza 🍕', donut: 'a donut 🍩', icecream: 'ice cream 🍦', pie: 'a meat pie 🥧', cookie: 'a cookie 🍪', cola: 'a fizzy cola 🥤', shake: 'a milkshake 🥤', juice: 'orange juice 🧃' };
@@ -1587,8 +1619,9 @@ class Component extends DCLogic {
   engine() { try { return localStorage.getItem('hu.buddyEngine') === 'phone' ? 'phone' : 'robot'; } catch (e) { return 'robot'; } }
 
   phoneVoice(text) {
-    if (this.live()) setTimeout(() => { try { HU.buddySay(text); } catch (e) {} }, 500);
-    else if (window.speechSynthesis) { try { const u = new SpeechSynthesisUtterance(text); u.pitch = 1.6; u.rate = 1.08; speechSynthesis.cancel(); setTimeout(() => speechSynthesis.speak(u), 500); } catch (e) {} }
+    const wait = Math.max(500, (this.clipUntil || 0) - Date.now() + 100);
+    if (this.live()) setTimeout(() => { try { HU.buddySay(text); } catch (e) {} }, wait);
+    else if (window.speechSynthesis) { try { const u = new SpeechSynthesisUtterance(text); u.pitch = 1.6; u.rate = 1.08; speechSynthesis.cancel(); setTimeout(() => speechSynthesis.speak(u), wait); } catch (e) {} }
   }
 
   /* Pip's own voice: eSpeak in a worker (offline, no install). Pitch and speed follow the mood. */
@@ -1625,7 +1658,7 @@ class Component extends DCLogic {
         const src = a.createBufferSource(), g = a.createGain();
         g.gain.value = 0.9;
         src.buffer = buf; src.connect(g); g.connect(a.destination);
-        src.start(a.currentTime + Math.max(0, 0.45 - (Date.now() - started) / 1000));
+        src.start(a.currentTime + Math.max(0, 0.45 - (Date.now() - started) / 1000, ((this.clipUntil || 0) - Date.now()) / 1000 + .1));
         this.espSrc = src;
         this.talkMouth(text, buf.duration * 1000 + 450);
       }, () => this.talkMouth(text));

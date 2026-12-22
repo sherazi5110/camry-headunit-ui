@@ -26,6 +26,12 @@ jobs:
       - name: Convert the designs into app pages
         run: python3 tools/convert.py
 
+      - name: Render Pip's Mira voice sounds (laugh, sigh, gasp...)
+        continue-on-error: true
+        run: |
+          pip install --quiet piper-tts==1.9.2
+          python3 tools/mira_clips.py
+
       - name: Build
         run: gradle --no-daemon assembleRelease
 
