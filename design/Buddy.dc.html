@@ -71,7 +71,40 @@ button{font-family:inherit;cursor:pointer}
 .bd-a-proud{animation:bdProud 2.4s ease-in-out infinite}
 .bd-a-lean{animation:bdLean 3s ease-in-out infinite}
 .bd-a-rant{animation:bdShake .16s linear infinite}
+@keyframes bdBob{0%,100%{transform:translateY(0)}50%{transform:translateY(14px)}}
+@keyframes bdTilt{0%,100%{transform:rotate(0)}30%,70%{transform:rotate(-11deg)}}
+@keyframes bdSquash{0%,100%{transform:scale(1,1)}30%{transform:scale(1.12,.88)}60%{transform:scale(.94,1.08)}}
+@keyframes bdPerk{0%,100%{transform:translateY(0) scale(1)}40%,60%{transform:translateY(-30px) scale(1.08)}}
+@keyframes bdZigzag{0%,100%{transform:translate(0,0)}25%{transform:translate(-70px,-20px)}50%{transform:translate(0,10px)}75%{transform:translate(70px,-20px)}}
+@keyframes bdHop{0%,100%{transform:translate(0,0)}25%{transform:translate(-50px,-40px)}50%{transform:translate(-90px,0)}75%{transform:translate(-40px,-40px)}}
+@keyframes bdHeadbang{0%,100%{transform:translateY(0) rotate(0)}40%{transform:translateY(26px) rotate(5deg)}}
+@keyframes bdSink{0%,100%{transform:translateY(20px)}50%{transform:translateY(55px)}}
+@keyframes bdSlide{0%,100%{transform:translateX(-100px)}50%{transform:translateX(100px)}}
+@keyframes bdPeek{0%,30%,100%{transform:translateX(0) rotate(0)}45%,70%{transform:translateX(-300px) rotate(-10deg)}}
+@keyframes bdWiggle{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+@keyframes bdPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@keyframes bdSwing{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}
+@keyframes bdShimmy{0%,100%{transform:translateX(-14px) rotate(-2deg)}50%{transform:translateX(14px) rotate(2deg)}}
+@keyframes bdWindy{0%,100%{transform:translateX(0) skewX(0)}50%{transform:translateX(-26px) skewX(-7deg)}}
+@keyframes bdWind{0%{transform:translateX(0);opacity:0}20%{opacity:.9}100%{transform:translateX(-900px);opacity:0}}
+.bd-a-bob{animation:bdBob 1.2s ease-in-out infinite}
+.bd-a-tilt{animation:bdTilt 3.2s ease-in-out infinite}
+.bd-a-squash{animation:bdSquash .9s ease-in-out infinite}
+.bd-a-perk{animation:bdPerk 1.6s ease-in-out infinite}
+.bd-a-zigzag{animation:bdZigzag 1.8s ease-in-out infinite}
+.bd-a-hop{animation:bdHop 1.8s ease-in-out infinite}
+.bd-a-headbang{animation:bdHeadbang .45s ease-in-out infinite}
+.bd-a-sink{animation:bdSink 4s ease-in-out infinite}
+.bd-a-slide{animation:bdSlide 3s ease-in-out infinite}
+.bd-a-peek{animation:bdPeek 5s ease-in-out infinite}
+.bd-a-wiggle{animation:bdWiggle .35s ease-in-out infinite}
+.bd-a-spin{animation:bdSpin 2.6s ease-in-out infinite}
+.bd-a-pulse{animation:bdPulse 1.1s ease-in-out infinite}
+.bd-a-swing{animation:bdSwing 2.4s ease-in-out infinite;transform-origin:50% 0}
+.bd-a-shimmy{animation:bdShimmy .3s ease-in-out infinite}
+.bd-a-windy{animation:bdWindy .5s ease-in-out infinite}
 .bd-shake{animation:bdShake .12s linear 6!important}
+.bd-chip[aria-pressed=true]{background:#22D3EE;color:#04222A;border-color:#22D3EE}
 .bd-chip{height:44px;padding:0 16px;border-radius:22px;border:1px solid #23262D;background:#0E0F12;color:#C9CED8;font:500 15px Rubik,sans-serif}
 .bd-chip:active{background:#1B1D22}
 </style>
@@ -113,6 +146,15 @@ button{font-family:inherit;cursor:pointer}
 
 <div id="bd-fuelAlarm" aria-hidden="true"><div class="ring"></div><div class="word left">FUEL!</div><div class="word right">FUEL!</div></div>
 <div id="bd-bubble" role="status" aria-live="polite"></div>
+<sc-if value="{{carShow}}" hint-placeholder-val="{{ true }}"><div role="status" aria-label="{{carLabel}}" style="position: absolute; left: 24px; bottom: 24px; height: 52px; display: flex; align-items: center; gap: 14px; padding: 0 20px; border-radius: 26px; background: #0E0F12; border: 1px solid #23262D; z-index: 5; font: 500 16px Rubik, sans-serif; color: #8B93A3">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6E7685" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11l2-5h10l2 5M4 11h16v5H4zM6 16v2M18 16v2"></path><circle cx="7.5" cy="13.5" r=".6"></circle><circle cx="16.5" cy="13.5" r=".6"></circle></svg>
+<span style="font: 700 22px Rubik, sans-serif; color: {{carGearCol}}">{{carGear}}</span>
+<sc-if value="{{carModeShow}}" hint-placeholder-val="{{ true }}"><span style="color: {{carModeCol}}">{{carMode}}</span></sc-if>
+<sc-if value="{{carEv}}" hint-placeholder-val="{{ false }}"><span style="padding: 2px 10px; border-radius: 10px; background: #0E3B2A; color: #5BF0A0; font-weight: 600">EV</span></sc-if>
+<sc-if value="{{carFlowShow}}" hint-placeholder-val="{{ true }}"><span style="color: {{carFlowCol}}">{{carFlow}}</span></sc-if>
+<sc-if value="{{carBattShow}}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="display: inline-flex; align-items: center; gap: 2px"><span style="width: 34px; height: 16px; border: 2px solid #6E7685; border-radius: 4px; padding: 1px; box-sizing: border-box; display: inline-block"><span style="display: block; height: 100%; width: {{carBattW}}; max-width: 100%; background: #5BF0A0; border-radius: 2px"></span></span><span style="width: 3px; height: 7px; background: #6E7685; border-radius: 1px"></span></span></sc-if>
+<sc-if value="{{carTempShow}}" hint-placeholder-val="{{ true }}"><span style="color: #C9CED8">{{carTemp}}</span></sc-if>
+</div></sc-if>
 <div id="bd-heard" style="position: absolute; left: 50%; bottom: 30px; transform: translateX(-50%); font-size: 17px; color: #6E7685; min-height: 22px"></div>
 
 <div role="status" aria-label="{{speedLabel}}" style="position: absolute; left: 50%; top: 20px; transform: translateX(-50%); height: 56px; display: flex; align-items: center; gap: 12px; padding: 0 22px; border-radius: 28px; background: #0E0F12; border: 1px solid {{speedBorder}}; z-index: 5">
@@ -131,7 +173,9 @@ button{font-family:inherit;cursor:pointer}
 <sc-if value="{{demo}}" hint-placeholder-val="{{ true }}"><div style="width: 100%; font-size: 13px; color: #6E7685; margin-top: 6px">Pretend car speed (preview only)</div>
 <sc-for list="{{simSpeeds}}" as="v" hint-placeholder-count="6"><button type="button" class="bd-chip" onClick="{{v.tap}}">{{v.label}}</button></sc-for>
 <div style="width: 100%; font-size: 13px; color: #6E7685; margin-top: 6px">Pretend fuel range (preview only)</div>
-<sc-for list="{{simRanges}}" as="v" hint-placeholder-count="5"><button type="button" class="bd-chip" onClick="{{v.tap}}">{{v.label}}</button></sc-for></sc-if>
+<sc-for list="{{simRanges}}" as="v" hint-placeholder-count="5"><button type="button" class="bd-chip" onClick="{{v.tap}}">{{v.label}}</button></sc-for>
+<div style="width: 100%; font-size: 13px; color: #6E7685; margin-top: 6px">Pretend car data (preview only)</div>
+<sc-for list="{{simCars}}" as="v" hint-placeholder-count="10"><button type="button" class="bd-chip" onClick="{{v.tap}}" aria-pressed="{{v.on}}">{{v.label}}</button></sc-for></sc-if>
 <div style="width: 100%; font-size: 13px; color: #6E7685; line-height: 1.5; margin-top: 6px">Say: hello · fight · how are you · tell me a joke · a fact · sing · dance · I love you · are you sick · good night · wake up · what time is it · weather · how fast · fuel · call me Sam · thank you · bye</div>
 </div>
 </sc-if>
@@ -219,50 +263,88 @@ class Component extends DCLogic {
     };
   }
 
-  /* Each mood: face, movement, props, effects, sound, lines, and whether it waits for a tap. */
+  /* Each mood: face, movements (one is picked each time, never the same twice in a row), props, effects,
+     sounds (same), and lines. A line can hold choices in {a|b|c}, so one template gives many different sentences. */
   static get MOODS() { return {
-    happy:     { anim: 'nod', sound: 'happy', say: ['I\'m so happy right now!', 'Life\'s good on the road!', 'Best. Day. Ever.'] },
-    excited:   { anim: 'hyper', fx: ['spark'], sound: 'sparkle', say: ['Ooh ooh ooh! Something fun is coming!', 'I\'m SO excited!', 'Eeee!'] },
-    energetic: { anim: 'hyper', fx: ['spark'], sound: 'power', say: ['Fully charged! Let\'s GO!', 'I\'ve got so much energy!', 'Zoom zoom zoom!'] },
-    sporty:    { anim: 'jog', props: ['band', 'sweat'], sound: 'whistle', say: ['One, two, one, two! Feeling sporty!', 'Push-ups! Well... eye-ups.', 'Race you to the next servo!'] },
-    chill:     { anim: 'sway', fx: ['note'], sound: 'chill', say: ['Just chillin\'...', 'No rush. Good vibes only.', 'Ahh, relaxing...'] },
-    cool:      { anim: 'nod', props: ['glasses'], sound: 'cool', say: ['Too cool for school.', 'Sunnies on. Looking sharp.', 'Stay cool, driver.'] },
-    smart:     { anim: 'nod', props: ['nerd'], fx: ['formula'], sound: 'beeps', say: 'fact' },
-    thinking:  { anim: 'float', props: ['dots'], sound: 'thinking', say: ['Hmm... let me think...', 'Calculating... calculating...', 'Thinking very hard...'] },
-    silly:     { anim: 'wobble', props: ['tongue'], sound: 'boing', say: ['Duh... which way is up?', 'Blblblblbl!', 'I\'m a potato! Hehe.', 'Wheee, I\'m a teapot!'] },
-    cheeky:    { anim: 'lean', props: ['tongue'], sound: 'sneaky', say: ['Hehe... I didn\'t do it!', 'Nothing to see here...', 'Wasn\'t me! Probably.'] },
-    romantic:  { face: 'love', anim: 'sway', props: ['blush', 'rose'], fx: ['heart'], sound: 'love', say: ['You\'re my favourite human.', 'Roses are red, my eyes are pink, you\'re the best driver, I think!', 'Mwah!'] },
-    shy:       { anim: 'float', props: ['blush'], sound: 'shy', say: ['Oh... hi...', 'Don\'t look at me like that, hehe.', 'I\'m blushing...'] },
-    proud:     { anim: 'proud', fx: ['star'], sound: 'fanfare', say: ['Look at me, the best car buddy!', 'Nailed it!', 'Proud of us today!'] },
-    celebrate: { anim: 'dance', fx: ['confetti'], sound: 'fanfare', say: ['Woohoo! Party time!', 'Celebration!', 'Yay us!'] },
-    dance:     { anim: 'dance', fx: ['note'], sound: 'dance', say: ['Let\'s dance!', 'Watch my moves!', 'Boogie time!'] },
-    singing:   { anim: 'sway', fx: ['note'], sound: 'sing', say: ['La la laaa!', 'Driving down the highway, la la la!', 'Doo be doo be doo!'] },
-    bored:     { anim: 'float', sound: 'sigh', say: ['Booored...', 'Is it home time yet?', 'Nothing to do...'] },
-    lonely:    { anim: 'droop', fx: ['tear'], sound: 'lonely', say: ['Is anyone there...?', 'I feel a bit lonely...', 'Tap me? Just once?'], wait: true, tapSay: 'You\'re here! I missed you!', tapMood: 'love' },
-    attention: { anim: 'jump', fx: ['bang'], sound: 'alarm', loop: 'alarm', say: ['Hey! Hey! Look at me!', 'Psst! Over here!', 'Helloooo? Tap me or say hello Pip!', 'Yoo-hoo! Pip wants to play!'], wait: true, chain: true, tapSay: 'Yay, you noticed me!', tapMood: 'celebrate' },
-    pleading:  { anim: 'float', sound: 'whine', loop: 'whine', say: ['Hellooo? Pleeease?', 'Just one little tap?', 'Pip is waiting...', 'Pretty please with batteries on top?'], wait: true, chain: true, tapSay: 'Yay! There you are!', tapMood: 'celebrate' },
-    ranting:   { anim: 'rant', props: ['anger', 'gloves'], sound: 'rant', loop: 'rant', say: ['Blah blah blah! Nobody listens to Pip!', 'Hmph! Blah blah blah blah!', 'I\'m talking to YOU! Blah blah blah!', 'Grr! Blah! Blah! BLAH!'], wait: true, chain: true, tapSay: 'Hmph... fine. I forgive you.', tapMood: 'shy' },
-    sulky:     { anim: 'float', sound: 'sigh', say: ['Fine. I\'m not talking to you.', 'Hmph.', 'Not looking at you...'], wait: true, chain: true, tapSay: 'Okay, okay... I\'m happy you\'re back!', tapMood: 'happy' },
-    fight:     { anim: 'float', props: ['anger', 'gloves'], sound: 'fight', loop: 'punch', say: ['Put \'em up! Let\'s fight!', 'I\'m in a fighting mood!', 'Bring it on!'] },
-    angry:     { anim: 'shake', props: ['anger'], sound: 'angry', say: ['Grrr! Hmph!', 'I\'m cross!', 'Grumble grumble...'] },
-    sad:       { anim: 'droop', fx: ['tear'], sound: 'sad', say: ['I feel a bit sad...', 'Sniff...'] },
-    scared:    { anim: 'shiver', props: ['sweat'], sound: 'shiver', say: ['Eek! That was scary!', 'M-m-my wires are shaking!'] },
-    worried:   { anim: 'float', props: ['sweat'], sound: 'worried', say: ['Uh oh...', 'Are we okay?'] },
-    confused:  { anim: 'float', fx: ['q'], sound: 'confused', say: ['Huh? What just happened?', 'I\'m confused...', 'Does not compute!'] },
-    surprised: { anim: 'float', sound: 'surprised', say: ['Whoa!', 'Wow!'] },
-    sleepy:    { anim: 'float', sound: 'yawn', say: ['Yaaawn... so sleepy...', 'My eyes are heavy...'] },
-    sleep:     { anim: 'float', fx: ['z'], sound: 'sleepy', say: ['Zzz... zzz...'], wait: true, tapSay: 'Huh?! Five more minutes...', tapMood: 'yawn' },
-    yawn:      { anim: 'float', sound: 'yawn', say: ['Yaaawn!'] },
-    sick:      { anim: 'wobble', props: ['thermo', 'ice', 'blush', 'sweat'], sound: 'sneeze', loop: 'cough', say: ['I think I\'ve got a fever...', 'Achoo! My circuits feel hot...', 'Not feeling well... can you look after me?'], wait: true, tapSay: 'Thanks for looking after me. Feeling better!', tapMood: 'happy' },
+    happy:     { anim: ['nod', 'bob', 'tilt'], sound: ['happy', 'happy2', 'happy3'], say: [
+      "I'm so {happy|chuffed|stoked} right now!", "Life's {good|pretty sweet|grand} on the road!", 'Best. Day. Ever.', '{Ahh|Mmm|Hehe}, this is nice.',
+      'Smiling with my whole screen!', "You and me, {driver|buddy}. {Best team|Dream team|Top crew}!", '{Good vibes|Happy beeps|Sunshine} {all round|for everyone|on board}!',
+      "I've got a happy little glow going on.", 'Everything is {awesome|lovely|ace} today!'] },
+    excited:   { anim: ['hyper', 'squash', 'perk'], fx: ['spark'], sound: ['sparkle', 'excited2', 'excited3'], say: [
+      'Ooh ooh ooh! Something fun is coming!', "I'm SO {excited|pumped|hyped}!", 'Eeee!', "{Can't|Cannot} sit still! {Wheee|Woo|Yippee}!",
+      'My circuits are {fizzing|buzzing|sparkling}!', "Let's do {something fun|an adventure|ALL the things}!", 'Bzzzt! Excitement overload!'] },
+    energetic: { anim: ['hyper', 'jog', 'zigzag'], fx: ['spark'], sound: ['power', 'excited2', 'sparkle'], say: [
+      "Fully charged! Let's GO!", "I've got so much {energy|zoom|power}!", 'Zoom zoom zoom!', '{Battery|Mood|Energy} at {110|200|a million} percent!',
+      'Jumping jacks! Well... eye jacks!', 'Hybrid power, ACTIVATE!'] },
+    sporty:    { anim: ['jog', 'hop', 'headbang'], props: ['band', 'sweat'], sound: ['whistle', 'whistle2', 'power'], say: [
+      'One, two, one, two! Feeling sporty!', 'Push-ups! Well... eye-ups.', 'Race you to the next servo!', '{Stretch|Warm up|Cool down} time! {In|Out}... and {out|in}!',
+      'Go team {driver|Pip|us}!', '{Ten|Twenty|Fifty} more laps! Kidding. Maybe.', 'Sweatband on. Game face on!'] },
+    chill:     { anim: ['sway', 'bob', 'sink'], fx: ['note'], sound: ['chill', 'chill2', 'hum'], say: [
+      "Just chillin'...", 'No rush. Good vibes only.', 'Ahh, {relaxing|peaceful|cosy}...', '{Slow|Easy|Gentle} {and steady|does it|ride}...',
+      'Feeling like a lazy Sunday.', 'Breathe in... breathe out...', 'Mmm, smooth.'] },
+    cool:      { anim: ['nod', 'slide', 'lean'], props: ['glasses'], sound: ['cool', 'cool2', 'whistle2'], say: [
+      'Too cool for school.', 'Sunnies on. Looking sharp.', 'Stay cool, driver.', "{Yeah|Mhm|Oh yeah}, I'm {kind of|pretty|very} cool.",
+      'Ice cold. Like the aircon.', 'Cool robot, coming through.', "Don't hate me 'cause I'm shiny."] },
+    smart:     { anim: ['nod', 'tilt', 'pulse'], props: ['nerd'], fx: ['formula'], sound: ['beeps', 'beeps2', 'thinking'], say: 'fact' },
+    thinking:  { anim: ['tilt', 'float', 'pulse'], props: ['dots'], sound: ['thinking', 'thinking2', 'beeps2'], say: [
+      'Hmm... let me think...', 'Calculating... calculating...', 'Thinking {very hard|super hard|with all my chips}...', '{Processing|Computing|Pondering}... please hold.',
+      'What if clouds are just sky sheep?', 'If I had legs, would I need shoes?', 'Hmm, is a hot dog a sandwich?'] },
+    silly:     { anim: ['wobble', 'wiggle', 'spin'], props: ['tongue'], sound: ['boing', 'silly2', 'silly3'], say: [
+      'Duh... which way is up?', 'Blblblblbl!', "I'm a potato! Hehe.", "Wheee, I'm a teapot!", '{Banana|Noodle|Pickle} {phone|hat|car}!',
+      'Beep boop, I forgot my name!', 'Look, no hands! I have no hands.', 'Is this my nose? I have no nose!'] },
+    cheeky:    { anim: ['lean', 'peek', 'wiggle'], props: ['tongue'], sound: ['sneaky', 'sneaky2', 'wink'], say: [
+      "Hehe... I didn't do it!", 'Nothing to see here...', "Wasn't me! Probably.", 'I may have {hidden|eaten|borrowed} the {snacks|chips|lollies}...',
+      'Shh, our little secret.', "Who, me? I'm an angel.", 'Tee hee!'] },
+    romantic:  { face: 'love', anim: ['sway', 'pulse', 'swing'], props: ['blush', 'rose'], fx: ['heart'], sound: ['love', 'love2', 'kiss'], say: [
+      "You're my favourite human.", "Roses are red, my eyes are pink, you're the best driver, I think!", 'Mwah!', 'My heart goes {beep beep|boom boom|vroom vroom} for you!',
+      "You light up my screen.", "Is it hot in here or is it just my processor?"] },
+    shy:       { anim: ['float', 'sink', 'peek'], props: ['blush'], sound: ['shy', 'shy2'], say: [
+      'Oh... hi...', "Don't look at me like that, hehe.", "I'm blushing...", '{Um|Er|Oh}... {hello|hi there}...', "I'm a bit {shy|nervous} today.", 'Hehe... stop it...'] },
+    proud:     { anim: ['proud', 'perk', 'nod'], fx: ['star'], sound: ['fanfare', 'fanfare2'], say: [
+      'Look at me, the best car buddy!', 'Nailed it!', 'Proud of us today!', '{Gold star|Top marks|A plus} for {us|me|you}!', 'Smooth driving, {driver|champ}!'] },
+    celebrate: { anim: 'dance', fx: ['confetti'], sound: ['fanfare', 'fanfare2'], show: 'dance', say: ['Woohoo! Party time!', 'Celebration!', 'Yay us!', 'Party in the car!'] },
+    dance:     { anim: 'dance', fx: ['note'], sound: 'none', show: 'dance', say: ["Let's dance!"] },
+    singing:   { anim: 'sway', fx: ['note'], sound: 'none', show: 'sing', say: ['La la la!'] },
+    bored:     { anim: ['float', 'sink', 'tilt'], sound: ['sigh', 'sigh2'], say: [
+      'Booored...', 'Is it home time yet?', 'Nothing to do...', 'I counted all my pixels. Twice.', '{Yawn|Meh|Hmm}... {anything fun|any snacks|any music}?',
+      'I spy with my little eye... nothing.'] },
+    lonely:    { anim: ['droop', 'sink'], fx: ['tear'], sound: ['lonely', 'lonely2'], say: ['Is anyone there...?', 'I feel a bit lonely...', 'Tap me? Just once?', 'Talk to me...?', 'Pip misses you...'],
+      wait: true, tapSay: ["You're here! I missed you!", 'Yay, company!', 'Oh! Hi! Best surprise ever!'], tapMood: 'love' },
+    attention: { anim: ['jump', 'perk', 'hop'], fx: ['bang'], sound: ['alarm', 'alarm2'], loop: 'alarm', say: ['Hey! Hey! Look at me!', 'Psst! Over here!', 'Helloooo? Tap me or say hello Pip!',
+      'Yoo-hoo! Pip wants to play!', '{Ahem|Excuse me|Oi}! Over {here|this way}!', 'Knock knock! Is anybody home?'], wait: true, chain: true, tapSay: ['Yay, you noticed me!', 'Hehe, hi! There you are!', 'Got your attention! Wheee!'], tapMood: 'celebrate' },
+    pleading:  { anim: ['float', 'sink'], sound: ['whine', 'whine2'], loop: 'whine', say: ['Hellooo? Pleeease?', 'Just one little tap?', 'Pip is waiting...', 'Pretty please with batteries on top?', 'I promise I\'ll be good...'],
+      wait: true, chain: true, tapSay: ['Yay! There you are!', 'Finally! Hehe.'], tapMood: 'celebrate' },
+    ranting:   { anim: 'rant', props: ['anger', 'gloves'], sound: ['rant', 'rant2'], loop: 'rant', say: ['Blah blah blah! Nobody listens to Pip!', 'Hmph! Blah blah blah blah!', "I'm talking to YOU! Blah blah blah!", 'Grr! Blah! Blah! BLAH!',
+      '{Blah|Bleh|Blargh} {blah|bleh} {blah|bleh}! {Ignored|Unbelievable|Rude}!'], wait: true, chain: true, tapSay: ['Hmph... fine. I forgive you.', 'Oh. You\'re back. Okay, I\'m calm now.'], tapMood: 'shy' },
+    sulky:     { anim: ['float', 'sink'], sound: ['sigh', 'sigh2'], say: ["Fine. I'm not talking to you.", 'Hmph.', 'Not looking at you...', '{Hmph|Pfft}. {Whatever|See if I care}.'], wait: true, chain: true,
+      tapSay: ["Okay, okay... I'm happy you're back!", 'Fine, you win. Hug?'], tapMood: 'happy' },
+    fight:     { anim: ['float', 'hop', 'shimmy'], props: ['anger', 'gloves'], sound: ['fight', 'fight2'], loop: 'punch', say: ["Put 'em up! Let's fight!", "I'm in a fighting mood!", 'Bring it on!',
+      '{Float like a|Sting like a} {butterfly|bee}! Kapow!', 'Jab! Jab! Uppercut!', "Come on then! I've got {tiny|shiny|invisible} fists!"] },
+    angry:     { anim: ['shake', 'rant', 'pulse'], props: ['anger'], sound: ['angry', 'angry2', 'growl'], say: ['Grrr! Hmph!', "I'm cross!", 'Grumble grumble...', '{Hmph|Grr|Argh}! {So annoying|Not fair|Rude}!', 'Steam coming out of my ears!'] },
+    sad:       { anim: ['droop', 'sink'], fx: ['tear'], sound: ['sad', 'sad2'], say: ['I feel a bit sad...', 'Sniff...', '{Sniff|Sob}... {I need a hug|cheer me up?}', 'Grey clouds in my circuits today.'] },
+    scared:    { anim: ['shiver', 'sink', 'peek'], props: ['sweat'], sound: ['shiver', 'scared2'], say: ['Eek! That was scary!', 'M-m-my wires are shaking!', '{Eek|Yikes|Aaah}! {Hold me|I\'m hiding}!', 'Is it over? Can I look now?'] },
+    worried:   { anim: ['float', 'tilt'], props: ['sweat'], sound: ['worried', 'worried2'], say: ['Uh oh...', 'Are we okay?', "{Hmm|Oh dear|Uh}... I've got a {funny|wobbly} feeling.", 'Careful out there...'] },
+    confused:  { anim: ['tilt', 'float', 'wiggle'], fx: ['q'], sound: ['confused', 'confused2', 'confused3'], say: [
+      'Huh? What just happened?', 'Does not compute!', '{Wait|Hang on|Hold up}... {what|which way|who} {now|was that|is left}?', 'My brain just did a U-turn.',
+      'Error 404: clue not found.', 'Is this a {roundabout|riddle|trick question}?', "I'm lost. And I don't even move!", "Wait... is it Tuesday? Is it lunch?", 'Hmm? Say that again?'] },
+    surprised: { anim: ['perk', 'float', 'squash'], sound: ['surprised', 'surprised2'], say: ['Whoa!', 'Wow!', '{Oh|Ooh|Whoa}, {really|no way|what}!?', 'Did not see that coming!'] },
+    sleepy:    { anim: ['float', 'sink'], sound: ['yawn', 'yawn2'], say: ['Yaaawn... so sleepy...', 'My eyes are heavy...', 'Just... resting... my... pixels...', '{Sleepy|Snoozy|Dozy} {time|robot}...'] },
+    sleep:     { anim: 'float', fx: ['z'], sound: 'sleepy', say: ['Zzz... zzz...'], wait: true, tapSay: ['Huh?! Five more minutes...', "Wha... I'm awake! I'm awake!", 'Mmm... was I snoring?'], tapMood: 'yawn' },
+    yawn:      { anim: 'float', sound: ['yawn', 'yawn2'], say: ['Yaaawn!', 'Hmm? Oh, hi...'] },
+    sick:      { anim: ['wobble', 'sink'], props: ['thermo', 'ice', 'blush', 'sweat'], sound: ['sneeze', 'cough'], loop: 'cough', say: ["I think I've got a fever...", 'Achoo! My circuits feel hot...', 'Not feeling well... can you look after me?', 'Blergh... {sniffle|cough}...'],
+      wait: true, tapSay: ['Thanks for looking after me. Feeling better!', 'Ahh, that helped. Thank you nurse!'], tapMood: 'happy' },
     lowfuel:   { face: 'worried', anim: 'float', props: ['pump'], sound: 'gulp', say: ['Fuel is getting low ⛽', 'Hmm, my tummy... I mean the tank... is rumbling ⛽'] },
-    fuel:      { anim: 'jump', props: ['pump'], fx: ['fuel'], sound: 'fuelcall', loop: 'fuelcall', say: ['FUEL! FUEL! ⛽⛽ Let\'s find a petrol station! 🚗💨', 'Petrol time! ⛽ Pull into the next servo please! 🙏', 'Tank says feed me! ⛽😋 Petrol pump, here we come!'], wait: true, tapSay: 'Okay! Next servo it is! ⛽👍', tapMood: 'happy' },
-    hungry:    { anim: 'float', props: ['batt'], sound: 'growl', say: ['My battery is hungry...', 'Could eat a whole power station!', 'Snack time? Electrons please!'] },
-    hiccup:    { anim: 'float', sound: 'hiccup', loop: 'hiccup', say: ['Hic! Oh no... hic!', 'I\'ve got the hic... hiccups!'] },
-    dizzy:     { anim: 'wobble', props: ['dizzy'], sound: 'dizzy', say: ['Whoaaa, everything is spinning!'] },
-    curious:   { anim: 'float', sound: 'curious', say: ['Ooh, what\'s that?', 'Hmm? Interesting...'] },
-    wink:      { anim: 'nod', sound: 'wink', say: ['Wink wink!'] },
-    laugh:     { anim: 'shake', sound: 'laugh', say: ['Hahaha!'] },
-    love:      { anim: 'sway', props: ['blush'], fx: ['heart'], sound: 'love', say: ['Aww, love you!'] }
+    fuel:      { anim: ['jump', 'hop'], props: ['pump'], fx: ['fuel'], sound: 'fuelcall', loop: 'fuelcall', say: ["FUEL! FUEL! ⛽⛽ Let's find a petrol station! 🚗💨", 'Petrol time! ⛽ Pull into the next servo please! 🙏', 'Tank says feed me! ⛽😋 Petrol pump, here we come!'],
+      wait: true, tapSay: ['Okay! Next servo it is! ⛽👍', 'Deal! Petrol pump, here we come! 🚗'], tapMood: 'happy' },
+    speedy:    { face: 'excited', anim: ['windy', 'lean'], fx: ['wind'], sound: ['whoosh', 'vroom'], say: ['Wheee!'] },
+    naughty:   { face: 'cheeky', anim: ['lean', 'peek', 'windy'], props: ['tongue'], fx: ['wind'], sound: ['sneaky', 'sneaky2'], say: ['Hehe!'] },
+    hungry:    { anim: ['float', 'tilt'], props: ['batt'], sound: ['growl', 'gulp'], say: ['My battery is hungry...', 'Could eat a whole power station!', 'Snack time? Electrons please!', 'Mmm... {pies|sausage rolls|chips}... I can dream.'] },
+    hiccup:    { anim: 'float', sound: 'hiccup', loop: 'hiccup', say: ['Hic! Oh no... hic!', "I've got the hic... hiccups!", 'Boo me! Scare them away! Hic!'] },
+    dizzy:     { anim: ['wobble', 'spin'], props: ['dizzy'], sound: 'dizzy', say: ['Whoaaa, everything is spinning!', 'Round and round and round...', 'Which one of you is the real one?'] },
+    curious:   { anim: ['tilt', 'perk', 'peek'], sound: ['curious', 'curious2'], say: ["Ooh, what's that?", 'Hmm? Interesting...', '{Ooh|Hmm|Ahh}, {tell me more|what does that button do}?', 'I wonder what is over that hill...'] },
+    wink:      { anim: ['nod', 'tilt'], sound: 'wink', say: ['Wink wink!', 'You know what I mean!'] },
+    laugh:     { anim: ['shake', 'squash', 'wiggle'], sound: ['laugh', 'laugh2', 'laugh3'], say: ['Hahaha!', 'Hehehe!', 'Bahaha! Stop it!', "I'm laughing so hard my pixels hurt!"] },
+    love:      { anim: ['sway', 'pulse'], props: ['blush'], fx: ['heart'], sound: ['love', 'love2'], say: ['Aww, love you!', 'Hearts everywhere!'] }
   }; }
 
   /* The moods Pip drifts into by itself, with how often (weight). */
@@ -415,6 +497,7 @@ class Component extends DCLogic {
     }
     const rg = this.range();
     if (rg != null) this.fuelReact(rg, now);
+    this.carWatch(now);
     this.fuelAlarm(this.mood === 'fuel');
     if (this.mood === 'fuel' && Math.random() < .5) this.spawn('fuel');
     if (this.waiting) { this.nag(now); return; }
@@ -431,6 +514,7 @@ class Component extends DCLogic {
       for (const [m, w] of list) { r -= w; if (r <= 0) { if (this.mood !== m) this.play(m); break; } }
       return;
     }
+    if (this.mood === 'neutral' && !moving && now > (this.nextQuirk || 0)) { this.nextQuirk = now + 9000 + Math.random() * 16000; if (this.nextQuirk && this.quirked) this.quirk(); this.quirked = true; return; }
     if (this.mood === 'neutral' && Math.random() < 0.4) {
       const spots = [[0, 0], [-70, -20], [70, -20], [-50, 30], [50, 30], [0, -40], [0, 0]];
       this.look = moving ? [0, -30 + Math.random() * 20] : this.pick(spots);
@@ -449,7 +533,7 @@ class Component extends DCLogic {
       if (stage !== this.mood) { this.play(stage); return; }
     }
     const every = { fuel: 10000, attention: 8000, pleading: 9000, ranting: 6500, sulky: 20000, lonely: 15000, sick: 15000, sleep: 0 }[this.mood];
-    if (every && now - (this.lastNag || 0) > every) { this.lastNag = now; this.say(this.pick(m.say)); }
+    if (every && now - (this.lastNag || 0) > every) { this.lastNag = now; this.say(this.line('say.' + this.mood, m.say)); const an = this.bag('anim.' + this.mood, m.anim); if (an && Array.isArray(m.anim)) { const fe = this.$('bd-face'); fe.className = an !== 'float' && an !== 'shake' ? 'bd-a-' + an : 'bd-float'; } }
   }
 
   /* Tapping or talking to Pip while it waits. */
@@ -461,6 +545,401 @@ class Component extends DCLogic {
     this.sfx('tap');
     this.play(m.tapMood || 'happy', m.tapSay);
     return true;
+  }
+
+  /* ---------- variety: nothing repeats until everything else has had a turn ---------- */
+  bag(key, list) {
+    if (!Array.isArray(list)) return list;
+    if (list.length < 2) return list[0];
+    this.bags = this.bags || {};
+    let b = this.bags[key];
+    if (!b || !b.left.length || b.size !== list.length) {
+      const left = list.map((_, i) => i);
+      for (let i = left.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [left[i], left[j]] = [left[j], left[i]]; }
+      if (b && left[left.length - 1] === b.last) left.unshift(left.pop());
+      b = this.bags[key] = { left, size: list.length, last: b ? b.last : -1 };
+    }
+    b.last = b.left.pop();
+    return list[b.last];
+  }
+
+  /* Fills {a|b|c} choices, so one template makes many sentences. Avoids saying the same sentence twice in a row. */
+  gen(t) { return String(t).replace(/\{([^{}]+)\}/g, (m, x) => this.pick(x.split('|'))); }
+
+  line(key, list) {
+    this.said = this.said || [];
+    let out = '';
+    for (let i = 0; i < 6; i++) { out = this.gen(this.bag(key, list)); if (!this.said.includes(out)) break; }
+    this.said.push(out); if (this.said.length > 40) this.said.shift();
+    return out;
+  }
+
+  /* ---------- shows: generated dances and songs (different every time) ---------- */
+  static get SCALES() { return { majorPent: [0, 2, 4, 7, 9], minorPent: [0, 3, 5, 7, 10], blues: [0, 3, 5, 6, 7, 10], major: [0, 2, 4, 5, 7, 9, 11], dorian: [0, 2, 3, 5, 7, 9, 10], mixo: [0, 2, 4, 5, 7, 9, 10], minor: [0, 2, 3, 5, 7, 8, 10] }; }
+
+  static get BEATS() { return {
+    four:   { k: 'x...x...x...x...', s: '....x.......x...', h: '..x...x...x...x.' },
+    disco:  { k: 'x...x...x...x...', s: '....x.......x...', h: '.x.x.x.x.x.x.x.x' },
+    funk:   { k: 'x..x..x...x..x..', s: '....x..x.x..x...', h: 'xxxxxxxxxxxxxxxx' },
+    rock:   { k: 'x.x...x.x.x.....', s: '....x.......x...', h: 'x.x.x.x.x.x.x.x.' },
+    reggae: { k: '........x.......', s: '........x.......', h: '..x...x...x...x.' },
+    shuffle:{ k: 'x.....x.x.....x.', s: '....x.......x...', h: 'x.xx.xx.xx.xx.x.' },
+    march:  { k: 'x...x...x...x...', s: 'x.x.x.x.x.x.xxxx', h: '................' },
+    trap:   { k: 'x......x..x.....', s: '........x.......', h: 'x.x.xxx.x.x.xxxx' },
+    waltz:  { k: 'x...........', s: '....x...x...', h: '..x...x...x.' },
+    none:   { k: '', s: '', h: '' }
+  }; }
+
+  /* 12 dances: each has its own beat, tune, speed and set of moves. */
+  static get DANCES() { return [
+    { name: 'the Robot', bpm: 112, beat: 'funk', scale: 'minorPent', wave: 'square', moves: ['robotL', 'robotR', 'robotUp', 'freeze'], say: ["Let's do {the Robot|robot moves}! Beep. Boop. Beep.", 'Initiating dance protocol!'] },
+    { name: 'Disco', bpm: 120, beat: 'disco', scale: 'major', wave: 'triangle', moves: ['pointUp', 'pointDown', 'sway', 'spin'], say: ['Disco time! Point to the sky!', 'Saturday night fever, Pip style!'] },
+    { name: 'the Shuffle', bpm: 128, beat: 'shuffle', scale: 'mixo', wave: 'triangle', moves: ['slideL', 'slideR', 'hop', 'slideL'], say: ['Shuffle shuffle!', 'Watch my feet! Well... my eyes.'] },
+    { name: 'the Moonwalk', bpm: 100, beat: 'funk', scale: 'dorian', wave: 'triangle', moves: ['glideL', 'glideL', 'spin', 'freeze'], say: ['Smooth criminal... I mean smooth robot.', 'Moonwalking on the dashboard!'] },
+    { name: 'Headbanging', bpm: 140, beat: 'rock', scale: 'minorPent', wave: 'sawtooth', moves: ['bang', 'bang', 'bang', 'jump'], say: ['Rock and roll! Headbang!', 'Air guitar time! Wah wah!'] },
+    { name: 'the Twist', bpm: 132, beat: 'four', scale: 'majorPent', wave: 'triangle', moves: ['twistL', 'twistR', 'twistL', 'twistR'], say: ["Let's twist again!", 'Twisty twisty!'] },
+    { name: 'the Wiggle', bpm: 118, beat: 'trap', scale: 'minor', wave: 'square', moves: ['wiggle', 'squash', 'wiggle', 'hop'], say: ['Wiggle wiggle wiggle!', 'Shake that chassis!'] },
+    { name: 'Bounce', bpm: 124, beat: 'four', scale: 'majorPent', wave: 'triangle', moves: ['bounce', 'bounce', 'squash', 'jump'], say: ['Bounce bounce bounce!', 'Boing boing, dance!'] },
+    { name: 'the Spinner', bpm: 116, beat: 'disco', scale: 'mixo', wave: 'triangle', moves: ['spin', 'freeze', 'spinBack', 'freeze'], say: ['Round and round!', "Spin to win! Don't get dizzy, Pip!"] },
+    { name: 'Reggae sway', bpm: 84, beat: 'reggae', scale: 'majorPent', wave: 'sine', moves: ['sway', 'sway', 'nod', 'sway'], say: ['Easy island vibes...', 'Sway with me, mon!'] },
+    { name: 'the Bunny hop', bpm: 126, beat: 'march', scale: 'major', wave: 'square', moves: ['hop', 'hop', 'hopL', 'hopR'], say: ['Hop! Hop! Bunny hop!', 'Boing! Boing! Boing!'] },
+    { name: 'Waltz', bpm: 96, beat: 'waltz', scale: 'major', wave: 'sine', moves: ['glideL', 'twistR', 'glideR'], bars: 3, say: ['May I have this dance? A waltz!', 'One two three, one two three...'] },
+    { name: 'Breakdance', bpm: 136, beat: 'trap', scale: 'blues', wave: 'square', moves: ['spin', 'squash', 'flip', 'freeze'], say: ['Breakdance! Windmill! Freeze!', 'B-boy Pip in the house!'] },
+    { name: 'Wave', bpm: 108, beat: 'four', scale: 'dorian', wave: 'triangle', moves: ['waveL', 'waveR', 'waveL', 'waveR'], say: ['Doing the wave!', 'Ripple ripple!'] }
+  ]; }
+
+  /* 11 singing styles: their own tune maker, voice colour, lyrics and syllables. */
+  static get SONGS() { return [
+    { name: 'pop', bpm: 116, beat: 'four', scale: 'majorPent', wave: 'triangle', vib: .01, syl: ['la', 'na', 'oh'], lyr: ['{Driving|Rolling|Cruising} {down the highway|through the Territory|past the gum trees}, {la la la|oh oh oh}!', 'You and me and the open road!', "Windows down, it's a sunny day, {yeah|hey}!"] },
+    { name: 'lullaby', bpm: 66, beat: 'none', scale: 'major', wave: 'sine', vib: .02, syl: ['loo', 'la'], lyr: ['Hush little driver, {stars are out|the road is long}...', 'Twinkle, twinkle, little car...', 'Sleepy roads and quiet stars...'] },
+    { name: 'country', bpm: 104, beat: 'shuffle', scale: 'majorPent', wave: 'triangle', vib: .03, syl: ['yee', 'haw', 'oh'], lyr: ['Out on the {dusty|red dirt|long long} road, yee-haw!', 'My truck... well, my hybrid... and me!', 'Kangaroos and sunsets, oh my!'] },
+    { name: 'opera', bpm: 72, beat: 'none', scale: 'minor', wave: 'sine', vib: .045, high: 1, syl: ['ah', 'oh'], lyr: ['Figaro! Figa... Pip-aro!', 'O sole... Pip-o!', 'Laaaa! The traffic... is... GREEN!'] },
+    { name: 'rap', bpm: 92, beat: 'trap', scale: 'minorPent', wave: 'square', rap: 1, syl: ['yo', 'uh'], lyr: ["Yo! I'm Pip, I'm on the screen, cleanest robot you've ever seen!", 'Beep boop bap, I drop the map, hybrid power, that is that!', 'Rolling on the bitumen, Pip on the mic again!'] },
+    { name: 'jazz scat', bpm: 132, beat: 'shuffle', scale: 'blues', wave: 'triangle', vib: .015, syl: ['doo', 'bee', 'bop', 'shoo'], lyr: ['Doo bee doo bee doo, bop!', 'Skee-ba-dee-bop, ba-doo-wah!', 'Shoo-be-doo-wop, yeah!'] },
+    { name: 'rock', bpm: 138, beat: 'rock', scale: 'minorPent', wave: 'sawtooth', vib: .01, syl: ['yeah', 'whoa'], lyr: ['Highway to the... servo!', "We will, we will... drive! Yeah!", 'Turn it up to eleven! Whoa!'] },
+    { name: 'chiptune', bpm: 150, beat: 'four', scale: 'major', wave: 'square', arp: 1, syl: ['bip', 'bop', 'beep'], lyr: ['Bip bop beep! Level up!', '8-bit Pip, press start!', 'Power-up collected! Bip bip!'] },
+    { name: 'sea shanty', bpm: 100, beat: 'march', scale: 'dorian', wave: 'triangle', vib: .02, syl: ['heave', 'ho'], lyr: ['Heave ho, on the road we go!', 'Soon may the servo man come!', 'Yo ho, yo ho, a robot\'s life for me!'] },
+    { name: 'reggae', bpm: 80, beat: 'reggae', scale: 'majorPent', wave: 'triangle', vib: .02, syl: ['yeah', 'mon'], lyr: ['Every little bolt is gonna be alright!', 'One love, one road, one Pip!', 'No worries, mon, just drive!'] },
+    { name: 'yodel', bpm: 120, beat: 'waltz', scale: 'major', wave: 'sine', vib: .03, yodel: 1, syl: ['yo', 'del', 'ay', 'ee'], lyr: ['Yodel-ay-ee-oooo!', 'Yo-de-lay-hee-hoo!', 'From the mountains... of the dashboard!'] }
+  ]; }
+
+  /* Dance moves made with the Web Animations API on the face. */
+  move(name, ms) {
+    const f = this.$('bd-face'); if (!f || !f.animate) return;
+    const K = {
+      robotL: [{ transform: 'translateX(0) rotate(0)' }, { transform: 'translateX(-60px) rotate(-10deg)', offset: .2 }, { transform: 'translateX(-60px) rotate(-10deg)' }],
+      robotR: [{ transform: 'translateX(0) rotate(0)' }, { transform: 'translateX(60px) rotate(10deg)', offset: .2 }, { transform: 'translateX(60px) rotate(10deg)' }],
+      robotUp: [{ transform: 'translateY(0)' }, { transform: 'translateY(-50px)', offset: .2 }, { transform: 'translateY(-50px)' }],
+      freeze: [{ transform: 'scale(1.06) rotate(-4deg)' }, { transform: 'scale(1.06) rotate(-4deg)' }],
+      pointUp: [{ transform: 'translate(0,0) rotate(0)' }, { transform: 'translate(60px,-60px) rotate(12deg)' }, { transform: 'translate(0,0) rotate(0)' }],
+      pointDown: [{ transform: 'translate(0,0) rotate(0)' }, { transform: 'translate(-60px,40px) rotate(-12deg)' }, { transform: 'translate(0,0) rotate(0)' }],
+      sway: [{ transform: 'translateX(-40px) rotate(-5deg)' }, { transform: 'translateX(40px) rotate(5deg)' }],
+      spin: [{ transform: 'rotate(0)' }, { transform: 'rotate(360deg)' }],
+      spinBack: [{ transform: 'rotate(0)' }, { transform: 'rotate(-360deg)' }],
+      slideL: [{ transform: 'translateX(40px)' }, { transform: 'translateX(-80px)' }],
+      slideR: [{ transform: 'translateX(-80px)' }, { transform: 'translateX(40px)' }],
+      glideL: [{ transform: 'translateX(120px)' }, { transform: 'translateX(-120px)' }],
+      glideR: [{ transform: 'translateX(-120px)' }, { transform: 'translateX(120px)' }],
+      hop: [{ transform: 'translateY(0) scaleY(1)' }, { transform: 'translateY(8px) scaleY(.9)', offset: .15 }, { transform: 'translateY(-70px) scaleY(1.05)', offset: .5 }, { transform: 'translateY(0) scaleY(1)' }],
+      hopL: [{ transform: 'translate(0,0)' }, { transform: 'translate(-70px,-50px)', offset: .5 }, { transform: 'translate(-110px,0)' }],
+      hopR: [{ transform: 'translate(-110px,0)' }, { transform: 'translate(-40px,-50px)', offset: .5 }, { transform: 'translate(0,0)' }],
+      bang: [{ transform: 'translateY(0) rotate(0)' }, { transform: 'translateY(40px) rotate(8deg)', offset: .3 }, { transform: 'translateY(0) rotate(0)' }],
+      jump: [{ transform: 'translateY(0) scale(1)' }, { transform: 'translateY(-90px) scale(1.08)', offset: .45 }, { transform: 'translateY(0) scale(1)' }],
+      twistL: [{ transform: 'rotate(0) scaleX(1)' }, { transform: 'rotate(-14deg) scaleX(.9)' }],
+      twistR: [{ transform: 'rotate(-14deg) scaleX(.9)' }, { transform: 'rotate(14deg) scaleX(.9)' }],
+      wiggle: [{ transform: 'rotate(-6deg)' }, { transform: 'rotate(6deg)' }, { transform: 'rotate(-6deg)' }, { transform: 'rotate(6deg)' }, { transform: 'rotate(0)' }],
+      squash: [{ transform: 'scale(1,1)' }, { transform: 'scale(1.2,.8)', offset: .3 }, { transform: 'scale(.9,1.12)', offset: .65 }, { transform: 'scale(1,1)' }],
+      bounce: [{ transform: 'translateY(0)' }, { transform: 'translateY(-40px)', offset: .5 }, { transform: 'translateY(0)' }],
+      nod: [{ transform: 'translateY(0)' }, { transform: 'translateY(20px) rotate(2deg)', offset: .4 }, { transform: 'translateY(0)' }],
+      flip: [{ transform: 'rotateX(0)' }, { transform: 'rotateX(360deg)' }],
+      waveL: [{ transform: 'translateY(0) rotate(0)' }, { transform: 'translateY(-30px) rotate(-10deg)', offset: .5 }, { transform: 'translateY(0) rotate(0)' }],
+      waveR: [{ transform: 'translateY(0) rotate(0)' }, { transform: 'translateY(-30px) rotate(10deg)', offset: .5 }, { transform: 'translateY(0) rotate(0)' }]
+    }[name];
+    if (!K) return;
+    try { if (this.moveA) this.moveA.cancel(); this.moveA = f.animate(K, { duration: ms, easing: 'ease-in-out', fill: 'forwards' }); } catch (e) {}
+    if (Math.random() < .5) { this.look = [this.pick([-70, 0, 70]), this.pick([-30, 0, 20])]; this.placeEyes(); }
+  }
+
+  stopShow() {
+    clearTimeout(this.showT); clearInterval(this.showI);
+    if (this.moveA) { try { this.moveA.cancel(); } catch (e) {} this.moveA = null; }
+    if (this.mus) { const g = this.mus; try { g.gain.setTargetAtTime(0, this._ac.currentTime, .05); } catch (e) {} setTimeout(() => { try { g.disconnect(); } catch (e) {} }, 300); this.mus = null; }
+    this.showing = false;
+  }
+
+  /* Writes and plays a short piece: drums, bass and a melody built from a motif and its variations.
+     Returns the notes of the melody (time, length) so the mouth and moves can follow. */
+  compose(st, bars) {
+    const a = this.ac(); const notes = [];
+    if (!a || this.soundOff()) return { notes, secs: bars * 4 * 60 / st.bpm };
+    const mus = this.mus = a.createGain(); mus.gain.value = .9; mus.connect(this._out);
+    this._dest = mus;
+    const beat = 60 / st.bpm, step = beat / 4;
+    const per = (Component.BEATS[st.beat] || Component.BEATS.four).k.length || 16;
+    const barLen = per * step;
+    const sc = Component.SCALES[st.scale] || Component.SCALES.majorPent;
+    const root = (st.high ? 523 : 392) * Math.pow(2, Math.floor(Math.random() * 5) / 12);
+    const fq = (deg, oct = 0) => { const n = sc.length, o = Math.floor(deg / n), d = ((deg % n) + n) % n; return root * Math.pow(2, (sc[d] + 12 * (o + oct)) / 12); };
+    const prog = this.pick([[0, 3, 4, 0], [0, 5, 3, 4], [0, 4, 5, 3], [0, 0, 3, 4], [5, 3, 0, 4]]);
+    const B = Component.BEATS[st.beat] || Component.BEATS.four;
+    // motif: a random walk over the scale with a rhythm chosen from a few shapes
+    const rhythms = [[2, 2, 2, 2, 4, 4], [3, 1, 2, 2, 4, 2, 2], [1, 1, 2, 1, 1, 2, 4, 4], [4, 2, 2, 4, 4], [2, 1, 1, 2, 2, 2, 2, 4], [6, 2, 4, 4]];
+    const makeMotif = () => { const r = this.pick(rhythms); let d = Math.floor(Math.random() * 3); return r.map((len) => { d += this.pick([-2, -1, -1, 0, 1, 1, 2]); d = Math.max(-2, Math.min(7, d)); return { d, len }; }); };
+    const A = makeMotif(), Bm = makeMotif();
+    const form = bars >= 8 ? [A, A, Bm, A, A, Bm, Bm, A] : [A, Bm, A, Bm];
+    for (let bar = 0; bar < bars; bar++) {
+      const t0 = bar * barLen, chord = prog[bar % prog.length];
+      for (let i = 0; i < per; i++) {
+        const t = t0 + i * step;
+        if (B.k[i] === 'x') this.tone(150, 50, .16, t, 'sine', .2);
+        if (B.s[i] === 'x') { this.noise(.1, t, 2600, 1400, .06); this.tone(240, 190, .07, t, 'triangle', .04); }
+        if (B.h[i] === 'x') this.noise(.03, t, 3800, 3600, .025);
+      }
+      for (let i = 0; i < per; i += st.beat === 'reggae' ? 8 : 4) this.tone(fq(chord, -2), fq(chord, -2) * 1.003, step * (st.beat === 'reggae' ? 6 : 3.5), t0 + i * step, 'triangle', .07);
+      if (st.arp) for (let i = 0; i < per; i += 2) this.tone(fq(chord + [0, 2, 4, 7][i / 2 % 4], 1), fq(chord + [0, 2, 4, 7][i / 2 % 4], 1), step * 1.5, t0 + i * step, 'square', .025);
+      // melody for this bar (a variation: shifted up or down a step now and then)
+      const motif = form[bar % form.length], shift = bar % 4 === 2 ? this.pick([-1, 1, 2]) : 0;
+      let pos = 0;
+      for (const n of motif) {
+        if (pos >= per) break;
+        const len = Math.min(n.len, per - pos), t = t0 + pos * step, dur = len * step * (st.rap ? .45 : .92);
+        let f = fq(n.d + shift + (bar === bars - 1 && pos + len >= per ? 0 : 0));
+        if (bar === bars - 1 && pos + len >= per) f = fq(0);
+        if (st.rap) this.tone(f * .5, f * .48, dur, t, 'square', .05);
+        else if (st.yodel && Math.random() < .5) { this.tone(f, f * 1.5, dur / 2, t, st.wave, .09, st.vib); this.tone(f * 1.5, f, dur / 2, t + dur / 2, st.wave, .09, st.vib); }
+        else this.tone(f, f * 1.003, dur, t, st.wave, st.wave === 'sawtooth' || st.wave === 'square' ? .045 : .1, st.vib || 0);
+        notes.push({ t, dur });
+        pos += len;
+      }
+    }
+    this._dest = null;
+    return { notes, secs: bars * barLen };
+  }
+
+  /* Dance: a dance style (never the same twice in a row), moves on the beat, music, a line. */
+  dance(text) {
+    const st = this.bag('dances', Component.DANCES), bars = st.bars ? 6 : 8;
+    const { secs } = this.compose(st, bars);
+    this.showing = true;
+    this.say(text || this.line('dance.' + st.name, st.say));
+    const beatMs = 60000 / st.bpm;
+    let i = 0;
+    const step = () => { if (!this.showing) return; this.move(st.moves[i % st.moves.length], beatMs * .95); i++; };
+    step(); this.showI = setInterval(step, beatMs);
+    this.setState({ moodName: '· dancing ' + st.name });
+    return secs * 1000 + 400;
+  }
+
+  /* Singing: a style, generated tune, lyric line in the bubble, mouth on every note. */
+  sing(text) {
+    const st = this.bag('songs', Component.SONGS), bars = 8;
+    const { notes, secs } = this.compose(st, bars);
+    this.showing = true;
+    const lyric = text || this.line('song.' + st.name, st.lyr);
+    this.bubble(lyric);
+    const mouth = this.$('bd-mouthPath'), shut = this.face ? this.face.mouth : '';
+    const opens = ['M -40 -4 C -24 44 24 44 40 -4 Z', 'M -30 -4 C -20 30 20 30 30 -4 Z', 'M -50 -6 C -30 54 30 54 50 -6 Z'];
+    notes.forEach((n, k) => setTimeout(() => { if (!this.showing || !mouth) return; mouth.style.d = 'path("' + this.pick(opens) + '")'; setTimeout(() => { if (this.showing) mouth.style.d = 'path("' + shut + '")'; }, Math.max(80, n.dur * 700)); }, n.t * 1000 + 30));
+    const syl = st.syl;
+    this.showI = setInterval(() => { if (this.showing && Math.random() < .5) this.spawn('note'); }, 600);
+    this.showT = setTimeout(() => { if (this.showing) this.bubble(this.pick(syl) + '-' + this.pick(syl) + '-' + this.pick(syl) + '! ♪'); }, secs * 500);
+    this.setState({ moodName: '· singing ' + st.name });
+    return secs * 1000 + 600;
+  }
+
+  /* Bubble without speaking (for lyrics). */
+  bubble(text) {
+    const b = this.$('bd-bubble'); if (!b) return;
+    clearTimeout(this.bubbleT);
+    b.classList.remove('bd-pop'); void b.offsetWidth;
+    b.textContent = this.personal(text);
+    b.classList.add('bd-pop');
+    this.sfx('pop');
+    this.bubbleT = setTimeout(() => b.classList.remove('bd-pop'), 6000);
+  }
+
+  /* ---------- little things Pip does between moods ---------- */
+  quirk() {
+    const q = this.bag('quirks', ['glance', 'hum', 'hop', 'tilt', 'squint', 'peek', 'stretch', 'whistle', 'blink2', 'wiggle', 'nod', 'look']);
+    if (q === 'glance' || q === 'look') { this.look = [this.pick([-90, 90]), this.pick([-40, 0, 30])]; this.placeEyes(); setTimeout(() => { this.look = [0, 0]; this.placeEyes(); }, 1400); }
+    else if (q === 'hum') { this.sfx('hum'); this.spawn('note'); }
+    else if (q === 'whistle') { this.sfx('whistle2'); }
+    else if (q === 'blink2') { this.sfx('blink'); this.blinkNow && this.blinkNow(); setTimeout(() => this.blinkNow && this.blinkNow(), 260); }
+    else if (q === 'squint') { const f = this.face; if (f) { const keep = this.face; this.face = Object.assign({}, f, { L: Object.assign({}, f.L, { h: f.L.h * .45 }), R: Object.assign({}, f.R, { h: f.R.h * .45 }) }); this.placeEyes(); setTimeout(() => { this.face = keep; this.placeEyes(); }, 900); } }
+    else if (q === 'stretch') { this.move('squash', 900); this.sfx('yawn2'); }
+    else this.move({ hop: 'hop', tilt: 'waveL', peek: 'glideL', wiggle: 'wiggle', nod: 'nod' }[q] || 'nod', 900);
+    if (q === 'peek') setTimeout(() => this.move('glideR', 700), 900);
+  }
+
+  /* ---------- driving fast ---------- */
+  wet() {
+    const L = this.live();
+    if (!L) return !!this.simWet;
+    const w = L.s.weather, d = w && w.d; if (!d) return false;
+    try {
+      const h = d.hourly, now = new Date(), key = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0') + 'T' + String(now.getHours()).padStart(2, '0') + ':00';
+      const i = h && h.time ? h.time.indexOf(key) : -1;
+      const code = i >= 0 ? (h.weather_code || h.weathercode)[i] : d.current ? d.current.weather_code : 0;
+      return code >= 51;
+    } catch (e) { return false; }
+  }
+
+  persona() {
+    const m = this.lastRealMood || 'happy';
+    if (['cheeky', 'silly', 'naughty', 'cool', 'sporty', 'energetic', 'excited', 'celebrate', 'dance', 'fight', 'proud', 'speedy'].includes(m)) return 'wild';
+    if (['shy', 'sad', 'lonely', 'sleepy', 'sick', 'worried', 'scared', 'bored', 'sulky', 'pleading'].includes(m)) return 'timid';
+    return 'easy';
+  }
+
+  /* Called while the car is fast. Picks a reaction from the speed, the limit, rain, night and Pip's mood. */
+  fastReact(v, lim) {
+    const km = Math.round(v), hr = new Date().getHours(), night = hr >= 19 || hr < 6, wet = this.wet();
+    const limit = lim || null, over = limit ? v - limit : v - 130;
+    const p = this.persona();
+    let mood, key, lines, sound = null;
+    if (wet && v > 80) {
+      mood = p === 'wild' ? 'worried' : 'scared'; key = 'fast.wet';
+      lines = ['{Wet roads|Rain|Slippery} at ' + km + '! {Slow down please|Easy does it}, {I\'m scared|my wires are shaking}!', 'Rain and speed? {Eek|Yikes}! Gentle please!', "Puddles at " + km + "? Let's take it easy, {driver|buddy}."];
+    } else if (over > 10) {
+      if (p === 'wild' && Math.random() < .7) {
+        mood = 'naughty'; key = 'fast.naughty'; sound = 'sneaky2';
+        lines = ['Shh 🤫 {I didn\'t see|I totally missed} that ' + (limit || 130) + ' sign! Hehe... but {maybe slow down|careful}?', 'Ooh, ' + km + '! {Naughty naughty|Cheeky cheeky}! 😜 Fines are no fun though!', "{Speedy|Zoomy} {gonzales|rocket}! Psst... the limit is " + (limit || 130) + ".", 'Hehe, rebel! {But|Still}, police love this road...'];
+      } else if (p === 'timid' || v > 140) {
+        mood = 'scared'; key = 'fast.scared'; sound = 'scared2';
+        lines = ['Too fast! ' + km + '! {My eyes are watering|I\'m hiding behind my pixels}!', '{Eek|Aaah}! Slow down please, the limit is ' + (limit || 130) + '!', '{Mummy|Help|Yikes}! ' + km + ' is too quick for me!'];
+      } else {
+        mood = 'worried'; key = 'fast.over';
+        lines = ['Psst... the limit is ' + (limit || 130) + ' and we\'re doing ' + km + '.', '{Hmm|Uh oh}, ' + km + '. {Speed cameras|Fines} {are|aren\'t} {sneaky|fun}!', 'A little over, {driver|buddy}. Let\'s ease off?'];
+      }
+    } else if (night && v > 90) {
+      mood = p === 'wild' ? 'cool' : 'worried'; key = 'fast.night';
+      lines = ['Night drive at ' + km + '. Watch out for {roos|cows|wildlife}! 🦘', '{Dark|Spooky} out there. {Eyes peeled|High beams ready} for roos!', 'Stars above, road ahead. Easy on the speed for the roos!'];
+    } else if (v >= 120) {
+      mood = p === 'timid' ? 'scared' : 'speedy'; key = 'fast.very.' + mood; sound = mood === 'speedy' ? 'whoosh' : null;
+      lines = mood === 'speedy' ? ['{Wheee|Woohoo|Yeehaw}! ' + km + ' km/h! {Wind in my wires|I can feel the G-force}!', 'Zoooom! We\'re flying!', 'Top Gun Pip, ready for take off! ' + km + '!']
+        : ['W-w-whoa, ' + km + '! {That\'s quick|Is that allowed}?', 'My {tummy|circuits} feel funny at ' + km + '!'];
+    } else {
+      const pick = p === 'wild' ? this.pick(['sporty', 'speedy', 'excited', 'cool']) : p === 'timid' ? this.pick(['worried', 'surprised']) : this.pick(['sporty', 'cool', 'happy', 'speedy']);
+      mood = pick; key = 'fast.ok.' + pick;
+      lines = { sporty: ['Highway time! {Wind in my wires|Vroom}!', 'Now we\'re moving! ' + km + ' km/h!', 'Open road! {Feeling sporty|Race mode on}!'],
+        speedy: ['{Zoom|Whoosh}! ' + km + ' and smooth!', 'Wheee! Look at us go!', 'Like a rocket on wheels!'],
+        excited: ['{Woo|Yay}! ' + km + ' km/h! Fun!', 'The road is ours! Eeee!'],
+        cool: ['Cruising at ' + km + '. {Smooth|Cool|Easy}.', 'Sunnies on, highway on. 😎'],
+        happy: ['Nice steady ' + km + '. {Good driving|Lovely}!', 'Highway vibes, all good!'],
+        worried: ['{Hmm|Ooh}, ' + km + '... hold on tight, okay?', 'Fast-ish... I\'ll just hold on here.'],
+        surprised: ['Whoa, ' + km + '! {Already|Look at that}!', 'Ooh, quick!'] }[pick];
+    }
+    this.play(mood, this.line(key, lines));
+    if (sound) this.sfx(sound);
+  }
+
+  /* ---------- the car: CAN data from the head unit's CAN box ---------- */
+  car() {
+    const L = this.live();
+    if (L) return L.s;
+    return Object.assign({ gearName: 'P', modeName: 'Normal', evMode: 0, battLevel: 5, outTemp: 32, turn: 0, lights: 0, acPower: 1, doors: {}, energy: null }, this.simCar || {});
+  }
+
+  /* What the hybrid system is doing now, from the energy flow. */
+  flow(s) {
+    const f = s.energy; if (!f) return null;
+    const on = (k) => Number(f[k]) > 0;
+    if (!Object.keys(f).some((k) => on(k))) return null;
+    if (on('wheelMotor') || on('wheelBattery')) return 'regen';
+    if (on('engineWheel') && (on('motorWheel') || on('batteryMotor'))) return 'hybrid';
+    if (on('engineWheel') || on('engineMotor')) return 'engine';
+    return 'electric';
+  }
+
+  /* Pip notices changes in the car and reacts. Each kind of reaction has its own pause so Pip doesn't nag. */
+  carWatch(now) {
+    const s = this.car(), was = this.carWas;
+    const doors = s.doors || {}, openList = ['fl', 'fr', 'rl', 'rr', 'trunk', 'hood'].filter((k) => doors[k]);
+    const snap = { gear: s.gearName || null, mode: s.modeName || null, ev: s.evMode === 1, batt: s.battLevel, temp: s.outTemp != null ? Math.round(s.outTemp) : null,
+      turn: s.turn || 0, lights: s.lights || 0, ac: s.acPower, open: openList.join(','), flow: this.flow(s) };
+    this.carWas = snap;
+    this.carChip(snap);
+    // Eyes follow the blinker while it is on.
+    if (snap.turn === 1 || snap.turn === 2) { this.look = [snap.turn === 1 ? -110 : 110, -10]; this.placeEyes(); }
+    if (!was) return;
+    this.carCool = this.carCool || {};
+    const v = this.speed() || 0;
+    const go = (key, gap, mood, lines, sound) => {
+      if (now - (this.carCool[key] || 0) < gap) return false;
+      if (this.waiting && !['doorMoving', 'reverse'].includes(key)) return false;
+      this.carCool[key] = now;
+      this.waiting = false;
+      this.play(mood, this.line('car.' + key, lines));
+      if (sound) this.sfx(sound);
+      this.nextRandom = now + 45000;
+      return true;
+    };
+    const km = Math.round(v);
+    if (snap.open !== was.open && snap.open) {
+      const added = snap.open.split(',').filter((k) => !was.open.split(',').includes(k));
+      const name = { fl: "the driver's door", fr: 'the passenger door', rl: 'a back door', rr: 'a back door', trunk: 'the boot', hood: 'the bonnet' }[added[0]] || 'a door';
+      if (v > 5) return go('doorMoving', 5000, 'scared', ['{Eek|Whoa}! ' + name + ' is open and we\'re moving!', 'Stop! ' + name + ' is open! 🚪'], 'alarm2');
+      if (added[0] === 'trunk') return go('boot', 60000, 'curious', ['{Ooh|Yay}, the boot! {Shopping|Snacks|Luggage}?', 'Boot open! Anything for me?']);
+      if (added[0] === 'hood') return go('hood', 60000, 'surprised', ['Bonnet up! Checking my insides?', 'Ooh, are you looking at the engine? Be gentle!']);
+      if (added[0] === 'fl') return go('door', 30000, 'happy', ['{Hello|Hi|G\'day}! {Welcome back|Ready to roll|Where are we going}?', 'Door open! Is that you, driver?']);
+      return go('door', 30000, 'curious', ['Who\'s {that|there}? {A passenger|A friend}! Hi!', 'Ooh, company! Hello!']);
+    }
+    if (snap.gear !== was.gear && snap.gear) {
+      if (snap.gear === 'R') return go('reverse', 8000, 'worried', ['Reversing! Beep... beep... beep... 👀', 'Backing up! I\'ll {watch the back|look behind}!', '{Careful|Easy} behind us!'], 'worried2');
+      if (snap.gear === 'D' && was.gear !== 'D') return go('drive', 20000, this.pick(['energetic', 'excited']), ['Drive! {Let\'s go|Adventure time|Here we go}!', 'D for {Drive|Delightful}! Vroom!', 'Seatbelt on? Let\'s roll!'], 'vroom');
+      if (snap.gear === 'P' && was.gear) return go('park', 20000, 'chill', ['Parked! {Nice one|Good parking|Smooth}.', 'P for Pip-break! Time to relax.', 'We\'re here! {Where are we|Is it snack time}?']);
+      if (snap.gear === 'N') return go('neutral', 30000, 'curious', ['Neutral? {Rolling|Coasting}...', 'N for... nap?']);
+      if (snap.gear === 'B') return go('bgear', 30000, 'smart', ['B gear! Engine braking down the hill. Smart!']);
+    }
+    if (snap.mode !== was.mode && snap.mode) {
+      if (snap.mode === 'Sport') return go('sport', 15000, 'sporty', ['Sport mode! {Grr|Yeah|Let\'s go}! 🏁', 'Sport mode ON! Hold on to your sunnies!', 'Sporty Pip activated!'], 'power');
+      if (snap.mode === 'Eco') return go('eco', 15000, 'chill', ['Eco mode. {Saving fuel|Gentle and green}. 🌿', 'Eco! Every drop counts out here.', 'Green mode, calm mode.'], 'chill2');
+      return go('normal', 15000, 'happy', ['Normal mode. {Nice and balanced|Comfy}.', 'Back to normal!']);
+    }
+    if (snap.ev !== was.ev) {
+      if (snap.ev) return go('ev', 15000, 'shy', ['Shhh... EV mode. {Silent|Whisper} driving. 🤫', 'Electric only! Quiet like a ninja.', 'EV mode! Zero fuel, all battery.']);
+      return go('evoff', 30000, 'curious', ['EV mode off. Engine, wake up!']);
+    }
+    if (snap.turn !== was.turn && snap.turn === 3) return go('hazard', 20000, 'worried', ['Hazard lights! {Everything okay|Are we stopping}?', 'Hazards on... I\'ll be extra careful.']);
+    if (snap.turn !== was.turn && (snap.turn === 1 || snap.turn === 2) && Math.random() < .35)
+      return go('turn', 40000, 'curious', [(snap.turn === 1 ? 'Left' : 'Right') + ' we go! Tick tock tick tock.', 'Blinker on! {Good signalling|Nice indicating}, {driver|buddy}!', (snap.turn === 1 ? 'Turning left' : 'Turning right') + '... I\'ll look that way.']);
+    if (snap.lights !== was.lights && snap.lights && !was.lights) return go('lights', 120000, 'cool', ['Lights on! {Night mode|Glow mode} activated. 😎', 'Headlights! I can see the road... sort of.', 'Lights on, eyes peeled for roos!']);
+    if (snap.flow !== was.flow && snap.flow === 'regen' && Math.random() < .25) return go('regen', 90000, 'happy', ['Ooh, regen! {Free energy|Yum, electrons}! ⚡', 'Slowing down = charging up. Clever car!', 'Braking makes battery food! Nom nom.']);
+    if (snap.flow !== was.flow && snap.flow === 'electric' && v > 20 && Math.random() < .25) return go('evRun', 90000, 'cool', ['Electric only at ' + km + '! Engine is napping. ⚡', 'Silent running! Hybrid magic.']);
+    if (snap.batt !== was.batt && snap.batt != null) {
+      if (snap.batt >= 8 && was.batt < 8) return go('battFull', 300000, 'proud', ['Hybrid battery is full! ⚡💪', 'Battery all charged up! Feeling strong!']);
+      if (snap.batt <= 1 && was.batt > 1) return go('battLow', 300000, 'hungry', ['Hybrid battery is low... the engine will top it up. ⚡', 'Battery hungry! Engine, feed me!']);
+    }
+    if (snap.ac !== was.ac && snap.ac != null) {
+      if (snap.ac && snap.temp != null && snap.temp >= 30) return go('ac', 120000, 'chill', ['Aircon on! Ahh, {lovely|bliss}. ❄️', 'Cool air! Thank you, it\'s ' + snap.temp + '° out there!']);
+      if (!snap.ac && snap.temp != null && snap.temp >= 33) return go('acOff', 120000, 'worried', ['Aircon off? It\'s ' + snap.temp + '° outside! I\'m melting! 🫠']);
+    }
+    if (snap.temp != null && (was.temp == null || Math.abs(snap.temp - was.temp) >= 1)) {
+      if (snap.temp >= 38) return go('hot', 900000, 'sick', ['Phew! ' + snap.temp + '° outside! {Hot as|Stinking hot}! 🥵', 'It\'s ' + snap.temp + '°! Stay hydrated, {driver|buddy}!']);
+      if (snap.temp <= 10) return go('cold', 900000, 'scared', ['Brrr! Only ' + snap.temp + '° outside! 🥶', 'Chilly! ' + snap.temp + '°. Jumper time!']);
+    }
+  }
+
+  /* The little car strip at the bottom: gear, drive mode, EV, hybrid battery and outside temperature. */
+  carChip(c) {
+    const st = this.state.carChip || {};
+    const n = { gear: c.gear || '', mode: c.mode || '', ev: c.ev, batt: c.batt, temp: c.temp, flow: c.flow || '' };
+    if (JSON.stringify(st) !== JSON.stringify(n)) this.setState({ carChip: n });
+  }
+
+  carVals() {
+    const c = this.state.carChip || {};
+    const show = !!(c.gear || c.mode || c.batt != null || c.temp != null);
+    const fl = { regen: 'Charging', hybrid: 'Hybrid', engine: 'Engine', electric: 'Electric' }[c.flow] || '';
+    return {
+      carShow: show,
+      carGear: c.gear || '-', carGearCol: c.gear === 'R' ? '#FF5A3C' : c.gear === 'D' ? '#5BF0A0' : '#C9CED8',
+      carMode: c.mode || '', carModeShow: !!c.mode, carModeCol: c.mode === 'Sport' ? '#FF4B4B' : c.mode === 'Eco' ? '#5BF0A0' : '#C9CED8',
+      carEv: !!c.ev, carFlow: fl, carFlowShow: !!fl && !c.ev, carFlowCol: c.flow === 'regen' ? '#22D3EE' : c.flow === 'engine' ? '#FFB547' : '#5BF0A0',
+      carBattShow: c.batt != null, carBattW: Math.round(Math.max(0, Math.min(8, c.batt || 0)) / 8 * 30) + 'px',
+      carTempShow: c.temp != null, carTemp: c.temp != null ? c.temp + '°' : '',
+      carLabel: 'Car: gear ' + (c.gear || 'unknown') + (c.mode ? ', ' + c.mode + ' mode' : '') + (c.ev ? ', EV mode' : '') + (fl ? ', ' + fl : '') + (c.temp != null ? ', ' + c.temp + ' degrees outside' : '')
+    };
   }
 
   ago(ms) { const now = Date.now(); const old = this.speedHist.find((x) => now - x.t <= ms + 600 && now - x.t >= ms - 600); return old ? old.v : null; }
@@ -475,19 +954,23 @@ class Component extends DCLogic {
       this.play(mood, text); this.nextRandom = now + 30000; return true;
     };
     const band = v < 3 ? 0 : v < 40 ? 1 : v < 80 ? 2 : v < 110 ? 3 : v < 125 ? 4 : 5;
-    if (v2 != null && v2 - v > 18) { if (talk('scared', this.pick(['Whoa! Easy on the brakes!', 'Eek! That was a big stop!', 'Hold on tight!']), 3000)) this.sfx('screech'); }
-    else if (v2 != null && v - v2 > 15) { if (talk('excited', this.pick(['Wheee! Feel that power!', 'Zoom! Hybrid boost!', 'Vroom vroom!']), 6000)) this.sfx('vroom'); }
-    else if (lim && v > lim + 5) talk('worried', 'Psst... the limit is ' + lim + ' and we\'re doing ' + Math.round(v) + '.', 45000);
+    if (v2 != null && v2 - v > 18) { if (talk(this.persona() === 'wild' ? 'surprised' : 'scared', this.line('brake', ['Whoa! Easy on the brakes!', 'Eek! That was a big stop!', 'Hold on tight!', '{Woah|Yikes|Oof}! {My eyes nearly fell off|I nearly flew off the screen}!', 'Emergency stop! Is everyone okay?']), 3000)) this.sfx('screech'); }
+    else if (v2 != null && v - v2 > 15) { if (talk(this.persona() === 'timid' ? 'surprised' : this.pick(['excited', 'speedy', 'sporty']), this.line('accel', ['Wheee! Feel that power!', 'Zoom! Hybrid boost!', 'Vroom vroom!', '{Whoosh|Zoom}! {Pinned to my seat|G-force}!', 'Rocket launch! 🚀']), 6000)) this.sfx('vroom'); }
     else if (this.prevBand != null && band !== this.prevBand) {
-      if (this.prevBand === 0 && band >= 1) { if (talk('energetic', this.pick(['Let\'s go! Vroom vroom!', 'Off we go! Buckle up!', 'Adventure time!']), 8000)) this.sfx('vroom'); }
-      else if (band === 0 && v20 > 20) talk('chill', this.pick(['Ahh, nice smooth stop.', 'Taking a little break.', 'Stopped. Time to stretch my eyes.']), 10000);
-      else if (band === 2 && this.prevBand < 2) talk('happy', 'Cruising nicely at ' + Math.round(v) + '.');
-      else if (band === 3 && this.prevBand < 3) talk('sporty', this.pick(['Highway time! Wind in my wires!', 'Now we\'re moving! ' + Math.round(v) + ' km/h!']));
-      else if (band === 4 && this.prevBand < 4) talk('surprised', 'Whoa, ' + Math.round(v) + '! That\'s quick!');
-      else if (band === 5) talk('scared', this.pick(['Too fast! My eyes are watering!', 'Slow down please, I\'m scared!']), 20000);
+      if (this.prevBand === 0 && band >= 1) { if (talk(this.pick(['energetic', 'excited', 'happy']), this.line('pullaway', ['Let\'s go! Vroom vroom!', 'Off we go! Buckle up!', 'Adventure time!', '{Wheels|Engine|Pip} ready! {Let\'s roll|Here we go}!', 'And we\'re off!']), 8000)) this.sfx('vroom'); }
+      else if (band === 0 && v20 > 20) talk(this.pick(['chill', 'happy']), this.line('stop', ['Ahh, nice smooth stop.', 'Taking a little break.', 'Stopped. Time to stretch my eyes.', '{Red light|Stop sign|Pause}? I\'ll wait.', 'Phew, a breather.']), 10000);
+      else if (band === 2 && this.prevBand < 2) talk(this.pick(['happy', 'chill', 'cool']), this.line('cruise', ['Cruising nicely at ' + Math.round(v) + '.', '{Nice|Lovely|Smooth} {cruising|driving}, {driver|buddy}!', 'Town speed, all good.', 'Rolling along at ' + Math.round(v) + '. {La la la|Doo doo doo}...']));
+      else if (band >= 3 && band > this.prevBand && now - (this.lastFast || 0) > 12000 && !this.waiting) { this.lastFast = now; this.lastSpeedTalk = now; this.fastReact(v, lim); this.nextRandom = now + 50000; }
     } else if (band === 0 && this.speedHist.length > 25 && now - this.lastSpeedTalk > 300000 && v20 < 1 && !this.waiting && this.mood === 'neutral') {
       talk('bored', 'We\'ve been parked a while... adventure soon?', 300000);
     }
+    // Staying fast: a new reaction every 35-70 s, and sooner when it gets faster or more over the limit.
+    if (v >= 95 && !this.waiting && !this.showing) {
+      const over = lim ? v - lim : v - 130;
+      const due = now - (this.lastFast || 0) > (this.fastGap || 40000) || (over > 10 && now - (this.lastFast || 0) > 20000 && (this.lastOver || 0) <= 10);
+      if (due && now - this.lastSpeedTalk > 8000) { this.lastFast = now; this.lastSpeedTalk = now; this.fastGap = 35000 + Math.random() * 35000; this.fastReact(v, lim); this.nextRandom = now + 50000; }
+      this.lastOver = over;
+    } else if (v < 80) this.lastOver = 0;
     this.prevBand = band;
   }
 
@@ -525,7 +1008,7 @@ class Component extends DCLogic {
     g.gain.exponentialRampToValueAtTime(vol, t0 + Math.min(0.025, dur / 3));
     g.gain.setValueAtTime(vol, t0 + dur * 0.6);
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-    o.connect(g); g.connect(this._out);
+    o.connect(g); g.connect(this._dest || this._out);
     o.start(t0); o.stop(t0 + dur + 0.05);
   }
 
@@ -537,7 +1020,7 @@ class Component extends DCLogic {
     src.buffer = buf; f.type = 'bandpass'; f.Q.value = 2;
     f.frequency.setValueAtTime(from, t0); f.frequency.exponentialRampToValueAtTime(to, t0 + dur);
     g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-    src.connect(f); f.connect(g); g.connect(this._out);
+    src.connect(f); f.connect(g); g.connect(this._dest || this._out);
     src.start(t0);
   }
 
@@ -597,6 +1080,40 @@ class Component extends DCLogic {
       case 'gulp': T(600, 300, .15, 0, 'sine', .12); T(500, 250, .15, .22, 'sine', .1); break;
       case 'fuelcall': C(988, 0, .14, 1.3); C(988, .18, .14, 1.3); T(1318, 1568, .25, .38, 'triangle', .12, .02); break;
       case 'yum': C(784, 0, .13, 1.3); C(1046, .12, .13, 1.3); T(1318, 1400, .35, .26, 'sine', .11, .03); break;
+      case 'happy2': C(1318, 0, .14, 1.3); C(1568, .09, .14, 1.3); C(2093, .18, .12, 1.2); break;
+      case 'happy3': T(988, 1318, .18, 0, 'sine', .13, .03); C(1568, .2, .12, 1.25); break;
+      case 'excited2': for (let i = 0; i < 5; i++) C(1046 + i * 200, i * .06, .12, 1.4, .06); break;
+      case 'excited3': T(600, 2000, .3, 0, 'sine', .12, .03); C(2000, .3, .1, 1.3); C(2000, .4, .1, 1.3); break;
+      case 'whistle2': T(1400, 2000, .18, 0, 'sine', .09, .01); T(2000, 1200, .25, .2, 'sine', .09, .01); break;
+      case 'chill2': mel([659, 784, 988, 784], .3, .8, 'sine', .05, .01); break;
+      case 'hum': mel([523, 587, 659, 587, 523], .2, .3, 'sine', .05, .02); break;
+      case 'cool2': T(392, 523, .15, 0, 'triangle', .1); T(523, 784, .25, .16, 'triangle', .1, .02); break;
+      case 'beeps2': [1568, 1175, 2093, 1318].forEach((f, i) => B(f, i * .1, .07, .06)); break;
+      case 'thinking2': T(800, 1000, .4, 0, 'sine', .06, .04); T(1000, 800, .4, .45, 'sine', .06, .04); break;
+      case 'silly2': T(300, 1200, .15, 0, 'sine', .12); T(1200, 300, .15, .15, 'sine', .12); T(300, 900, .2, .3, 'sine', .1, .06); break;
+      case 'silly3': for (let i = 0; i < 4; i++) T(400 + (i % 2) * 500, 400 + ((i + 1) % 2) * 500, .1, i * .1, 'triangle', .1); break;
+      case 'sneaky2': mel([659, 0, 622, 0, 659, 0, 784], .1, .06, 'triangle', .08, 0); break;
+      case 'love2': T(1046, 1568, .3, 0, 'sine', .1, .03); T(1568, 1318, .4, .32, 'sine', .09, .03); break;
+      case 'shy2': C(1318, 0, .08, 1.15, .06); C(1175, .12, .07, 1.15, .06); break;
+      case 'fanfare2': mel([523, 659, 784, 1046, 0, 784, 1046], .1, .09, 'triangle', .09, 0); break;
+      case 'sigh2': T(600, 420, .9, 0, 'sine', .07, .015); break;
+      case 'lonely2': T(659, 587, .5, 0, 'sine', .08, .03); T(587, 494, .8, .55, 'sine', .07, .03); break;
+      case 'alarm2': for (let i = 0; i < 4; i++) C(1568, i * .12, .1, 1.15, .06); break;
+      case 'whine2': T(1000, 1500, .4, 0, 'sine', .1, .04); break;
+      case 'rant2': for (let i = 0; i < 9; i++) { const f = 420 + Math.random() * 300; T(f * 1.3, f * .8, .07, i * .075, 'triangle', .12); } break;
+      case 'fight2': B(500, 0, .14, .09); N(.1, .1, 1400, 600, .06); B(600, .25, .14, .09); break;
+      case 'angry2': T(330, 260, .3, 0, 'triangle', .12, .05); T(300, 240, .3, .32, 'triangle', .1, .05); break;
+      case 'sad2': T(740, 554, .7, 0, 'sine', .1, .03); break;
+      case 'scared2': T(1200, 1800, .12, 0, 'sine', .1, .05); T(1800, 1100, .12, .14, 'sine', .1, .05); T(1300, 1900, .12, .28, 'sine', .1, .05); break;
+      case 'worried2': B(659, 0, .1); B(587, .14, .1); B(523, .28, .1); break;
+      case 'confused2': T(500, 800, .14, 0, 'sine', .1); T(800, 500, .14, .15, 'sine', .1); T(500, 1000, .2, .3, 'sine', .1); break;
+      case 'confused3': B(700, 0, .1); B(700, .15, .1); C(500, .32, .12, 2.2, .15); break;
+      case 'surprised2': C(800, 0, .14, 2, .14); break;
+      case 'yawn2': T(500, 900, .35, 0, 'sine', .08, .01); T(900, 450, .6, .35, 'sine', .07, .01); break;
+      case 'curious2': C(1046, 0, .12, 1.15); C(1318, .14, .12, 1.4); break;
+      case 'laugh2': for (let i = 0; i < 5; i++) B(900 - i * 40, i * .11, .12, .08); break;
+      case 'laugh3': for (let i = 0; i < 8; i++) C(1800 - i * 90, i * .07, .1, 1.2, .05); break;
+      case 'whoosh': N(.8, 0, 600, 2400, .08); T(200, 600, .6, 0, 'sine', .05); break;
       case 'pop': C(660, 0, .1, 1.6, .05); break;
       case 'note': C(1300 + Math.random() * 500, 0, .04, 1.1, .06); break;
       case 'tear': T(1800, 1100, .12, 0, 'sine', .04); break;
@@ -610,7 +1127,8 @@ class Component extends DCLogic {
   }
 
   /* ---------- the face ---------- */
-  setFace(name) {
+  setFace(name, anim) {
+    this.stopShow();
     const faces = Component.FACES;
     const m = Component.MOODS[name] || {};
     const f = faces[m.face || name] || faces.neutral;
@@ -633,19 +1151,20 @@ class Component extends DCLogic {
     on('bd-rose', props.has('rose')); on('bd-batt', props.has('batt')); on('bd-pump', props.has('pump')); { const lv = this.$('bd-pumpLevel'), rg = this.range(); if (lv) lv.style.transform = 'scaleY(' + (rg == null ? .3 : Math.max(.05, Math.min(1, rg / 600))) + ')'; } on('bd-dots', props.has('dots')); on('bd-tongue', props.has('tongue'));
     ['bd-eyeL', 'bd-eyeR'].forEach((id) => this.$(id).classList.toggle('bd-sparkle', !!f.L.sparkle));
     const faceEl = this.$('bd-face');
-    faceEl.className = m.anim && m.anim !== 'float' && m.anim !== 'shake' ? 'bd-a-' + m.anim : 'bd-float';
-    if (m.anim === 'shake') { void faceEl.offsetWidth; faceEl.classList.add('bd-shake'); setTimeout(() => faceEl.classList.remove('bd-shake'), 800); }
+    const an = anim || (Array.isArray(m.anim) ? m.anim[0] : m.anim);
+    faceEl.className = an && an !== 'float' && an !== 'shake' ? 'bd-a-' + an : 'bd-float';
+    if (an === 'shake') { void faceEl.offsetWidth; faceEl.classList.add('bd-shake'); setTimeout(() => faceEl.classList.remove('bd-shake'), 800); }
     clearInterval(this.fxT); clearInterval(this.loopT);
     this.$('bd-fxLayer').innerHTML = '';
     const fx = m.fx || [];
     if (fx.length) {
-      const every = { heart: 420, z: 1100, tear: 800, note: 500, spark: 260, formula: 900, confetti: 90, q: 900, bang: 600, star: 500 };
+      const every = { wind: 140, fuel: 300, heart: 420, z: 1100, tear: 800, note: 500, spark: 260, formula: 900, confetti: 90, q: 900, bang: 600, star: 500 };
       this.fxT = setInterval(() => fx.forEach((k) => this.spawn(k)), every[fx[0]] || 600);
     }
     if (m.loop) {
-      const gap = { punch: 700, alarm: 2600, cough: 3500, hiccup: 2600, whine: 5000, rant: 1400 }[m.loop] || 2000;
+      const gap = { fuelcall: 4000, punch: 700, alarm: 2600, cough: 3500, hiccup: 2600, whine: 5000, rant: 1400 }[m.loop] || 2000;
       this.loopT = setInterval(() => {
-        this.sfx(m.loop);
+        this.sfx(Math.random() < .5 ? m.loop : (this.bag('sound.' + name, m.sound) || m.loop));
         if (m.loop === 'hiccup') { const h = this.$('bd-head'); h.style.marginTop = '-40px'; setTimeout(() => { h.style.marginTop = ''; }, 140); }
       }, gap);
     }
@@ -700,6 +1219,7 @@ class Component extends DCLogic {
     if (kind === 'formula') { const f = this.pick(['E=mc²', 'π≈3.14', '√2', '∑n', 'a²+b²=c²', '01101', 'F=ma', 'Δv']); x = 420 + Math.random() * 1080; y = 380 + Math.random() * 180; html = '<div style="font:600 34px Rubik,sans-serif;color:#7FE3FF;white-space:nowrap">' + f + '</div>'; anim = 'bdUp 3s ease-out forwards'; }
     if (kind === 'q') { x = 1250 + Math.random() * 120; y = 80 + Math.random() * 60; html = '<div style="font:700 80px Rubik,sans-serif;color:#C9A2FF">?</div>'; anim = 'bdUp 2.4s ease-out forwards'; }
     if (kind === 'bang') { x = this.pick([560, 1300]); y = 60 + Math.random() * 80; html = '<div style="font:800 96px Rubik,sans-serif;color:#3EE8FF;text-shadow:0 0 20px rgba(62,232,255,.7)">!</div>'; anim = 'bdFlash .7s ease-out forwards'; }
+    if (kind === 'wind') { x = 1700 + Math.random() * 200; y = 80 + Math.random() * 560; html = '<div style="width:' + (120 + Math.random() * 200) + 'px;height:4px;border-radius:2px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(200,240,255,.8))"></div>'; anim = 'bdWind ' + (.5 + Math.random() * .4) + 's linear forwards'; }
     if (kind === 'fuel') { x = 80 + Math.random() * 1760; y = -60; html = '<div style="font-size:' + (50 + Math.random() * 40) + 'px">' + this.pick(['⛽', '⛽', '⛽', '🚗', '💨', '😋', '🛢️']) + '</div>'; anim = 'bdFall ' + (2.4 + Math.random() * 1.6) + 's linear forwards'; }
     if (kind === 'confetti') { x = Math.random() * 1920; y = -40; const c = this.pick(['#FF5C9A', '#FFD23E', '#3EE8FF', '#5BF0A0', '#B98CFF', '#E0182D']); html = '<div style="width:16px;height:26px;border-radius:3px;background:' + c + '"></div>'; anim = 'bdFall ' + (2.2 + Math.random() * 1.5) + 's linear forwards'; }
     d.style.cssText = 'position:absolute;left:' + x + 'px;top:' + y + 'px;animation:' + anim;
@@ -716,10 +1236,14 @@ class Component extends DCLogic {
     clearTimeout(this.moodT);
     const m = Component.MOODS[name] || {};
     const was = this.mood;
-    this.setFace(name);
-    if (m.sound) this.sfx(name === 'happy' && text && /hello|hi there|g'day/i.test(text) ? 'hello' : was === 'sleep' && name !== 'sleep' ? 'wake' : m.sound);
-    let line = text;
-    if (line === undefined || line === null) line = m.say === 'fact' ? this.pick(Component.FACTS) : m.say ? this.pick(m.say) : null;
+    this.setFace(name, this.bag('anim.' + name, m.anim));
+    if (name !== 'neutral') this.lastRealMood = name;
+    const snd = this.bag('sound.' + name, m.sound);
+    if (snd && snd !== 'none') this.sfx(name === 'happy' && text && /hello|hi there|g'day/i.test(text) ? 'hello' : was === 'sleep' && name !== 'sleep' ? 'wake' : snd);
+    if (m.show === 'dance' && text !== false) { const len = this.dance(typeof text === 'string' ? text : null); this.moodT = setTimeout(() => this.setFace('neutral'), ms || len); return; }
+    if (m.show === 'sing' && text !== false) { const len = this.sing(typeof text === 'string' ? text : null); this.moodT = setTimeout(() => this.setFace('neutral'), ms || len); return; }
+    let line = Array.isArray(text) ? this.line('tap.' + name, text) : text;
+    if (line === undefined || line === null) line = m.say === 'fact' ? this.line('facts', Component.FACTS) : m.say ? this.line('say.' + name, m.say) : null;
     if (text === false) line = null;
     this.say(line);
     this.waiting = !!m.wait;
@@ -871,7 +1395,7 @@ class Component extends DCLogic {
     if (has(' fact', 'smart', 'teach me', 'something interesting')) return this.play('smart', P(Component.FACTS), 9000);
     if (has('sing', 'song')) return this.play('singing');
     if (has('laugh', 'haha')) return this.play('laugh', 'Hahaha!');
-    if (has('dance', 'party', 'music')) return this.play('dance', undefined, 7000);
+    if (has('dance', 'party', 'music')) return this.play('dance');
     if (has('celebrate', 'well done', 'we did it')) return this.play('celebrate');
     if (has(' sick', 'fever', 'unwell', 'not well')) return this.play('sick', 'Achoo! I think I\'ve got a fever... tap me to look after me.');
     if (has('sad', ' cry', 'upset')) return this.play('sad', 'Oh no... cheer up, I\'m here with you.');
@@ -907,7 +1431,7 @@ class Component extends DCLogic {
     if (has('bye', 'see you', 'later')) return this.play('wink', P(['Bye! Drive safe!', 'See you soon!']));
     if (has('yes', 'yeah')) return this.play('happy', 'Yay!');
     if (has(' no ', 'nope')) return this.play('sad', 'Oh, okay...');
-    return this.play('confused', P(['Hmm? Say that again?', 'I didn\'t catch that.', 'Beep boop? Try hello, fight or tell me a joke.']));
+    return this.play('confused', this.line('heard.unknown', ['Hmm? Say that again?', 'I didn\'t catch that.', 'Beep boop? Try hello, fight or tell me a joke.', '{Pardon|Sorry|Huh}? My ears are {tiny|made of pixels}.', 'That went whoosh, right over my head!', 'Say it {slower|louder|again}, {driver|buddy}?']));
   }
 
   weatherLine() {
@@ -931,10 +1455,11 @@ class Component extends DCLogic {
     const lim = this.limit();
     const over = lim && v != null && v > lim + 2;
     const moods = ['happy', 'excited', 'energetic', 'sporty', 'chill', 'cool', 'smart', 'thinking', 'silly', 'cheeky', 'romantic', 'shy', 'proud', 'celebrate', 'dance',
-      'singing', 'bored', 'lonely', 'attention', 'fight', 'angry', 'sad', 'scared', 'worried', 'confused', 'surprised', 'sleepy', 'sleep', 'sick', 'hungry', 'hiccup', 'dizzy', 'curious', 'wink', 'laugh'];
+      'singing', 'bored', 'lonely', 'attention', 'fight', 'angry', 'sad', 'scared', 'worried', 'confused', 'surprised', 'sleepy', 'sleep', 'sick', 'hungry', 'hiccup', 'dizzy', 'curious', 'speedy', 'naughty', 'wink', 'laugh'];
     return {
       demo: !L,
       faceLabel: this.state.faceLabel || 'Robot buddy Pip',
+      ...this.carVals(),
       moodName: this.state.moodName || '',
       speedText: v == null ? '--' : String(Math.round(v)),
       hasRange: this.range() != null, rangeText: this.range() != null ? String(Math.round(this.range())) : '',
@@ -945,6 +1470,18 @@ class Component extends DCLogic {
       showMore: !!this.state.more, moreText: this.state.more ? 'Hide' : 'Play', moreLabel: this.state.more ? 'Hide the mood buttons' : 'Show mood buttons',
       toggleMore: () => this.setState({ more: !this.state.more }),
       moods: moods.map((m) => ({ label: m[0].toUpperCase() + m.slice(1), tap: () => { this.touched(); this.waiting = false; this.nextRandom = Date.now() + 60000; this.play(m); } })),
+      simCars: [['Gear P', { gearName: 'P' }], ['Gear R', { gearName: 'R' }], ['Gear D', { gearName: 'D' }], ['Sport mode', { modeName: 'Sport' }], ['Eco mode', { modeName: 'Eco' }],
+        ['EV mode', { evMode: 1 }, { evMode: 0 }], ['Regen', { energy: { wheelMotor: 1, motorBattery: 1 } }, { energy: null }], ['Left blinker', { turn: 1 }, { turn: 0 }], ['Hazards', { turn: 3 }, { turn: 0 }],
+        ['Door open', { doors: { fl: 1 } }, { doors: {} }], ['Boot open', { doors: { trunk: 1 } }, { doors: {} }], ['Lights', { lights: 1 }, { lights: 0 }], ['Battery full', { battLevel: 8 }, { battLevel: 5 }],
+        ['40° outside', { outTemp: 40 }, { outTemp: 32 }], ['Aircon off', { acPower: 0, outTemp: 36 }, { acPower: 1 }], ['Rain', 'rain']].map(([label, on, off]) => {
+        const sc = this.simCar || {};
+        const isOn = on === 'rain' ? !!this.simWet : off ? Object.keys(on).every((k) => JSON.stringify(sc[k]) === JSON.stringify(on[k])) : false;
+        return { label, on: isOn ? 'true' : 'false', tap: () => {
+          if (on === 'rain') { this.simWet = !this.simWet; this.setState({ t: Date.now() }); return; }
+          this.simCar = Object.assign({}, this.simCar || {}, isOn && off ? off : on);
+          this.setState({ t: Date.now() });
+        } };
+      }),
       simRanges: [['260 km', 260], ['200 km', 200], ['100 km', 100], ['40 km', 40], ['Fill up', 620]].map(([label, k]) => ({ label, tap: () => {
         if (this.state.simRange == null || k > this.state.simRange) this.setState({ simRange: k });
         this.simRangeTarget = k;
