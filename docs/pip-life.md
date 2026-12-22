@@ -122,3 +122,28 @@ to real things ("This morning I played football, then you drove us at 110!").
   time between scenes.
 - Testable: the showcase panel triggers every part directly, and the demo tour
   shows it off.
+
+## 7. More fun and more detail (round 3)
+
+### Brainstorm
+
+- Face detail: eyebrows that show feeling (cross, worried, surprised, cheeky), breathing, tiny eye darts
+  while idle, slower and heavier blinks when tired, a squash-and-bounce when the face changes, mouth
+  shapes that follow the letters being said.
+- Touch: poking an eye makes it wince ("Ow!"), the mouth gives a boop giggle, patting the top gives
+  happy closed eyes, stroking across the screen makes Pip purr. Repeated eye pokes make it cross.
+- Little life moments: dozing off (eyes droop, head nods, jerks awake "I wasn't sleeping!"), a sneeze
+  that builds up ("ah... ah... ACHOO!"), chasing a fly with its eyes and catching it.
+- New activities: juggling, blowing bubbles you can tap to pop, painting a picture stroke by stroke,
+  growing a plant (water it, it sprouts and flowers), a magic card trick.
+- Games: rock paper scissors (tap or say rock / paper / scissors, Pip keeps the score), flip a coin,
+  roll a dice.
+- Special days: Christmas in December (Santa hat, snow, "Jingle bells, Pip all the way", "Christmas in
+  the city: Santa in thongs"), New Year (fireworks, countdown at midnight), Halloween, Valentine's,
+  Australia Day (snags on the barbie), and Pip's own birthday on the day it was first opened each year.
+- Sky: at night a few twinkling stars and a moon behind Pip; gentle rain streaks when it rains.
+
+### Chosen for now
+
+All of the above. Kept light for the head unit: everything is CSS or small SVG, nothing new loads
+unless used, no extra models.
