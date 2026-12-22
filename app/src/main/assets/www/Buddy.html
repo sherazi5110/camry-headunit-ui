@@ -80,6 +80,7 @@ button{font-family:inherit;cursor:pointer}
 
 <div style="position: absolute; right: 24px; top: 20px; display: flex; gap: 10px; z-index: 5">
 <button type="button" onClick="{{toggleAlways}}" aria-pressed="{{alwaysPressed}}" style="height: 56px; padding: 0 20px; border-radius: 28px; background: {{alwaysBg}}; border: 1px solid #23262D; color: {{alwaysFg}}; font: 500 16px Rubik, sans-serif">Keep listening</button>
+<button type="button" onClick="{{toggleSfx}}" aria-pressed="{{sfxPressed}}" aria-label="Cute sounds" style="height: 56px; padding: 0 20px; border-radius: 28px; background: {{sfxBg}}; border: 1px solid #23262D; color: {{sfxFg}}; font: 500 16px Rubik, sans-serif">Sounds</button>
 <button type="button" onClick="{{toggleVoice}}" aria-pressed="{{voicePressed}}" aria-label="Talk out loud" style="width: 56px; height: 56px; border-radius: 28px; background: #0E0F12; border: 1px solid #23262D; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="{{voiceCol}}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"></path><path d="{{voicePath}}"></path></svg></button>
 </div>
 
@@ -143,14 +144,14 @@ class Component extends DCLogic {
     face.addEventListener('pointerup', (ev) => {
       const held = Date.now() - downAt;
       this.touched();
-      if (held > 650) return this.react('shy', 'Hehe, that tickles!');
+      if (held > 650) { this.sfx('tickle'); return this.react('shy', 'Hehe, that tickles!'); }
       taps = taps.filter((t) => Date.now() - t < 1200).concat([Date.now()]);
       if (taps.length >= 4) { taps = []; return this.react('dizzy', 'Whoa, my head is spinning!'); }
       if (this.mood === 'sleep') return this.react('surprised', 'Huh? I\'m awake!', 'happy');
       const r = ev.clientX / window.innerWidth;
       this.look = [r < 0.4 ? -60 : r > 0.6 ? 60 : 0, 0];
       this.placeEyes();
-      if (taps.length === 1) this.react('happy', null, null, 1600);
+      if (taps.length === 1) { this.sfx('tap'); this.react('happy', null, null, 1600); }
     });
     if (this.live()) {
       this.offLive = window.Live.on(() => this.onLive());
@@ -160,7 +161,7 @@ class Component extends DCLogic {
   }
 
   componentWillUnmount() {
-    clearInterval(this.idleTimer); clearTimeout(this.blinkT); clearTimeout(this.moodT); clearTimeout(this.talkT);
+    clearInterval(this.idleTimer); clearInterval(this.fxT); if (this._ac) { try { this._ac.close(); } catch (e) {} } clearTimeout(this.blinkT); clearTimeout(this.moodT); clearTimeout(this.talkT);
     if (this.offLive) this.offLive();
     if (this.live()) { try { HU.buddyListen(false, false); } catch (e) {} }
   }
@@ -180,6 +181,79 @@ class Component extends DCLogic {
       if (heard.text) this.hear(heard.text);
     }
     this.setState({ t: Date.now() });
+  }
+
+  /* ---------- cute sounds, made with Web Audio (no files, works offline) ---------- */
+  soundOff() { try { return localStorage.getItem('hu.buddySfx') === 'off'; } catch (e) { return false; } }
+
+  ac() {
+    if (!this._ac) { try { this._ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } }
+    if (this._ac.state === 'suspended') this._ac.resume();
+    return this._ac;
+  }
+
+  /* One tone: from f1 to f2 Hz over dur seconds, starting at t (seconds from now). */
+  tone(f1, f2, dur, t = 0, type = 'sine', vol = 0.18) {
+    const a = this.ac(); if (!a || this.soundOff()) return;
+    const o = a.createOscillator(), g = a.createGain(), t0 = a.currentTime + t;
+    o.type = type;
+    o.frequency.setValueAtTime(f1, t0);
+    o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol, t0 + Math.min(0.02, dur / 4));
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(a.destination);
+    o.start(t0); o.stop(t0 + dur + 0.02);
+  }
+
+  noise(dur, t = 0, from = 2000, to = 300, vol = 0.25) {
+    const a = this.ac(); if (!a || this.soundOff()) return;
+    const len = Math.floor(a.sampleRate * dur), buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    const src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(), t0 = a.currentTime + t;
+    src.buffer = buf; f.type = 'bandpass'; f.Q.value = 1.2;
+    f.frequency.setValueAtTime(from, t0); f.frequency.exponentialRampToValueAtTime(to, t0 + dur);
+    g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    src.connect(f); f.connect(g); g.connect(a.destination);
+    src.start(t0);
+  }
+
+  sfx(name) {
+    const T = (...x) => this.tone(...x);
+    switch (name) {
+      case 'hello': T(600, 1200, .09); T(900, 1600, .1, .1); T(1300, 2100, .12, .22); break;
+      case 'happy': T(700, 1300, .08); T(1100, 1700, .1, .09); break;
+      case 'laugh': for (let i = 0; i < 6; i++) T(1300 - i * 60, 900 - i * 50, .07, i * .1, 'triangle', .2); break;
+      case 'love': [1047, 1319, 1568, 2093].forEach((f, i) => T(f, f, .22, i * .11, 'sine', .14)); break;
+      case 'heart': T(1800, 2400, .08, 0, 'sine', .07); break;
+      case 'sad': T(700, 380, .45, 0, 'triangle', .16); T(500, 300, .5, .45, 'triangle', .12); break;
+      case 'angry': for (let i = 0; i < 4; i++) T(140, 110, .09, i * .1, 'sawtooth', .12); break;
+      case 'fight': this.noise(.18, 0, 3000, 400, .3); T(200, 70, .14, .15, 'square', .2); this.noise(.18, .45, 3000, 400, .3); T(200, 70, .14, .6, 'square', .2); break;
+      case 'punch': this.noise(.14, 0, 2600, 500, .22); T(180, 60, .12, .1, 'square', .16); break;
+      case 'surprised': T(300, 1500, .22, 0, 'sine', .2); T(1500, 1700, .08, .22); break;
+      case 'sleepy': T(500, 250, .7, 0, 'sine', .1); break;
+      case 'snore': this.noise(.9, 0, 400, 200, .08); T(90, 70, .9, 0, 'sawtooth', .03); break;
+      case 'wake': T(400, 1200, .15); T(800, 1800, .12, .15); break;
+      case 'wink': T(1400, 2200, .06); T(2200, 1800, .05, .07); break;
+      case 'dizzy': for (let i = 0; i < 10; i++) T(600 + 300 * Math.sin(i), 600 + 300 * Math.sin(i + 1), .08, i * .08, 'sine', .12); break;
+      case 'shy': T(900, 1300, .12, 0, 'sine', .12); T(1300, 1100, .14, .14, 'sine', .1); break;
+      case 'curious': T(500, 900, .14); T(900, 1400, .12, .18); break;
+      case 'cool': T(392, 392, .1, 0, 'square', .08); T(523, 523, .2, .12, 'square', .08); break;
+      case 'worried': T(900, 700, .1, 0, 'triangle', .14); T(900, 700, .1, .14, 'triangle', .14); break;
+      case 'dance': [523, 659, 784, 1047, 784, 659, 523, 784].forEach((f, i) => T(f, f, .12, i * .14, 'square', .07)); break;
+      case 'note': T(1200 + Math.random() * 600, 1400, .06, 0, 'triangle', .05); break;
+      case 'tear': T(1500, 900, .1, 0, 'sine', .05); break;
+      case 'blink': T(2600, 2400, .02, 0, 'sine', .02); break;
+      case 'tap': T(1000, 1500, .05, 0, 'sine', .1); break;
+      case 'tickle': for (let i = 0; i < 4; i++) T(1500 + i * 150, 1900 + i * 150, .06, i * .07, 'sine', .12); break;
+      case 'mic': T(880, 1320, .08, 0, 'sine', .12); break;
+      case 'babble': {
+        const n = 4 + Math.floor(Math.random() * 3);
+        for (let i = 0; i < n; i++) { const f = 700 + Math.random() * 900; T(f, f * (0.8 + Math.random() * 0.6), .06, i * .075, 'sine', .1); }
+        break;
+      }
+      default: break;
+    }
   }
 
   /* ---------- the face ---------- */
@@ -209,6 +283,7 @@ class Component extends DCLogic {
     if (f.zzz) this.fxT = setInterval(() => this.spawn('z'), 1100);
     if (f.tears) this.fxT = setInterval(() => this.spawn('tear'), 700);
     if (f.notes) this.fxT = setInterval(() => this.spawn('note'), 500);
+    if (f.gloves) this.fxT = setInterval(() => this.sfx('punch'), 700);
     this.setState({ faceLabel: 'Robot buddy looks ' + name });
   }
 
@@ -239,6 +314,7 @@ class Component extends DCLogic {
         const els = [this.$('bd-eyeL'), this.$('bd-eyeR')];
         const one = this.mood === 'neutral' && Math.random() < 0.08;
         (one ? [els[1]] : els).forEach((e) => e.classList.add('bd-blink'));
+        this.sfx('blink');
         setTimeout(() => els.forEach((e) => e.classList.remove('bd-blink')), 110);
         if (Math.random() < 0.2) setTimeout(() => { els.forEach((e) => e.classList.add('bd-blink')); setTimeout(() => els.forEach((e) => e.classList.remove('bd-blink')), 110); }, 260);
       }
@@ -269,6 +345,7 @@ class Component extends DCLogic {
     const x = kind === 'tear' ? (Math.random() < .5 ? 760 : 1160) : 560 + Math.random() * 800;
     const y = kind === 'tear' ? 400 : kind === 'z' ? 160 : 420 + Math.random() * 120;
     d.style.cssText = 'position:absolute;left:' + x + 'px;top:' + y + 'px;font-size:' + (kind === 'z' ? 70 : 54) + 'px;';
+    this.sfx(kind === 'z' ? 'snore' : kind);
     if (kind === 'heart') { d.innerHTML = '<svg width="60" height="60" viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z" fill="#FF5C9A"/></svg>'; d.style.animation = 'bdHeart 2.2s ease-out forwards'; }
     if (kind === 'z') { d.textContent = 'z'; d.style.color = '#2F7BD6'; d.style.fontWeight = '600'; d.style.animation = 'bdZ 3s ease-out forwards'; }
     if (kind === 'tear') { d.innerHTML = '<svg width="30" height="42" viewBox="0 0 20 28"><path d="M10 2C10 2 2 13 2 19a8 8 0 0 0 16 0C18 13 10 2 10 2z" fill="#5C8DFF"/></svg>'; d.style.animation = 'bdTear 1.6s ease-in forwards'; }
@@ -280,7 +357,11 @@ class Component extends DCLogic {
   /* Show an expression, say something, then go back to `after` (or neutral). */
   react(name, text, after, ms) {
     clearTimeout(this.moodT);
+    const was = this.mood;
     this.setFace(name);
+    const snd = { neutral: null, happy: 'happy', laugh: 'laugh', love: 'love', sad: 'sad', angry: 'angry', fight: 'fight', surprised: was === 'sleep' ? 'wake' : 'surprised',
+      sleepy: 'sleepy', sleep: 'sleepy', wink: 'wink', dizzy: 'dizzy', shy: 'shy', curious: 'curious', cool: 'cool', worried: 'worried', dance: 'dance' }[name];
+    if (snd) this.sfx(text && /hello|hi there|g'day/i.test(text) ? 'hello' : snd);
     this.say(text);
     const hold = ms || Math.max(2600, text ? text.length * 75 + 1400 : 2600);
     if (name !== 'sleep') this.moodT = setTimeout(() => { if (after) this.react(after, null, null, 2200); else this.setFace('neutral'); }, hold);
@@ -292,8 +373,9 @@ class Component extends DCLogic {
     const el = this.$('bd-say'); if (el) el.textContent = text || '';
     clearTimeout(this.talkT);
     if (!text) return;
+    this.sfx('babble');
     if (this.voiceOff()) { this.talkMouth(text); return; }
-    if (this.live()) { try { HU.buddySay(text); } catch (e) {} }
+    if (this.live()) { setTimeout(() => { try { HU.buddySay(text); } catch (e) {} }, 380); }
     else if (window.speechSynthesis) {
       try { const u = new SpeechSynthesisUtterance(text); u.pitch = 1.6; u.rate = 1.08; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {}
     }
@@ -387,6 +469,7 @@ class Component extends DCLogic {
         : mic === 'unavailable' ? 'No speech recognition on this head unit. Install Google app for voice typing, or use Play.' : mic === 'error' ? 'Didn\'t hear anything. Tap to try again.' : 'Tap and say hello',
       listen: () => {
         this.touched();
+        this.sfx('mic');
         if (this.mood === 'sleep') this.setFace('sleepy');
         if (L) { try { HU.buddyListen(true, always); } catch (e) {} }
         else { this.setState({ demoMic: 'listening' }); setTimeout(() => { this.setState({ demoMic: 'idle' }); this.hear('hello'); }, 1200); }
@@ -399,6 +482,8 @@ class Component extends DCLogic {
         if (L) { try { HU.buddyListen(on, on); } catch (e) {} }
         this.setState({ t: Date.now() });
       },
+      sfxPressed: this.soundOff() ? 'false' : 'true', sfxBg: this.soundOff() ? '#0E0F12' : '#3EE8FF', sfxFg: this.soundOff() ? '#C9CED8' : '#000000',
+      toggleSfx: () => { try { localStorage.setItem('hu.buddySfx', this.soundOff() ? 'on' : 'off'); } catch (e) {} if (!this.soundOff()) this.sfx('happy'); this.setState({ t: Date.now() }); },
       voicePressed: voice ? 'true' : 'false', voiceCol: voice ? '#3EE8FF' : '#6E7685',
       voicePath: voice ? 'M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13' : 'M16 9l5 6M21 9l-5 6',
       toggleVoice: () => { try { localStorage.setItem('hu.buddyVoice', voice ? 'off' : 'on'); } catch (e) {} this.setState({ t: Date.now() }); }
