@@ -124,6 +124,7 @@ button{font-family:inherit;cursor:pointer}
 <div style="position: absolute; right: 24px; top: 20px; display: flex; gap: 10px; z-index: 5">
 <button type="button" onClick="{{toggleAlways}}" aria-pressed="{{alwaysPressed}}" style="height: 56px; padding: 0 20px; border-radius: 28px; background: {{alwaysBg}}; border: 1px solid #23262D; color: {{alwaysFg}}; font: 500 16px Rubik, sans-serif">Keep listening</button>
 <button type="button" onClick="{{toggleSfx}}" aria-pressed="{{sfxPressed}}" aria-label="Cute sounds" style="height: 56px; padding: 0 20px; border-radius: 28px; background: {{sfxBg}}; border: 1px solid #23262D; color: {{sfxFg}}; font: 500 16px Rubik, sans-serif">Sounds</button>
+<button type="button" onClick="{{toggleEngine}}" aria-label="{{engineLabel}}" style="height: 56px; padding: 0 20px; border-radius: 28px; background: #0E0F12; border: 1px solid #23262D; color: #C9CED8; font: 500 16px Rubik, sans-serif">{{engineText}}</button>
 <button type="button" onClick="{{toggleVoice}}" aria-pressed="{{voicePressed}}" aria-label="Talk out loud" style="width: 56px; height: 56px; border-radius: 28px; background: #0E0F12; border: 1px solid #23262D; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="{{voiceCol}}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"></path><path d="{{voicePath}}"></path></svg></button>
 </div>
 
@@ -290,6 +291,7 @@ class Component extends DCLogic {
   }
 
   componentWillUnmount() {
+    if (this.esp) { try { this.esp.terminate(); } catch (e) {} }
     clearInterval(this.tickT); clearInterval(this.fxT); clearInterval(this.loopT); clearTimeout(this.blinkT); clearTimeout(this.moodT); clearTimeout(this.talkT); clearTimeout(this.bubbleT);
     if (this._ac) { try { this._ac.close(); } catch (e) {} }
     if (this.offLive) this.offLive();
@@ -602,17 +604,66 @@ class Component extends DCLogic {
     this.sfx('pop');
     this.bubbleT = setTimeout(() => b.classList.remove('bd-pop'), Math.max(3500, text.length * 85 + 1800));
     setTimeout(() => this.sfx('babble'), 120);
-    if (!this.voiceOff()) {
-      if (this.live()) setTimeout(() => { try { HU.buddySay(text); } catch (e) {} }, 500);
-      else if (window.speechSynthesis) { try { const u = new SpeechSynthesisUtterance(text); u.pitch = 1.6; u.rate = 1.08; speechSynthesis.cancel(); setTimeout(() => speechSynthesis.speak(u), 500); } catch (e) {} }
-    }
+    if (this.voiceOff()) { this.talkMouth(text); return; }
+    if (this.engine() === 'robot') { this.espeak(text); return; }
+    this.phoneVoice(text);
     this.talkMouth(text);
   }
 
-  talkMouth(text) {
+  engine() { try { return localStorage.getItem('hu.buddyEngine') === 'phone' ? 'phone' : 'robot'; } catch (e) { return 'robot'; } }
+
+  phoneVoice(text) {
+    if (this.live()) setTimeout(() => { try { HU.buddySay(text); } catch (e) {} }, 500);
+    else if (window.speechSynthesis) { try { const u = new SpeechSynthesisUtterance(text); u.pitch = 1.6; u.rate = 1.08; speechSynthesis.cancel(); setTimeout(() => speechSynthesis.speak(u), 500); } catch (e) {} }
+  }
+
+  /* Pip's own voice: eSpeak in a worker (offline, no install). Pitch and speed follow the mood. */
+  espeakOpts() {
+    const v = { sad: [62, 140], lonely: [60, 130], sleepy: [55, 120], sleep: [50, 110], yawn: [55, 120], sick: [58, 135], bored: [60, 140],
+      excited: [99, 215], energetic: [97, 220], attention: [99, 210], scared: [99, 225], surprised: [99, 200], celebrate: [98, 205], silly: [99, 170],
+      angry: [70, 200], fight: [72, 210], cool: [70, 165], chill: [78, 150], smart: [82, 175], romantic: [88, 150], shy: [92, 160] }[this.mood] || [92, 185];
+    return { pitch: v[0], speed: v[1], amplitude: 120, variant: 'f2' };
+  }
+
+  espeak(text) {
+    if (!this.esp) {
+      try {
+        this.esp = new Worker('espeak-worker.js');
+        this.espJobs = {};
+        this.esp.onmessage = (e) => { const j = this.espJobs[e.data.id]; if (j) { delete this.espJobs[e.data.id]; j(e.data); } };
+        this.esp.onerror = () => { this.espBroken = true; };
+      } catch (e) { this.espBroken = true; }
+    }
+    if (this.espBroken) { this.phoneVoice(text); this.talkMouth(text); return; }
+    const id = (this.espN = (this.espN || 0) + 1);
+    this.espLast = id;
+    const started = Date.now();
+    this.talking = true;
+    const giveUp = setTimeout(() => { if (this.espJobs[id]) { delete this.espJobs[id]; this.talkMouth(text); } }, 8000);
+    this.espJobs[id] = (d) => {
+      clearTimeout(giveUp);
+      if (id !== this.espLast) return;
+      if (d.error || !d.wav) { this.phoneVoice(text); this.talkMouth(text); return; }
+      const a = this.ac();
+      if (!a) { this.talkMouth(text); return; }
+      a.decodeAudioData(d.wav, (buf) => {
+        if (this.espSrc) { try { this.espSrc.stop(); } catch (e) {} }
+        const src = a.createBufferSource(), g = a.createGain();
+        g.gain.value = 0.9;
+        src.buffer = buf; src.connect(g); g.connect(a.destination);
+        src.start(a.currentTime + Math.max(0, 0.45 - (Date.now() - started) / 1000));
+        this.espSrc = src;
+        this.talkMouth(text, buf.duration * 1000 + 450);
+      }, () => this.talkMouth(text));
+    };
+    this.esp.postMessage({ id, text, opts: this.espeakOpts() });
+  }
+
+  talkMouth(text, ms) {
+    clearTimeout(this.talkT);
     const mouth = this.$('bd-mouthPath');
     const open = 'M -50 -4 C -30 40 30 40 50 -4 Z';
-    let n = Math.ceil(text.length / 3), i = 0;
+    let n = ms ? Math.ceil(ms / 130) : Math.ceil(text.length / 3), i = 0;
     this.talking = true;
     const step = () => {
       if (i++ >= n || this.mood === 'sleep') { mouth.style.d = 'path("' + this.face.mouth + '")'; this.talking = false; return; }
@@ -738,6 +789,9 @@ class Component extends DCLogic {
       },
       sfxPressed: this.soundOff() ? 'false' : 'true', sfxBg: this.soundOff() ? '#0E0F12' : '#3EE8FF', sfxFg: this.soundOff() ? '#C9CED8' : '#000000',
       toggleSfx: () => { try { localStorage.setItem('hu.buddySfx', this.soundOff() ? 'on' : 'off'); } catch (e) {} if (!this.soundOff()) this.sfx('happy'); this.setState({ t: Date.now() }); },
+      engineText: this.engine() === 'robot' ? 'Robot voice' : 'Phone voice',
+      engineLabel: 'Voice: ' + (this.engine() === 'robot' ? 'Pip\'s robot voice' : 'the head unit\'s voice') + '. Tap to switch',
+      toggleEngine: () => { try { localStorage.setItem('hu.buddyEngine', this.engine() === 'robot' ? 'phone' : 'robot'); } catch (e) {} this.setState({ t: Date.now() }); this.say(this.engine() === 'robot' ? 'Beep boop! This is my robot voice!' : 'This is the head unit voice.'); },
       voicePressed: voice ? 'true' : 'false', voiceCol: voice ? '#3EE8FF' : '#6E7685',
       voicePath: voice ? 'M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13' : 'M16 9l5 6M21 9l-5 6',
       toggleVoice: () => { try { localStorage.setItem('hu.buddyVoice', voice ? 'off' : 'on'); } catch (e) {} this.setState({ t: Date.now() }); }
