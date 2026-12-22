@@ -140,7 +140,7 @@ final class Setup {
                     .invoke(wm, 0, left, top, right, bottom);
             return true;
         } catch (Throwable ignored) { }
-        return su(left + top + right + bottom == 0 ? "wm overscan reset"
+        return su(left == 0 && top == 0 && right == 0 && bottom == 0 ? "wm overscan reset"
                 : "wm overscan " + left + "," + top + "," + right + "," + bottom);
     }
 
@@ -170,6 +170,17 @@ final class Setup {
                 }
             }
         }, "keep-rail").start();
+    }
+
+    /** The head unit's floating shortcut buttons (two of the maker's own system settings). */
+    static boolean stockFloatHidden(Context c) {
+        return Settings.System.getInt(c.getContentResolver(), "SETTINGS_SHORTCUT_FLOAT", 0) == 0
+                && Settings.System.getInt(c.getContentResolver(), "SIDEBAR_APPS_FLOAT_BUTTON", 0) == 0;
+    }
+
+    static boolean setStockFloatHidden(boolean hide) {
+        return su("settings put system SETTINGS_SHORTCUT_FLOAT " + (hide ? 0 : 1)
+                + " && settings put system SIDEBAR_APPS_FLOAT_BUTTON " + (hide ? 0 : 2));
     }
 
     /** Runs a command as root; false if root is missing or refused. Blocks briefly. */

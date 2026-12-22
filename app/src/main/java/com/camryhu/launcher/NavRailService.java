@@ -65,8 +65,16 @@ public class NavRailService extends AccessibilityService
         build();
     }
 
-    /** Space kept free for the rail, so other apps sit beside it: {left, right}. */
-    private static int[] applied = {-1, -1};
+    /** Space kept free for the rail (left, right) and the cut-off stock top bar (top, negative). */
+    private static int[] applied = {-1, -1, -1};
+
+    /** Height of the head unit's own top bar, in pixels: the driver's setting, else Android's own size. */
+    static int stockBarPx(Context c) {
+        int saved = prefs(c).getInt("barPx", 0);
+        if (saved > 0) return saved;
+        int id = android.content.res.Resources.getSystem().getIdentifier("status_bar_height", "dimen", "android");
+        return id > 0 ? android.content.res.Resources.getSystem().getDimensionPixelSize(id) : 40;
+    }
 
     static void reserve(final Context c, boolean on) {
         final SharedPreferences p = prefs(c);
@@ -76,11 +84,14 @@ public class NavRailService extends AccessibilityService
         // Only a full-height rail needs a strip of its own.
         final int l = on && full && left && p.getBoolean("reserve", true) ? w : 0;
         final int r = on && full && !left && p.getBoolean("reserve", true) ? w : 0;
-        if (applied[0] == l && applied[1] == r) return;
-        applied = new int[]{l, r};
+        // "Remove the stock top bar": tell Android the screen starts above the glass, so the
+        // head unit's own bar (with its back and home buttons) is drawn off-screen.
+        final int t = p.getBoolean("cutBar", false) ? -stockBarPx(c) : 0;
+        if (applied[0] == l && applied[1] == r && applied[2] == t) return;
+        applied = new int[]{l, r, t};
         new Thread(new Runnable() {
             @Override public void run() {
-                boolean ok = Setup.overscan(l, 0, r, 0);
+                boolean ok = Setup.overscan(l, t, r, 0);
                 try { Thread.sleep(800); } catch (InterruptedException ignored) { }
                 if (l + r > 0) {
                     // Did apps really get narrower? Compare the app area with the whole screen.

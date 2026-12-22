@@ -197,6 +197,43 @@ public class RailSettingsActivity extends Activity {
         });
         root.addView(bar);
 
+        CheckBox cut = check("Remove the stock top bar and its back/home buttons completely (apps get the whole screen)",
+                prefs.getBoolean("cutBar", false));
+        cut.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override public void onCheckedChanged(CompoundButton c, boolean on) {
+                prefs.edit().putBoolean("cutBar", on).apply();
+                NavRailService.reserve(RailSettingsActivity.this, prefs.getBoolean("on", true));
+                result.setText(on ? "Stock top bar removed. If a strip of it still shows, tap Taller. If the top of apps is cut off, tap Shorter."
+                        : "Stock top bar back.");
+                render();
+            }
+        });
+        root.addView(cut);
+        if (prefs.getBoolean("cutBar", false)) {
+            LinearLayout row = new LinearLayout(this);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.addView(text("Bar height: " + NavRailService.stockBarPx(this) + " px  ", 16));
+            row.addView(small("Shorter", new Runnable() { @Override public void run() { barPx(-4); } }));
+            row.addView(small("Taller", new Runnable() { @Override public void run() { barPx(4); } }));
+            root.addView(row);
+        }
+        root.addView(text("Undo from a computer if the screen looks wrong: adb shell wm overscan reset", 14));
+
+        CheckBox flt = check("Hide the head unit's floating shortcut buttons", Setup.stockFloatHidden(this));
+        flt.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override public void onCheckedChanged(CompoundButton c, final boolean on) {
+                new Thread(new Runnable() { @Override public void run() {
+                    final boolean ok = Setup.setStockFloatHidden(on);
+                    runOnUiThread(new Runnable() { @Override public void run() {
+                        result.setText(ok ? (on ? "Floating buttons hidden." : "Floating buttons back.")
+                                : "Root was refused. From a computer:\nadb shell settings put system SETTINGS_SHORTCUT_FLOAT " + (on ? 0 : 1)
+                                + "\nadb shell settings put system SIDEBAR_APPS_FLOAT_BUTTON " + (on ? 0 : 2));
+                    } });
+                } }).start();
+            }
+        });
+        root.addView(flt);
+
         result = text("", 14);
         result.setTextColor(Color.rgb(140, 200, 255));
         root.addView(result);
@@ -204,6 +241,13 @@ public class RailSettingsActivity extends Activity {
     }
 
 
+
+    private void barPx(int d) {
+        int v = Math.max(16, Math.min(160, NavRailService.stockBarPx(this) + d));
+        prefs.edit().putInt("barPx", v).apply();
+        NavRailService.reserve(this, prefs.getBoolean("on", true));
+        render();
+    }
 
     private void move(List<String> all, List<String> order, int pos, int dir) {
         int to = pos + dir;
