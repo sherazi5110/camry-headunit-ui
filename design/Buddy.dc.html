@@ -1212,7 +1212,7 @@ class Component extends DCLogic {
       this.clipUntil = Date.now() + buf.duration / 1.22 * 1000;
     };
     if (this.miraBuf[file]) { go(this.miraBuf[file]); return true; }
-    fetch('mira/' + file).then((r) => r.arrayBuffer()).then((ab) => a.decodeAudioData(ab, (b) => { this.miraBuf[file] = b; go(b); })).catch(() => {});
+    fetch('mira/' + file).then((r) => r.arrayBuffer()).then((ab) => a.decodeAudioData(ab, (b) => { const keys = Object.keys(this.miraBuf); if (keys.length >= 6) delete this.miraBuf[keys[0]]; this.miraBuf[file] = b; go(b); })).catch(() => {});
     this.clipUntil = Date.now() + 1500;
     return true;
   }
@@ -1664,6 +1664,9 @@ class Component extends DCLogic {
       }, () => this.talkMouth(text));
     };
     this.esp.postMessage({ id, text, opts: this.espeakOpts() });
+    // Free the voice's memory when Pip has been quiet for a minute; it starts again on the next line.
+    clearTimeout(this.espIdleT);
+    this.espIdleT = setTimeout(() => { if (this.esp) { try { this.esp.terminate(); } catch (e) {} this.esp = null; } }, 60000);
   }
 
   talkMouth(text, ms) {
