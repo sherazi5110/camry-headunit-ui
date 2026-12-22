@@ -41,6 +41,7 @@ final class Buddy {
             return;
         }
         if (!SpeechRecognizer.isRecognitionAvailable(a)) { LiveState.put("buddyMic", "unavailable"); return; }
+        if (musicPlaying()) { LiveState.put("buddyMic", "music"); again(3000); return; }
         start();
     }
 
@@ -96,8 +97,17 @@ final class Buddy {
         act.getWindow().getDecorView().postDelayed(new Runnable() { @Override public void run() {
             if (!keep) return;
             if (speaking) { again(800); return; }
+            // Never take the microphone while music plays: speech recognition can pause it.
+            if (musicPlaying()) { LiveState.put("buddyMic", "music"); again(3000); return; }
             start();
         } }, delay);
+    }
+
+    private static boolean musicPlaying() {
+        try {
+            android.media.AudioManager am = (android.media.AudioManager) act.getSystemService(Context.AUDIO_SERVICE);
+            return am != null && am.isMusicActive();
+        } catch (Exception e) { return false; }
     }
 
     static void stop() {
