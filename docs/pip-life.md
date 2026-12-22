@@ -147,3 +147,15 @@ to real things ("This morning I played football, then you drove us at 110!").
 
 All of the above. Kept light for the head unit: everything is CSS or small SVG, nothing new loads
 unless used, no extra models.
+
+## 8. Body, views and sky (round 4)
+
+- Body style follows the owner's character sheet: white helmet with a navy screen, round ear pods, a small cap
+  with a mood light, an egg body with a panel seam and chest light, stubby floating hands, floating shoes and a
+  shadow. No arms or legs are drawn.
+- Poses come from the mood (MOODPOSE), or from what Pip holds (TOOLPOSE); feet from MOODFEET.
+- 2.5D turning: view(angle) moves each part around a rounded shape (screen and face slide and squash, ears and
+  hands swing round, the far ones go behind). Moods have a facing (MOODTURN), idle glances, spins in dances,
+  "turn around" shows every view.
+- Sky by time of day with a glowing ground; rain turns it grey with streaks. Both the body and the sky can be
+  switched off in Showcase (face-only is the old big face).
