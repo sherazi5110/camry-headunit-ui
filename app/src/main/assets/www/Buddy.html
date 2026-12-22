@@ -226,8 +226,8 @@ button{font-family:inherit;cursor:pointer}
 <sc-for list="{{songBtns}}" as="v" hint-placeholder-count="11"><button type="button" class="bd-chip" onClick="{{v.tap}}">{{v.label}}</button></sc-for>
 <div class="bd-sec">Sounds</div>
 <sc-for list="{{soundBtns}}" as="v" hint-placeholder-count="30"><button type="button" class="bd-chip" onClick="{{v.tap}}">{{v.label}}</button></sc-for>
-<div class="bd-sec">Mira voice sounds</div>
-<sc-for list="{{miraBtns}}" as="v" hint-placeholder-count="5"><button type="button" class="bd-chip" onClick="{{v.tap}}">{{v.label}}</button></sc-for>
+<div class="bd-sec">Robot voice sounds (played with the Robot voice)</div>
+<sc-for list="{{roboBtns}}" as="v" hint-placeholder-count="18"><button type="button" class="bd-chip" onClick="{{v.tap}}">{{v.label}}</button></sc-for>
 <div class="bd-sec">Pretend car speed</div>
 <sc-for list="{{simSpeeds}}" as="v" hint-placeholder-count="6"><button type="button" class="bd-chip" onClick="{{v.tap}}">{{v.label}}</button></sc-for>
 <div class="bd-sec">Pretend fuel range</div>
@@ -394,7 +394,7 @@ class Component extends DCLogic {
       'Error 404: clue not found.', 'Is this a {roundabout|riddle|trick question}?', "I'm lost. And I don't even move!", "Wait... is it Tuesday? Is it lunch?", 'Hmm? Say that again?'] },
     surprised: { anim: ['perk', 'float', 'squash'], sound: ['surprised', 'surprised2'], say: ['Whoa!', 'Wow!', '{Oh|Ooh|Whoa}, {really|no way|what}!?', 'Did not see that coming!'] },
     sleepy:    { anim: ['float', 'sink'], sound: ['yawn', 'yawn2'], say: ['Yaaawn... so sleepy...', 'My eyes are heavy...', 'Just... resting... my... pixels...', '{Sleepy|Snoozy|Dozy} {time|robot}...'] },
-    sleep:     { anim: 'float', fx: ['z'], sound: 'sleepy', say: ['Zzz... zzz...'], wait: true, tapSay: ['Huh?! Five more minutes...', "Wha... I'm awake! I'm awake!", 'Mmm... was I snoring?'], tapMood: 'yawn' },
+    sleep:     { anim: 'float', fx: ['z'], sound: 'sleepy', say: ['Zzzzzz... 💤', 'Zzzz... zzzzzz... 💤', 'Zzzzzzzz... 😴'], wait: true, tapSay: ['Huh?! Five more minutes...', "Wha... I'm awake! I'm awake!", 'Mmm... was I snoring?'], tapMood: 'yawn' },
     yawn:      { anim: 'float', sound: ['yawn', 'yawn2'], say: ['Yaaawn!', 'Hmm? Oh, hi...'] },
     sick:      { anim: ['wobble', 'sink'], props: ['thermo', 'ice', 'blush', 'sweat'], sound: ['sneeze', 'cough'], loop: 'cough', say: ["I think I've got a fever...", 'Achoo! My circuits feel hot...', 'Not feeling well... can you look after me?', 'Blergh... {sniffle|cough}...'],
       wait: true, tapSay: ['Thanks for looking after me. Feeling better!', 'Ahh, that helped. Thank you nurse!'], tapMood: 'happy' },
@@ -484,7 +484,7 @@ class Component extends DCLogic {
   ]; }
 
   componentDidMount() {
-    this.miraLoad();
+    this.soundsLoad();
     this.$ = (id) => document.getElementById(id);
     {
       const d = this.$('bd-name'), i = this.$('bd-nameIn'), close = () => { this.setState({ nameOpen: false }); i.blur(); };
@@ -526,7 +526,21 @@ class Component extends DCLogic {
       this.lastHeard = (window.Live.s.buddyHeard || {}).at || 0;
     }
     this.needsLoad();
-    setTimeout(() => this.firstHello(), 500);
+    setTimeout(() => { if (!this.wakeCheck()) this.firstHello(); }, 500);
+  }
+
+  /* Opened with the steering wheel button (PipKeys.java): perk up and listen. */
+  wakeCheck() {
+    const L = this.live(); if (!L) return false;
+    const w = +L.s.buddyWake || 0;
+    if (!w || w <= (this.wokeBy || 0) || Date.now() - w > 15000) return false;
+    this.wokeBy = w;
+    this.touched(); this.waiting = false; this.chainStop();
+    this.sfx('mic');
+    this.play('perkup', this.line('key.wake', ['Yes? I\'m listening! 👂', 'You called? 👂', 'Pip here! What\'s up?', 'Beep! Ready when you are!']));
+    clearTimeout(this.keyListenT);
+    this.keyListenT = setTimeout(() => { try { HU.buddyListen(true, this.always()); } catch (e) {} }, 2600);
+    return true;
   }
 
   firstHello() {
@@ -561,6 +575,7 @@ class Component extends DCLogic {
     const L = this.live(); if (!L) return;
     const heard = L.s.buddyHeard;
     if (heard && heard.at > (this.lastHeard || 0)) { this.lastHeard = heard.at; if (heard.text) this.hear(heard.text); }
+    this.wakeCheck();
     this.setState({ t: Date.now() });
   }
 
@@ -1167,7 +1182,8 @@ class Component extends DCLogic {
       el.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(-120px,60px) scale(.95)', offset: .4 }, { transform: 'translate(-120px,60px) scale(.95)', offset: .6 }, { transform: 'translate(0,0)' }], { duration: 1000 });
       this.later(450, () => { this.sfx(this.bag('crunch', ['crunch', 'munch', 'nom'])); this.spawn('crumb'); this.spawn('crumb'); const s = 1 - (i + 1) / (bites + .5); el.style.transform = 'scale(' + s + ')'; el.style.clipPath = 'inset(0 0 0 ' + ((i + 1) / bites * 55) + '%)'; });
     });
-    this.later(700 + bites * 1300, () => { const el = this.tool(name); if (el) el.remove(); this.sfx('gulp'); this.bubble(this.line('eat.done', ['Gulp! {Yum|Delicious|Scrumptious}! 😋', 'Mmm, all gone! 😋', 'Nom nom nom... gone!'])); });
+    this.later(300, () => this.robo('nom'));
+    this.later(700 + bites * 1300, () => { const el = this.tool(name); if (el) el.remove(); this.sfx('gulp'); this.later(500, () => this.robo('yum')); this.bubble(this.line('eat.done', ['Gulp! {Yum|Delicious|Scrumptious}! 😋', 'Mmm, all gone! 😋', 'Nom nom nom... gone!'])); });
     if (Math.random() < .5) this.later(1800 + bites * 1300, () => { this.sfx('burp'); this.bubble(this.line('burp', ['BURP! Oops, excuse me! 🙊', 'Burrrp! Hehe, pardon!'])); });
   }
 
@@ -1277,32 +1293,34 @@ class Component extends DCLogic {
     if (window.speechSynthesis) { try { speechSynthesis.cancel(); } catch (e) {} }
   }
 
-  /* Mira (Piper voice, CC0): real laughs, sighs, gasps, groans and throat-clears, rendered at build time into mira/. */
-  static get MIRA() { return { laugh: 'laugh', silly: 'laugh', cheeky: 'laugh', naughty: 'laugh', celebrate: 'laugh', sad: 'sigh', bored: 'sigh', lonely: 'sigh', sulky: 'sigh',
-    sleepy: 'sigh', drama: 'sigh', pleading: 'sigh', surprised: 'gasp', scared: 'gasp', sick: 'groan', angry: 'groan', ranting: 'groan', wee: 'groan', hungry: 'groan',
-    teacher: 'throat', police: 'throat', doctor: 'throat', smart: 'throat' }; }
+  /* Pip's robot sounds (web/sounds, made by tools/robo_sounds.js from Pip's own eSpeak voice): which group each mood uses. */
+  static get ROBO() { return { laugh: 'laugh', silly: 'laugh', cheeky: 'giggle', naughty: 'giggle', celebrate: 'yay', happy: 'boop', excited: 'wow', energetic: 'yay', shy: 'giggle', wink: 'giggle',
+    sad: 'sigh', bored: 'sigh', lonely: 'aww', sulky: 'hmph', calmdown: 'sigh', puffed: 'sigh', sleepy: 'yawn', yawn: 'yawn', groggy: 'yawn', drama: 'sigh', pleading: 'aww', love: 'aww', romantic: 'ooh',
+    surprised: 'gasp', scared: 'gasp', worried: 'uhoh', wee: 'uhoh', sick: 'groan', angry: 'hmph', ranting: 'hmph', hungry: 'groan', thinking: 'hmm', confused: 'hmm', curious: 'hmm', perkup: 'ooh',
+    teacher: 'throat', police: 'throat', doctor: 'throat', smart: 'throat', detective: 'hmm', fresh: 'yay', proud: 'yay', sweaty: 'sigh' }; }
 
-  miraLoad() {
-    if (this.miraIdx !== undefined) return;
-    this.miraIdx = null; this.miraBuf = {};
-    try { fetch('mira/index.json').then((r) => r.ok ? r.json() : null).then((j) => { this.miraIdx = j; }).catch(() => {}); } catch (e) {}
+  soundsLoad() {
+    if (this.roboIdx !== undefined) return;
+    this.roboIdx = null; this.roboBuf = {};
+    try { fetch('sounds/index.json').then((r) => r.ok ? r.json() : null).then((j) => { this.roboIdx = j; }).catch(() => {}); } catch (e) {}
   }
 
-  /* Plays one clip of a group, a little higher so it sounds like Pip. Returns true when it plays. */
-  mira(group) {
-    const list = this.miraIdx && this.miraIdx[group];
+  /* Plays one robot sound of a group. Only with the robot voice (or force, for the showcase). Returns true when it plays. */
+  robo(group, force) {
+    const list = this.roboIdx && this.roboIdx[group];
     if (!list || !list.length || this.soundOff() || this.musicOn()) return false;
+    if (!force && this.engine() !== 'robot') return false;
     const a = this.ac(); if (!a) return false;
-    const file = this.bag('mira.' + group, list);
+    const file = this.bag('robo.' + group, list);
     const go = (buf) => {
       const src = a.createBufferSource(), g = a.createGain();
-      src.buffer = buf; src.playbackRate.value = 1.22; g.gain.value = .9;
+      src.buffer = buf; g.gain.value = .8;
       src.connect(g); g.connect(this._out); src.start();
-      this.clipUntil = Date.now() + buf.duration / 1.22 * 1000;
+      this.clipUntil = Date.now() + buf.duration * 1000;
     };
-    if (this.miraBuf[file]) { go(this.miraBuf[file]); return true; }
-    fetch('mira/' + file).then((r) => r.arrayBuffer()).then((ab) => a.decodeAudioData(ab, (b) => { const keys = Object.keys(this.miraBuf); if (keys.length >= 6) delete this.miraBuf[keys[0]]; this.miraBuf[file] = b; go(b); })).catch(() => {});
-    this.clipUntil = Date.now() + 1500;
+    if (this.roboBuf[file]) { go(this.roboBuf[file]); return true; }
+    fetch('sounds/' + file).then((r) => r.arrayBuffer()).then((ab) => a.decodeAudioData(ab, (b) => { const keys = Object.keys(this.roboBuf); if (keys.length >= 8) delete this.roboBuf[keys[0]]; this.roboBuf[file] = b; go(b); })).catch(() => {});
+    this.clipUntil = Date.now() + 1200;
     return true;
   }
 
@@ -1659,7 +1677,7 @@ class Component extends DCLogic {
     d.style.cssText = 'position:absolute;left:' + x + 'px;top:' + y + 'px;animation:' + anim;
     d.innerHTML = html;
     layer.appendChild(d);
-    if (kind === 'z') this.sfx('snore');
+    if (kind === 'z') { if (this.engine() === 'robot' && this.roboIdx && this.roboIdx.snore) { if (Date.now() > (this.clipUntil || 0) + 500) this.robo('snore'); } else this.sfx('snore'); }
     else if (['heart', 'tear', 'note'].includes(kind) && Math.random() < .5) this.sfx(kind);
     setTimeout(() => d.remove(), 4000);
   }
@@ -1684,8 +1702,8 @@ class Component extends DCLogic {
     this.setFace(name, this.bag('anim.' + name, m.anim));
     if (name !== 'neutral') this.lastRealMood = name;
     const snd = this.bag('sound.' + name, m.sound);
-    const mg = Component.MIRA[name];
-    if (mg && Math.random() < .7 && this.mira(mg)) { /* Mira does the sound */ }
+    const mg = Component.ROBO[name];
+    if (mg && Math.random() < .75 && this.robo(mg)) { /* a robot sound clip instead of the synth sound */ }
     else if (snd && snd !== 'none') this.sfx(name === 'happy' && text && /hello|hi there|g'day/i.test(text) ? 'hello' : was === 'sleep' && name !== 'sleep' ? 'wake' : snd);
     if (m.show === 'life') {
       this.say(null);
@@ -1735,6 +1753,7 @@ class Component extends DCLogic {
     this.bubbleT = setTimeout(() => b.classList.remove('bd-pop'), Math.max(3500, text.length * 85 + 1800));
     setTimeout(() => this.sfx('babble'), 120);
     text = text.replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '').replace(/\s+/g, ' ').trim();
+    if (/^[z\s.…]+$/i.test(text)) return;
     if (this.voiceOff() || this.musicOn()) { this.talkMouth(text); return; }
     if (this.engine() === 'robot') { this.espeak(text); return; }
     this.phoneVoice(text);
@@ -1780,13 +1799,20 @@ class Component extends DCLogic {
     return { pitch: v[0], speed: v[1], amplitude: 120, variant: 'f2' };
   }
 
-  espeak(text) {
+  /* eSpeak leaks a little memory on every line and breaks after about 80, so the voice is
+     restarted every 40 lines, and restarted with a retry if it ever fails. */
+  espReset() { if (this.esp) { try { this.esp.terminate(); } catch (e) {} } this.esp = null; }
+
+  espeak(text, retry) {
+    if (this.esp && (this.espCount || 0) >= 40) this.espReset();
     if (!this.esp) {
       try {
         this.esp = new Worker('espeak-worker.js');
+        this.espCount = 0;
         this.espJobs = {};
+        const w = this.esp;
         this.esp.onmessage = (e) => { const j = this.espJobs[e.data.id]; if (j) { delete this.espJobs[e.data.id]; j(e.data); } };
-        this.esp.onerror = () => { this.espBroken = true; };
+        this.esp.onerror = () => { if (this.esp === w) { this.espFails = (this.espFails || 0) + 1; if (this.espFails >= 4) this.espBroken = true; this.espReset(); } };
       } catch (e) { this.espBroken = true; }
     }
     if (this.espBroken) { this.phoneVoice(text); this.talkMouth(text); return; }
@@ -1798,7 +1824,12 @@ class Component extends DCLogic {
     this.espJobs[id] = (d) => {
       clearTimeout(giveUp);
       if (id !== this.espLast) return;
-      if (d.error || !d.wav) { this.phoneVoice(text); this.talkMouth(text); return; }
+      if (d.error || !d.wav) {
+        this.espReset();
+        if (!retry) { this.espeak(text, true); return; }
+        this.phoneVoice(text); this.talkMouth(text); return;
+      }
+      this.espFails = 0;
       const a = this.ac();
       if (!a) { this.talkMouth(text); return; }
       a.decodeAudioData(d.wav, (buf) => {
@@ -1811,6 +1842,7 @@ class Component extends DCLogic {
         this.talkMouth(text, buf.duration * 1000 + 450);
       }, () => this.talkMouth(text));
     };
+    this.espCount = (this.espCount || 0) + 1;
     this.esp.postMessage({ id, text, opts: this.espeakOpts() });
     // Free the voice's memory when Pip has been quiet for a minute; it starts again on the next line.
     clearTimeout(this.espIdleT);
@@ -2163,8 +2195,8 @@ class Component extends DCLogic {
         this.say(this.line('tv.start', ['TV time! 📺 There\'s ' + show + ' on!', 'Ooh, ' + show + '! My favourite! 📺', 'Couch mode: ON. Watching ' + show + '.']));
         const react = () => {
           const k = this.bag('tv.react', ['laugh', 'gasp', 'click', 'comment', 'laugh', 'munch']);
-          if (k === 'laugh') { if (!this.mira('laugh')) this.sfx('laugh2'); this.bubble(this.line('tv.laugh', ['Hahaha! 😂', 'Hehe, so funny!', 'LOL! 🤣'])); }
-          if (k === 'gasp') { if (!this.mira('gasp')) this.sfx('surprised2'); this.bubble(this.line('tv.gasp', ['Oh no! 😱', 'Whoa! Did you see that?', 'No way!'])); }
+          if (k === 'laugh') { if (!this.robo('laugh')) this.sfx('laugh2'); this.bubble(this.line('tv.laugh', ['Hahaha! 😂', 'Hehe, so funny!', 'LOL! 🤣'])); }
+          if (k === 'gasp') { if (!this.robo('gasp')) this.sfx('surprised2'); this.bubble(this.line('tv.gasp', ['Oh no! 😱', 'Whoa! Did you see that?', 'No way!'])); }
           if (k === 'click') { this.sfx('tap'); const sc = this.$('bd-tools').querySelector('.bd-tvpic'); if (sc) sc.style.fill = this.pick(['#3A86FF', '#FF5C9A', '#5BF0A0', '#FFB547', '#B98CFF']); this.bubble(this.line('tv.chan', ['Click! Next channel...', 'Boring. Click!', 'Ooh, this one!'])); }
           if (k === 'comment') this.bubble(this.line('tv.comment', ['I could do that.', 'Who even drives like that?', 'This is my favourite bit!', 'Shh, shh, the good part!']));
           if (k === 'munch') { this.sfx('munch'); this.spawn('crumb'); }
@@ -2194,7 +2226,7 @@ class Component extends DCLogic {
         const lines = { 'Go Fish': ['Got any sevens?', 'Go fish! 🐟', 'Hmm... got any kings?'], 'Snap': ['Snap! ...No wait.', 'SNAP! 🖐️', 'So close!'], 'Uno... I mean Pip-o': ['Draw two! Hehe.', 'Reverse!', 'One card left!'], 'Solitaire': ['Red on black...', 'Where does this go?', 'Ooh, an ace!'] }[game];
         for (let i = 0; i < 4; i++) this.later(5000 + i * 5500, () => { this.sfx('flip'); this.look = [this.pick([-60, 60]), 30]; this.placeEyes(); this.bubble(this.line('cards.' + game, lines)); });
         const win = Math.random() < .55;
-        this.later(28000, () => { if (win) { this.sfx('fanfare2'); this.bubble(this.line('cards.win', ['I WIN! 🏆 Hehe!', 'Winner winner, robot dinner!'])); } else { this.mira('sigh') || this.sfx('sad2'); this.bubble(this.line('cards.lose', ['Aww, I lost. Rematch?', 'You win this time... 😤'])); } });
+        this.later(28000, () => { if (win) { this.sfx('fanfare2'); this.bubble(this.line('cards.win', ['I WIN! 🏆 Hehe!', 'Winner winner, robot dinner!'])); } else { this.robo('sigh') || this.sfx('sad2'); this.bubble(this.line('cards.lose', ['Aww, I lost. Rematch?', 'You win this time... 😤'])); } });
         done('played ' + game.split('.')[0], { fun: 22, social: 8 });
         this.lifeLen = 33000; return 33000;
       }
@@ -2335,7 +2367,7 @@ class Component extends DCLogic {
         if (s.tools) this.showTools(s.tools);
         if (s.bubble) this.bubble(s.bubble);
         if (s.sfx) this.sfx(s.sfx);
-        if (s.mira) this.mira(s.mira);
+        if (s.robo) this.robo(s.robo);
         if (s.anim) { const f = this.$('bd-face'); f.className = 'bd-a-' + s.anim; }
         if (s.fx) this.chainFx = setInterval(() => this.spawn(s.fx), s.fxEvery || 160);
         if (s.fn) s.fn();
@@ -2376,7 +2408,7 @@ class Component extends DCLogic {
   /* Waking up: lazy and groggy first, then stretch, brush teeth, maybe a shower, towel, fresh. */
   wakeRoutine(full) {
     const steps = [
-      { m: 'groggy', say: this.line('wake.groggy', ['Mmmh... wha...? Is it morning already?', 'Five more minutes... mmm...', 'Huh...? Oh... hello... *yawn*']), ms: 7000, mira: 'sigh' },
+      { m: 'groggy', say: this.line('wake.groggy', ['Mmmh... wha...? Is it morning already?', 'Five more minutes... mmm...', 'Huh...? Oh... hello... *yawn*']), ms: 7000, robo: 'yawn' },
       { m: 'yawn', say: false, sfx: 'yawn', anim: 'squash', bubble: this.line('wake.stretch', ['Streeetch... 🙆', 'Big yawn... *crack* ahh.', 'Stretch the pixels...']), ms: 5000 }
     ];
     if (Math.random() < .5) steps.splice(1, 0, { m: 'groggy', say: false, anim: 'sink', bubble: this.line('wake.lazy', ['*rolls over* ...not yet...', 'Just lying here... thinking about getting up...', 'Mmm... cosy...']), sfx: 'sleepy', ms: 6000 });
@@ -2435,7 +2467,7 @@ class Component extends DCLogic {
   driveRoutine() {
     const sleepy = ['sleep', 'nap', 'sleepy'].includes(this.mood);
     this.runChain('drive', [
-      ...(sleepy ? [{ m: 'groggy', say: this.line('drive.wake', ['Huh...? Oh! We\'re driving! *yawn*', 'Mmh? Are we going somewhere? I\'m up, I\'m up!']), mira: 'gasp', ms: 4000 }] : []),
+      ...(sleepy ? [{ m: 'groggy', say: this.line('drive.wake', ['Huh...? Oh! We\'re driving! *yawn*', 'Mmh? Are we going somewhere? I\'m up, I\'m up!']), robo: 'gasp', ms: 4000 }] : []),
       { m: 'perkup', say: this.line('drive.belt', ['Seatbelt... click! ✅', 'Buckle up! Click! ✅', 'Belt on! Click! ✅']), sfx: 'tap', ms: 3500 },
       { m: 'curious', say: false, bubble: this.line('drive.mirror', ['Mirrors... check! 👀', 'Left, right... all clear! 👀']), ms: 3000, fn: () => { this.look = [-110, 0]; this.placeEyes(); this.later2(1200, () => { this.look = [110, 0]; this.placeEyes(); }); this.later2(2400, () => { this.look = [0, 0]; this.placeEyes(); }); } },
       { m: 'excited', say: this.line('pullaway', ['Let\'s go! Vroom vroom!', 'Off we go!', 'Adventure time!', 'And we\'re off!']), sfx: 'vroom', ms: 4500 }
@@ -2491,7 +2523,7 @@ class Component extends DCLogic {
       danceBtns: Component.DANCES.map((d, i) => ({ label: d.name, tap: () => this.showStyle('dance', i) })),
       songBtns: Component.SONGS.map((d, i) => ({ label: d.name, tap: () => this.showStyle('sing', i) })),
       soundBtns: this.sfxNames().map((k) => ({ label: k, tap: () => this.sfx(k) })),
-      miraBtns: ['laugh', 'sigh', 'gasp', 'groan', 'throat'].map((g) => ({ label: g, tap: () => { if (!this.mira(g)) this.bubble('Mira sounds come with the head unit app build.'); } })),
+      roboBtns: Object.keys(this.roboIdx || {}).map((g) => ({ label: g, tap: () => { if (!this.robo(g, true)) this.bubble('Turn Sounds on to hear this.'); } })),
       tourText: this.touring ? 'Stop the tour' : 'Demo tour', tourTap: () => { if (this.touring) this.tourStop(); else this.tourStart(); },
       planTap: () => { this.chainStop(); this.waiting = false; this.planNext(Date.now(), 'asked'); this.setState({ t: Date.now() }); },
       planText: this.lastPlan ? 'Last choice: ' + (LBL[this.lastPlan.pick] || this.lastPlan.pick) + ' · ' + this.phase() + ' · top: ' + this.lastPlan.top : 'Pip picks what to do from the time of day, its needs, the car and what it did lately.',

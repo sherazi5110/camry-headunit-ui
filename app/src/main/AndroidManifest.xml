@@ -90,6 +90,29 @@
             </intent-filter>
         </activity>
 
+        <!-- "Pip" in the app list, and a voice assistant choice for the steering wheel's voice button. -->
+        <activity
+            android:name=".PipActivity"
+            android:exported="true"
+            android:label="Pip"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity="com.camryhu.launcher.pip"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:screenOrientation="landscape">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VOICE_COMMAND" />
+                <action android:name="android.intent.action.ASSIST" />
+                <action android:name="android.intent.action.SEARCH_LONG_PRESS" />
+                <action android:name="android.intent.action.VOICE_ASSIST" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
         <!-- After the head unit starts: turn the side buttons back on if Android dropped them. -->
         <receiver
             android:name=".BootReceiver"

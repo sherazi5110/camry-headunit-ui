@@ -131,6 +131,9 @@ def main():
         if f.endswith(('.png', '.webp')):
             shutil.copy(os.path.join(DESIGN, 'img', f), os.path.join(OUT, 'img', f))
     shutil.copytree(os.path.join(WEB, 'fonts'), os.path.join(OUT, 'fonts'))
+    # Pip's robot sounds (made by tools/robo_sounds.js)
+    if os.path.isdir(os.path.join(WEB, 'sounds')):
+        shutil.copytree(os.path.join(WEB, 'sounds'), os.path.join(OUT, 'sounds'))
     for f in os.listdir(os.path.join(WEB, 'runtime')):
         shutil.copy(os.path.join(WEB, 'runtime', f), os.path.join(OUT, f))
     for p in PAGES:

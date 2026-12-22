@@ -6,6 +6,7 @@ import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.os.Bundle;
+import android.os.Handler;
 import android.provider.Settings;
 import android.view.Gravity;
 import android.view.View;
@@ -234,6 +235,38 @@ public class RailSettingsActivity extends Activity {
         });
         root.addView(flt);
 
+        section("Steering wheel button for Pip");
+        root.addView(text(PipKeys.describe(this), 16));
+        root.addView(text("Tap Learn, then press the button on the steering wheel (for example the voice or mic button). "
+                + "Needs the side buttons service on. Right after updating the app, turn the side buttons off and on once so Android passes buttons to it.", 14));
+        LinearLayout krow = new LinearLayout(this);
+        krow.addView(button("Learn a button", new Runnable() { @Override public void run() { learnKey(); } }));
+        krow.addView(button("Forget it", new Runnable() { @Override public void run() {
+            PipKeys.prefs(RailSettingsActivity.this).edit().remove("code").remove("scan").apply(); render();
+        } }));
+        krow.addView(button("Restart side buttons", new Runnable() { @Override public void run() {
+            new Thread(new Runnable() { @Override public void run() {
+                final boolean ok = Setup.setRail(RailSettingsActivity.this, false) && Setup.setRail(RailSettingsActivity.this, true);
+                runOnUiThread(new Runnable() { @Override public void run() { result.setText(ok ? "Side buttons restarted." : "Could not restart them: turn the side buttons off and on in Accessibility settings."); } });
+            } }).start();
+        } }));
+        root.addView(krow);
+        final SharedPreferences kp = PipKeys.prefs(this);
+        String mode = kp.getString("mode", "hold");
+        LinearLayout mrow = new LinearLayout(this);
+        Button hold = button("Hold it to open Pip (a short press works as normal)", new Runnable() { @Override public void run() { kp.edit().putString("mode", "hold").apply(); render(); } });
+        Button press = button("Press opens Pip (replaces its normal job)", new Runnable() { @Override public void run() { kp.edit().putString("mode", "press").apply(); render(); } });
+        (mode.equals("press") ? press : hold).setBackgroundColor(Color.rgb(46, 110, 220));
+        mrow.addView(hold); mrow.addView(press);
+        root.addView(mrow);
+        CheckBox kl = check("Start listening when Pip opens", kp.getBoolean("listen", true));
+        kl.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override public void onCheckedChanged(CompoundButton c, boolean on) { kp.edit().putBoolean("listen", on).apply(); }
+        });
+        root.addView(kl);
+        root.addView(text("If the button never shows up here, it doesn't reach Android as a key. Then press it normally: if Android asks which app to use, "
+                + "choose \"Pip\" and Always. If the head unit's own settings let you choose an app for a steering wheel button, choose \"Pip\".", 14));
+
         section("Wallpaper");
         root.addView(text("The red-and-black wallpaper is shown behind the head unit's own screens, such as car settings."
                 + ("failed".equals(prefs.getString("wallState", "")) ? " The head unit refused it last time." : ""), 14));
@@ -255,6 +288,43 @@ public class RailSettingsActivity extends Activity {
     }
 
 
+
+    private final Handler keyWait = new Handler();
+
+    private void learnKey() {
+        result.setText("Press the steering wheel button now...");
+        keyWait.removeCallbacksAndMessages(null);
+        PipKeys.learning = new PipKeys.Learner() {
+            @Override public void learnt(final int code, final int scan) {
+                runOnUiThread(new Runnable() { @Override public void run() {
+                    keyWait.removeCallbacksAndMessages(null);
+                    PipKeys.prefs(RailSettingsActivity.this).edit().putInt("code", code).putInt("scan", scan).apply();
+                    render();
+                    result.setText("Got it: " + PipKeys.describe(RailSettingsActivity.this) + ". Try holding it now.");
+                } });
+            }
+        };
+        keyWait.postDelayed(new Runnable() { @Override public void run() {
+            if (PipKeys.learning == null) return;
+            PipKeys.learning = null;
+            result.setText("No button reached Android in 12 seconds. Check the side buttons are on (try Restart side buttons), "
+                    + "or use the \"Pip\" app choice described above.");
+        } }, 12000);
+    }
+
+    /** While learning, buttons pressed on this screen count too (in case the service can't see them yet). */
+    @Override
+    public boolean dispatchKeyEvent(android.view.KeyEvent e) {
+        if (PipKeys.learning != null) return PipKeys.onKey(this, e);
+        return super.dispatchKeyEvent(e);
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        PipKeys.learning = null;
+        keyWait.removeCallbacksAndMessages(null);
+    }
 
     private void barPx(int d) {
         int v = Math.max(16, Math.min(160, NavRailService.stockBarPx(this) + d));

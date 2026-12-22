@@ -59,6 +59,12 @@ public class NavRailService extends AccessibilityService
 
     private DoorOverlay doors;
 
+    /** Every hardware key passes here first: the steering wheel button for Pip (PipKeys). */
+    @Override
+    protected boolean onKeyEvent(android.view.KeyEvent event) {
+        try { return PipKeys.onKey(this, event); } catch (Exception e) { return false; }
+    }
+
     @Override
     public void onSharedPreferenceChanged(SharedPreferences p, String key) {
         if ("reserveState".equals(key)) return;
