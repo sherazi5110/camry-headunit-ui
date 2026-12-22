@@ -10,6 +10,7 @@ public class BootReceiver extends BroadcastReceiver {
     public void onReceive(Context c, Intent i) {
         final PendingResult r = goAsync();
         Setup.keepRailOn(c);
+        Weather.init(c);
         // keepRailOn works on its own thread; give it a moment before letting the process go.
         new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(new Runnable() {
             @Override public void run() { r.finish(); }

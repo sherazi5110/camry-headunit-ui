@@ -442,31 +442,8 @@ class Component extends DCLogic {
       95: 'Thunderstorm', 96: 'Storm with hail', 99: 'Storm with hail' })[code] || 'Weather';
   }
 
-  wxLoad(L) {
-    const now = Date.now();
-    if (this.wxBusy || (this.wxAt && now - this.wxAt < 60000)) return;
-    let cache = null;
-    try { cache = JSON.parse(localStorage.getItem('hu.wx') || 'null'); } catch (e) {}
-    const g = L && L.s.gps && isFinite(L.s.gps.lat) ? L.s.gps : null;
-    const pos = g ? { lat: g.lat, lon: g.lon } : cache && cache.pos ? cache.pos : { lat: 0, lon: 0, guess: true };
-    const moved = cache && cache.pos && (Math.abs(cache.pos.lat - pos.lat) > 0.1 || Math.abs(cache.pos.lon - pos.lon) > 0.1);
-    if (cache && !this.state.wx) this.setState({ wx: cache });
-    if (cache && !moved && !(cache.pos.guess && g) && now - cache.at < 20 * 60000) { this.wxAt = now; return; }
-    this.wxBusy = true; this.wxAt = now;
-    const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + pos.lat.toFixed(3) + '&longitude=' + pos.lon.toFixed(3) +
-      '&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,is_day' +
-      '&hourly=temperature_2m,weather_code,precipitation_probability,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,uv_index_max,precipitation_probability_max' +
-      '&timezone=auto&forecast_days=6';
-    const place = cache && !moved && cache.place && !(cache.pos.guess && g) ? Promise.resolve(cache.place)
-      : fetch('https://nominatim.openstreetmap.org/reverse?format=json&zoom=10&lat=' + pos.lat.toFixed(3) + '&lon=' + pos.lon.toFixed(3))
-          .then((r) => r.json()).then((j) => { const a = j.address || {}; return a.suburb || a.town || a.city || a.village || a.county || a.state || ''; }).catch(() => '');
-    Promise.all([fetch(url).then((r) => r.json()), place]).then(([d, name]) => {
-      if (!d || !d.current) throw new Error('no data');
-      const wx = { at: Date.now(), pos, place: name || (pos.guess ? 'the city' : ''), d };
-      try { localStorage.setItem('hu.wx', JSON.stringify(wx)); } catch (e) {}
-      this.wxBusy = false; this.setState({ wx, wxErr: null });
-    }).catch(() => { this.wxBusy = false; this.setState({ wxErr: Date.now() }); });
-  }
+  /* Browser preview only: the head unit downloads the weather itself (Weather.java) and keeps it. */
+  wxLoad() {}
 
   /* Colours of the drawn landscape for the weather: sunny day, night, cloud and rain. */
   wxScene(kind, night) {
@@ -493,26 +470,34 @@ class Component extends DCLogic {
   wxVals(L) {
     const mode = this.mapMode();
     if (mode !== 'weather') return { wMode: false };
-    let wx = this.state.wx;
-    if (!L && !wx) wx = { at: Date.now(), place: 'the city', pos: {}, demo: true, d: {
+    let wx = L ? L.s.weather : null;
+    if (L && !this.wxAsked) { this.wxAsked = true; try { HU.weatherRefresh(); } catch (e) {} }
+    if (!L) wx = { at: Date.now(), place: 'the city', pos: {}, demo: true, d: {
       current: { temperature_2m: 31.4, apparent_temperature: 36.2, relative_humidity_2m: 66, weather_code: 2, wind_speed_10m: 14, is_day: 1 },
       hourly: { time: Array.from({ length: 48 }, (_, i) => { const t = new Date(); t.setMinutes(0, 0, 0); t.setHours(t.getHours() + i); return t.toISOString().slice(0, 16); }),
         temperature_2m: Array.from({ length: 48 }, (_, i) => 31 - Math.abs(i - 3) * 0.6), weather_code: Array.from({ length: 48 }, (_, i) => [2, 2, 3, 80, 95, 3, 2, 1][i % 8]),
         precipitation_probability: Array.from({ length: 48 }, (_, i) => [5, 10, 30, 60, 70, 40, 10, 0][i % 8]), is_day: Array.from({ length: 48 }, () => 1) },
       daily: { time: Array.from({ length: 6 }, (_, i) => { const t = new Date(); t.setDate(t.getDate() + i); return t.toISOString().slice(0, 10); }),
         weather_code: [2, 95, 80, 1, 3, 0], temperature_2m_max: [33, 32, 31, 33, 34, 33], temperature_2m_min: [25, 25, 24, 24, 25, 26], uv_index_max: [11.2], precipitation_probability_max: [40] } } };
-    if (L) this.wxLoad(L);
-    if (!wx || !wx.d || !wx.d.current) {
-      return { wMode: true, ...this.wxScene('cloudy', false), wPlace: 'Weather', wWhen: '', wTemp: '--', wCond: this.state.wxErr ? 'No internet' : 'Loading',
-        wRange: '', wFacts: [], wHours: [], wNote: this.state.wxErr ? 'Connect the head unit to Wi-Fi or a phone hotspot' : null };
+    const ranOut = wx && wx.d && wx.d.hourly && wx.d.hourly.time && new Date(wx.d.hourly.time[wx.d.hourly.time.length - 1]).getTime() < Date.now();
+    if (!wx || !wx.d || !wx.d.current || ranOut) {
+      return { wMode: true, ...this.wxScene('cloudy', false), wPlace: 'Weather', wWhen: '', wTemp: '--', wCond: L && L.s.weatherError ? 'No internet' : 'Loading',
+        wRange: '', wFacts: [], wHours: [], wNote: L && L.s.weatherError ? 'Connect the head unit to Wi-Fi or a phone hotspot once. The forecast is saved for the next 16 days.' : null };
     }
-    const d = wx.d, c = d.current, night = c.is_day === 0;
+    const d = wx.d, h = d.hourly || {}, times = h.time || [];
+    const nowMs = Date.now();
+    let start = -1;
+    for (let i = 0; i < times.length; i++) { if (new Date(times[i]).getTime() + 3600000 > nowMs) { start = i; break; } }
+    // Saved forecast older than an hour: use the forecast for this hour as "now".
+    const old = nowMs - wx.at > 3600000 && start >= 0;
+    const pick = (k) => (h[k] ? h[k][start] : undefined);
+    const c = old ? { temperature_2m: pick('temperature_2m'), apparent_temperature: pick('apparent_temperature') ?? pick('temperature_2m'),
+      relative_humidity_2m: pick('relative_humidity_2m') ?? d.current.relative_humidity_2m, weather_code: pick('weather_code'),
+      wind_speed_10m: pick('wind_speed_10m') ?? d.current.wind_speed_10m, is_day: pick('is_day') } : d.current;
+    const night = c.is_day === 0;
     const kind = this.wxKind(c.weather_code);
     const r = (v) => Math.round(v) + '°';
-    const h = d.hourly || {}, times = h.time || [];
-    let start = 0;
-    const nowMs = Date.now();
-    for (let i = 0; i < times.length; i++) { if (new Date(times[i]).getTime() + 3600000 > nowMs) { start = i; break; } }
+    if (start < 0) start = times.length;
     const hours = [];
     for (let i = start; i < times.length && hours.length < 6; i++) {
       const t = new Date(times[i]);
@@ -521,10 +506,10 @@ class Component extends DCLogic {
         rain: h.precipitation_probability && h.precipitation_probability[i] >= 20 ? h.precipitation_probability[i] + '%' : '' });
     }
     const dl = d.daily || {};
-    const days = (dl.time || []).slice(1, 6).map((t, i) => ({ day: new Date(t + 'T12:00').toLocaleDateString('en-AU', { weekday: 'short' }),
-      svg: this.wxIcon(this.wxKind(dl.weather_code[i + 1]), false), hi: r(dl.temperature_2m_max[i + 1]), lo: r(dl.temperature_2m_min[i + 1]) }));
-    const uv = dl.uv_index_max ? dl.uv_index_max[0] : null;
-    const rainToday = dl.precipitation_probability_max ? dl.precipitation_probability_max[0] : null;
+    const td = new Date(), todayKey = td.getFullYear() + '-' + String(td.getMonth() + 1).padStart(2, '0') + '-' + String(td.getDate()).padStart(2, '0');
+    const di = Math.max(0, (dl.time || []).indexOf(todayKey));
+    const uv = dl.uv_index_max ? dl.uv_index_max[di] : null;
+    const rainToday = dl.precipitation_probability_max ? dl.precipitation_probability_max[di] : null;
     const age = Math.round((Date.now() - wx.at) / 60000);
     return {
       wMode: true, ...this.wxScene(kind, night),
@@ -532,7 +517,7 @@ class Component extends DCLogic {
       wWhen: new Date().toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' }),
       wTemp: String(Math.round(c.temperature_2m)),
       wCond: (kind === 'clear' ? (night ? "It's clear" : "It's sunny") : kind === 'partly' ? 'Partly cloudy' : kind === 'storm' ? 'Storms' : kind === 'rain' ? "It's raining" : this.wxText(c.weather_code)),
-      wRange: dl.temperature_2m_max ? 'High ' + r(dl.temperature_2m_max[0]) + ' · Low ' + r(dl.temperature_2m_min[0]) : '',
+      wRange: dl.temperature_2m_max ? 'High ' + r(dl.temperature_2m_max[di]) + ' · Low ' + r(dl.temperature_2m_min[di]) : '',
       wFacts: [
         { k: 'Feels', v: r(c.apparent_temperature) },
         { k: 'Humidity', v: Math.round(c.relative_humidity_2m) + '%' },
@@ -540,7 +525,7 @@ class Component extends DCLogic {
         uv != null ? { k: 'UV', v: String(Math.round(uv)) } : { k: 'Rain', v: (rainToday || 0) + '%' }
       ],
       wHours: hours,
-      wNote: this.state.wxErr && age > 30 ? 'Offline · updated ' + (age > 120 ? Math.round(age / 60) + ' h' : age + ' min') + ' ago' : null
+      wNote: age > 60 ? 'Saved forecast · downloaded ' + (age > 2880 ? Math.round(age / 1440) + ' days' : age > 120 ? Math.round(age / 60) + ' h' : age + ' min') + ' ago' : null
     };
   }
 

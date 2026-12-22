@@ -134,6 +134,7 @@ public class ScreenActivity extends Activity implements CarInfoClient.Listener, 
         // First start: switch the whole head unit to the red-and-black wallpaper too.
         if (!NavRailService.prefs(this).getBoolean("wallApplied", false)) Setup.applyWallpaper(this, null);
         Odometer.init(this);
+        Weather.init(this);
         AmbientLight.get(this).start();
         LiveState.put("memFreeMb", Cleaner.availMb(this));
         gps = new GpsSource(this);
@@ -365,6 +366,10 @@ public class ScreenActivity extends Activity implements CarInfoClient.Listener, 
                 }
             });
         }
+
+        /** Weather card: download now if there is internet. */
+        @JavascriptInterface
+        public void weatherRefresh() { Weather.refresh(); }
 
         /** Dock: save a new order (JSON array of ids). */
         @JavascriptInterface
