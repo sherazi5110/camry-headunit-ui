@@ -162,6 +162,41 @@ button{font-family:inherit;cursor:pointer}
 <div style="position: absolute; right: 20px; bottom: 80px; z-index: 600; background: var(--panel); border: 1px solid var(--line); backdrop-filter: blur(6px); border-radius: 14px; padding: 10px 16px; font-size: 15px; font-weight: 600">{{navEta}}</div>
 </sc-if>
 </sc-if>
+<sc-if value="{{wMode}}" hint-placeholder-val="{{ true }}">
+<div aria-label="Weather" role="region" style="position: absolute; inset: 0; z-index: 660; overflow: hidden; background: {{wSky}}">
+<svg width="100%" viewBox="0 0 640 580" preserveAspectRatio="xMidYMax slice" aria-hidden="true" style="position: absolute; left: 0; top: 0; right: 0; bottom: 210px; height: calc(100% - 210px)">
+<defs>
+<radialGradient id="wxSun" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="{{wSunCore}}"></stop><stop offset="1" stop-color="{{wSunEdge}}"></stop></radialGradient>
+<linearGradient id="wxH1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{{wH1a}}"></stop><stop offset="1" stop-color="{{wH1b}}"></stop></linearGradient>
+<linearGradient id="wxH2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{{wH2a}}"></stop><stop offset="1" stop-color="{{wH2b}}"></stop></linearGradient>
+<linearGradient id="wxH3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{{wH3a}}"></stop><stop offset="1" stop-color="{{wH3b}}"></stop></linearGradient>
+</defs>
+<g style="opacity: {{wStars}}" fill="#FFFFFF"><circle cx="60" cy="70" r="1.4"></circle><circle cx="140" cy="140" r="1"></circle><circle cx="230" cy="60" r="1.6"></circle><circle cx="320" cy="120" r="1"></circle><circle cx="420" cy="50" r="1.3"></circle><circle cx="500" cy="150" r="1"></circle><circle cx="590" cy="90" r="1.5"></circle><circle cx="380" cy="200" r="1"></circle><circle cx="100" cy="230" r="1.2"></circle><circle cx="560" cy="230" r="1"></circle><circle cx="270" cy="250" r="1.1"></circle></g>
+<circle cx="{{wSunX}}" cy="{{wSunY}}" r="46" fill="url(#wxSun)" style="filter: drop-shadow(0 0 30px {{wSunGlow}})"></circle>
+<g style="opacity: {{wCloudOp}}" fill="#FFFFFF"><path d="M60 250a26 26 0 0 1 48-12a20 20 0 0 1 34 14h-82z" opacity=".75"></path><path d="M420 200a30 30 0 0 1 56-10a22 22 0 0 1 38 16h-94z" opacity=".6"></path><path d="M250 300a22 22 0 0 1 40-8a16 16 0 0 1 28 10h-68z" opacity=".5"></path></g>
+<g style="opacity: {{wBirds}}" fill="none" stroke="{{wBirdCol}}" stroke-width="2" stroke-linecap="round"><path d="M372 300l7 5 7-5"></path><path d="M402 286l5 4 5-4"></path><path d="M390 322l4 3 4-3"></path></g>
+<path d="M0 360 C90 320 170 330 250 352 C330 372 420 330 520 322 C580 318 620 330 640 340 V580 H0z" fill="url(#wxH1)"></path>
+<path d="M0 410 C80 380 150 392 230 410 C320 430 400 396 480 392 C560 388 610 404 640 412 V580 H0z" fill="url(#wxH2)"></path>
+<path d="M0 456 C100 432 200 446 300 462 C400 478 500 448 640 450 V580 H0z" fill="url(#wxH3)"></path>
+<path d="M360 580 C350 540 420 520 400 494 C384 474 440 462 470 452" fill="none" stroke="{{wRoad}}" stroke-width="7" stroke-linecap="round"></path>
+<g fill="{{wTree}}"><circle cx="90" cy="470" r="9"></circle><circle cx="106" cy="474" r="7"></circle><circle cx="540" cy="458" r="8"></circle><circle cx="556" cy="462" r="6"></circle><circle cx="250" cy="428" r="6"></circle><circle cx="600" cy="404" r="6"></circle></g>
+<g transform="translate(160 456)"><path d="M0 10h18v10H0z" fill="#F2E6DA"></path><path d="M-2 11L9 2l11 9z" fill="#C2413A"></path></g>
+<g style="opacity: {{wRainOp}}" stroke="#BFD9FF" stroke-width="2" stroke-linecap="round"><path d="M80 120l-10 22M150 60l-10 22M220 160l-10 22M300 90l-10 22M370 170l-10 22M450 100l-10 22M520 180l-10 22M590 110l-10 22M120 260l-10 22M260 230l-10 22M410 250l-10 22M560 280l-10 22"></path></g>
+</svg>
+<div style="position: absolute; left: 30px; top: 24px; right: 30px; display: flex; align-items: center; gap: 8px; font-size: 20px; color: #FFFFFF; text-shadow: 0 1px 6px rgba(0,0,0,.18)"><svg width="18" height="18" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"></path><circle cx="12" cy="10" r="2.6" fill="{{wPinHole}}"></circle></svg><span>{{wPlace}}</span><span style="margin-left: auto; font-size: 14px; opacity: .85">{{wWhen}}</span></div>
+<div style="position: absolute; left: 24px; top: 58px; display: flex; align-items: flex-start; color: rgba(255,255,255,.9)"><span style="font-size: 150px; font-weight: 200; line-height: 1; letter-spacing: -0.05em; text-shadow: 0 4px 24px rgba(0,0,0,.12)">{{wTemp}}</span><span style="width: 18px; height: 18px; border: 5px solid rgba(255,255,255,.9); border-radius: 50%; margin: 18px 0 0 6px"></span></div>
+<div style="position: absolute; right: 22px; top: 70px; writing-mode: vertical-rl; transform: rotate(180deg); font-size: 30px; font-weight: 300; color: rgba(255,255,255,.92); letter-spacing: .02em">{{wCond}}</div>
+<div style="position: absolute; left: 30px; top: 232px; display: flex; gap: 18px; font-size: 14px; color: #FFFFFF; text-shadow: 0 1px 6px rgba(0,0,0,.25)"><sc-for list="{{wFacts}}" as="f" hint-placeholder-count="4"><span><span style="opacity: .8">{{f.k}}</span> <b style="font-weight: 600">{{f.v}}</b></span></sc-for></div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 262px; background: {{wSheet}}; color: {{wSheetFg}}; border-radius: 30px 30px 0 0; box-shadow: 0 -8px 30px rgba(0,0,0,.18); padding: 10px 22px 0; box-sizing: border-box">
+<div style="width: 34px; height: 4px; border-radius: 2px; background: {{wGrab}}; margin: 0 auto"></div>
+<div style="display: flex; align-items: baseline; justify-content: space-between; margin-top: 8px"><span style="font-size: 17px; font-weight: 700">Weather Today</span><span style="font-size: 13px; opacity: .6">{{wRange}}</span></div>
+<div style="display: flex; justify-content: space-between; margin-top: 10px">
+<sc-for list="{{wHours}}" as="h" hint-placeholder-count="6"><div style="flex: 1; display: flex; flex-direction: column; align-items: center"><img src="{{h.img}}" alt="" style="width: 40px; height: 40px"><span style="font-size: 12px; opacity: .55; margin-top: 4px">{{h.t}}</span><span style="font-size: 26px; font-weight: 400; margin-top: 2px">{{h.temp}}</span><span style="font-size: 11px; color: #3B8BEB; height: 13px; font-weight: 600">{{h.rain}}</span></div></sc-for>
+</div>
+</div>
+<sc-if value="{{wNote}}" hint-placeholder-val="{{ false }}"><div style="position: absolute; left: 30px; top: 262px; font-size: 13px; color: #FFFFFF; opacity: .85">{{wNote}}</div></sc-if>
+</div>
+</sc-if>
 <sc-if value="{{gMode}}" hint-placeholder-val="{{ false }}">
 <div style="position: absolute; inset: 0; z-index: 650; background: var(--map-bg)">
 <div id="hu-gw" style="position: absolute; left: 0; top: 0; right: 0; bottom: 76px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center; padding: 24px; box-sizing: border-box">
@@ -172,7 +207,7 @@ button{font-family:inherit;cursor:pointer}
 </div>
 </div>
 </sc-if>
-<sc-if value="{{live}}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{true}}">
 <div role="group" aria-label="Map card shows" style="position: absolute; right: 20px; bottom: 16px; z-index: 700; display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line)">
 <sc-for list="{{mapModes}}" as="m" hint-placeholder-count="2"><button type="button" onClick="{{m.pick}}" aria-pressed="{{m.pressed}}" style="height: 40px; padding: 0 14px; border: 0; border-radius: 10px; background: {{m.bg}}; color: {{m.fg}}; font: 600 14px Rubik, sans-serif">{{m.label}}</button></sc-for>
 </div>
@@ -233,7 +268,7 @@ class Component extends DCLogic {
   }
   live() { return window.Live && window.Live.isApp ? window.Live : null; }
   readPlate() { try { const p = JSON.parse(localStorage.getItem('hu.plate') || 'null'); return p && typeof p.text === 'string' ? p : null; } catch (e) { return null; } }
-  mapMode() { try { return localStorage.getItem('hu.mapMode') === 'google' ? 'google' : 'map'; } catch (e) { return 'map'; } }
+  mapMode() { try { const m = localStorage.getItem('hu.mapMode'); return m === 'google' || m === 'map' ? m : 'weather'; } catch (e) { return 'weather'; } }
   /* Keep the Google Maps widget (a real Android view on top of the page) lined up with the card. */
   placeWidget() {
     const slot = document.getElementById('hu-gw');
@@ -264,7 +299,7 @@ class Component extends DCLogic {
 
   mapVals(L) {
     const mode = this.mapMode();
-    const s = L.s;
+    const s = L ? L.s : {};
     const set = (m) => { try { localStorage.setItem('hu.mapMode', m); } catch (e) {} this.gwKey = null; this.setState({ mapMode: m }); setTimeout(() => this.placeWidget(), 50); };
     const on = (m) => mode === m;
     return {
@@ -273,7 +308,7 @@ class Component extends DCLogic {
       gHint: s.mapWidgetError ? s.mapWidgetError : s.mapWidget ? 'If it stays empty, open Google Maps once and sign in, or choose the widget again.' : s.mapsInstalled === false ? 'Install Google Maps from the Play Store, or pick another app\'s widget for this card.' : 'Shows Google Maps\' own widget here. Android asks once to allow it.',
       gCanChoose: true, gChooseText: s.mapWidget ? 'Choose again' : 'Choose widget',
       gChoose: () => { try { HU.widgetChoose(); } catch (e) {} },
-      mapModes: [['map', 'Map'], ['google', 'Google Maps']].map(([m, label]) => ({ label, pressed: on(m) ? 'true' : 'false', bg: on(m) ? 'var(--accent)' : 'transparent', fg: on(m) ? '#FFFFFF' : 'var(--mute)', pick: () => { set(m); if (m === 'google' && !s.mapWidget && s.mapsInstalled !== false) { try { HU.widgetChoose(); } catch (e) {} } } }))
+      mapModes: [['weather', 'Weather'], ['map', 'Map'], ['google', 'Google Maps']].map(([m, label]) => ({ label, pressed: on(m) ? 'true' : 'false', bg: on(m) ? 'var(--accent)' : 'transparent', fg: on(m) ? '#FFFFFF' : 'var(--mute)', pick: () => { set(m); if (m === 'google' && !s.mapWidget && s.mapsInstalled !== false) { try { HU.widgetChoose(); } catch (e) {} } } }))
     };
   }
 
@@ -361,6 +396,151 @@ class Component extends DCLogic {
           tap: () => { const long = this.pressAt && Date.now() - this.pressAt > 600; this.pressAt = 0; window.HU.customApp(n, !!long); }
         };
       })
+    };
+  }
+
+  /* Weather card (Open-Meteo, free, no key). Uses the car's GPS, else the last place, else the city. Refreshes every 20 minutes. */
+  wxIcon(kind, night) {
+    const sun = '<circle cx="32" cy="32" r="12" fill="#FFC53D"/><g stroke="#FFC53D" stroke-width="4" stroke-linecap="round"><path d="M32 6v7M32 51v7M6 32h7M51 32h7M13.6 13.6l5 5M45.4 45.4l5 5M13.6 50.4l5-5M45.4 18.6l5-5"/></g>';
+    const moon = '<path d="M40 10a22 22 0 1 0 14 34A18 18 0 0 1 40 10z" fill="#E8EEF9"/>';
+    const cloud = (c, dx = 0, dy = 0) => '<path transform="translate(' + dx + ' ' + dy + ')" d="M20 50h26a11 11 0 0 0 1-22 15 15 0 0 0-28 4 9 9 0 0 0 1 18z" fill="' + c + '"/>';
+    const drops = (c) => '<g stroke="' + c + '" stroke-width="3.4" stroke-linecap="round"><path d="M24 54l-3 7M34 54l-3 7M44 54l-3 7"/></g>';
+    const small = (b) => '<g transform="translate(-8 -10) scale(.72)">' + b + '</g>';
+    switch (kind) {
+      case 'clear': return night ? moon : sun;
+      case 'partly': return small(night ? moon : sun) + cloud('#EEF2F8', 4, 4);
+      case 'cloudy': return cloud('#9AA6B8', -6, -8) + cloud('#E3E8F0', 4, 4);
+      case 'fog': return cloud('#C9D1DC', 0, -6) + '<g stroke="#C9D1DC" stroke-width="3.4" stroke-linecap="round"><path d="M14 52h36M20 59h26"/></g>';
+      case 'drizzle': return cloud('#D7DEE8', 0, -6) + '<g stroke="#7CC4FF" stroke-width="3.4" stroke-linecap="round"><path d="M26 52l-1.5 4M38 52l-1.5 4"/></g>';
+      case 'rain': return cloud('#C3CCD8', 0, -8) + drops('#5AB0FF');
+      case 'storm': return cloud('#8C97A8', 0, -8) + '<path d="M34 44l-8 12h7l-3 9 10-14h-7l3-7z" fill="#FFC53D"/>';
+      case 'snow': return cloud('#DDE3EC', 0, -8) + '<g fill="#FFFFFF"><circle cx="24" cy="56" r="2.6"/><circle cx="34" cy="60" r="2.6"/><circle cx="44" cy="56" r="2.6"/></g>';
+      default: return cloud('#E3E8F0');
+    }
+  }
+
+  wxImg(kind, night) {
+    return 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' + this.wxIcon(kind, night) + '</svg>');
+  }
+
+  wxKind(code) {
+    if (code === 0 || code === 1) return 'clear';
+    if (code === 2) return 'partly';
+    if (code === 3) return 'cloudy';
+    if (code === 45 || code === 48) return 'fog';
+    if (code >= 51 && code <= 57) return 'drizzle';
+    if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82)) return 'rain';
+    if ((code >= 71 && code <= 77) || code === 85 || code === 86) return 'snow';
+    if (code >= 95) return 'storm';
+    return 'cloudy';
+  }
+
+  wxText(code) {
+    return ({ 0: 'Clear', 1: 'Mostly clear', 2: 'Partly cloudy', 3: 'Cloudy', 45: 'Fog', 48: 'Fog', 51: 'Light drizzle', 53: 'Drizzle', 55: 'Heavy drizzle',
+      56: 'Freezing drizzle', 57: 'Freezing drizzle', 61: 'Light rain', 63: 'Rain', 65: 'Heavy rain', 66: 'Freezing rain', 67: 'Freezing rain',
+      71: 'Light snow', 73: 'Snow', 75: 'Heavy snow', 77: 'Snow grains', 80: 'Showers', 81: 'Showers', 82: 'Heavy showers', 85: 'Snow showers', 86: 'Snow showers',
+      95: 'Thunderstorm', 96: 'Storm with hail', 99: 'Storm with hail' })[code] || 'Weather';
+  }
+
+  wxLoad(L) {
+    const now = Date.now();
+    if (this.wxBusy || (this.wxAt && now - this.wxAt < 60000)) return;
+    let cache = null;
+    try { cache = JSON.parse(localStorage.getItem('hu.wx') || 'null'); } catch (e) {}
+    const g = L && L.s.gps && isFinite(L.s.gps.lat) ? L.s.gps : null;
+    const pos = g ? { lat: g.lat, lon: g.lon } : cache && cache.pos ? cache.pos : { lat: 0, lon: 0, guess: true };
+    const moved = cache && cache.pos && (Math.abs(cache.pos.lat - pos.lat) > 0.1 || Math.abs(cache.pos.lon - pos.lon) > 0.1);
+    if (cache && !this.state.wx) this.setState({ wx: cache });
+    if (cache && !moved && !(cache.pos.guess && g) && now - cache.at < 20 * 60000) { this.wxAt = now; return; }
+    this.wxBusy = true; this.wxAt = now;
+    const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + pos.lat.toFixed(3) + '&longitude=' + pos.lon.toFixed(3) +
+      '&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,is_day' +
+      '&hourly=temperature_2m,weather_code,precipitation_probability,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,uv_index_max,precipitation_probability_max' +
+      '&timezone=auto&forecast_days=6';
+    const place = cache && !moved && cache.place && !(cache.pos.guess && g) ? Promise.resolve(cache.place)
+      : fetch('https://nominatim.openstreetmap.org/reverse?format=json&zoom=10&lat=' + pos.lat.toFixed(3) + '&lon=' + pos.lon.toFixed(3))
+          .then((r) => r.json()).then((j) => { const a = j.address || {}; return a.suburb || a.town || a.city || a.village || a.county || a.state || ''; }).catch(() => '');
+    Promise.all([fetch(url).then((r) => r.json()), place]).then(([d, name]) => {
+      if (!d || !d.current) throw new Error('no data');
+      const wx = { at: Date.now(), pos, place: name || (pos.guess ? 'the city' : ''), d };
+      try { localStorage.setItem('hu.wx', JSON.stringify(wx)); } catch (e) {}
+      this.wxBusy = false; this.setState({ wx, wxErr: null });
+    }).catch(() => { this.wxBusy = false; this.setState({ wxErr: Date.now() }); });
+  }
+
+  /* Colours of the drawn landscape for the weather: sunny day, night, cloud and rain. */
+  wxScene(kind, night) {
+    const wet = kind === 'rain' || kind === 'drizzle' || kind === 'storm';
+    const grey = wet || kind === 'cloudy' || kind === 'fog';
+    const sheetDark = this.themeVals().isNight;
+    if (night) return {
+      wSky: 'linear-gradient(180deg, #4E5FD8 0%, #6B4FD6 45%, #8A6BE0 70%, #5A54C8 100%)', wSunCore: '#FFFFFF', wSunEdge: '#DADDF5', wSunGlow: 'rgba(230,230,255,.8)', wSunX: 330, wSunY: 330,
+      wStars: 1, wCloudOp: grey ? .5 : .15, wBirds: 0, wBirdCol: '#3A2F8F', wRainOp: wet ? .8 : 0,
+      wH1a: '#7C6BE0', wH1b: '#4B3FA8', wH2a: '#5A4CC0', wH2b: '#352A86', wH3a: '#3C3194', wH3b: '#1F1A5C', wRoad: 'rgba(230,230,255,.85)', wTree: '#251E6A', wPinHole: '#6B4FD6',
+      wSheet: 'rgba(22,20,48,.94)', wSheetFg: '#FFFFFF', wGrab: 'rgba(255,255,255,.25)' };
+    if (grey) return {
+      wSky: 'linear-gradient(180deg, #6F87A8 0%, #9EB2C8 55%, #C8CFD8 100%)', wSunCore: '#F4F4F4', wSunEdge: '#D9DEE5', wSunGlow: 'rgba(255,255,255,.3)', wSunX: 470, wSunY: 300,
+      wStars: 0, wCloudOp: .95, wBirds: wet ? 0 : .6, wBirdCol: '#4A5670', wRainOp: wet ? 1 : 0,
+      wH1a: '#8C98B8', wH1b: '#69789E', wH2a: '#6B7FA0', wH2b: '#4D5F82', wH3a: '#4F6684', wH3b: '#344660', wRoad: 'rgba(255,255,255,.8)', wTree: '#2F3F58', wPinHole: '#6F87A8',
+      wSheet: sheetDark ? 'rgba(20,22,28,.94)' : '#FFFFFF', wSheetFg: sheetDark ? '#FFFFFF' : '#15171C', wGrab: sheetDark ? 'rgba(255,255,255,.25)' : '#D8DCE2' };
+    return {
+      wSky: 'linear-gradient(180deg, #5D9BF2 0%, #8EC9F2 40%, #BDE6F5 62%, #F7DCD0 100%)', wSunCore: '#FFE0C4', wSunEdge: '#F6A07E', wSunGlow: 'rgba(255,190,150,.85)', wSunX: 470, wSunY: 322,
+      wStars: 0, wCloudOp: kind === 'partly' ? .95 : .55, wBirds: 1, wBirdCol: '#4E4AA0', wRainOp: 0,
+      wH1a: '#E3A7A2', wH1b: '#9C88C6', wH2a: '#9E8AD0', wH2b: '#6A6CB8', wH3a: '#6DA6A0', wH3b: '#3F5E8E', wRoad: 'rgba(255,255,255,.9)', wTree: '#3D3F7E', wPinHole: '#5D9BF2',
+      wSheet: sheetDark ? 'rgba(20,22,28,.94)' : '#FFFFFF', wSheetFg: sheetDark ? '#FFFFFF' : '#15171C', wGrab: sheetDark ? 'rgba(255,255,255,.25)' : '#D8DCE2' };
+  }
+
+  wxVals(L) {
+    const mode = this.mapMode();
+    if (mode !== 'weather') return { wMode: false };
+    let wx = this.state.wx;
+    if (!L && !wx) wx = { at: Date.now(), place: 'the city', pos: {}, demo: true, d: {
+      current: { temperature_2m: 31.4, apparent_temperature: 36.2, relative_humidity_2m: 66, weather_code: 2, wind_speed_10m: 14, is_day: 1 },
+      hourly: { time: Array.from({ length: 48 }, (_, i) => { const t = new Date(); t.setMinutes(0, 0, 0); t.setHours(t.getHours() + i); return t.toISOString().slice(0, 16); }),
+        temperature_2m: Array.from({ length: 48 }, (_, i) => 31 - Math.abs(i - 3) * 0.6), weather_code: Array.from({ length: 48 }, (_, i) => [2, 2, 3, 80, 95, 3, 2, 1][i % 8]),
+        precipitation_probability: Array.from({ length: 48 }, (_, i) => [5, 10, 30, 60, 70, 40, 10, 0][i % 8]), is_day: Array.from({ length: 48 }, () => 1) },
+      daily: { time: Array.from({ length: 6 }, (_, i) => { const t = new Date(); t.setDate(t.getDate() + i); return t.toISOString().slice(0, 10); }),
+        weather_code: [2, 95, 80, 1, 3, 0], temperature_2m_max: [33, 32, 31, 33, 34, 33], temperature_2m_min: [25, 25, 24, 24, 25, 26], uv_index_max: [11.2], precipitation_probability_max: [40] } } };
+    if (L) this.wxLoad(L);
+    if (!wx || !wx.d || !wx.d.current) {
+      return { wMode: true, ...this.wxScene('cloudy', false), wPlace: 'Weather', wWhen: '', wTemp: '--', wCond: this.state.wxErr ? 'No internet' : 'Loading',
+        wRange: '', wFacts: [], wHours: [], wNote: this.state.wxErr ? 'Connect the head unit to Wi-Fi or a phone hotspot' : null };
+    }
+    const d = wx.d, c = d.current, night = c.is_day === 0;
+    const kind = this.wxKind(c.weather_code);
+    const r = (v) => Math.round(v) + '°';
+    const h = d.hourly || {}, times = h.time || [];
+    let start = 0;
+    const nowMs = Date.now();
+    for (let i = 0; i < times.length; i++) { if (new Date(times[i]).getTime() + 3600000 > nowMs) { start = i; break; } }
+    const hours = [];
+    for (let i = start; i < times.length && hours.length < 6; i++) {
+      const t = new Date(times[i]);
+      hours.push({ t: hours.length === 0 ? 'Now' : t.getHours() % 12 === 0 ? (t.getHours() === 0 ? '12am' : '12pm') : (t.getHours() % 12) + (t.getHours() < 12 ? 'am' : 'pm'),
+        img: this.wxImg(this.wxKind(h.weather_code[i]), h.is_day && h.is_day[i] === 0), temp: r(h.temperature_2m[i]),
+        rain: h.precipitation_probability && h.precipitation_probability[i] >= 20 ? h.precipitation_probability[i] + '%' : '' });
+    }
+    const dl = d.daily || {};
+    const days = (dl.time || []).slice(1, 6).map((t, i) => ({ day: new Date(t + 'T12:00').toLocaleDateString('en-AU', { weekday: 'short' }),
+      svg: this.wxIcon(this.wxKind(dl.weather_code[i + 1]), false), hi: r(dl.temperature_2m_max[i + 1]), lo: r(dl.temperature_2m_min[i + 1]) }));
+    const uv = dl.uv_index_max ? dl.uv_index_max[0] : null;
+    const rainToday = dl.precipitation_probability_max ? dl.precipitation_probability_max[0] : null;
+    const age = Math.round((Date.now() - wx.at) / 60000);
+    return {
+      wMode: true, ...this.wxScene(kind, night),
+      wPlace: wx.place || 'Your location',
+      wWhen: new Date().toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' }),
+      wTemp: String(Math.round(c.temperature_2m)),
+      wCond: (kind === 'clear' ? (night ? "It's clear" : "It's sunny") : kind === 'partly' ? 'Partly cloudy' : kind === 'storm' ? 'Storms' : kind === 'rain' ? "It's raining" : this.wxText(c.weather_code)),
+      wRange: dl.temperature_2m_max ? 'High ' + r(dl.temperature_2m_max[0]) + ' · Low ' + r(dl.temperature_2m_min[0]) : '',
+      wFacts: [
+        { k: 'Feels', v: r(c.apparent_temperature) },
+        { k: 'Humidity', v: Math.round(c.relative_humidity_2m) + '%' },
+        { k: 'Wind', v: Math.round(c.wind_speed_10m) + ' km/h' },
+        uv != null ? { k: 'UV', v: String(Math.round(uv)) } : { k: 'Rain', v: (rainToday || 0) + '%' }
+      ],
+      wHours: hours,
+      wNote: this.state.wxErr && age > 30 ? 'Offline · updated ' + (age > 120 ? Math.round(age / 60) + ' h' : age + ' min') + ' ago' : null
     };
   }
 
@@ -518,6 +698,8 @@ class Component extends DCLogic {
       ...(L ? this.liveVals(L) : this.demoVals()),
       ...this.memVals(L),
       ...this.dockVals(L),
+      ...(L ? {} : this.mapVals(null)),
+      ...this.wxVals(L),
       plateText: (this.state.saved ? this.state.saved.text : (this.props.plate ?? 'MY CAMRY')) || ' ',
       ...(() => {
         const st = (this.state.saved ? this.state.saved.style : this.props.plateStyle) || 'NT';
