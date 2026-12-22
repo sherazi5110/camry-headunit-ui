@@ -144,6 +144,34 @@ final class Setup {
                 : "wm overscan " + left + "," + top + "," + right + "," + bottom);
     }
 
+    private static long lastKeep;
+
+    /**
+     * When the head unit force-closes this app (Recents "clear all", or its own cleaner when the
+     * car starts), Android also switches off the side buttons' accessibility service. Turn it back
+     * on, unless the driver switched the side buttons off. Runs off the main thread.
+     */
+    static void keepRailOn(final Context ctx) {
+        long now = System.currentTimeMillis();
+        if (now - lastKeep < 3000) return;
+        lastKeep = now;
+        final Context c = ctx.getApplicationContext();
+        new Thread(new Runnable() {
+            @Override public void run() {
+                // With root, give the app its own right to change these settings, so no root prompt next time.
+                if (!canWrite(c)) su("pm grant " + c.getPackageName() + " android.permission.WRITE_SECURE_SETTINGS");
+                if (!NavRailService.prefs(c).getBoolean("on", true)) return;
+                if (!railEnabled(c)) setRail(c, true);
+                else if (canWrite(c)) {
+                    try {
+                        if (Settings.Secure.getInt(c.getContentResolver(), Settings.Secure.ACCESSIBILITY_ENABLED, 0) != 1)
+                            Settings.Secure.putInt(c.getContentResolver(), Settings.Secure.ACCESSIBILITY_ENABLED, 1);
+                    } catch (Exception ignored) { }
+                }
+            }
+        }, "keep-rail").start();
+    }
+
     /** Runs a command as root; false if root is missing or refused. Blocks briefly. */
     static boolean su(String cmd) {
         try {

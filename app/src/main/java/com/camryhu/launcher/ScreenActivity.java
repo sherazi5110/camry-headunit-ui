@@ -130,6 +130,7 @@ public class ScreenActivity extends Activity implements CarInfoClient.Listener, 
         spdMedia = new SpdMediaClient(this);
         spdMedia.connect();
         Setup.selfEnable(this);
+        Setup.keepRailOn(this);
         Odometer.init(this);
         AmbientLight.get(this).start();
         LiveState.put("memFreeMb", Cleaner.availMb(this));
@@ -282,6 +283,7 @@ public class ScreenActivity extends Activity implements CarInfoClient.Listener, 
         mapWidget.start();
         CustomApps.publish(this);
         Setup.selfEnable(this);
+        Setup.keepRailOn(this);
         LiveState.put("lite", NavRailService.prefs(this).getBoolean("lite", false));
         root.removeCallbacks(railWatch);
         root.postDelayed(railWatch, 300);
