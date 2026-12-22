@@ -12,27 +12,57 @@
 <style>
 body{margin:0;background:#000}
 button{font-family:inherit;cursor:pointer}
-.bd-eye{position:absolute;top:0;overflow:hidden;background:var(--bd-c);box-shadow:0 0 40px var(--bd-g),0 0 90px var(--bd-g);transition:width .28s cubic-bezier(.3,1.4,.5,1),height .28s cubic-bezier(.3,1.4,.5,1),border-radius .28s,transform .28s cubic-bezier(.3,1.3,.5,1),background .5s,box-shadow .5s}
-.bd-lid{position:absolute;left:-30%;width:160%;background:#000;transition:transform .28s cubic-bezier(.3,1.2,.5,1),height .28s}
+.bd-eye{position:absolute;top:0;overflow:hidden;background:var(--bd-c);box-shadow:0 0 40px var(--bd-g),0 0 90px var(--bd-g);transition:width .28s cubic-bezier(.3,1.4,.5,1),height .28s cubic-bezier(.3,1.4,.5,1),border-radius .28s,transform .28s cubic-bezier(.3,1.3,.5,1),background .5s,box-shadow .5s,top .28s,left .28s}
+.bd-lid{position:absolute;left:-30%;width:160%;top:-100%;height:100%;background:#000;transition:transform .28s cubic-bezier(.3,1.2,.5,1)}
 .bd-cheek{position:absolute;left:-20%;width:140%;height:120%;border-radius:50%;background:#000;transition:top .3s cubic-bezier(.3,1.3,.5,1)}
+.bd-shine{position:absolute;width:22%;height:22%;border-radius:50%;background:rgba(255,255,255,.85);left:62%;top:14%;opacity:0;transition:opacity .3s}
+.bd-sparkle .bd-shine{opacity:1}
 .bd-blink{transform:scaleY(.06)!important;transition-duration:.07s!important}
-#bd-mouth path{transition:d .22s ease,stroke .5s}
-.bd-fx{position:absolute;pointer-events:none;opacity:0;transition:opacity .3s}
-.bd-on{opacity:1}
+#bd-mouthPath{transition:d .22s ease,stroke .5s,fill .5s}
+.bd-fx{position:absolute;pointer-events:none;opacity:0;transform:scale(.6);transition:opacity .3s,transform .35s cubic-bezier(.3,1.5,.5,1)}
+.bd-on{opacity:1;transform:scale(1)}
+#bd-bubble{position:absolute;left:1330px;top:110px;max-width:500px;padding:22px 28px;border-radius:30px;background:#F4F8FF;color:#0B0D12;font:600 28px/1.3 Rubik,sans-serif;box-shadow:0 10px 40px rgba(0,0,0,.6),0 0 0 3px var(--bd-c);transform-origin:0% 100%;transform:scale(0);opacity:0;transition:transform .32s cubic-bezier(.3,1.6,.5,1),opacity .2s,box-shadow .5s;z-index:4}
+#bd-bubble::after{content:"";position:absolute;left:-22px;bottom:18px;border:16px solid transparent;border-right:26px solid #F4F8FF;border-left:0}
+#bd-bubble.bd-pop{transform:scale(1);opacity:1}
 @keyframes bdFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
 @keyframes bdBounce{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-34px) rotate(4deg)}}
+@keyframes bdHyper{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-22px) scale(1.03)}}
+@keyframes bdSway{0%,100%{transform:rotate(-3deg) translateX(-14px)}50%{transform:rotate(3deg) translateX(14px)}}
+@keyframes bdJog{0%,100%{transform:translateY(0) rotate(-2deg)}25%{transform:translateY(-18px)}50%{transform:translateY(0) rotate(2deg)}75%{transform:translateY(-18px)}}
+@keyframes bdShiver{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@keyframes bdWobble{0%,100%{transform:rotate(0) translateY(6px)}25%{transform:rotate(-6deg) translateY(14px)}75%{transform:rotate(6deg) translateY(14px)}}
+@keyframes bdDroop{0%,100%{transform:translate(-60px,40px) rotate(-3deg)}50%{transform:translate(-80px,50px) rotate(-5deg)}}
+@keyframes bdJump{0%,60%,100%{transform:translateY(0)}20%{transform:translateY(-60px)}40%{transform:translateY(0) scaleY(.92)}}
+@keyframes bdNod{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-6px) rotate(-2deg)}}
+@keyframes bdProud{0%,100%{transform:translateY(-14px) scale(1.04)}50%{transform:translateY(-20px) scale(1.06)}}
+@keyframes bdLean{0%,100%{transform:translateX(70px) rotate(6deg)}50%{transform:translateX(80px) rotate(7deg)}}
 @keyframes bdShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-12px)}75%{transform:translateX(12px)}}
-@keyframes bdHeart{0%{transform:translateY(0) scale(.6);opacity:0}20%{opacity:1}100%{transform:translateY(-220px) scale(1.2);opacity:0}}
+@keyframes bdUp{0%{transform:translateY(0) scale(.6);opacity:0}20%{opacity:1}100%{transform:translateY(-220px) scale(1.2);opacity:0}}
 @keyframes bdZ{0%{transform:translate(0,0) scale(.6);opacity:0}25%{opacity:1}100%{transform:translate(80px,-160px) scale(1.4);opacity:0}}
+@keyframes bdFall{0%{transform:translateY(-40px) rotate(0);opacity:0}10%{opacity:1}100%{transform:translateY(760px) rotate(540deg);opacity:1}}
+@keyframes bdFlash{0%,100%{opacity:0;transform:scale(.6)}15%,45%{opacity:1;transform:scale(1.1)}}
 @keyframes bdSpin{to{transform:rotate(360deg)}}
 @keyframes bdPunchL{0%,100%{transform:translate(0,0) scale(1)}45%{transform:translate(170px,-30px) scale(1.35)}}
 @keyframes bdPunchR{0%,100%{transform:translate(0,0) scale(1)}45%{transform:translate(-170px,-30px) scale(1.35)}}
 @keyframes bdTear{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(160px);opacity:0}}
 @keyframes bdMic{0%,100%{box-shadow:0 0 0 0 rgba(62,232,255,.55)}50%{box-shadow:0 0 0 18px rgba(62,232,255,0)}}
+@keyframes bdRose{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+@keyframes bdBlinkBatt{0%,100%{opacity:1}50%{opacity:.25}}
+@keyframes bdDots{0%,100%{opacity:.25}50%{opacity:1}}
 .bd-float{animation:bdFloat 4s ease-in-out infinite}
-.bd-dance{animation:bdBounce .5s ease-in-out infinite}
-.bd-shake{animation:bdShake .12s linear 6}
-.bd-chip{height:46px;padding:0 18px;border-radius:23px;border:1px solid #23262D;background:#0E0F12;color:#C9CED8;font:500 16px Rubik,sans-serif}
+.bd-a-dance{animation:bdBounce .5s ease-in-out infinite}
+.bd-a-hyper{animation:bdHyper .28s ease-in-out infinite}
+.bd-a-sway{animation:bdSway 4s ease-in-out infinite}
+.bd-a-jog{animation:bdJog .6s ease-in-out infinite}
+.bd-a-shiver{animation:bdShiver .09s linear infinite}
+.bd-a-wobble{animation:bdWobble 2.4s ease-in-out infinite}
+.bd-a-droop{animation:bdDroop 5s ease-in-out infinite}
+.bd-a-jump{animation:bdJump 1.1s ease-in-out infinite}
+.bd-a-nod{animation:bdNod 1.6s ease-in-out infinite}
+.bd-a-proud{animation:bdProud 2.4s ease-in-out infinite}
+.bd-a-lean{animation:bdLean 3s ease-in-out infinite}
+.bd-shake{animation:bdShake .12s linear 6!important}
+.bd-chip{height:44px;padding:0 16px;border-radius:22px;border:1px solid #23262D;background:#0E0F12;color:#C9CED8;font:500 15px Rubik,sans-serif}
 .bd-chip:active{background:#1B1D22}
 </style>
 </helmet>
@@ -40,14 +70,24 @@ button{font-family:inherit;cursor:pointer}
 
 <div id="bd-face" class="bd-float" role="img" aria-label="{{faceLabel}}" style="position: absolute; left: 0; top: 0; width: 1920px; height: 720px">
 <div id="bd-head" style="position: absolute; left: 960px; top: 170px; width: 0; height: 0; transition: transform .35s cubic-bezier(.3,1.3,.5,1)">
-<div id="bd-eyeL" class="bd-eye" style="left: -330px; width: 260px; height: 260px; border-radius: 70px"><div class="bd-lid" id="bd-lidL" style="top: -100%; height: 100%"></div><div class="bd-cheek" id="bd-cheekL" style="top: 140%"></div></div>
-<div id="bd-eyeR" class="bd-eye" style="left: 70px; width: 260px; height: 260px; border-radius: 70px"><div class="bd-lid" id="bd-lidR" style="top: -100%; height: 100%"></div><div class="bd-cheek" id="bd-cheekR" style="top: 140%"></div></div>
-<svg id="bd-mouth" width="300" height="120" viewBox="-150 -60 300 120" aria-hidden="true" style="position: absolute; left: -150px; top: 300px; overflow: visible"><path id="bd-mouthPath" d="M -60 0 C -30 18 30 18 60 0" fill="none" stroke="#3EE8FF" stroke-width="12" stroke-linecap="round" style="filter: drop-shadow(0 0 10px rgba(62,232,255,.6))"></path></svg>
+<div id="bd-eyeL" class="bd-eye" style="left: -330px; width: 260px; height: 260px; border-radius: 70px"><div class="bd-shine"></div><div class="bd-lid" id="bd-lidL"></div><div class="bd-cheek" id="bd-cheekL" style="top: 140%"></div></div>
+<div id="bd-eyeR" class="bd-eye" style="left: 70px; width: 260px; height: 260px; border-radius: 70px"><div class="bd-shine"></div><div class="bd-lid" id="bd-lidR"></div><div class="bd-cheek" id="bd-cheekR" style="top: 140%"></div></div>
+<svg width="300" height="160" viewBox="-150 -60 300 160" aria-hidden="true" style="position: absolute; left: -150px; top: 300px; overflow: visible">
+<path id="bd-tongue" class="bd-fx" d="M -18 12 C -18 52 18 52 18 12 Z" fill="#FF6F9C"></path>
+<path id="bd-mouthPath" d="M -60 0 C -30 18 30 18 60 0" fill="none" stroke="#3EE8FF" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" style="filter: drop-shadow(0 0 10px var(--bd-g))"></path>
+</svg>
 <div id="bd-blushL" class="bd-fx" style="left: -330px; top: 290px; width: 110px; height: 34px; border-radius: 50%; background: rgba(255,90,140,.55); filter: blur(6px)"></div>
 <div id="bd-blushR" class="bd-fx" style="left: 220px; top: 290px; width: 110px; height: 34px; border-radius: 50%; background: rgba(255,90,140,.55); filter: blur(6px)"></div>
 <svg id="bd-anger" class="bd-fx" width="90" height="90" viewBox="0 0 24 24" aria-hidden="true" style="left: 300px; top: -110px"><path d="M9 3c0 3-1 5-4 6M15 3c0 3 1 5 4 6M9 21c0-3-1-5-4-6M15 21c0-3 1-5 4-6" fill="none" stroke="#FF3B3B" stroke-width="2.6" stroke-linecap="round"></path></svg>
 <svg id="bd-sweat" class="bd-fx" width="60" height="80" viewBox="0 0 20 28" aria-hidden="true" style="left: 330px; top: -40px"><path d="M10 2C10 2 2 13 2 19a8 8 0 0 0 16 0C18 13 10 2 10 2z" fill="#7CC8FF"></path></svg>
 <div id="bd-glasses" class="bd-fx" style="left: -360px; top: 40px; width: 720px; height: 150px"><svg width="720" height="150" viewBox="0 0 720 150" aria-hidden="true"><path d="M20 20h300v50c0 50-40 70-150 70S20 120 20 70zM400 20h300v50c0 50-40 70-150 70S400 120 400 70z" fill="#0A0A0A" stroke="#3EE8FF" stroke-width="6"></path><path d="M320 40h80" stroke="#3EE8FF" stroke-width="10"></path><path d="M60 40l60 0M440 40l60 0" stroke="rgba(255,255,255,.5)" stroke-width="8" stroke-linecap="round"></path></svg></div>
+<div id="bd-nerd" class="bd-fx" style="left: -370px; top: -30px; width: 740px; height: 320px"><svg width="740" height="320" viewBox="0 0 740 320" aria-hidden="true"><circle cx="170" cy="160" r="150" fill="none" stroke="#F4F8FF" stroke-width="12"></circle><circle cx="570" cy="160" r="150" fill="none" stroke="#F4F8FF" stroke-width="12"></circle><path d="M320 140c30-24 70-24 100 0" fill="none" stroke="#F4F8FF" stroke-width="12" stroke-linecap="round"></path><path d="M90 70c20-16 50-22 70-20" stroke="rgba(255,255,255,.6)" stroke-width="8" fill="none" stroke-linecap="round"></path></svg></div>
+<div id="bd-band" class="bd-fx" style="left: -380px; top: -96px; width: 760px; height: 70px"><svg width="760" height="70" viewBox="0 0 760 70" aria-hidden="true"><path d="M20 40 C 200 10 560 10 740 40 L 740 64 C 560 34 200 34 20 64 Z" fill="#E0182D"></path><path d="M60 38 C 230 16 530 16 700 38" stroke="#FFFFFF" stroke-width="6" fill="none"></path></svg></div>
+<div id="bd-thermo" class="bd-fx" style="left: 30px; top: 300px; width: 220px; height: 80px"><svg width="220" height="80" viewBox="0 0 220 80" aria-hidden="true"><g transform="rotate(-18 0 40)"><rect x="10" y="32" width="190" height="16" rx="8" fill="#F4F8FF"></rect><rect x="16" y="36" width="120" height="8" rx="4" fill="#FF3B3B"></rect><circle cx="202" cy="40" r="14" fill="#FF3B3B" stroke="#F4F8FF" stroke-width="4"></circle></g></svg></div>
+<div id="bd-ice" class="bd-fx" style="left: -150px; top: -120px; width: 300px; height: 90px"><svg width="300" height="90" viewBox="0 0 300 90" aria-hidden="true"><rect x="10" y="10" width="280" height="70" rx="34" fill="#9FD3FF" opacity=".9"></rect><path d="M60 30h40M140 30h40M220 30h20" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"></path></svg></div>
+<div id="bd-rose" class="bd-fx" style="left: 360px; top: 150px; width: 120px; height: 220px"><svg width="120" height="220" viewBox="0 0 60 110" aria-hidden="true" style="animation: bdRose 2s ease-in-out infinite; transform-origin: 30px 110px"><path d="M30 40v66" stroke="#3FAE5A" stroke-width="5"></path><path d="M30 70c-14-8-22-2-24 6 10 2 18 0 24-6z" fill="#3FAE5A"></path><path d="M30 6c14 0 22 10 22 20 0 12-10 18-22 18S8 38 8 26C8 16 16 6 30 6z" fill="#E0182D"></path><path d="M20 20c6-6 16-6 20 2M18 30c8 4 18 2 24-6" stroke="#9E0F1D" stroke-width="3" fill="none"></path></svg></div>
+<div id="bd-batt" class="bd-fx" style="left: 330px; top: -90px; width: 120px; height: 60px"><svg width="120" height="60" viewBox="0 0 60 30" aria-hidden="true" style="animation: bdBlinkBatt 1s ease-in-out infinite"><rect x="2" y="4" width="50" height="22" rx="5" fill="none" stroke="#F4F8FF" stroke-width="3"></rect><rect x="53" y="11" width="5" height="8" rx="2" fill="#F4F8FF"></rect><rect x="6" y="8" width="9" height="14" rx="2" fill="#FF3B3B"></rect></svg></div>
+<div id="bd-dots" class="bd-fx" style="left: 280px; top: -150px; width: 220px; height: 120px"><svg width="220" height="120" viewBox="0 0 220 120" aria-hidden="true"><circle cx="20" cy="104" r="10" fill="#F4F8FF"></circle><circle cx="50" cy="78" r="15" fill="#F4F8FF"></circle><ellipse cx="140" cy="44" rx="78" ry="42" fill="#F4F8FF"></ellipse><circle cx="108" cy="44" r="9" fill="#0B0D12" style="animation: bdDots 1.2s infinite"></circle><circle cx="140" cy="44" r="9" fill="#0B0D12" style="animation: bdDots 1.2s .2s infinite"></circle><circle cx="172" cy="44" r="9" fill="#0B0D12" style="animation: bdDots 1.2s .4s infinite"></circle></svg></div>
 <div id="bd-dizzyL" class="bd-fx" style="left: -270px; top: 60px; width: 140px; height: 140px"><svg width="140" height="140" viewBox="-20 -20 40 40" aria-hidden="true" style="animation: bdSpin 1s linear infinite"><path d="M0 0c2 0 3 2 2 4s-5 2-6-1 2-8 7-8 9 5 8 10-6 9-12 8" fill="none" stroke="#000" stroke-width="3.4" stroke-linecap="round"></path></svg></div>
 <div id="bd-dizzyR" class="bd-fx" style="left: 130px; top: 60px; width: 140px; height: 140px"><svg width="140" height="140" viewBox="-20 -20 40 40" aria-hidden="true" style="animation: bdSpin 1s linear infinite"><path d="M0 0c2 0 3 2 2 4s-5 2-6-1 2-8 7-8 9 5 8 10-6 9-12 8" fill="none" stroke="#000" stroke-width="3.4" stroke-linecap="round"></path></svg></div>
 </div>
@@ -56,20 +96,28 @@ button{font-family:inherit;cursor:pointer}
 <div id="bd-fxLayer" aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none"></div>
 
 <div id="bd-gloves" class="bd-fx" aria-hidden="true" style="left: 0; top: 0; width: 1920px; height: 720px">
-<svg id="bd-gloveL" width="210" height="210" viewBox="0 0 64 64" style="position: absolute; left: 250px; top: 330px; animation: bdPunchL .7s ease-in-out infinite"><path d="M14 30c0-14 8-22 20-22s20 8 20 20c0 10-6 16-12 18v8H22v-8c-5-3-8-9-8-16z" fill="#E0182D"></path><path d="M14 30c-6 0-8 6-4 10s10 2 10-4" fill="#B0101F"></path><rect x="20" y="50" width="24" height="10" rx="3" fill="#F2F2F2"></rect><path d="M26 18c6-4 14-3 18 2" stroke="rgba(255,255,255,.45)" stroke-width="3" fill="none" stroke-linecap="round"></path></svg>
-<svg id="bd-gloveR" width="210" height="210" viewBox="0 0 64 64" style="position: absolute; left: 1460px; top: 330px; transform: scaleX(-1); animation: bdPunchR .7s ease-in-out .35s infinite"><path d="M14 30c0-14 8-22 20-22s20 8 20 20c0 10-6 16-12 18v8H22v-8c-5-3-8-9-8-16z" fill="#E0182D"></path><path d="M14 30c-6 0-8 6-4 10s10 2 10-4" fill="#B0101F"></path><rect x="20" y="50" width="24" height="10" rx="3" fill="#F2F2F2"></rect></svg>
+<svg width="210" height="210" viewBox="0 0 64 64" style="position: absolute; left: 250px; top: 330px; animation: bdPunchL .7s ease-in-out infinite"><path d="M14 30c0-14 8-22 20-22s20 8 20 20c0 10-6 16-12 18v8H22v-8c-5-3-8-9-8-16z" fill="#E0182D"></path><path d="M14 30c-6 0-8 6-4 10s10 2 10-4" fill="#B0101F"></path><rect x="20" y="50" width="24" height="10" rx="3" fill="#F2F2F2"></rect><path d="M26 18c6-4 14-3 18 2" stroke="rgba(255,255,255,.45)" stroke-width="3" fill="none" stroke-linecap="round"></path></svg>
+<svg width="210" height="210" viewBox="0 0 64 64" style="position: absolute; left: 1460px; top: 330px; transform: scaleX(-1); animation: bdPunchR .7s ease-in-out .35s infinite"><path d="M14 30c0-14 8-22 20-22s20 8 20 20c0 10-6 16-12 18v8H22v-8c-5-3-8-9-8-16z" fill="#E0182D"></path><path d="M14 30c-6 0-8 6-4 10s10 2 10-4" fill="#B0101F"></path><rect x="20" y="50" width="24" height="10" rx="3" fill="#F2F2F2"></rect></svg>
 </div>
 
-<div id="bd-say" role="status" aria-live="polite" style="position: absolute; left: 50%; bottom: 64px; transform: translateX(-50%); max-width: 1100px; text-align: center; font-size: 30px; font-weight: 500; color: #E8F6FF; text-shadow: 0 0 20px rgba(62,232,255,.35); min-height: 40px"></div>
+<div id="bd-bubble" role="status" aria-live="polite"></div>
 <div id="bd-heard" style="position: absolute; left: 50%; bottom: 30px; transform: translateX(-50%); font-size: 17px; color: #6E7685; min-height: 22px"></div>
 
+<div role="status" aria-label="{{speedLabel}}" style="position: absolute; left: 50%; top: 20px; transform: translateX(-50%); height: 56px; display: flex; align-items: center; gap: 12px; padding: 0 22px; border-radius: 28px; background: #0E0F12; border: 1px solid {{speedBorder}}; z-index: 5">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="{{speedCol}}" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 16a8 8 0 1 1 16 0"></path><path d="M12 16l4-5"></path></svg>
+<span style="font-size: 26px; font-weight: 600; color: {{speedCol}}">{{speedText}}</span><span style="font-size: 15px; color: #6E7685">km/h</span>
+<span style="font-size: 15px; color: #8B93A3; margin-left: 6px">{{moodName}}</span>
+</div>
+
 <a href="BlueHome.dc.html" aria-label="Back to home" style="position: absolute; left: 24px; top: 20px; width: 56px; height: 56px; border-radius: 28px; background: #0E0F12; border: 1px solid #23262D; display: flex; align-items: center; justify-content: center; text-decoration: none; z-index: 5"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#C9CED8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>
-<button type="button" id="bd-moreBtn" onClick="{{toggleMore}}" aria-label="{{moreLabel}}" style="position: absolute; left: 96px; top: 20px; height: 56px; padding: 0 20px; border-radius: 28px; background: #0E0F12; border: 1px solid #23262D; color: #C9CED8; font: 500 16px Rubik, sans-serif; z-index: 5">{{moreText}}</button>
+<button type="button" onClick="{{toggleMore}}" aria-label="{{moreLabel}}" style="position: absolute; left: 96px; top: 20px; height: 56px; padding: 0 20px; border-radius: 28px; background: #0E0F12; border: 1px solid #23262D; color: #C9CED8; font: 500 16px Rubik, sans-serif; z-index: 5">{{moreText}}</button>
 
 <sc-if value="{{showMore}}" hint-placeholder-val="{{ false }}">
-<div style="position: absolute; left: 24px; top: 92px; width: 470px; display: flex; flex-wrap: wrap; gap: 10px; z-index: 5">
-<sc-for list="{{moods}}" as="m" hint-placeholder-count="12"><button type="button" class="bd-chip" onClick="{{m.tap}}">{{m.label}}</button></sc-for>
-<div style="width: 100%; font-size: 14px; color: #6E7685; line-height: 1.5; margin-top: 6px">Say: hello · fight · how are you · what's your name · tell me a joke · dance · I love you · good night · wake up · what time is it · weather · how fast · thank you · bye</div>
+<div style="position: absolute; left: 24px; top: 90px; width: 540px; max-height: 610px; overflow-y: auto; display: flex; flex-wrap: wrap; gap: 8px; z-index: 6; padding: 12px; border-radius: 22px; background: rgba(10,11,14,.94); border: 1px solid #23262D; box-sizing: border-box">
+<sc-for list="{{moods}}" as="m" hint-placeholder-count="20"><button type="button" class="bd-chip" onClick="{{m.tap}}">{{m.label}}</button></sc-for>
+<sc-if value="{{demo}}" hint-placeholder-val="{{ true }}"><div style="width: 100%; font-size: 13px; color: #6E7685; margin-top: 6px">Pretend car speed (preview only)</div>
+<sc-for list="{{simSpeeds}}" as="v" hint-placeholder-count="6"><button type="button" class="bd-chip" onClick="{{v.tap}}">{{v.label}}</button></sc-for></sc-if>
+<div style="width: 100%; font-size: 13px; color: #6E7685; line-height: 1.5; margin-top: 6px">Say: hello · fight · how are you · tell me a joke · a fact · sing · dance · I love you · are you sick · good night · wake up · what time is it · weather · how fast · thank you · bye</div>
 </div>
 </sc-if>
 
@@ -85,42 +133,124 @@ button{font-family:inherit;cursor:pointer}
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1920,&quot;height&quot;:720}}">
 class Component extends DCLogic {
-  /* An original robot buddy: two glowing eyes and a mouth on a black screen.
-     It blinks and looks around by itself, changes expression, answers simple spoken
-     commands offline (Android speech recognition) and talks back (text to speech). */
+  /* Pip, an original robot buddy: glowing eyes and a mouth on a black screen.
+     It has a life of its own: moods come and go (playful, sleepy, nerdy, sick...), each with its own
+     face, movement, props, sound and lines in a pop-up speech bubble. It watches the car's speed and
+     reacts to pulling away, cruising, highway speed, hard braking and going over the limit.
+     It answers spoken commands offline and talks back. */
 
   static get NAME() { return 'Pip'; }
 
-  /* Eye shapes. w/h: size, r: corner, lid: top lid angle (+ = angry slant toward the middle),
-     lidDown: how far the top lid comes down (0-1), cheek: how far the bottom comes up (0-1, happy). */
+  /* Eye shapes. w/h: size, r: corner, lid: lid slant (+ angry), lidDown: top lid (0-1), cheek: bottom up (0-1, smiling eyes),
+     dx/dy: per-eye offset, heart: heart-shaped eyes, sparkle: shiny highlight. */
   static get FACES() {
-    const eye = (o) => Object.assign({ w: 260, h: 260, r: 70, lid: 0, lidDown: 0, cheek: 0 }, o);
+    const e = (o) => Object.assign({ w: 260, h: 260, r: 70, lid: 0, lidDown: 0, cheek: 0, dx: 0, dy: 0 }, o);
+    const SMILE = 'M -60 0 C -30 18 30 18 60 0', GRIN = 'M -80 -6 C -40 50 40 50 80 -6', OPEN = 'M -90 -10 C -50 80 50 80 90 -10 Z';
     return {
-      neutral:   { L: eye({}), R: eye({}), mouth: 'M -60 0 C -30 18 30 18 60 0', color: '#3EE8FF' },
-      happy:     { L: eye({ cheek: .42 }), R: eye({ cheek: .42 }), mouth: 'M -80 -6 C -40 50 40 50 80 -6', color: '#3EE8FF' },
-      laugh:     { L: eye({ h: 200, cheek: .55 }), R: eye({ h: 200, cheek: .55 }), mouth: 'M -90 -10 C -50 80 50 80 90 -10 Z', color: '#5BF0A0', shake: true },
-      love:      { L: eye({ r: 0, heart: true }), R: eye({ r: 0, heart: true }), mouth: 'M -60 0 C -30 30 30 30 60 0', color: '#FF5C9A', hearts: true, blush: true },
-      sad:       { L: eye({ h: 230, lid: -18, lidDown: .3 }), R: eye({ h: 230, lid: -18, lidDown: .3 }), mouth: 'M -60 24 C -30 -8 30 -8 60 24', color: '#5C8DFF', tears: true },
-      angry:     { L: eye({ h: 220, lid: 22, lidDown: .34 }), R: eye({ h: 220, lid: 22, lidDown: .34 }), mouth: 'M -60 20 C -30 0 30 0 60 20', color: '#FF3B3B', anger: true },
-      fight:     { L: eye({ h: 200, lid: 26, lidDown: .38 }), R: eye({ h: 200, lid: 26, lidDown: .38 }), mouth: 'M -70 10 L 70 10', color: '#FF3B3B', anger: true, gloves: true },
-      surprised: { L: eye({ w: 220, h: 300, r: 110 }), R: eye({ w: 220, h: 300, r: 110 }), mouth: 'M -24 10 C -24 -30 24 -30 24 10 C 24 50 -24 50 -24 10 Z', color: '#FFD23E' },
-      sleepy:    { L: eye({ lidDown: .62 }), R: eye({ lidDown: .62 }), mouth: 'M -40 6 C -20 12 20 12 40 6', color: '#3EA6FF' },
-      sleep:     { L: eye({ h: 26, r: 13 }), R: eye({ h: 26, r: 13 }), mouth: 'M -30 8 C -15 14 15 14 30 8', color: '#2F7BD6', zzz: true },
-      wink:      { L: eye({ cheek: .4 }), R: eye({ h: 26, r: 13 }), mouth: 'M -70 -4 C -30 40 40 40 80 -14', color: '#3EE8FF' },
-      dizzy:     { L: eye({ r: 130 }), R: eye({ r: 130 }), mouth: 'M -70 10 C -45 -10 -25 30 0 10 C 25 -10 45 30 70 10', color: '#B98CFF', dizzy: true },
-      shy:       { L: eye({ h: 220, cheek: .35 }), R: eye({ h: 220, cheek: .35 }), mouth: 'M -30 4 C -15 14 15 14 30 4', color: '#FF8FB8', blush: true, look: [-60, 40] },
-      curious:   { L: eye({ w: 240, h: 240 }), R: eye({ w: 280, h: 290, r: 90 }), mouth: 'M -40 6 C -10 -6 20 18 50 0', color: '#3EE8FF', tilt: -8 },
-      cool:      { L: eye({ h: 150, lidDown: .1 }), R: eye({ h: 150, lidDown: .1 }), mouth: 'M -60 4 C -20 24 30 20 70 -8', color: '#3EE8FF', glasses: true },
-      worried:   { L: eye({ h: 240, lid: -14, lidDown: .18 }), R: eye({ h: 240, lid: -14, lidDown: .18 }), mouth: 'M -50 14 C -25 0 25 0 50 14', color: '#FFB547', sweat: true },
-      dance:     { L: eye({ cheek: .45 }), R: eye({ cheek: .45 }), mouth: 'M -80 -6 C -40 50 40 50 80 -6', color: '#5BF0A0', dance: true, notes: true }
+      neutral:   { L: e({}), R: e({}), mouth: SMILE, color: '#3EE8FF' },
+      happy:     { L: e({ cheek: .42 }), R: e({ cheek: .42 }), mouth: GRIN, color: '#3EE8FF' },
+      excited:   { L: e({ w: 270, h: 290, r: 90, sparkle: 1 }), R: e({ w: 270, h: 290, r: 90, sparkle: 1 }), mouth: OPEN, color: '#FFD23E' },
+      laugh:     { L: e({ h: 200, cheek: .55 }), R: e({ h: 200, cheek: .55 }), mouth: OPEN, color: '#5BF0A0' },
+      love:      { L: e({ r: 0, heart: 1 }), R: e({ r: 0, heart: 1 }), mouth: SMILE, color: '#FF5C9A' },
+      sad:       { L: e({ h: 230, lid: -18, lidDown: .3 }), R: e({ h: 230, lid: -18, lidDown: .3 }), mouth: 'M -60 24 C -30 -8 30 -8 60 24', color: '#5C8DFF' },
+      lonely:    { L: e({ w: 200, h: 210, lid: -12, lidDown: .22, dy: 40 }), R: e({ w: 200, h: 210, lid: -12, lidDown: .22, dy: 40 }), mouth: 'M -30 14 C -15 6 15 6 30 14', color: '#6F7FD8' },
+      angry:     { L: e({ h: 220, lid: 22, lidDown: .34 }), R: e({ h: 220, lid: 22, lidDown: .34 }), mouth: 'M -60 20 C -30 0 30 0 60 20', color: '#FF3B3B' },
+      fight:     { L: e({ h: 200, lid: 26, lidDown: .38 }), R: e({ h: 200, lid: 26, lidDown: .38 }), mouth: 'M -70 10 L 70 10', color: '#FF3B3B' },
+      scared:    { L: e({ w: 200, h: 280, r: 100, lid: -10, lidDown: .08 }), R: e({ w: 200, h: 280, r: 100, lid: -10, lidDown: .08 }), mouth: 'M -60 10 L -40 0 L -20 10 L 0 0 L 20 10 L 40 0 L 60 10', color: '#B6C3FF' },
+      surprised: { L: e({ w: 220, h: 300, r: 110 }), R: e({ w: 220, h: 300, r: 110 }), mouth: 'M -24 10 C -24 -30 24 -30 24 10 C 24 50 -24 50 -24 10 Z', color: '#FFD23E' },
+      sleepy:    { L: e({ lidDown: .62 }), R: e({ lidDown: .62 }), mouth: 'M -40 6 C -20 12 20 12 40 6', color: '#3EA6FF' },
+      sleep:     { L: e({ h: 26, r: 13 }), R: e({ h: 26, r: 13 }), mouth: 'M -30 8 C -15 14 15 14 30 8', color: '#2F7BD6' },
+      yawn:      { L: e({ h: 30, r: 15 }), R: e({ h: 30, r: 15 }), mouth: 'M -36 0 C -36 -40 36 -40 36 0 C 36 70 -36 70 -36 0 Z', color: '#3EA6FF' },
+      wink:      { L: e({ cheek: .4 }), R: e({ h: 26, r: 13 }), mouth: 'M -70 -4 C -30 40 40 40 80 -14', color: '#3EE8FF' },
+      cheeky:    { L: e({ h: 200, lidDown: .25, dx: 50 }), R: e({ h: 240, cheek: .25, dx: 50 }), mouth: 'M -50 10 C -10 20 30 10 70 -16', color: '#FF8F3E' },
+      dizzy:     { L: e({ r: 130 }), R: e({ r: 130 }), mouth: 'M -70 10 C -45 -10 -25 30 0 10 C 25 -10 45 30 70 10', color: '#B98CFF' },
+      silly:     { L: e({ w: 200, h: 200, r: 100, dx: 30, dy: 30 }), R: e({ w: 300, h: 300, r: 150, dx: -20, dy: -30 }), mouth: 'M -60 0 C -30 30 30 30 60 0', color: '#FFE45C' },
+      shy:       { L: e({ h: 220, cheek: .35, dx: -60, dy: 40 }), R: e({ h: 220, cheek: .35, dx: -60, dy: 40 }), mouth: 'M -30 4 C -15 14 15 14 30 4', color: '#FF8FB8' },
+      curious:   { L: e({ w: 240, h: 240 }), R: e({ w: 280, h: 290, r: 90 }), mouth: 'M -40 6 C -10 -6 20 18 50 0', color: '#3EE8FF', tilt: -8 },
+      confused:  { L: e({ h: 200, lid: 12, lidDown: .2 }), R: e({ w: 270, h: 280, r: 90 }), mouth: 'M -50 10 C -25 -4 0 24 25 4 C 35 0 45 6 55 10', color: '#C9A2FF', tilt: 6 },
+      thinking:  { L: e({ h: 220, lidDown: .2, dx: 60, dy: -50 }), R: e({ h: 220, lidDown: .2, dx: 60, dy: -50 }), mouth: 'M -30 8 L 40 0', color: '#7FE3FF' },
+      smart:     { L: e({ w: 230, h: 230, r: 115 }), R: e({ w: 230, h: 230, r: 115 }), mouth: 'M -50 0 C -20 20 30 16 60 -6', color: '#7FE3FF' },
+      cool:      { L: e({ h: 150, lidDown: .1 }), R: e({ h: 150, lidDown: .1 }), mouth: 'M -60 4 C -20 24 30 20 70 -8', color: '#3EE8FF' },
+      chill:     { L: e({ lidDown: .45, cheek: .15 }), R: e({ lidDown: .45, cheek: .15 }), mouth: 'M -50 2 C -20 20 20 20 50 2', color: '#5BE3C2' },
+      sporty:    { L: e({ h: 240, lid: 10, lidDown: .12 }), R: e({ h: 240, lid: 10, lidDown: .12 }), mouth: GRIN, color: '#FF5A3D' },
+      energetic: { L: e({ w: 280, h: 280, r: 60, sparkle: 1 }), R: e({ w: 280, h: 280, r: 60, sparkle: 1 }), mouth: OPEN, color: '#FFB020' },
+      proud:     { L: e({ cheek: .3, lidDown: .25 }), R: e({ cheek: .3, lidDown: .25 }), mouth: 'M -70 -4 C -35 30 35 30 70 -4', color: '#FFD23E', tilt: -4 },
+      bored:     { L: e({ lidDown: .5, dx: -70 }), R: e({ lidDown: .5, dx: -70 }), mouth: 'M -40 6 L 40 6', color: '#8A94A8' },
+      worried:   { L: e({ h: 240, lid: -14, lidDown: .18 }), R: e({ h: 240, lid: -14, lidDown: .18 }), mouth: 'M -50 14 C -25 0 25 0 50 14', color: '#FFB547' },
+      sick:      { L: e({ h: 180, lid: -16, lidDown: .42 }), R: e({ h: 180, lid: -16, lidDown: .42 }), mouth: 'M -50 10 C -30 0 -10 20 10 10 C 30 0 40 16 50 10', color: '#8FD66B' },
+      hungry:    { L: e({ h: 230, lid: -10, lidDown: .2, dy: -40 }), R: e({ h: 230, lid: -10, lidDown: .2, dy: -40 }), mouth: 'M -40 0 C -20 30 20 30 40 0 Z', color: '#FFB547' },
+      hiccup:    { L: e({ w: 240, h: 270, r: 100 }), R: e({ w: 240, h: 270, r: 100 }), mouth: 'M -14 6 C -14 -12 14 -12 14 6 C 14 24 -14 24 -14 6 Z', color: '#7FE3FF' },
+      dance:     { L: e({ cheek: .45 }), R: e({ cheek: .45 }), mouth: GRIN, color: '#5BF0A0' },
+      singing:   { L: e({ h: 40, r: 20 }), R: e({ h: 40, r: 20 }), mouth: 'M -26 0 C -26 -30 26 -30 26 0 C 26 40 -26 40 -26 0 Z', color: '#5BF0A0' },
+      celebrate: { L: e({ cheek: .5, sparkle: 1 }), R: e({ cheek: .5, sparkle: 1 }), mouth: OPEN, color: '#FFD23E' },
+      attention: { L: e({ w: 280, h: 290, r: 100, sparkle: 1 }), R: e({ w: 280, h: 290, r: 100, sparkle: 1 }), mouth: OPEN, color: '#3EE8FF' }
     };
   }
+
+  /* Each mood: face, movement, props, effects, sound, lines, and whether it waits for a tap. */
+  static get MOODS() { return {
+    happy:     { anim: 'nod', sound: 'happy', say: ['I\'m so happy right now!', 'Life\'s good on the road!', 'Best. Day. Ever.'] },
+    excited:   { anim: 'hyper', fx: ['spark'], sound: 'sparkle', say: ['Ooh ooh ooh! Something fun is coming!', 'I\'m SO excited!', 'Eeee!'] },
+    energetic: { anim: 'hyper', fx: ['spark'], sound: 'power', say: ['Fully charged! Let\'s GO!', 'I\'ve got so much energy!', 'Zoom zoom zoom!'] },
+    sporty:    { anim: 'jog', props: ['band', 'sweat'], sound: 'whistle', say: ['One, two, one, two! Feeling sporty!', 'Push-ups! Well... eye-ups.', 'Race you to the next servo!'] },
+    chill:     { anim: 'sway', fx: ['note'], sound: 'chill', say: ['Just chillin\'...', 'No rush. Good vibes only.', 'Ahh, relaxing...'] },
+    cool:      { anim: 'nod', props: ['glasses'], sound: 'cool', say: ['Too cool for school.', 'Sunnies on. Looking sharp.', 'Stay cool, driver.'] },
+    smart:     { anim: 'nod', props: ['nerd'], fx: ['formula'], sound: 'beeps', say: 'fact' },
+    thinking:  { anim: 'float', props: ['dots'], sound: 'thinking', say: ['Hmm... let me think...', 'Calculating... calculating...', 'Thinking very hard...'] },
+    silly:     { anim: 'wobble', props: ['tongue'], sound: 'boing', say: ['Duh... which way is up?', 'Blblblblbl!', 'I\'m a potato! Hehe.', 'Wheee, I\'m a teapot!'] },
+    cheeky:    { anim: 'lean', props: ['tongue'], sound: 'sneaky', say: ['Hehe... I didn\'t do it!', 'Nothing to see here...', 'Wasn\'t me! Probably.'] },
+    romantic:  { face: 'love', anim: 'sway', props: ['blush', 'rose'], fx: ['heart'], sound: 'love', say: ['You\'re my favourite human.', 'Roses are red, my eyes are pink, you\'re the best driver, I think!', 'Mwah!'] },
+    shy:       { anim: 'float', props: ['blush'], sound: 'shy', say: ['Oh... hi...', 'Don\'t look at me like that, hehe.', 'I\'m blushing...'] },
+    proud:     { anim: 'proud', fx: ['star'], sound: 'fanfare', say: ['Look at me, the best car buddy!', 'Nailed it!', 'Proud of us today!'] },
+    celebrate: { anim: 'dance', fx: ['confetti'], sound: 'fanfare', say: ['Woohoo! Party time!', 'Celebration!', 'Yay us!'] },
+    dance:     { anim: 'dance', fx: ['note'], sound: 'dance', say: ['Let\'s dance!', 'Watch my moves!', 'Boogie time!'] },
+    singing:   { anim: 'sway', fx: ['note'], sound: 'sing', say: ['La la laaa!', 'Driving down the highway, la la la!', 'Doo be doo be doo!'] },
+    bored:     { anim: 'float', sound: 'sigh', say: ['Booored...', 'Is it home time yet?', 'Nothing to do...'] },
+    lonely:    { anim: 'droop', fx: ['tear'], sound: 'lonely', say: ['Is anyone there...?', 'I feel a bit lonely...', 'Tap me? Just once?'], wait: true, tapSay: 'You\'re here! I missed you!', tapMood: 'love' },
+    attention: { anim: 'jump', fx: ['bang'], sound: 'alarm', loop: 'alarm', say: ['Hey! Hey! Look at me!', 'Psst! Over here!', 'Helloooo? Tap me!'], wait: true, tapSay: 'Yay, you noticed me!', tapMood: 'celebrate' },
+    fight:     { anim: 'float', props: ['anger', 'gloves'], sound: 'fight', loop: 'punch', say: ['Put \'em up! Let\'s fight!', 'I\'m in a fighting mood!', 'Bring it on!'] },
+    angry:     { anim: 'shake', props: ['anger'], sound: 'angry', say: ['Grrr! Hmph!', 'I\'m cross!', 'Grumble grumble...'] },
+    sad:       { anim: 'droop', fx: ['tear'], sound: 'sad', say: ['I feel a bit sad...', 'Sniff...'] },
+    scared:    { anim: 'shiver', props: ['sweat'], sound: 'shiver', say: ['Eek! That was scary!', 'M-m-my wires are shaking!'] },
+    worried:   { anim: 'float', props: ['sweat'], sound: 'worried', say: ['Uh oh...', 'Are we okay?'] },
+    confused:  { anim: 'float', fx: ['q'], sound: 'confused', say: ['Huh? What just happened?', 'I\'m confused...', 'Does not compute!'] },
+    surprised: { anim: 'float', sound: 'surprised', say: ['Whoa!', 'Wow!'] },
+    sleepy:    { anim: 'float', sound: 'yawn', say: ['Yaaawn... so sleepy...', 'My eyes are heavy...'] },
+    sleep:     { anim: 'float', fx: ['z'], sound: 'sleepy', say: ['Zzz... zzz...'], wait: true, tapSay: 'Huh?! Five more minutes...', tapMood: 'yawn' },
+    yawn:      { anim: 'float', sound: 'yawn', say: ['Yaaawn!'] },
+    sick:      { anim: 'wobble', props: ['thermo', 'ice', 'blush', 'sweat'], sound: 'sneeze', loop: 'cough', say: ['I think I\'ve got a fever...', 'Achoo! My circuits feel hot...', 'Not feeling well... can you look after me?'], wait: true, tapSay: 'Thanks for looking after me. Feeling better!', tapMood: 'happy' },
+    hungry:    { anim: 'float', props: ['batt'], sound: 'growl', say: ['My battery is hungry...', 'Could eat a whole power station!', 'Snack time? Electrons please!'] },
+    hiccup:    { anim: 'float', sound: 'hiccup', loop: 'hiccup', say: ['Hic! Oh no... hic!', 'I\'ve got the hic... hiccups!'] },
+    dizzy:     { anim: 'wobble', props: ['dizzy'], sound: 'dizzy', say: ['Whoaaa, everything is spinning!'] },
+    curious:   { anim: 'float', sound: 'curious', say: ['Ooh, what\'s that?', 'Hmm? Interesting...'] },
+    wink:      { anim: 'nod', sound: 'wink', say: ['Wink wink!'] },
+    laugh:     { anim: 'shake', sound: 'laugh', say: ['Hahaha!'] },
+    love:      { anim: 'sway', props: ['blush'], fx: ['heart'], sound: 'love', say: ['Aww, love you!'] }
+  }; }
+
+  /* The moods Pip drifts into by itself, with how often (weight). */
+  static get RANDOM() { return [['happy', 6], ['excited', 3], ['energetic', 3], ['sporty', 3], ['chill', 5], ['cool', 3], ['smart', 4], ['thinking', 3],
+    ['silly', 4], ['cheeky', 4], ['romantic', 3], ['shy', 2], ['proud', 2], ['celebrate', 1], ['dance', 3], ['singing', 3], ['bored', 3],
+    ['lonely', 2], ['attention', 3], ['fight', 3], ['sleepy', 3], ['sleep', 2], ['sick', 1], ['hungry', 2], ['hiccup', 2], ['confused', 2], ['curious', 3]]; }
+
+  static get FACTS() { return [
+    'Did you know? A hybrid saves fuel by switching the engine off when it isn\'t needed.',
+    'Fun fact: regenerative braking turns your stops back into battery power!',
+    'Did you know? Octopuses have three hearts. I have zero, but I\'m still kind.',
+    'Fact: the Stuart Highway runs about 2,700 kilometres from the city to Port Augusta.',
+    'Did you know? Honey never goes off. Ancient honey is still edible!',
+    'Fun fact: a day on Venus is longer than its year.',
+    'Did you know? Smooth acceleration can save a lot of fuel.',
+    'Fact: light from the Sun takes about 8 minutes to reach us.',
+    'Did you know? Crocodiles can\'t stick their tongues out. I can! Blep.',
+    'Fun fact: your tyres are happiest at the pressure on the door sticker.'
+  ]; }
 
   static get JOKES() { return [
     'Why did the car get a puncture? There was a fork in the road!',
     'What do you call a sleeping bull? A bulldozer!',
     'Why are robots never scared? They have nerves of steel!',
-    'What kind of car does a sheep drive? A Lamborghini, of course. Baaa!',
+    'What kind of car does a sheep drive? A Lamborghini. Baaa!',
     'Why did the robot go on holiday? To recharge its batteries!',
     'What did the traffic light say to the car? Don\'t look, I\'m changing!'
   ]; }
@@ -128,40 +258,46 @@ class Component extends DCLogic {
   componentDidMount() {
     this.mood = 'neutral';
     this.lastTouch = Date.now();
+    this.nextRandom = Date.now() + 15000;
     this.look = [0, 0];
+    this.speedHist = [];
+    this.lastSpeedTalk = 0;
     this.$ = (id) => document.getElementById(id);
     this.setFace('neutral');
     this.blinkLoop();
-    this.idleTimer = setInterval(() => this.idle(), 2500);
+    this.tickT = setInterval(() => this.tick(), 1000);
     const face = this.$('bd-face');
     let downAt = 0, taps = [];
     face.addEventListener('pointerdown', () => { downAt = Date.now(); });
     face.addEventListener('pointerup', (ev) => {
       const held = Date.now() - downAt;
       this.touched();
-      if (held > 650) { this.sfx('tickle'); return this.react('shy', 'Hehe, that tickles!'); }
+      const m = Component.MOODS[this.mood];
+      if (this.waiting && m && m.wait) { this.waiting = false; this.sfx('tap'); return this.play(m.tapMood || 'happy', m.tapSay); }
+      if (held > 650) { this.sfx('tickle'); return this.play('shy', 'Hehe, that tickles!'); }
       taps = taps.filter((t) => Date.now() - t < 1200).concat([Date.now()]);
-      if (taps.length >= 4) { taps = []; return this.react('dizzy', 'Whoa, my head is spinning!'); }
-      if (this.mood === 'sleep') return this.react('surprised', 'Huh? I\'m awake!', 'happy');
+      if (taps.length >= 4) { taps = []; return this.play('dizzy', 'Whoa, stop poking, I\'m dizzy!'); }
       const r = ev.clientX / window.innerWidth;
       this.look = [r < 0.4 ? -60 : r > 0.6 ? 60 : 0, 0];
       this.placeEyes();
-      if (taps.length === 1) { this.sfx('tap'); this.react('happy', null, null, 1600); }
+      if (taps.length === 1) { this.sfx('tap'); this.play('happy', this.pick(['Hehe!', 'Boop!', 'Hi!']), 2500); }
     });
     if (this.live()) {
       this.offLive = window.Live.on(() => this.onLive());
       this.lastHeard = (window.Live.s.buddyHeard || {}).at || 0;
     }
-    setTimeout(() => this.react('happy', this.greeting()), 500);
+    setTimeout(() => this.play('happy', this.greeting()), 500);
   }
 
   componentWillUnmount() {
-    clearInterval(this.idleTimer); clearInterval(this.fxT); if (this._ac) { try { this._ac.close(); } catch (e) {} } clearTimeout(this.blinkT); clearTimeout(this.moodT); clearTimeout(this.talkT);
+    clearInterval(this.tickT); clearInterval(this.fxT); clearInterval(this.loopT); clearTimeout(this.blinkT); clearTimeout(this.moodT); clearTimeout(this.talkT); clearTimeout(this.bubbleT);
+    if (this._ac) { try { this._ac.close(); } catch (e) {} }
     if (this.offLive) this.offLive();
     if (this.live()) { try { HU.buddyListen(false, false); } catch (e) {} }
   }
 
   live() { return window.Live && window.Live.isApp ? window.Live : null; }
+  pick(a) { return a[Math.floor(Math.random() * a.length)]; }
 
   greeting() {
     const h = new Date().getHours();
@@ -171,14 +307,79 @@ class Component extends DCLogic {
   onLive() {
     const L = this.live(); if (!L) return;
     const heard = L.s.buddyHeard;
-    if (heard && heard.at > (this.lastHeard || 0)) {
-      this.lastHeard = heard.at;
-      if (heard.text) this.hear(heard.text);
-    }
+    if (heard && heard.at > (this.lastHeard || 0)) { this.lastHeard = heard.at; if (heard.text) this.hear(heard.text); }
     this.setState({ t: Date.now() });
   }
 
-  /* ---------- cute sounds, made with Web Audio (no files, works offline) ---------- */
+  speed() {
+    const L = this.live();
+    if (L) { const v = L.speed ? L.speed() : null; return v != null && isFinite(v) ? v : null; }
+    return this.state.simSpeed != null ? this.state.simSpeed : null;
+  }
+
+  limit() { const L = this.live(); return L ? (L.s.speedLimit ? L.s.speedLimit.kmh : null) : (this.state.simSpeed != null ? 110 : null); }
+
+  /* ---------- every second: speed reactions and random moods ---------- */
+  tick() {
+    const now = Date.now();
+    if (this.simTarget != null && this.state.simSpeed !== this.simTarget) {
+      const cur = this.state.simSpeed || 0, d = this.simTarget - cur;
+      this.setState({ simSpeed: Math.abs(d) <= 7 ? this.simTarget : cur + Math.sign(d) * 7 });
+    }
+    const v = this.speed();
+    if (v != null) {
+      this.speedHist.push({ t: now, v });
+      this.speedHist = this.speedHist.filter((x) => now - x.t < 30000);
+      this.speedReact(v, now);
+    }
+    if (this.talking || this.busy || this.waiting) return;
+    const quiet = now - this.lastTouch;
+    const moving = v != null && v > 5;
+    if (now > this.nextRandom) {
+      this.nextRandom = now + 25000 + Math.random() * 45000;
+      let list = Component.RANDOM;
+      if (moving) list = list.filter(([m]) => !['sleep', 'sleepy', 'lonely', 'bored', 'sick'].includes(m));
+      if (quiet > 240000 && !moving) list = [['sleep', 4], ['sleepy', 3], ['lonely', 2], ['bored', 2], ['attention', 2]];
+      const total = list.reduce((a, [, w]) => a + w, 0);
+      let r = Math.random() * total;
+      for (const [m, w] of list) { r -= w; if (r <= 0) { if (this.mood !== m) this.play(m); break; } }
+      return;
+    }
+    if (this.mood === 'neutral' && Math.random() < 0.4) {
+      const spots = [[0, 0], [-70, -20], [70, -20], [-50, 30], [50, 30], [0, -40], [0, 0]];
+      this.look = moving ? [0, -30 + Math.random() * 20] : this.pick(spots);
+      this.placeEyes();
+    }
+  }
+
+  ago(ms) { const now = Date.now(); const old = this.speedHist.find((x) => now - x.t <= ms + 600 && now - x.t >= ms - 600); return old ? old.v : null; }
+
+  speedReact(v, now) {
+    const v2 = this.ago(2000), v20 = Math.max(0, ...this.speedHist.filter((x) => now - x.t < 20000).map((x) => x.v));
+    const lim = this.limit();
+    const talk = (mood, text, gap) => {
+      if (now - this.lastSpeedTalk < (gap || 15000)) return false;
+      this.lastSpeedTalk = now; this.waiting = false;
+      this.play(mood, text); this.nextRandom = now + 30000; return true;
+    };
+    const band = v < 3 ? 0 : v < 40 ? 1 : v < 80 ? 2 : v < 110 ? 3 : v < 125 ? 4 : 5;
+    if (v2 != null && v2 - v > 18) { if (talk('scared', this.pick(['Whoa! Easy on the brakes!', 'Eek! That was a big stop!', 'Hold on tight!']), 3000)) this.sfx('screech'); }
+    else if (v2 != null && v - v2 > 15) { if (talk('excited', this.pick(['Wheee! Feel that power!', 'Zoom! Hybrid boost!', 'Vroom vroom!']), 6000)) this.sfx('vroom'); }
+    else if (lim && v > lim + 5) talk('worried', 'Psst... the limit is ' + lim + ' and we\'re doing ' + Math.round(v) + '.', 45000);
+    else if (this.prevBand != null && band !== this.prevBand) {
+      if (this.prevBand === 0 && band >= 1) { if (talk('energetic', this.pick(['Let\'s go! Vroom vroom!', 'Off we go! Buckle up!', 'Adventure time!']), 8000)) this.sfx('vroom'); }
+      else if (band === 0 && v20 > 20) talk('chill', this.pick(['Ahh, nice smooth stop.', 'Taking a little break.', 'Stopped. Time to stretch my eyes.']), 10000);
+      else if (band === 2 && this.prevBand < 2) talk('happy', 'Cruising nicely at ' + Math.round(v) + '.');
+      else if (band === 3 && this.prevBand < 3) talk('sporty', this.pick(['Highway time! Wind in my wires!', 'Now we\'re moving! ' + Math.round(v) + ' km/h!']));
+      else if (band === 4 && this.prevBand < 4) talk('surprised', 'Whoa, ' + Math.round(v) + '! That\'s quick!');
+      else if (band === 5) talk('scared', this.pick(['Too fast! My eyes are watering!', 'Slow down please, I\'m scared!']), 20000);
+    } else if (band === 0 && this.speedHist.length > 25 && now - this.lastSpeedTalk > 300000 && v20 < 1 && !this.waiting && this.mood === 'neutral') {
+      talk('bored', 'We\'ve been parked a while... adventure soon?', 300000);
+    }
+    this.prevBand = band;
+  }
+
+  /* ---------- sounds, made with Web Audio (no files, works offline) ---------- */
   soundOff() { try { return localStorage.getItem('hu.buddySfx') === 'off'; } catch (e) { return false; } }
 
   ac() {
@@ -187,9 +388,8 @@ class Component extends DCLogic {
     return this._ac;
   }
 
-  /* One tone: from f1 to f2 Hz over dur seconds, starting at t (seconds from now). */
   tone(f1, f2, dur, t = 0, type = 'sine', vol = 0.18) {
-    const a = this.ac(); if (!a || this.soundOff()) return;
+    const a = this.ac(); if (!a || this.soundOff() || !f1) return;
     const o = a.createOscillator(), g = a.createGain(), t0 = a.currentTime + t;
     o.type = type;
     o.frequency.setValueAtTime(f1, t0);
@@ -214,46 +414,68 @@ class Component extends DCLogic {
   }
 
   sfx(name) {
-    const T = (...x) => this.tone(...x);
+    const T = (...x) => this.tone(...x), N = (...x) => this.noise(...x);
+    const notes = (list, gap, type = 'square', vol = .07, len) => list.forEach((f, i) => T(f, f, len || gap * .9, i * gap, type, vol));
     switch (name) {
       case 'hello': T(600, 1200, .09); T(900, 1600, .1, .1); T(1300, 2100, .12, .22); break;
       case 'happy': T(700, 1300, .08); T(1100, 1700, .1, .09); break;
       case 'laugh': for (let i = 0; i < 6; i++) T(1300 - i * 60, 900 - i * 50, .07, i * .1, 'triangle', .2); break;
-      case 'love': [1047, 1319, 1568, 2093].forEach((f, i) => T(f, f, .22, i * .11, 'sine', .14)); break;
-      case 'heart': T(1800, 2400, .08, 0, 'sine', .07); break;
+      case 'love': notes([1047, 1319, 1568, 2093], .11, 'sine', .14, .22); break;
+      case 'heart': T(1800, 2400, .08, 0, 'sine', .06); break;
       case 'sad': T(700, 380, .45, 0, 'triangle', .16); T(500, 300, .5, .45, 'triangle', .12); break;
+      case 'lonely': T(520, 440, .6, 0, 'sine', .1); T(440, 330, .8, .6, 'sine', .08); break;
       case 'angry': for (let i = 0; i < 4; i++) T(140, 110, .09, i * .1, 'sawtooth', .12); break;
-      case 'fight': this.noise(.18, 0, 3000, 400, .3); T(200, 70, .14, .15, 'square', .2); this.noise(.18, .45, 3000, 400, .3); T(200, 70, .14, .6, 'square', .2); break;
-      case 'punch': this.noise(.14, 0, 2600, 500, .22); T(180, 60, .12, .1, 'square', .16); break;
+      case 'fight': N(.18, 0, 3000, 400, .3); T(200, 70, .14, .15, 'square', .2); N(.18, .45, 3000, 400, .3); T(200, 70, .14, .6, 'square', .2); break;
+      case 'punch': N(.14, 0, 2600, 500, .2); T(180, 60, .12, .1, 'square', .14); break;
       case 'surprised': T(300, 1500, .22, 0, 'sine', .2); T(1500, 1700, .08, .22); break;
+      case 'shiver': for (let i = 0; i < 12; i++) T(300 + (i % 2) * 60, 320, .04, i * .05, 'square', .05); break;
+      case 'worried': T(900, 700, .1, 0, 'triangle', .14); T(900, 700, .1, .14, 'triangle', .14); break;
+      case 'confused': T(600, 900, .12); T(900, 500, .14, .15); T(500, 1100, .16, .32); break;
       case 'sleepy': T(500, 250, .7, 0, 'sine', .1); break;
-      case 'snore': this.noise(.9, 0, 400, 200, .08); T(90, 70, .9, 0, 'sawtooth', .03); break;
+      case 'yawn': T(300, 600, .4, 0, 'sine', .1); T(600, 220, .7, .4, 'sine', .1); break;
+      case 'snore': N(.9, 0, 400, 200, .07); T(90, 70, .9, 0, 'sawtooth', .025); break;
       case 'wake': T(400, 1200, .15); T(800, 1800, .12, .15); break;
       case 'wink': T(1400, 2200, .06); T(2200, 1800, .05, .07); break;
       case 'dizzy': for (let i = 0; i < 10; i++) T(600 + 300 * Math.sin(i), 600 + 300 * Math.sin(i + 1), .08, i * .08, 'sine', .12); break;
       case 'shy': T(900, 1300, .12, 0, 'sine', .12); T(1300, 1100, .14, .14, 'sine', .1); break;
       case 'curious': T(500, 900, .14); T(900, 1400, .12, .18); break;
-      case 'cool': T(392, 392, .1, 0, 'square', .08); T(523, 523, .2, .12, 'square', .08); break;
-      case 'worried': T(900, 700, .1, 0, 'triangle', .14); T(900, 700, .1, .14, 'triangle', .14); break;
-      case 'dance': [523, 659, 784, 1047, 784, 659, 523, 784].forEach((f, i) => T(f, f, .12, i * .14, 'square', .07)); break;
-      case 'note': T(1200 + Math.random() * 600, 1400, .06, 0, 'triangle', .05); break;
-      case 'tear': T(1500, 900, .1, 0, 'sine', .05); break;
-      case 'blink': T(2600, 2400, .02, 0, 'sine', .02); break;
+      case 'cool': notes([392, 523], .12, 'square', .08); break;
+      case 'chill': notes([262, 330, 392, 494], .18, 'sine', .07, .7); break;
+      case 'sparkle': for (let i = 0; i < 6; i++) T(1800 + i * 200, 2600 + i * 200, .05, i * .06, 'sine', .07); break;
+      case 'power': T(200, 1800, .5, 0, 'sawtooth', .06); T(1800, 2200, .1, .5, 'square', .06); break;
+      case 'whistle': T(2000, 2600, .12, 0, 'sine', .14); T(2000, 2600, .3, .18, 'sine', .14); break;
+      case 'beeps': [880, 1320, 660, 1760, 990, 1480].forEach((f, i) => T(f, f, .06, i * .08, 'square', .05)); break;
+      case 'thinking': for (let i = 0; i < 3; i++) T(700, 700, .05, i * .35, 'sine', .07); break;
+      case 'boing': T(150, 600, .12, 0, 'sine', .2); T(600, 200, .3, .12, 'sine', .14); break;
+      case 'sneaky': notes([392, 0, 466, 0, 523, 494], .12, 'triangle', .1, .08); break;
+      case 'fanfare': notes([523, 659, 784], .12, 'square', .08); T(1047, 1047, .45, .36, 'square', .08); break;
+      case 'dance': notes([523, 659, 784, 1047, 784, 659, 523, 784], .14, 'square', .07); break;
+      case 'sing': notes([659, 784, 880, 784, 659, 587], .22, 'sine', .1, .2); break;
+      case 'sigh': T(500, 220, .8, 0, 'sine', .08); N(.6, 0, 1200, 300, .05); break;
+      case 'alarm': for (let i = 0; i < 3; i++) T(1200, 1600, .08, i * .16, 'square', .06); break;
+      case 'sneeze': T(400, 900, .4, 0, 'sine', .08); N(.25, .45, 5000, 800, .35); T(300, 120, .2, .45, 'sawtooth', .1); break;
+      case 'cough': N(.12, 0, 900, 300, .25); N(.12, .2, 900, 300, .22); break;
+      case 'growl': T(80, 60, .6, 0, 'sawtooth', .07); T(60, 90, .5, .6, 'sawtooth', .06); break;
+      case 'hiccup': T(500, 1400, .06, 0, 'sine', .18); break;
+      case 'vroom': T(80, 260, .7, 0, 'sawtooth', .08); T(160, 520, .7, 0, 'square', .03); break;
+      case 'screech': N(.5, 0, 5000, 3000, .12); break;
+      case 'pop': T(400, 900, .06, 0, 'sine', .14); break;
+      case 'note': T(1200 + Math.random() * 600, 1400, .06, 0, 'triangle', .04); break;
+      case 'tear': T(1500, 900, .1, 0, 'sine', .04); break;
+      case 'blink': T(2600, 2400, .02, 0, 'sine', .015); break;
       case 'tap': T(1000, 1500, .05, 0, 'sine', .1); break;
       case 'tickle': for (let i = 0; i < 4; i++) T(1500 + i * 150, 1900 + i * 150, .06, i * .07, 'sine', .12); break;
       case 'mic': T(880, 1320, .08, 0, 'sine', .12); break;
-      case 'babble': {
-        const n = 4 + Math.floor(Math.random() * 3);
-        for (let i = 0; i < n; i++) { const f = 700 + Math.random() * 900; T(f, f * (0.8 + Math.random() * 0.6), .06, i * .075, 'sine', .1); }
-        break;
-      }
+      case 'babble': { const n = 4 + Math.floor(Math.random() * 3); for (let i = 0; i < n; i++) { const f = 700 + Math.random() * 900; T(f, f * (0.8 + Math.random() * 0.6), .06, i * .075, 'sine', .1); } break; }
       default: break;
     }
   }
 
   /* ---------- the face ---------- */
   setFace(name) {
-    const f = Component.FACES[name] || Component.FACES.neutral;
+    const faces = Component.FACES;
+    const m = Component.MOODS[name] || {};
+    const f = faces[m.face || name] || faces.neutral;
     this.mood = name;
     const root = this.$('bd-root');
     root.style.setProperty('--bd-c', f.color);
@@ -265,39 +487,49 @@ class Component extends DCLogic {
     mouth.setAttribute('fill', /Z\s*$/.test(f.mouth) ? f.color : 'none');
     this.face = f;
     this.placeEyes();
+    const props = new Set(m.props || []);
     const on = (id, v) => this.$(id).classList.toggle('bd-on', !!v);
-    on('bd-blushL', f.blush); on('bd-blushR', f.blush); on('bd-anger', f.anger); on('bd-sweat', f.sweat);
-    on('bd-glasses', f.glasses); on('bd-dizzyL', f.dizzy); on('bd-dizzyR', f.dizzy); on('bd-gloves', f.gloves);
+    on('bd-blushL', props.has('blush')); on('bd-blushR', props.has('blush')); on('bd-anger', props.has('anger')); on('bd-sweat', props.has('sweat'));
+    on('bd-glasses', props.has('glasses')); on('bd-dizzyL', props.has('dizzy')); on('bd-dizzyR', props.has('dizzy')); on('bd-gloves', props.has('gloves'));
+    on('bd-nerd', props.has('nerd')); on('bd-band', props.has('band')); on('bd-thermo', props.has('thermo')); on('bd-ice', props.has('ice'));
+    on('bd-rose', props.has('rose')); on('bd-batt', props.has('batt')); on('bd-dots', props.has('dots')); on('bd-tongue', props.has('tongue'));
+    ['bd-eyeL', 'bd-eyeR'].forEach((id) => this.$(id).classList.toggle('bd-sparkle', !!f.L.sparkle));
     const faceEl = this.$('bd-face');
-    faceEl.classList.toggle('bd-dance', !!f.dance);
-    faceEl.classList.toggle('bd-float', !f.dance);
-    if (f.shake) { faceEl.classList.remove('bd-shake'); void faceEl.offsetWidth; faceEl.classList.add('bd-shake'); }
-    clearInterval(this.fxT);
+    faceEl.className = m.anim && m.anim !== 'float' && m.anim !== 'shake' ? 'bd-a-' + m.anim : 'bd-float';
+    if (m.anim === 'shake') { void faceEl.offsetWidth; faceEl.classList.add('bd-shake'); setTimeout(() => faceEl.classList.remove('bd-shake'), 800); }
+    clearInterval(this.fxT); clearInterval(this.loopT);
     this.$('bd-fxLayer').innerHTML = '';
-    if (f.hearts) this.fxT = setInterval(() => this.spawn('heart'), 420);
-    if (f.zzz) this.fxT = setInterval(() => this.spawn('z'), 1100);
-    if (f.tears) this.fxT = setInterval(() => this.spawn('tear'), 700);
-    if (f.notes) this.fxT = setInterval(() => this.spawn('note'), 500);
-    if (f.gloves) this.fxT = setInterval(() => this.sfx('punch'), 700);
-    this.setState({ faceLabel: 'Robot buddy looks ' + name });
+    const fx = m.fx || [];
+    if (fx.length) {
+      const every = { heart: 420, z: 1100, tear: 800, note: 500, spark: 260, formula: 900, confetti: 90, q: 900, bang: 600, star: 500 };
+      this.fxT = setInterval(() => fx.forEach((k) => this.spawn(k)), every[fx[0]] || 600);
+    }
+    if (m.loop) {
+      const gap = { punch: 700, alarm: 1800, cough: 3500, hiccup: 2600 }[m.loop] || 2000;
+      this.loopT = setInterval(() => {
+        this.sfx(m.loop);
+        if (m.loop === 'hiccup') { const h = this.$('bd-head'); h.style.marginTop = '-40px'; setTimeout(() => { h.style.marginTop = ''; }, 140); }
+      }, gap);
+    }
+    this.setState({ faceLabel: 'Pip looks ' + name, moodName: name === 'neutral' ? '' : '· ' + name });
   }
 
   placeEyes() {
     const f = this.face; if (!f) return;
-    const look = f.look || this.look;
+    const look = this.look;
     ['L', 'R'].forEach((side) => {
       const e = f[side], el = this.$('bd-eye' + side);
       const cx = side === 'L' ? -200 : 200;
       el.style.width = e.w + 'px'; el.style.height = e.h + 'px'; el.style.borderRadius = e.r + 'px';
       el.style.clipPath = e.heart ? 'path("M130 240 C40 180 0 130 0 80 C0 30 40 0 80 0 C105 0 120 15 130 35 C140 15 155 0 180 0 C220 0 260 30 260 80 C260 130 220 180 130 240 Z")' : 'none';
-      el.style.left = (cx - e.w / 2) + 'px';
-      el.style.top = (130 - e.h / 2) + 'px';
-      el.style.transform = 'translate(' + look[0] + 'px,' + look[1] + 'px) rotate(' + (f.tilt || 0) + 'deg)';
+      el.style.left = (cx - e.w / 2 + e.dx) + 'px';
+      el.style.top = (130 - e.h / 2 + e.dy) + 'px';
+      el.style.transform = 'translate(' + look[0] + 'px,' + look[1] + 'px)';
       const lid = this.$('bd-lid' + side);
       const ang = side === 'L' ? e.lid : -e.lid;
       lid.style.transform = 'translateY(' + (e.lidDown * 100) + '%) rotate(' + ang + 'deg)';
       lid.style.transformOrigin = '50% 100%';
-      this.$('bd-cheek' + side).style.top = (140 - e.cheek * 100 * 1.4) + '%';
+      this.$('bd-cheek' + side).style.top = (140 - e.cheek * 140) + '%';
     });
     this.$('bd-head').style.transform = 'rotate(' + (f.tilt || 0) + 'deg)';
   }
@@ -305,10 +537,9 @@ class Component extends DCLogic {
   blinkLoop() {
     const wait = 1800 + Math.random() * 4200;
     this.blinkT = setTimeout(() => {
-      if (this.mood !== 'sleep' && this.mood !== 'dizzy') {
+      if (!['sleep', 'dizzy', 'yawn', 'singing', 'wink'].includes(this.mood)) {
         const els = [this.$('bd-eyeL'), this.$('bd-eyeR')];
-        const one = this.mood === 'neutral' && Math.random() < 0.08;
-        (one ? [els[1]] : els).forEach((e) => e.classList.add('bd-blink'));
+        els.forEach((e) => e.classList.add('bd-blink'));
         this.sfx('blink');
         setTimeout(() => els.forEach((e) => e.classList.remove('bd-blink')), 110);
         if (Math.random() < 0.2) setTimeout(() => { els.forEach((e) => e.classList.add('bd-blink')); setTimeout(() => els.forEach((e) => e.classList.remove('bd-blink')), 110); }, 260);
@@ -317,75 +548,75 @@ class Component extends DCLogic {
     }, wait);
   }
 
-  idle() {
-    const quiet = Date.now() - this.lastTouch;
-    if (this.talking || this.busy) return;
-    if (quiet > 180000 && this.mood !== 'sleep') { this.setFace('sleep'); this.say(null); return; }
-    if (quiet > 120000 && this.mood === 'neutral') { this.setFace('sleepy'); return; }
-    if (this.mood === 'sleep' || this.mood === 'sleepy') return;
-    if (Math.random() < 0.45) {
-      const spots = [[0, 0], [-70, -20], [70, -20], [-50, 30], [50, 30], [0, -40], [0, 0]];
-      this.look = spots[Math.floor(Math.random() * spots.length)];
-      this.placeEyes();
-    }
-    if (this.mood === 'neutral' && Math.random() < 0.08) {
-      const pick = ['curious', 'happy', 'wink'][Math.floor(Math.random() * 3)];
-      this.react(pick, null, null, 1800);
-    }
-  }
-
   spawn(kind) {
     const layer = this.$('bd-fxLayer'); if (!layer) return;
     const d = document.createElement('div');
-    const x = kind === 'tear' ? (Math.random() < .5 ? 760 : 1160) : 560 + Math.random() * 800;
-    const y = kind === 'tear' ? 400 : kind === 'z' ? 160 : 420 + Math.random() * 120;
-    d.style.cssText = 'position:absolute;left:' + x + 'px;top:' + y + 'px;font-size:' + (kind === 'z' ? 70 : 54) + 'px;';
-    this.sfx(kind === 'z' ? 'snore' : kind);
-    if (kind === 'heart') { d.innerHTML = '<svg width="60" height="60" viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z" fill="#FF5C9A"/></svg>'; d.style.animation = 'bdHeart 2.2s ease-out forwards'; }
-    if (kind === 'z') { d.textContent = 'z'; d.style.color = '#2F7BD6'; d.style.fontWeight = '600'; d.style.animation = 'bdZ 3s ease-out forwards'; }
-    if (kind === 'tear') { d.innerHTML = '<svg width="30" height="42" viewBox="0 0 20 28"><path d="M10 2C10 2 2 13 2 19a8 8 0 0 0 16 0C18 13 10 2 10 2z" fill="#5C8DFF"/></svg>'; d.style.animation = 'bdTear 1.6s ease-in forwards'; }
-    if (kind === 'note') { d.innerHTML = '<svg width="50" height="50" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13" fill="none" stroke="#5BF0A0" stroke-width="2.4" stroke-linecap="round"/><circle cx="6" cy="18" r="3" fill="#5BF0A0"/><circle cx="18" cy="16" r="3" fill="#5BF0A0"/></svg>'; d.style.animation = 'bdHeart 2.4s ease-out forwards'; }
+    let x = 560 + Math.random() * 800, y = 420 + Math.random() * 120;
+    let html = '', anim = 'bdUp 2.2s ease-out forwards';
+    if (kind === 'heart') html = '<svg width="60" height="60" viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z" fill="#FF5C9A"/></svg>';
+    if (kind === 'z') { x = 1240; y = 160; html = '<div style="font:600 70px Rubik,sans-serif;color:#2F7BD6">z</div>'; anim = 'bdZ 3s ease-out forwards'; }
+    if (kind === 'tear') { x = Math.random() < .5 ? 760 : 1160; y = 400; html = '<svg width="30" height="42" viewBox="0 0 20 28"><path d="M10 2C10 2 2 13 2 19a8 8 0 0 0 16 0C18 13 10 2 10 2z" fill="#5C8DFF"/></svg>'; anim = 'bdTear 1.6s ease-in forwards'; }
+    if (kind === 'note') { html = '<svg width="50" height="50" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13" fill="none" stroke="#5BF0A0" stroke-width="2.4" stroke-linecap="round"/><circle cx="6" cy="18" r="3" fill="#5BF0A0"/><circle cx="18" cy="16" r="3" fill="#5BF0A0"/></svg>'; anim = 'bdUp 2.4s ease-out forwards'; }
+    if (kind === 'spark') { x = 500 + Math.random() * 920; y = 60 + Math.random() * 500; html = '<svg width="54" height="54" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z" fill="#FFD23E"/></svg>'; anim = 'bdFlash .6s ease-out forwards'; }
+    if (kind === 'star') { x = 500 + Math.random() * 920; y = 60 + Math.random() * 400; html = '<svg width="50" height="50" viewBox="0 0 24 24"><path d="M12 2l3 7 7 .6-5.3 4.6 1.7 7.1L12 17.6 5.6 21.3l1.7-7.1L2 9.6 9 9z" fill="#FFD23E"/></svg>'; anim = 'bdFlash 1s ease-out forwards'; }
+    if (kind === 'formula') { const f = this.pick(['E=mc²', 'π≈3.14', '√2', '∑n', 'a²+b²=c²', '01101', 'F=ma', 'Δv']); x = 420 + Math.random() * 1080; y = 380 + Math.random() * 180; html = '<div style="font:600 34px Rubik,sans-serif;color:#7FE3FF;white-space:nowrap">' + f + '</div>'; anim = 'bdUp 3s ease-out forwards'; }
+    if (kind === 'q') { x = 1250 + Math.random() * 120; y = 80 + Math.random() * 60; html = '<div style="font:700 80px Rubik,sans-serif;color:#C9A2FF">?</div>'; anim = 'bdUp 2.4s ease-out forwards'; }
+    if (kind === 'bang') { x = this.pick([560, 1300]); y = 60 + Math.random() * 80; html = '<div style="font:800 96px Rubik,sans-serif;color:#3EE8FF;text-shadow:0 0 20px rgba(62,232,255,.7)">!</div>'; anim = 'bdFlash .7s ease-out forwards'; }
+    if (kind === 'confetti') { x = Math.random() * 1920; y = -40; const c = this.pick(['#FF5C9A', '#FFD23E', '#3EE8FF', '#5BF0A0', '#B98CFF', '#E0182D']); html = '<div style="width:16px;height:26px;border-radius:3px;background:' + c + '"></div>'; anim = 'bdFall ' + (2.2 + Math.random() * 1.5) + 's linear forwards'; }
+    d.style.cssText = 'position:absolute;left:' + x + 'px;top:' + y + 'px;animation:' + anim;
+    d.innerHTML = html;
     layer.appendChild(d);
-    setTimeout(() => d.remove(), 3200);
+    if (kind === 'z') this.sfx('snore');
+    else if (['heart', 'tear', 'note'].includes(kind) && Math.random() < .5) this.sfx(kind);
+    setTimeout(() => d.remove(), 4000);
   }
 
-  /* Show an expression, say something, then go back to `after` (or neutral). */
-  react(name, text, after, ms) {
+  /* Play a mood: face, movement, sound and a line in the bubble.
+     text: undefined = a line from the mood, a string = that line, false = say nothing. */
+  play(name, text, ms) {
     clearTimeout(this.moodT);
+    const m = Component.MOODS[name] || {};
     const was = this.mood;
     this.setFace(name);
-    const snd = { neutral: null, happy: 'happy', laugh: 'laugh', love: 'love', sad: 'sad', angry: 'angry', fight: 'fight', surprised: was === 'sleep' ? 'wake' : 'surprised',
-      sleepy: 'sleepy', sleep: 'sleepy', wink: 'wink', dizzy: 'dizzy', shy: 'shy', curious: 'curious', cool: 'cool', worried: 'worried', dance: 'dance' }[name];
-    if (snd) this.sfx(text && /hello|hi there|g'day/i.test(text) ? 'hello' : snd);
-    this.say(text);
-    const hold = ms || Math.max(2600, text ? text.length * 75 + 1400 : 2600);
-    if (name !== 'sleep') this.moodT = setTimeout(() => { if (after) this.react(after, null, null, 2200); else this.setFace('neutral'); }, hold);
+    if (m.sound) this.sfx(name === 'happy' && text && /hello|hi there|g'day/i.test(text) ? 'hello' : was === 'sleep' && name !== 'sleep' ? 'wake' : m.sound);
+    let line = text;
+    if (line === undefined || line === null) line = m.say === 'fact' ? this.pick(Component.FACTS) : m.say ? this.pick(m.say) : null;
+    if (text === false) line = null;
+    this.say(line);
+    this.waiting = !!m.wait;
+    if (m.wait) { this.moodT = setTimeout(() => { if (this.mood === name && name !== 'sleep') this.say(this.pick(m.say)); }, 14000); return; }
+    const hold = ms || Math.max(5000, line ? line.length * 80 + 2500 : 5000);
+    this.moodT = setTimeout(() => this.setFace('neutral'), hold);
   }
 
   touched() { this.lastTouch = Date.now(); }
 
+  /* Speech bubble pops up next to Pip, and Pip says it out loud. */
   say(text) {
-    const el = this.$('bd-say'); if (el) el.textContent = text || '';
-    clearTimeout(this.talkT);
-    if (!text) return;
-    this.sfx('babble');
-    if (this.voiceOff()) { this.talkMouth(text); return; }
-    if (this.live()) { setTimeout(() => { try { HU.buddySay(text); } catch (e) {} }, 380); }
-    else if (window.speechSynthesis) {
-      try { const u = new SpeechSynthesisUtterance(text); u.pitch = 1.6; u.rate = 1.08; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {}
+    const b = this.$('bd-bubble'); if (!b) return;
+    clearTimeout(this.bubbleT); clearTimeout(this.talkT);
+    if (!text) { b.classList.remove('bd-pop'); return; }
+    b.classList.remove('bd-pop'); void b.offsetWidth;
+    b.textContent = text;
+    b.classList.add('bd-pop');
+    this.sfx('pop');
+    this.bubbleT = setTimeout(() => b.classList.remove('bd-pop'), Math.max(3500, text.length * 85 + 1800));
+    setTimeout(() => this.sfx('babble'), 120);
+    if (!this.voiceOff()) {
+      if (this.live()) setTimeout(() => { try { HU.buddySay(text); } catch (e) {} }, 500);
+      else if (window.speechSynthesis) { try { const u = new SpeechSynthesisUtterance(text); u.pitch = 1.6; u.rate = 1.08; speechSynthesis.cancel(); setTimeout(() => speechSynthesis.speak(u), 500); } catch (e) {} }
     }
     this.talkMouth(text);
   }
 
-  /* Mouth moves while talking. */
   talkMouth(text) {
-    const mouth = this.$('bd-mouthPath'), base = this.face.mouth;
+    const mouth = this.$('bd-mouthPath');
     const open = 'M -50 -4 C -30 40 30 40 50 -4 Z';
     let n = Math.ceil(text.length / 3), i = 0;
     this.talking = true;
     const step = () => {
       if (i++ >= n || this.mood === 'sleep') { mouth.style.d = 'path("' + this.face.mouth + '")'; this.talking = false; return; }
-      mouth.style.d = 'path("' + (i % 2 ? open : base) + '")';
+      mouth.style.d = 'path("' + (i % 2 ? open : this.face.mouth) + '")';
       this.talkT = setTimeout(step, 130);
     };
     step();
@@ -394,51 +625,65 @@ class Component extends DCLogic {
   voiceOff() { try { return localStorage.getItem('hu.buddyVoice') === 'off'; } catch (e) { return false; } }
   always() { try { return localStorage.getItem('hu.buddyAlways') === 'on'; } catch (e) { return false; } }
 
-  /* ---------- commands ---------- */
+  /* ---------- spoken commands ---------- */
   hear(raw) {
     this.touched();
+    this.waiting = false;
+    this.nextRandom = Date.now() + 40000;
     const t = ' ' + String(raw).toLowerCase().replace(/[^a-z0-9' ]/g, ' ') + ' ';
     const heardEl = this.$('bd-heard'); if (heardEl) heardEl.textContent = '"' + raw + '"';
     const has = (...w) => w.some((x) => t.indexOf(x) >= 0);
-    const L = this.live();
-    const pick = (a) => a[Math.floor(Math.random() * a.length)];
-    if (has(' wake ', 'wake up')) return this.react('surprised', pick(['I\'m up, I\'m up!', 'Yawn... good to see you!']), 'happy');
-    if (has('good night', ' sleep', 'go to bed', 'nap')) return this.react('sleep', 'Good night... zzz');
-    if (has('fight', 'punch', ' box', 'boxing', 'battle')) return this.react('fight', pick(['Fight! Put \'em up!', 'Let\'s fight! I\'m ready!', 'Bring it on!']), 'happy', 4200);
-    if (has(' hello ', ' hi ', ' hey ', 'g day', 'good morning', 'good afternoon', 'good evening', 'howdy')) return this.react('happy', pick(['Hello!', 'Hello! Nice to see you!', 'Hi there, driver!', 'G\'day mate!']));
-    if (has('how are you', 'how you doing', 'how s it going')) return this.react('happy', pick(['I\'m great, ready to roll!', 'Feeling electric today!', 'Super, thanks for asking!']));
-    if (has('your name', 'who are you')) return this.react('wink', 'I\'m ' + Component.NAME + ', your car buddy!');
-    if (has('love you', 'i love', 'cute', 'good boy', 'good girl', 'good robot')) return this.react('love', pick(['Aww, I love you too!', 'You\'re the best driver!', 'My heart is glowing!']));
-    if (has('joke', 'funny', 'make me laugh')) return this.react('laugh', pick(Component.JOKES), null, 6500);
-    if (has('laugh', 'haha')) return this.react('laugh', 'Hahaha!');
-    if (has('dance', 'party', 'music')) return this.react('dance', pick(['Let\'s dance!', 'Party time!', 'Watch my moves!']), null, 6000);
-    if (has('sad', ' cry', 'upset')) return this.react('sad', 'Oh no... cheer up, I\'m here with you.', 'happy');
-    if (has('angry', ' mad ', 'cross')) return this.react('angry', 'Grrr! I\'m so angry!', 'neutral');
-    if (has('scared', 'scary', 'boo')) return this.react('worried', 'Eek! Don\'t scare me like that!');
-    if (has('wow', 'surprise', 'amazing')) return this.react('surprised', 'Wow!');
-    if (has('cool', 'awesome', 'sunglasses')) return this.react('cool', 'Too cool for school.');
-    if (has('spin', 'dizzy', 'crazy')) return this.react('dizzy', 'Whoaaa, everything is spinning!');
-    if (has('thank', 'cheers', 'ta ')) return this.react('shy', pick(['You\'re welcome!', 'Any time!', 'No worries!']));
-    if (has('wink')) return this.react('wink', 'Wink wink!');
-    if (has(' time')) { const d = new Date(); return this.react('curious', 'It\'s ' + d.toLocaleTimeString('en-AU', { hour: 'numeric', minute: '2-digit' }) + '.'); }
-    if (has(' date', ' day is', 'what day')) return this.react('curious', 'Today is ' + new Date().toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'long' }) + '.');
-    if (has('weather', 'temperature', ' hot', ' rain')) return this.react('curious', this.weatherLine());
+    const P = (a) => this.pick(a);
+    if (has(' wake ', 'wake up')) return this.play('yawn', P(['Yaaawn... I\'m up!', 'Huh? I\'m awake! Mostly.']));
+    if (has('good night', ' sleep', 'go to bed', 'nap')) return this.play('sleep', 'Good night... zzz');
+    if (has('fight', 'punch', ' box', 'boxing', 'battle')) return this.play('fight', P(['Fight! Put \'em up!', 'Let\'s fight! I\'m ready!', 'Bring it on!']), 6000);
+    if (has(' hello ', ' hi ', ' hey ', 'g day', 'good morning', 'good afternoon', 'good evening', 'howdy')) return this.play('happy', P(['Hello!', 'Hello! Nice to see you!', 'Hi there, driver!', 'G\'day mate!']));
+    if (has('how are you', 'how you doing', 'how s it going', 'feeling')) return this.play('happy', 'I\'m feeling ' + (this.mood === 'neutral' ? 'great' : this.mood) + '! Thanks for asking.');
+    if (has('your name', 'who are you')) return this.play('wink', 'I\'m ' + Component.NAME + ', your car buddy!');
+    if (has('love you', 'i love', 'cute', 'good boy', 'good girl', 'good robot')) return this.play('romantic', P(['Aww, I love you too!', 'You\'re the best driver!', 'My heart is glowing!']));
+    if (has('joke', 'funny', 'make me laugh')) return this.play('laugh', P(Component.JOKES), 8000);
+    if (has(' fact', 'smart', 'teach me', 'something interesting')) return this.play('smart', P(Component.FACTS), 9000);
+    if (has('sing', 'song')) return this.play('singing');
+    if (has('laugh', 'haha')) return this.play('laugh', 'Hahaha!');
+    if (has('dance', 'party', 'music')) return this.play('dance', undefined, 7000);
+    if (has('celebrate', 'well done', 'we did it')) return this.play('celebrate');
+    if (has(' sick', 'fever', 'unwell', 'not well')) return this.play('sick', 'Achoo! I think I\'ve got a fever... tap me to look after me.');
+    if (has('sad', ' cry', 'upset')) return this.play('sad', 'Oh no... cheer up, I\'m here with you.');
+    if (has('lonely', 'miss you')) return this.play('love', 'I\'m right here with you, always!');
+    if (has('angry', ' mad ', 'cross')) return this.play('angry');
+    if (has('scared', 'scary', ' boo')) return this.play('scared', 'Eek! Don\'t scare me like that!');
+    if (has('silly', 'idiot', 'stupid', 'dumb')) return this.play('silly');
+    if (has('cheeky', 'naughty')) return this.play('cheeky');
+    if (has('sport', 'exercise', 'workout', 'gym')) return this.play('sporty');
+    if (has('chill', 'relax', 'calm')) return this.play('chill');
+    if (has('energy', 'energetic', 'hyper')) return this.play('energetic');
+    if (has('hungry', ' eat', 'food', 'battery')) return this.play('hungry');
+    if (has('bored', 'boring')) return this.play('bored');
+    if (has('think')) return this.play('thinking');
+    if (has('wow', 'surprise', 'amazing')) return this.play('surprised', 'Wow!');
+    if (has('cool', 'awesome', 'sunglasses')) return this.play('cool');
+    if (has('spin', 'dizzy', 'crazy')) return this.play('dizzy');
+    if (has('thank', 'cheers', ' ta ')) return this.play('shy', P(['You\'re welcome!', 'Any time!', 'No worries!']));
+    if (has('wink')) return this.play('wink');
+    if (has(' time')) return this.play('curious', 'It\'s ' + new Date().toLocaleTimeString('en-AU', { hour: 'numeric', minute: '2-digit' }) + '.');
+    if (has(' date', ' day is', 'what day')) return this.play('curious', 'Today is ' + new Date().toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'long' }) + '.');
+    if (has('weather', 'temperature', ' hot', ' rain')) return this.play('thinking', this.weatherLine());
     if (has('how fast', 'speed')) {
-      const sp = L && (L.s.speed ?? (L.s.gps && L.s.gps.speed));
-      return this.react(sp > 100 ? 'worried' : 'curious', sp != null && isFinite(sp) ? 'We\'re doing ' + Math.round(sp) + ' kilometres an hour.' + (sp > 110 ? ' Careful!' : '') : 'I can\'t feel the speed right now.');
+      const sp = this.speed();
+      return this.play(sp > 110 ? 'worried' : 'curious', sp != null ? 'We\'re doing ' + Math.round(sp) + ' kilometres an hour.' + (sp > 110 ? ' Careful!' : '') : 'I can\'t feel the speed right now.');
     }
-    if (has('bye', 'see you', 'later')) return this.react('wink', pick(['Bye! Drive safe!', 'See you soon!']), 'sleepy');
-    if (has('yes', 'yeah')) return this.react('happy', 'Yay!');
-    if (has(' no ', 'nope')) return this.react('sad', 'Oh, okay...');
-    return this.react('curious', pick(['Hmm? Say that again?', 'I didn\'t catch that.', 'Beep boop? Try hello, fight or tell me a joke.']));
+    if (has('bye', 'see you', 'later')) return this.play('wink', P(['Bye! Drive safe!', 'See you soon!']));
+    if (has('yes', 'yeah')) return this.play('happy', 'Yay!');
+    if (has(' no ', 'nope')) return this.play('sad', 'Oh, okay...');
+    return this.play('confused', P(['Hmm? Say that again?', 'I didn\'t catch that.', 'Beep boop? Try hello, fight or tell me a joke.']));
   }
 
   weatherLine() {
     const L = this.live();
     const w = L && L.s.weather;
-    if (!w || !w.d) return 'I don\'t have the weather yet. Connect to Wi-Fi once and I\'ll learn it.';
+    if (!w || !w.d) return 'I don\'t know the weather yet. Connect to Wi-Fi once and I\'ll learn it.';
     const h = w.d.hourly || {}, times = h.time || [];
-    let i = times.findIndex((t) => new Date(t).getTime() + 3600000 > Date.now());
+    const i = times.findIndex((t) => new Date(t).getTime() + 3600000 > Date.now());
     const temp = i >= 0 ? h.temperature_2m[i] : w.d.current.temperature_2m;
     const rain = i >= 0 && h.precipitation_probability ? h.precipitation_probability[i] : 0;
     return 'It\'s ' + Math.round(temp) + ' degrees' + (w.place ? ' in ' + w.place : '') + (rain >= 40 ? ', and it might rain.' : '.');
@@ -450,22 +695,36 @@ class Component extends DCLogic {
     const listening = mic === 'listening';
     const always = this.always();
     const voice = !this.voiceOff();
-    const moods = [['Hello', 'hello'], ['Fight', 'fight'], ['Joke', 'joke'], ['Dance', 'dance'], ['Love', 'i love you'], ['Sad', 'sad'], ['Angry', 'angry'],
-      ['Surprise', 'wow'], ['Cool', 'cool'], ['Dizzy', 'spin'], ['Sleep', 'good night'], ['Wake up', 'wake up']];
+    const v = this.speed();
+    const lim = this.limit();
+    const over = lim && v != null && v > lim + 2;
+    const moods = ['happy', 'excited', 'energetic', 'sporty', 'chill', 'cool', 'smart', 'thinking', 'silly', 'cheeky', 'romantic', 'shy', 'proud', 'celebrate', 'dance',
+      'singing', 'bored', 'lonely', 'attention', 'fight', 'angry', 'sad', 'scared', 'worried', 'confused', 'surprised', 'sleepy', 'sleep', 'sick', 'hungry', 'hiccup', 'dizzy', 'curious', 'wink', 'laugh'];
     return {
-      faceLabel: this.state.faceLabel || 'Robot buddy',
-      showMore: !!this.state.more, moreText: this.state.more ? 'Hide' : 'Play', moreLabel: this.state.more ? 'Hide the expression buttons' : 'Show expression buttons',
+      demo: !L,
+      faceLabel: this.state.faceLabel || 'Robot buddy Pip',
+      moodName: this.state.moodName || '',
+      speedText: v == null ? '--' : String(Math.round(v)),
+      speedLabel: v == null ? 'No speed signal' : 'Speed ' + Math.round(v) + ' km/h',
+      speedCol: over ? '#FF3B3B' : v != null && v > 3 ? '#3EE8FF' : '#C9CED8',
+      speedBorder: over ? '#FF3B3B' : '#23262D',
+      showMore: !!this.state.more, moreText: this.state.more ? 'Hide' : 'Play', moreLabel: this.state.more ? 'Hide the mood buttons' : 'Show mood buttons',
       toggleMore: () => this.setState({ more: !this.state.more }),
-      moods: moods.map(([label, cmd]) => ({ label, tap: () => this.hear(cmd) })),
+      moods: moods.map((m) => ({ label: m[0].toUpperCase() + m.slice(1), tap: () => { this.touched(); this.waiting = false; this.nextRandom = Date.now() + 40000; this.play(m); } })),
+      simSpeeds: [['Parked', 0], ['30', 30], ['65', 65], ['100', 100], ['135', 135], ['Hard brake', 'brake']].map(([label, s]) => ({ label, tap: () => {
+        if (s === 'brake') { const v2 = Math.max(0, (this.state.simSpeed || 60) - 45); this.simTarget = v2; this.setState({ simSpeed: v2 }); return; }
+        if (this.state.simSpeed == null) this.setState({ simSpeed: 0 });
+        this.simTarget = s;
+      } })),
       micBg: listening ? '#3EE8FF' : '#12141A', micFg: listening ? '#000000' : '#3EE8FF',
       micAnim: listening ? 'animation: bdMic 1.2s ease-out infinite' : 'box-shadow: 0 0 0 1px #23262D',
       micLabel: listening ? 'Listening' : 'Talk to ' + Component.NAME,
       micHint: !L ? 'Voice works in the head unit app' : mic === 'listening' ? 'Listening...' : mic === 'no-permission' ? 'Allow the microphone to talk to ' + Component.NAME
-        : mic === 'unavailable' ? 'No speech recognition on this head unit. Install Google app for voice typing, or use Play.' : mic === 'error' ? 'Didn\'t hear anything. Tap to try again.' : 'Tap and say hello',
+        : mic === 'unavailable' ? 'No speech recognition on this head unit. Install the Google app for voice typing, or use Play.' : mic === 'error' ? 'Didn\'t hear anything. Tap to try again.' : 'Tap and say hello',
       listen: () => {
         this.touched();
         this.sfx('mic');
-        if (this.mood === 'sleep') this.setFace('sleepy');
+        if (this.mood === 'sleep') { this.waiting = false; this.setFace('yawn'); }
         if (L) { try { HU.buddyListen(true, always); } catch (e) {} }
         else { this.setState({ demoMic: 'listening' }); setTimeout(() => { this.setState({ demoMic: 'idle' }); this.hear('hello'); }, 1200); }
         this.look = [0, -30]; this.placeEyes();
