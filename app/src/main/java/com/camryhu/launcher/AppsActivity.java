@@ -93,12 +93,16 @@ public class AppsActivity extends Activity {
         lights.label = "Ambient lights";
         lights.cls = "lights";
         lights.icon = RoundIcon.drawable(this, RoundIcon.tool(this, android.R.drawable.ic_menu_view, Color.rgb(192, 132, 252), Color.rgb(126, 34, 206), dp(72)));
+        Item buddy = new Item();
+        buddy.label = "AI buddy";
+        buddy.cls = "buddy";
+        buddy.icon = RoundIcon.drawable(this, RoundIcon.tool(this, android.R.drawable.ic_btn_speak_now, Color.rgb(34, 211, 238), Color.rgb(14, 116, 144), dp(72)));
         Item clean = new Item();
         clean.label = "Free memory";
         clean.cls = "clean";
         clean.icon = RoundIcon.drawable(this, RoundIcon.tool(this, android.R.drawable.ic_menu_delete, Color.rgb(251, 191, 36), Color.rgb(180, 83, 9), dp(72)));
-        log.cat = rail.cat = lights.cat = clean.cat = CAT_CAR;
-        if (pickSlot == 0) { items.add(0, rail); items.add(0, log); items.add(0, clean); items.add(0, lights); }
+        log.cat = rail.cat = lights.cat = clean.cat = buddy.cat = CAT_CAR;
+        if (pickSlot == 0) { items.add(0, rail); items.add(0, log); items.add(0, clean); items.add(0, buddy); items.add(0, lights); }
 
         // Sections, in this order; empty ones are left out.
         final LinearLayout list = new LinearLayout(this);
@@ -285,6 +289,9 @@ public class AppsActivity extends Activity {
             finish();
         } else if ("lights".equals(it.cls)) {
             startActivity(new Intent(this, MainActivity.class).putExtra("page", "Ambient"));
+            finish();
+        } else if ("buddy".equals(it.cls)) {
+            startActivity(new Intent(this, MainActivity.class).putExtra("page", "Buddy"));
             finish();
         } else if ("clean".equals(it.cls)) {
             Cleaner.run(this);

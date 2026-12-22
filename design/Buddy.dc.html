@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AI buddy</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,400;0,500;0,600;1,600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#000}
+button{font-family:inherit;cursor:pointer}
+.bd-eye{position:absolute;top:0;overflow:hidden;background:var(--bd-c);box-shadow:0 0 40px var(--bd-g),0 0 90px var(--bd-g);transition:width .28s cubic-bezier(.3,1.4,.5,1),height .28s cubic-bezier(.3,1.4,.5,1),border-radius .28s,transform .28s cubic-bezier(.3,1.3,.5,1),background .5s,box-shadow .5s}
+.bd-lid{position:absolute;left:-30%;width:160%;background:#000;transition:transform .28s cubic-bezier(.3,1.2,.5,1),height .28s}
+.bd-cheek{position:absolute;left:-20%;width:140%;height:120%;border-radius:50%;background:#000;transition:top .3s cubic-bezier(.3,1.3,.5,1)}
+.bd-blink{transform:scaleY(.06)!important;transition-duration:.07s!important}
+#bd-mouth path{transition:d .22s ease,stroke .5s}
+.bd-fx{position:absolute;pointer-events:none;opacity:0;transition:opacity .3s}
+.bd-on{opacity:1}
+@keyframes bdFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes bdBounce{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-34px) rotate(4deg)}}
+@keyframes bdShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-12px)}75%{transform:translateX(12px)}}
+@keyframes bdHeart{0%{transform:translateY(0) scale(.6);opacity:0}20%{opacity:1}100%{transform:translateY(-220px) scale(1.2);opacity:0}}
+@keyframes bdZ{0%{transform:translate(0,0) scale(.6);opacity:0}25%{opacity:1}100%{transform:translate(80px,-160px) scale(1.4);opacity:0}}
+@keyframes bdSpin{to{transform:rotate(360deg)}}
+@keyframes bdPunchL{0%,100%{transform:translate(0,0) scale(1)}45%{transform:translate(170px,-30px) scale(1.35)}}
+@keyframes bdPunchR{0%,100%{transform:translate(0,0) scale(1)}45%{transform:translate(-170px,-30px) scale(1.35)}}
+@keyframes bdTear{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(160px);opacity:0}}
+@keyframes bdMic{0%,100%{box-shadow:0 0 0 0 rgba(62,232,255,.55)}50%{box-shadow:0 0 0 18px rgba(62,232,255,0)}}
+.bd-float{animation:bdFloat 4s ease-in-out infinite}
+.bd-dance{animation:bdBounce .5s ease-in-out infinite}
+.bd-shake{animation:bdShake .12s linear 6}
+.bd-chip{height:46px;padding:0 18px;border-radius:23px;border:1px solid #23262D;background:#0E0F12;color:#C9CED8;font:500 16px Rubik,sans-serif}
+.bd-chip:active{background:#1B1D22}
+</style>
+</helmet>
+<div id="bd-root" style="position: relative; width: 1920px; height: 720px; overflow: hidden; background: #000; font-family: Rubik, system-ui, sans-serif; color: #FFFFFF; --bd-c: #3EE8FF; --bd-g: rgba(62,232,255,.45)">
+
+<div id="bd-face" class="bd-float" role="img" aria-label="{{faceLabel}}" style="position: absolute; left: 0; top: 0; width: 1920px; height: 720px">
+<div id="bd-head" style="position: absolute; left: 960px; top: 170px; width: 0; height: 0; transition: transform .35s cubic-bezier(.3,1.3,.5,1)">
+<div id="bd-eyeL" class="bd-eye" style="left: -330px; width: 260px; height: 260px; border-radius: 70px"><div class="bd-lid" id="bd-lidL" style="top: -100%; height: 100%"></div><div class="bd-cheek" id="bd-cheekL" style="top: 140%"></div></div>
+<div id="bd-eyeR" class="bd-eye" style="left: 70px; width: 260px; height: 260px; border-radius: 70px"><div class="bd-lid" id="bd-lidR" style="top: -100%; height: 100%"></div><div class="bd-cheek" id="bd-cheekR" style="top: 140%"></div></div>
+<svg id="bd-mouth" width="300" height="120" viewBox="-150 -60 300 120" aria-hidden="true" style="position: absolute; left: -150px; top: 300px; overflow: visible"><path id="bd-mouthPath" d="M -60 0 C -30 18 30 18 60 0" fill="none" stroke="#3EE8FF" stroke-width="12" stroke-linecap="round" style="filter: drop-shadow(0 0 10px rgba(62,232,255,.6))"></path></svg>
+<div id="bd-blushL" class="bd-fx" style="left: -330px; top: 290px; width: 110px; height: 34px; border-radius: 50%; background: rgba(255,90,140,.55); filter: blur(6px)"></div>
+<div id="bd-blushR" class="bd-fx" style="left: 220px; top: 290px; width: 110px; height: 34px; border-radius: 50%; background: rgba(255,90,140,.55); filter: blur(6px)"></div>
+<svg id="bd-anger" class="bd-fx" width="90" height="90" viewBox="0 0 24 24" aria-hidden="true" style="left: 300px; top: -110px"><path d="M9 3c0 3-1 5-4 6M15 3c0 3 1 5 4 6M9 21c0-3-1-5-4-6M15 21c0-3 1-5 4-6" fill="none" stroke="#FF3B3B" stroke-width="2.6" stroke-linecap="round"></path></svg>
+<svg id="bd-sweat" class="bd-fx" width="60" height="80" viewBox="0 0 20 28" aria-hidden="true" style="left: 330px; top: -40px"><path d="M10 2C10 2 2 13 2 19a8 8 0 0 0 16 0C18 13 10 2 10 2z" fill="#7CC8FF"></path></svg>
+<div id="bd-glasses" class="bd-fx" style="left: -360px; top: 40px; width: 720px; height: 150px"><svg width="720" height="150" viewBox="0 0 720 150" aria-hidden="true"><path d="M20 20h300v50c0 50-40 70-150 70S20 120 20 70zM400 20h300v50c0 50-40 70-150 70S400 120 400 70z" fill="#0A0A0A" stroke="#3EE8FF" stroke-width="6"></path><path d="M320 40h80" stroke="#3EE8FF" stroke-width="10"></path><path d="M60 40l60 0M440 40l60 0" stroke="rgba(255,255,255,.5)" stroke-width="8" stroke-linecap="round"></path></svg></div>
+<div id="bd-dizzyL" class="bd-fx" style="left: -270px; top: 60px; width: 140px; height: 140px"><svg width="140" height="140" viewBox="-20 -20 40 40" aria-hidden="true" style="animation: bdSpin 1s linear infinite"><path d="M0 0c2 0 3 2 2 4s-5 2-6-1 2-8 7-8 9 5 8 10-6 9-12 8" fill="none" stroke="#000" stroke-width="3.4" stroke-linecap="round"></path></svg></div>
+<div id="bd-dizzyR" class="bd-fx" style="left: 130px; top: 60px; width: 140px; height: 140px"><svg width="140" height="140" viewBox="-20 -20 40 40" aria-hidden="true" style="animation: bdSpin 1s linear infinite"><path d="M0 0c2 0 3 2 2 4s-5 2-6-1 2-8 7-8 9 5 8 10-6 9-12 8" fill="none" stroke="#000" stroke-width="3.4" stroke-linecap="round"></path></svg></div>
+</div>
+</div>
+
+<div id="bd-fxLayer" aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none"></div>
+
+<div id="bd-gloves" class="bd-fx" aria-hidden="true" style="left: 0; top: 0; width: 1920px; height: 720px">
+<svg id="bd-gloveL" width="210" height="210" viewBox="0 0 64 64" style="position: absolute; left: 250px; top: 330px; animation: bdPunchL .7s ease-in-out infinite"><path d="M14 30c0-14 8-22 20-22s20 8 20 20c0 10-6 16-12 18v8H22v-8c-5-3-8-9-8-16z" fill="#E0182D"></path><path d="M14 30c-6 0-8 6-4 10s10 2 10-4" fill="#B0101F"></path><rect x="20" y="50" width="24" height="10" rx="3" fill="#F2F2F2"></rect><path d="M26 18c6-4 14-3 18 2" stroke="rgba(255,255,255,.45)" stroke-width="3" fill="none" stroke-linecap="round"></path></svg>
+<svg id="bd-gloveR" width="210" height="210" viewBox="0 0 64 64" style="position: absolute; left: 1460px; top: 330px; transform: scaleX(-1); animation: bdPunchR .7s ease-in-out .35s infinite"><path d="M14 30c0-14 8-22 20-22s20 8 20 20c0 10-6 16-12 18v8H22v-8c-5-3-8-9-8-16z" fill="#E0182D"></path><path d="M14 30c-6 0-8 6-4 10s10 2 10-4" fill="#B0101F"></path><rect x="20" y="50" width="24" height="10" rx="3" fill="#F2F2F2"></rect></svg>
+</div>
+
+<div id="bd-say" role="status" aria-live="polite" style="position: absolute; left: 50%; bottom: 64px; transform: translateX(-50%); max-width: 1100px; text-align: center; font-size: 30px; font-weight: 500; color: #E8F6FF; text-shadow: 0 0 20px rgba(62,232,255,.35); min-height: 40px"></div>
+<div id="bd-heard" style="position: absolute; left: 50%; bottom: 30px; transform: translateX(-50%); font-size: 17px; color: #6E7685; min-height: 22px"></div>
+
+<a href="BlueHome.dc.html" aria-label="Back to home" style="position: absolute; left: 24px; top: 20px; width: 56px; height: 56px; border-radius: 28px; background: #0E0F12; border: 1px solid #23262D; display: flex; align-items: center; justify-content: center; text-decoration: none; z-index: 5"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#C9CED8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>
+<button type="button" id="bd-moreBtn" onClick="{{toggleMore}}" aria-label="{{moreLabel}}" style="position: absolute; left: 96px; top: 20px; height: 56px; padding: 0 20px; border-radius: 28px; background: #0E0F12; border: 1px solid #23262D; color: #C9CED8; font: 500 16px Rubik, sans-serif; z-index: 5">{{moreText}}</button>
+
+<sc-if value="{{showMore}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 24px; top: 92px; width: 470px; display: flex; flex-wrap: wrap; gap: 10px; z-index: 5">
+<sc-for list="{{moods}}" as="m" hint-placeholder-count="12"><button type="button" class="bd-chip" onClick="{{m.tap}}">{{m.label}}</button></sc-for>
+<div style="width: 100%; font-size: 14px; color: #6E7685; line-height: 1.5; margin-top: 6px">Say: hello · fight · how are you · what's your name · tell me a joke · dance · I love you · good night · wake up · what time is it · weather · how fast · thank you · bye</div>
+</div>
+</sc-if>
+
+<div style="position: absolute; right: 24px; top: 20px; display: flex; gap: 10px; z-index: 5">
+<button type="button" onClick="{{toggleAlways}}" aria-pressed="{{alwaysPressed}}" style="height: 56px; padding: 0 20px; border-radius: 28px; background: {{alwaysBg}}; border: 1px solid #23262D; color: {{alwaysFg}}; font: 500 16px Rubik, sans-serif">Keep listening</button>
+<button type="button" onClick="{{toggleVoice}}" aria-pressed="{{voicePressed}}" aria-label="Talk out loud" style="width: 56px; height: 56px; border-radius: 28px; background: #0E0F12; border: 1px solid #23262D; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="{{voiceCol}}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"></path><path d="{{voicePath}}"></path></svg></button>
+</div>
+
+<button type="button" onClick="{{listen}}" aria-label="{{micLabel}}" style="position: absolute; right: 36px; bottom: 36px; width: 96px; height: 96px; border-radius: 48px; border: 0; background: {{micBg}}; display: flex; align-items: center; justify-content: center; z-index: 5; {{micAnim}}"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="{{micFg}}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></button>
+<div style="position: absolute; right: 36px; bottom: 140px; width: 300px; text-align: right; font-size: 14px; color: #6E7685; z-index: 5">{{micHint}}</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1920,&quot;height&quot;:720}}">
+class Component extends DCLogic {
+  /* An original robot buddy: two glowing eyes and a mouth on a black screen.
+     It blinks and looks around by itself, changes expression, answers simple spoken
+     commands offline (Android speech recognition) and talks back (text to speech). */
+
+  static get NAME() { return 'Pip'; }
+
+  /* Eye shapes. w/h: size, r: corner, lid: top lid angle (+ = angry slant toward the middle),
+     lidDown: how far the top lid comes down (0-1), cheek: how far the bottom comes up (0-1, happy). */
+  static get FACES() {
+    const eye = (o) => Object.assign({ w: 260, h: 260, r: 70, lid: 0, lidDown: 0, cheek: 0 }, o);
+    return {
+      neutral:   { L: eye({}), R: eye({}), mouth: 'M -60 0 C -30 18 30 18 60 0', color: '#3EE8FF' },
+      happy:     { L: eye({ cheek: .42 }), R: eye({ cheek: .42 }), mouth: 'M -80 -6 C -40 50 40 50 80 -6', color: '#3EE8FF' },
+      laugh:     { L: eye({ h: 200, cheek: .55 }), R: eye({ h: 200, cheek: .55 }), mouth: 'M -90 -10 C -50 80 50 80 90 -10 Z', color: '#5BF0A0', shake: true },
+      love:      { L: eye({ r: 0, heart: true }), R: eye({ r: 0, heart: true }), mouth: 'M -60 0 C -30 30 30 30 60 0', color: '#FF5C9A', hearts: true, blush: true },
+      sad:       { L: eye({ h: 230, lid: -18, lidDown: .3 }), R: eye({ h: 230, lid: -18, lidDown: .3 }), mouth: 'M -60 24 C -30 -8 30 -8 60 24', color: '#5C8DFF', tears: true },
+      angry:     { L: eye({ h: 220, lid: 22, lidDown: .34 }), R: eye({ h: 220, lid: 22, lidDown: .34 }), mouth: 'M -60 20 C -30 0 30 0 60 20', color: '#FF3B3B', anger: true },
+      fight:     { L: eye({ h: 200, lid: 26, lidDown: .38 }), R: eye({ h: 200, lid: 26, lidDown: .38 }), mouth: 'M -70 10 L 70 10', color: '#FF3B3B', anger: true, gloves: true },
+      surprised: { L: eye({ w: 220, h: 300, r: 110 }), R: eye({ w: 220, h: 300, r: 110 }), mouth: 'M -24 10 C -24 -30 24 -30 24 10 C 24 50 -24 50 -24 10 Z', color: '#FFD23E' },
+      sleepy:    { L: eye({ lidDown: .62 }), R: eye({ lidDown: .62 }), mouth: 'M -40 6 C -20 12 20 12 40 6', color: '#3EA6FF' },
+      sleep:     { L: eye({ h: 26, r: 13 }), R: eye({ h: 26, r: 13 }), mouth: 'M -30 8 C -15 14 15 14 30 8', color: '#2F7BD6', zzz: true },
+      wink:      { L: eye({ cheek: .4 }), R: eye({ h: 26, r: 13 }), mouth: 'M -70 -4 C -30 40 40 40 80 -14', color: '#3EE8FF' },
+      dizzy:     { L: eye({ r: 130 }), R: eye({ r: 130 }), mouth: 'M -70 10 C -45 -10 -25 30 0 10 C 25 -10 45 30 70 10', color: '#B98CFF', dizzy: true },
+      shy:       { L: eye({ h: 220, cheek: .35 }), R: eye({ h: 220, cheek: .35 }), mouth: 'M -30 4 C -15 14 15 14 30 4', color: '#FF8FB8', blush: true, look: [-60, 40] },
+      curious:   { L: eye({ w: 240, h: 240 }), R: eye({ w: 280, h: 290, r: 90 }), mouth: 'M -40 6 C -10 -6 20 18 50 0', color: '#3EE8FF', tilt: -8 },
+      cool:      { L: eye({ h: 150, lidDown: .1 }), R: eye({ h: 150, lidDown: .1 }), mouth: 'M -60 4 C -20 24 30 20 70 -8', color: '#3EE8FF', glasses: true },
+      worried:   { L: eye({ h: 240, lid: -14, lidDown: .18 }), R: eye({ h: 240, lid: -14, lidDown: .18 }), mouth: 'M -50 14 C -25 0 25 0 50 14', color: '#FFB547', sweat: true },
+      dance:     { L: eye({ cheek: .45 }), R: eye({ cheek: .45 }), mouth: 'M -80 -6 C -40 50 40 50 80 -6', color: '#5BF0A0', dance: true, notes: true }
+    };
+  }
+
+  static get JOKES() { return [
+    'Why did the car get a puncture? There was a fork in the road!',
+    'What do you call a sleeping bull? A bulldozer!',
+    'Why are robots never scared? They have nerves of steel!',
+    'What kind of car does a sheep drive? A Lamborghini, of course. Baaa!',
+    'Why did the robot go on holiday? To recharge its batteries!',
+    'What did the traffic light say to the car? Don\'t look, I\'m changing!'
+  ]; }
+
+  componentDidMount() {
+    this.mood = 'neutral';
+    this.lastTouch = Date.now();
+    this.look = [0, 0];
+    this.$ = (id) => document.getElementById(id);
+    this.setFace('neutral');
+    this.blinkLoop();
+    this.idleTimer = setInterval(() => this.idle(), 2500);
+    const face = this.$('bd-face');
+    let downAt = 0, taps = [];
+    face.addEventListener('pointerdown', () => { downAt = Date.now(); });
+    face.addEventListener('pointerup', (ev) => {
+      const held = Date.now() - downAt;
+      this.touched();
+      if (held > 650) return this.react('shy', 'Hehe, that tickles!');
+      taps = taps.filter((t) => Date.now() - t < 1200).concat([Date.now()]);
+      if (taps.length >= 4) { taps = []; return this.react('dizzy', 'Whoa, my head is spinning!'); }
+      if (this.mood === 'sleep') return this.react('surprised', 'Huh? I\'m awake!', 'happy');
+      const r = ev.clientX / window.innerWidth;
+      this.look = [r < 0.4 ? -60 : r > 0.6 ? 60 : 0, 0];
+      this.placeEyes();
+      if (taps.length === 1) this.react('happy', null, null, 1600);
+    });
+    if (this.live()) {
+      this.offLive = window.Live.on(() => this.onLive());
+      this.lastHeard = (window.Live.s.buddyHeard || {}).at || 0;
+    }
+    setTimeout(() => this.react('happy', this.greeting()), 500);
+  }
+
+  componentWillUnmount() {
+    clearInterval(this.idleTimer); clearTimeout(this.blinkT); clearTimeout(this.moodT); clearTimeout(this.talkT);
+    if (this.offLive) this.offLive();
+    if (this.live()) { try { HU.buddyListen(false, false); } catch (e) {} }
+  }
+
+  live() { return window.Live && window.Live.isApp ? window.Live : null; }
+
+  greeting() {
+    const h = new Date().getHours();
+    return (h < 12 ? 'Good morning!' : h < 18 ? 'Good afternoon!' : 'Good evening!') + ' I\'m ' + Component.NAME + '.';
+  }
+
+  onLive() {
+    const L = this.live(); if (!L) return;
+    const heard = L.s.buddyHeard;
+    if (heard && heard.at > (this.lastHeard || 0)) {
+      this.lastHeard = heard.at;
+      if (heard.text) this.hear(heard.text);
+    }
+    this.setState({ t: Date.now() });
+  }
+
+  /* ---------- the face ---------- */
+  setFace(name) {
+    const f = Component.FACES[name] || Component.FACES.neutral;
+    this.mood = name;
+    const root = this.$('bd-root');
+    root.style.setProperty('--bd-c', f.color);
+    root.style.setProperty('--bd-g', f.color + '73');
+    const mouth = this.$('bd-mouthPath');
+    mouth.style.d = 'path("' + f.mouth + '")';
+    mouth.setAttribute('d', f.mouth);
+    mouth.setAttribute('stroke', f.color);
+    mouth.setAttribute('fill', /Z\s*$/.test(f.mouth) ? f.color : 'none');
+    this.face = f;
+    this.placeEyes();
+    const on = (id, v) => this.$(id).classList.toggle('bd-on', !!v);
+    on('bd-blushL', f.blush); on('bd-blushR', f.blush); on('bd-anger', f.anger); on('bd-sweat', f.sweat);
+    on('bd-glasses', f.glasses); on('bd-dizzyL', f.dizzy); on('bd-dizzyR', f.dizzy); on('bd-gloves', f.gloves);
+    const faceEl = this.$('bd-face');
+    faceEl.classList.toggle('bd-dance', !!f.dance);
+    faceEl.classList.toggle('bd-float', !f.dance);
+    if (f.shake) { faceEl.classList.remove('bd-shake'); void faceEl.offsetWidth; faceEl.classList.add('bd-shake'); }
+    clearInterval(this.fxT);
+    this.$('bd-fxLayer').innerHTML = '';
+    if (f.hearts) this.fxT = setInterval(() => this.spawn('heart'), 420);
+    if (f.zzz) this.fxT = setInterval(() => this.spawn('z'), 1100);
+    if (f.tears) this.fxT = setInterval(() => this.spawn('tear'), 700);
+    if (f.notes) this.fxT = setInterval(() => this.spawn('note'), 500);
+    this.setState({ faceLabel: 'Robot buddy looks ' + name });
+  }
+
+  placeEyes() {
+    const f = this.face; if (!f) return;
+    const look = f.look || this.look;
+    ['L', 'R'].forEach((side) => {
+      const e = f[side], el = this.$('bd-eye' + side);
+      const cx = side === 'L' ? -200 : 200;
+      el.style.width = e.w + 'px'; el.style.height = e.h + 'px'; el.style.borderRadius = e.r + 'px';
+      el.style.clipPath = e.heart ? 'path("M130 240 C40 180 0 130 0 80 C0 30 40 0 80 0 C105 0 120 15 130 35 C140 15 155 0 180 0 C220 0 260 30 260 80 C260 130 220 180 130 240 Z")' : 'none';
+      el.style.left = (cx - e.w / 2) + 'px';
+      el.style.top = (130 - e.h / 2) + 'px';
+      el.style.transform = 'translate(' + look[0] + 'px,' + look[1] + 'px) rotate(' + (f.tilt || 0) + 'deg)';
+      const lid = this.$('bd-lid' + side);
+      const ang = side === 'L' ? e.lid : -e.lid;
+      lid.style.transform = 'translateY(' + (e.lidDown * 100) + '%) rotate(' + ang + 'deg)';
+      lid.style.transformOrigin = '50% 100%';
+      this.$('bd-cheek' + side).style.top = (140 - e.cheek * 100 * 1.4) + '%';
+    });
+    this.$('bd-head').style.transform = 'rotate(' + (f.tilt || 0) + 'deg)';
+  }
+
+  blinkLoop() {
+    const wait = 1800 + Math.random() * 4200;
+    this.blinkT = setTimeout(() => {
+      if (this.mood !== 'sleep' && this.mood !== 'dizzy') {
+        const els = [this.$('bd-eyeL'), this.$('bd-eyeR')];
+        const one = this.mood === 'neutral' && Math.random() < 0.08;
+        (one ? [els[1]] : els).forEach((e) => e.classList.add('bd-blink'));
+        setTimeout(() => els.forEach((e) => e.classList.remove('bd-blink')), 110);
+        if (Math.random() < 0.2) setTimeout(() => { els.forEach((e) => e.classList.add('bd-blink')); setTimeout(() => els.forEach((e) => e.classList.remove('bd-blink')), 110); }, 260);
+      }
+      this.blinkLoop();
+    }, wait);
+  }
+
+  idle() {
+    const quiet = Date.now() - this.lastTouch;
+    if (this.talking || this.busy) return;
+    if (quiet > 180000 && this.mood !== 'sleep') { this.setFace('sleep'); this.say(null); return; }
+    if (quiet > 120000 && this.mood === 'neutral') { this.setFace('sleepy'); return; }
+    if (this.mood === 'sleep' || this.mood === 'sleepy') return;
+    if (Math.random() < 0.45) {
+      const spots = [[0, 0], [-70, -20], [70, -20], [-50, 30], [50, 30], [0, -40], [0, 0]];
+      this.look = spots[Math.floor(Math.random() * spots.length)];
+      this.placeEyes();
+    }
+    if (this.mood === 'neutral' && Math.random() < 0.08) {
+      const pick = ['curious', 'happy', 'wink'][Math.floor(Math.random() * 3)];
+      this.react(pick, null, null, 1800);
+    }
+  }
+
+  spawn(kind) {
+    const layer = this.$('bd-fxLayer'); if (!layer) return;
+    const d = document.createElement('div');
+    const x = kind === 'tear' ? (Math.random() < .5 ? 760 : 1160) : 560 + Math.random() * 800;
+    const y = kind === 'tear' ? 400 : kind === 'z' ? 160 : 420 + Math.random() * 120;
+    d.style.cssText = 'position:absolute;left:' + x + 'px;top:' + y + 'px;font-size:' + (kind === 'z' ? 70 : 54) + 'px;';
+    if (kind === 'heart') { d.innerHTML = '<svg width="60" height="60" viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z" fill="#FF5C9A"/></svg>'; d.style.animation = 'bdHeart 2.2s ease-out forwards'; }
+    if (kind === 'z') { d.textContent = 'z'; d.style.color = '#2F7BD6'; d.style.fontWeight = '600'; d.style.animation = 'bdZ 3s ease-out forwards'; }
+    if (kind === 'tear') { d.innerHTML = '<svg width="30" height="42" viewBox="0 0 20 28"><path d="M10 2C10 2 2 13 2 19a8 8 0 0 0 16 0C18 13 10 2 10 2z" fill="#5C8DFF"/></svg>'; d.style.animation = 'bdTear 1.6s ease-in forwards'; }
+    if (kind === 'note') { d.innerHTML = '<svg width="50" height="50" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13" fill="none" stroke="#5BF0A0" stroke-width="2.4" stroke-linecap="round"/><circle cx="6" cy="18" r="3" fill="#5BF0A0"/><circle cx="18" cy="16" r="3" fill="#5BF0A0"/></svg>'; d.style.animation = 'bdHeart 2.4s ease-out forwards'; }
+    layer.appendChild(d);
+    setTimeout(() => d.remove(), 3200);
+  }
+
+  /* Show an expression, say something, then go back to `after` (or neutral). */
+  react(name, text, after, ms) {
+    clearTimeout(this.moodT);
+    this.setFace(name);
+    this.say(text);
+    const hold = ms || Math.max(2600, text ? text.length * 75 + 1400 : 2600);
+    if (name !== 'sleep') this.moodT = setTimeout(() => { if (after) this.react(after, null, null, 2200); else this.setFace('neutral'); }, hold);
+  }
+
+  touched() { this.lastTouch = Date.now(); }
+
+  say(text) {
+    const el = this.$('bd-say'); if (el) el.textContent = text || '';
+    clearTimeout(this.talkT);
+    if (!text) return;
+    if (this.voiceOff()) { this.talkMouth(text); return; }
+    if (this.live()) { try { HU.buddySay(text); } catch (e) {} }
+    else if (window.speechSynthesis) {
+      try { const u = new SpeechSynthesisUtterance(text); u.pitch = 1.6; u.rate = 1.08; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {}
+    }
+    this.talkMouth(text);
+  }
+
+  /* Mouth moves while talking. */
+  talkMouth(text) {
+    const mouth = this.$('bd-mouthPath'), base = this.face.mouth;
+    const open = 'M -50 -4 C -30 40 30 40 50 -4 Z';
+    let n = Math.ceil(text.length / 3), i = 0;
+    this.talking = true;
+    const step = () => {
+      if (i++ >= n || this.mood === 'sleep') { mouth.style.d = 'path("' + this.face.mouth + '")'; this.talking = false; return; }
+      mouth.style.d = 'path("' + (i % 2 ? open : base) + '")';
+      this.talkT = setTimeout(step, 130);
+    };
+    step();
+  }
+
+  voiceOff() { try { return localStorage.getItem('hu.buddyVoice') === 'off'; } catch (e) { return false; } }
+  always() { try { return localStorage.getItem('hu.buddyAlways') === 'on'; } catch (e) { return false; } }
+
+  /* ---------- commands ---------- */
+  hear(raw) {
+    this.touched();
+    const t = ' ' + String(raw).toLowerCase().replace(/[^a-z0-9' ]/g, ' ') + ' ';
+    const heardEl = this.$('bd-heard'); if (heardEl) heardEl.textContent = '"' + raw + '"';
+    const has = (...w) => w.some((x) => t.indexOf(x) >= 0);
+    const L = this.live();
+    const pick = (a) => a[Math.floor(Math.random() * a.length)];
+    if (has(' wake ', 'wake up')) return this.react('surprised', pick(['I\'m up, I\'m up!', 'Yawn... good to see you!']), 'happy');
+    if (has('good night', ' sleep', 'go to bed', 'nap')) return this.react('sleep', 'Good night... zzz');
+    if (has('fight', 'punch', ' box', 'boxing', 'battle')) return this.react('fight', pick(['Fight! Put \'em up!', 'Let\'s fight! I\'m ready!', 'Bring it on!']), 'happy', 4200);
+    if (has(' hello ', ' hi ', ' hey ', 'g day', 'good morning', 'good afternoon', 'good evening', 'howdy')) return this.react('happy', pick(['Hello!', 'Hello! Nice to see you!', 'Hi there, driver!', 'G\'day mate!']));
+    if (has('how are you', 'how you doing', 'how s it going')) return this.react('happy', pick(['I\'m great, ready to roll!', 'Feeling electric today!', 'Super, thanks for asking!']));
+    if (has('your name', 'who are you')) return this.react('wink', 'I\'m ' + Component.NAME + ', your car buddy!');
+    if (has('love you', 'i love', 'cute', 'good boy', 'good girl', 'good robot')) return this.react('love', pick(['Aww, I love you too!', 'You\'re the best driver!', 'My heart is glowing!']));
+    if (has('joke', 'funny', 'make me laugh')) return this.react('laugh', pick(Component.JOKES), null, 6500);
+    if (has('laugh', 'haha')) return this.react('laugh', 'Hahaha!');
+    if (has('dance', 'party', 'music')) return this.react('dance', pick(['Let\'s dance!', 'Party time!', 'Watch my moves!']), null, 6000);
+    if (has('sad', ' cry', 'upset')) return this.react('sad', 'Oh no... cheer up, I\'m here with you.', 'happy');
+    if (has('angry', ' mad ', 'cross')) return this.react('angry', 'Grrr! I\'m so angry!', 'neutral');
+    if (has('scared', 'scary', 'boo')) return this.react('worried', 'Eek! Don\'t scare me like that!');
+    if (has('wow', 'surprise', 'amazing')) return this.react('surprised', 'Wow!');
+    if (has('cool', 'awesome', 'sunglasses')) return this.react('cool', 'Too cool for school.');
+    if (has('spin', 'dizzy', 'crazy')) return this.react('dizzy', 'Whoaaa, everything is spinning!');
+    if (has('thank', 'cheers', 'ta ')) return this.react('shy', pick(['You\'re welcome!', 'Any time!', 'No worries!']));
+    if (has('wink')) return this.react('wink', 'Wink wink!');
+    if (has(' time')) { const d = new Date(); return this.react('curious', 'It\'s ' + d.toLocaleTimeString('en-AU', { hour: 'numeric', minute: '2-digit' }) + '.'); }
+    if (has(' date', ' day is', 'what day')) return this.react('curious', 'Today is ' + new Date().toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'long' }) + '.');
+    if (has('weather', 'temperature', ' hot', ' rain')) return this.react('curious', this.weatherLine());
+    if (has('how fast', 'speed')) {
+      const sp = L && (L.s.speed ?? (L.s.gps && L.s.gps.speed));
+      return this.react(sp > 100 ? 'worried' : 'curious', sp != null && isFinite(sp) ? 'We\'re doing ' + Math.round(sp) + ' kilometres an hour.' + (sp > 110 ? ' Careful!' : '') : 'I can\'t feel the speed right now.');
+    }
+    if (has('bye', 'see you', 'later')) return this.react('wink', pick(['Bye! Drive safe!', 'See you soon!']), 'sleepy');
+    if (has('yes', 'yeah')) return this.react('happy', 'Yay!');
+    if (has(' no ', 'nope')) return this.react('sad', 'Oh, okay...');
+    return this.react('curious', pick(['Hmm? Say that again?', 'I didn\'t catch that.', 'Beep boop? Try hello, fight or tell me a joke.']));
+  }
+
+  weatherLine() {
+    const L = this.live();
+    const w = L && L.s.weather;
+    if (!w || !w.d) return 'I don\'t have the weather yet. Connect to Wi-Fi once and I\'ll learn it.';
+    const h = w.d.hourly || {}, times = h.time || [];
+    let i = times.findIndex((t) => new Date(t).getTime() + 3600000 > Date.now());
+    const temp = i >= 0 ? h.temperature_2m[i] : w.d.current.temperature_2m;
+    const rain = i >= 0 && h.precipitation_probability ? h.precipitation_probability[i] : 0;
+    return 'It\'s ' + Math.round(temp) + ' degrees' + (w.place ? ' in ' + w.place : '') + (rain >= 40 ? ', and it might rain.' : '.');
+  }
+
+  renderVals() {
+    const L = this.live();
+    const mic = L ? L.s.buddyMic || 'idle' : this.state.demoMic || 'idle';
+    const listening = mic === 'listening';
+    const always = this.always();
+    const voice = !this.voiceOff();
+    const moods = [['Hello', 'hello'], ['Fight', 'fight'], ['Joke', 'joke'], ['Dance', 'dance'], ['Love', 'i love you'], ['Sad', 'sad'], ['Angry', 'angry'],
+      ['Surprise', 'wow'], ['Cool', 'cool'], ['Dizzy', 'spin'], ['Sleep', 'good night'], ['Wake up', 'wake up']];
+    return {
+      faceLabel: this.state.faceLabel || 'Robot buddy',
+      showMore: !!this.state.more, moreText: this.state.more ? 'Hide' : 'Play', moreLabel: this.state.more ? 'Hide the expression buttons' : 'Show expression buttons',
+      toggleMore: () => this.setState({ more: !this.state.more }),
+      moods: moods.map(([label, cmd]) => ({ label, tap: () => this.hear(cmd) })),
+      micBg: listening ? '#3EE8FF' : '#12141A', micFg: listening ? '#000000' : '#3EE8FF',
+      micAnim: listening ? 'animation: bdMic 1.2s ease-out infinite' : 'box-shadow: 0 0 0 1px #23262D',
+      micLabel: listening ? 'Listening' : 'Talk to ' + Component.NAME,
+      micHint: !L ? 'Voice works in the head unit app' : mic === 'listening' ? 'Listening...' : mic === 'no-permission' ? 'Allow the microphone to talk to ' + Component.NAME
+        : mic === 'unavailable' ? 'No speech recognition on this head unit. Install Google app for voice typing, or use Play.' : mic === 'error' ? 'Didn\'t hear anything. Tap to try again.' : 'Tap and say hello',
+      listen: () => {
+        this.touched();
+        if (this.mood === 'sleep') this.setFace('sleepy');
+        if (L) { try { HU.buddyListen(true, always); } catch (e) {} }
+        else { this.setState({ demoMic: 'listening' }); setTimeout(() => { this.setState({ demoMic: 'idle' }); this.hear('hello'); }, 1200); }
+        this.look = [0, -30]; this.placeEyes();
+      },
+      alwaysPressed: always ? 'true' : 'false', alwaysBg: always ? '#3EE8FF' : '#0E0F12', alwaysFg: always ? '#000000' : '#C9CED8',
+      toggleAlways: () => {
+        const on = !always;
+        try { localStorage.setItem('hu.buddyAlways', on ? 'on' : 'off'); } catch (e) {}
+        if (L) { try { HU.buddyListen(on, on); } catch (e) {} }
+        this.setState({ t: Date.now() });
+      },
+      voicePressed: voice ? 'true' : 'false', voiceCol: voice ? '#3EE8FF' : '#6E7685',
+      voicePath: voice ? 'M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13' : 'M16 9l5 6M21 9l-5 6',
+      toggleVoice: () => { try { localStorage.setItem('hu.buddyVoice', voice ? 'off' : 'on'); } catch (e) {} this.setState({ t: Date.now() }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

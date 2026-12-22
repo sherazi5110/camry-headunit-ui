@@ -16,7 +16,7 @@ DESIGN = os.path.join(ROOT, 'design')
 WEB = os.path.join(ROOT, 'web')
 OUT = os.path.join(ROOT, 'app', 'src', 'main', 'assets', 'www')
 
-PAGES = ['BlueHome', 'Energy', 'Settings', 'Music', 'Ambient']
+PAGES = ['BlueHome', 'Energy', 'Settings', 'Music', 'Ambient', 'Buddy']
 
 BLOBS = json.load(open(os.path.join(DESIGN, 'img', 'blobs.json')))
 

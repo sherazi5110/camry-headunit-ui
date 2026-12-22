@@ -146,6 +146,7 @@ public class ScreenActivity extends Activity implements CarInfoClient.Listener, 
 
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
+        if (requestCode == Buddy.REQ_MIC) { Buddy.onPermission(this); return; }
         if (requestCode == 2) {
             LiveState.put("storage", MusicLibrary.hasPermission(this));
             return;
@@ -301,6 +302,7 @@ public class ScreenActivity extends Activity implements CarInfoClient.Listener, 
     @Override
     protected void onPause() {
         resumed = false;
+        Buddy.stop();
         mapWidget.stop();
         if (root != null) root.removeCallbacks(railWatch);
         web.onPause();
@@ -365,6 +367,18 @@ public class ScreenActivity extends Activity implements CarInfoClient.Listener, 
                     else Apps.openFor(ScreenActivity.this, label);
                 }
             });
+        }
+
+        /** Robot buddy: start or stop listening; keep = listen again after each phrase. */
+        @JavascriptInterface
+        public void buddyListen(final boolean on, final boolean keep) {
+            runOnUiThread(new Runnable() { @Override public void run() { Buddy.listen(ScreenActivity.this, on, keep); } });
+        }
+
+        /** Robot buddy: say a line out loud. */
+        @JavascriptInterface
+        public void buddySay(final String text) {
+            runOnUiThread(new Runnable() { @Override public void run() { Buddy.say(ScreenActivity.this, text); } });
         }
 
         /** Weather card: download now if there is internet. */

@@ -559,12 +559,13 @@ class Component extends DCLogic {
     energy: ['Hybrid energy', 'M13 2L4 14h7l-1 8 9-12h-7z'],
     car: ['Car settings', 'M5 16l1.5-5A2 2 0 0 1 8.4 9.6h7.2a2 2 0 0 1 1.9 1.4L19 16M3 16h18v3H3zM8.5 19a1.5 1.5 0 1 1-3 0a1.5 1.5 0 1 1 3 0zM18.5 19a1.5 1.5 0 1 1-3 0a1.5 1.5 0 1 1 3 0z'],
     lights: ['Ambient lights', 'M3 15c3-4 6-6 9-6s6 2 9 6M6 19h12M12 3v2M5.6 5.6l1.4 1.4M18.4 5.6L17 7'],
+    buddy: ['AI buddy', 'M7 7h10a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-6a3 3 0 0 1 3-3zM12 3v4M9 12v1.5M15 12v1.5M9.5 16h5'],
     nav: ['Navigation', 'M12 2l8 19-8-4-8 4z'],
     apps: ['All apps', 'M5 4h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM15 4h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM5 14h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1zM15 14h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1z'],
     mem: ['Free memory', 'M8 6h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM10.5 9.5h3a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1zM9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4']
   }; }
-  static get DOCK_COLORS() { return { home: ['#FF4D5E', '#C0101F'], music: ['#FF9A3D', '#E8590C'], phone: ['#4ADE80', '#15803D'], energy: ['#2DD4BF', '#0F766E'], car: ['#60A5FA', '#1D4ED8'], lights: ['#C084FC', '#7E22CE'], nav: ['#38BDF8', '#0369A1'], apps: ['#94A3B8', '#475569'], mem: ['#FBBF24', '#B45309'] }; }
-  static get DOCK_DEFAULT() { return ['home', 'music', 'phone', 'energy', 'car', 'lights', 'nav', 'apps', 'mem']; }
+  static get DOCK_COLORS() { return { home: ['#FF4D5E', '#C0101F'], music: ['#FF9A3D', '#E8590C'], phone: ['#4ADE80', '#15803D'], energy: ['#2DD4BF', '#0F766E'], car: ['#60A5FA', '#1D4ED8'], lights: ['#C084FC', '#7E22CE'], buddy: ['#22D3EE', '#0E7490'], nav: ['#38BDF8', '#0369A1'], apps: ['#94A3B8', '#475569'], mem: ['#FBBF24', '#B45309'] }; }
+  static get DOCK_DEFAULT() { return ['home', 'music', 'phone', 'energy', 'car', 'lights', 'buddy', 'nav', 'apps', 'mem']; }
 
   dockSaved(L) {
     if (L && Array.isArray(L.s.dock)) return L.s.dock;
@@ -619,6 +620,7 @@ class Component extends DCLogic {
       if (id === 'energy') return page('Energy');
       if (id === 'car') return page('Settings');
       if (id === 'lights') return page('Ambient');
+      if (id === 'buddy') return page('Buddy');
       if (id === 'mem') return mem.freeMem();
       if (id.startsWith('app:')) { if (L) { try { HU.dockOpen(id); } catch (e) {} } return; }
       const label = (Component.DOCK_ICONS[id] || [id])[0];
