@@ -284,6 +284,7 @@ public class ScreenActivity extends Activity implements CarInfoClient.Listener, 
         DoorOverlay.ownScreenShown();
         mapWidget.start();
         CustomApps.publish(this);
+        Dock.publish(this);
         Setup.selfEnable(this);
         Setup.keepRailOn(this);
         LiveState.put("lite", NavRailService.prefs(this).getBoolean("lite", false));
@@ -363,6 +364,26 @@ public class ScreenActivity extends Activity implements CarInfoClient.Listener, 
                     else Apps.openFor(ScreenActivity.this, label);
                 }
             });
+        }
+
+        /** Dock: save a new order (JSON array of ids). */
+        @JavascriptInterface
+        public void dockSet(final String json) {
+            runOnUiThread(new Runnable() { @Override public void run() { Dock.set(ScreenActivity.this, json); } });
+        }
+
+        /** Dock: open the app picker to add a button. */
+        @JavascriptInterface
+        public void dockAdd() {
+            runOnUiThread(new Runnable() { @Override public void run() { Dock.pick(ScreenActivity.this); } });
+        }
+
+        /** Dock: open an app button ("app:package/class"). */
+        @JavascriptInterface
+        public void dockOpen(final String id) {
+            runOnUiThread(new Runnable() { @Override public void run() {
+                if (!Dock.open(ScreenActivity.this, id)) Dock.publish(ScreenActivity.this);
+            } });
         }
 
         /** Dock "your app" buttons: slot 1 or 2; change = long press. */

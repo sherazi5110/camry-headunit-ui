@@ -35,6 +35,7 @@ button{font-family:inherit;cursor:pointer}
 @keyframes blink{to{visibility:hidden}}
 @media (prefers-reduced-motion: reduce){.lane,.blink,.tread,.bob,.clouds,.mv{animation:none}}
 @keyframes memSpin{to{transform:rotate(360deg)}}
+@keyframes dockWiggle{0%,100%{rotate:-2deg}50%{rotate:2deg}}
 </style>
 </helmet>
 <div class="{{themeCls}}" style="width: 1920px; height: 720px; box-sizing: border-box; font-family: Rubik, Inter, system-ui, sans-serif; display: flex; flex-direction: column; position: relative; overflow: hidden">
@@ -202,16 +203,14 @@ button{font-family:inherit;cursor:pointer}
 
 <nav aria-label="Apps and climate" style="position: relative; z-index: 1; height: 84px; box-sizing: border-box; padding: 0 36px 14px; display: flex; align-items: center; justify-content: space-between">
 <div style="width: 200px"><sc-if value="{{showAc}}" hint-placeholder-val="{{ true }}"><div style="font-size: 12px; color: var(--mute)">Passenger</div><div style="font-size: 26px; font-weight: 600">{{acPass}}</div></sc-if></div>
-<div style="display: flex; gap: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 22px; padding: 6px; box-shadow: var(--shadow)">
-<a href="BlueHome.dc.html" aria-label="Home" style="width: 80px; height: 56px; border-radius: 16px; background: var(--on); display: flex; align-items: center; justify-content: center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" style="stroke: var(--fg)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg></a>
-<a href="Music.dc.html" aria-label="Music" style="width: 80px; height: 56px; border-radius: 16px; display: flex; align-items: center; justify-content: center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" style="stroke: var(--mute)" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg></a>
-<a href="#" aria-label="Phone" style="width: 80px; height: 56px; border-radius: 16px; display: flex; align-items: center; justify-content: center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" style="stroke: var(--mute)" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h4l2 5-3 2a11 11 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z"></path></svg></a>
-<sc-for list="{{customs}}" as="c" hint-placeholder-count="2"><button type="button" aria-label="{{c.label}}" onPointerdown="{{c.down}}" onClick="{{c.tap}}" style="width: 80px; height: 56px; border-radius: 16px; border: 0; padding: 0; background: transparent; display: flex; align-items: center; justify-content: center"><sc-if value="{{c.icon}}"><img src="{{c.icon}}" alt="" style="width: 34px; height: 34px; border-radius: 8px"></sc-if><sc-if value="{{c.empty}}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" style="stroke: var(--mute)" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4" stroke-dasharray="3 3"></rect><path d="M12 9v6M9 12h6"></path></svg></sc-if></button></sc-for>
-<a href="Energy.dc.html" aria-label="Hybrid energy" style="width: 80px; height: 56px; border-radius: 16px; display: flex; align-items: center; justify-content: center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" style="stroke: var(--mute)" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"></path></svg></a>
-<a href="Settings.dc.html" aria-label="Car settings" style="width: 80px; height: 56px; border-radius: 16px; display: flex; align-items: center; justify-content: center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" style="stroke: var(--mute)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 16l1.5-5A2 2 0 0 1 8.4 9.6h7.2a2 2 0 0 1 1.9 1.4L19 16"></path><path d="M3 16h18v3H3z"></path><circle cx="7" cy="19" r="1.5"></circle><circle cx="17" cy="19" r="1.5"></circle></svg></a><a href="Ambient.dc.html" aria-label="Ambient lights" style="width: 80px; height: 56px; border-radius: 16px; display: flex; align-items: center; justify-content: center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" style="stroke: var(--mute)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15c3-4 6-6 9-6s6 2 9 6"></path><path d="M6 19h12"></path><path d="M12 3v2M5.6 5.6l1.4 1.4M18.4 5.6L17 7"></path></svg></a>
-<a href="#" aria-label="Navigation" style="width: 80px; height: 56px; border-radius: 16px; display: flex; align-items: center; justify-content: center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" style="stroke: var(--mute)" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l8 19-8-4-8 4z"></path></svg></a>
-<a href="#" aria-label="All apps" style="width: 80px; height: 56px; border-radius: 16px; display: flex; align-items: center; justify-content: center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" style="stroke: var(--mute)" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"></rect><rect x="14" y="4" width="6" height="6" rx="1"></rect><rect x="4" y="14" width="6" height="6" rx="1"></rect><rect x="14" y="14" width="6" height="6" rx="1"></rect></svg></a>
-<button type="button" onClick="{{freeMem}}" aria-label="{{memLabel}}" style="width: 80px; height: 56px; border-radius: 16px; border: 0; padding: 0; background: {{memBg}}; display: flex; align-items: center; justify-content: center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" style="stroke: {{memColor}}; {{memSpin}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"></rect><rect x="9.5" y="9.5" width="5" height="5" rx="1"></rect><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"></path></svg></button>
+<div id="hu-dock" style="position: relative; display: flex; align-items: center; gap: 6px; background: var(--panel); border: 1px solid {{dockBorder}}; border-radius: 22px; padding: 6px; box-shadow: var(--shadow)">
+<sc-for list="{{dockItems}}" as="d" hint-placeholder-count="10"><button type="button" data-dock="{{d.id}}" aria-label="{{d.label}}" onPointerdown="{{d.down}}" onClick="{{d.tap}}" style="position: relative; width: {{dockW}}; height: 56px; flex-shrink: 0; border-radius: 16px; border: 0; padding: 0; background: {{d.bg}}; display: flex; align-items: center; justify-content: center; touch-action: none; transition: transform .15s; transform: {{d.lift}}; {{d.wiggle}}">
+<sc-if value="{{d.icon}}"><img src="{{d.icon}}" alt="" draggable="false" style="width: 34px; height: 34px; border-radius: 9px; pointer-events: none"></sc-if>
+<sc-if value="{{d.path}}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" style="stroke: {{d.color}}; pointer-events: none; {{d.spin}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{d.path}}"></path></svg></sc-if>
+<sc-if value="{{d.canRemove}}"><span role="button" aria-label="Remove {{d.name}} from the dock" onClick="{{d.remove}}" style="position: absolute; top: -8px; right: 2px; width: 24px; height: 24px; border-radius: 12px; background: var(--accent); color: #FFFFFF; font: 700 16px/24px Rubik, sans-serif; text-align: center; box-shadow: 0 2px 6px rgba(0,0,0,.5)">×</span></sc-if>
+</button></sc-for>
+<button type="button" onClick="{{dockAdd}}" aria-label="Add an app to the dock" style="width: 30px; height: 56px; flex-shrink: 0; border: 0; border-radius: 12px; background: transparent; color: var(--mute); display: flex; align-items: center; justify-content: center; padding: 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+<sc-if value="{{dockEditing}}" hint-placeholder-val="{{ false }}"><div style="position: absolute; left: 50%; bottom: 76px; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 18px; border-radius: 16px; background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); white-space: nowrap; font-size: 15px"><span>Drag to move · × to remove · + to add</span><button type="button" onClick="{{dockDone}}" style="height: 40px; padding: 0 18px; border: 0; border-radius: 12px; background: var(--accent); color: #FFFFFF; font: 600 15px Rubik, sans-serif">Done</button></div></sc-if>
 </div>
 <sc-if value="{{memToast}}" hint-placeholder-val="{{ false }}"><div role="status" style="position: absolute; left: 50%; bottom: 84px; transform: translateX(-50%); padding: 10px 18px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); font-size: 15px; white-space: nowrap">{{memToastText}}</div></sc-if>
 <div style="width: 200px; text-align: right"><sc-if value="{{showAc}}" hint-placeholder-val="{{ true }}"><div style="font-size: 12px; color: var(--mute)">Driver</div><div style="font-size: 26px; font-weight: 600">{{acDrv}}</div></sc-if></div>
@@ -387,6 +386,128 @@ class Component extends DCLogic {
     };
   }
 
+  /* Dock: built-in buttons and any apps the driver added. Hold a button to edit: drag to move, × to remove, + to add. */
+  static get DOCK_ICONS() { return {
+    home: ['Home', 'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'],
+    music: ['Music', 'M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0a3 3 0 1 1 6 0zM21 16a3 3 0 1 1-6 0a3 3 0 1 1 6 0z'],
+    phone: ['Phone', 'M5 3h4l2 5-3 2a11 11 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z'],
+    energy: ['Hybrid energy', 'M13 2L4 14h7l-1 8 9-12h-7z'],
+    car: ['Car settings', 'M5 16l1.5-5A2 2 0 0 1 8.4 9.6h7.2a2 2 0 0 1 1.9 1.4L19 16M3 16h18v3H3zM8.5 19a1.5 1.5 0 1 1-3 0a1.5 1.5 0 1 1 3 0zM18.5 19a1.5 1.5 0 1 1-3 0a1.5 1.5 0 1 1 3 0z'],
+    lights: ['Ambient lights', 'M3 15c3-4 6-6 9-6s6 2 9 6M6 19h12M12 3v2M5.6 5.6l1.4 1.4M18.4 5.6L17 7'],
+    nav: ['Navigation', 'M12 2l8 19-8-4-8 4z'],
+    apps: ['All apps', 'M5 4h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM15 4h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM5 14h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1zM15 14h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1z'],
+    mem: ['Free memory', 'M8 6h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM10.5 9.5h3a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1zM9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4']
+  }; }
+  static get DOCK_DEFAULT() { return ['home', 'music', 'phone', 'energy', 'car', 'lights', 'nav', 'apps', 'mem']; }
+
+  dockSaved(L) {
+    if (L && Array.isArray(L.s.dock)) return L.s.dock;
+    try { const d = JSON.parse(localStorage.getItem('hu.dock') || 'null'); if (Array.isArray(d)) return d; } catch (e) {}
+    return Component.DOCK_DEFAULT.map((id) => ({ id }));
+  }
+
+  dockCommit(L, ids) {
+    if (L) { try { HU.dockSet(JSON.stringify(ids)); } catch (e) {} }
+    else {
+      const info = {}; this.dockSaved(null).forEach((x) => { info[x.id] = x; });
+      try { localStorage.setItem('hu.dock', JSON.stringify(ids.map((id) => info[id] || { id }))); } catch (e) {}
+    }
+  }
+
+  dockBind(L) {
+    if (this.dockBound) return;
+    this.dockBound = true;
+    const move = (ev) => {
+      if (!this.drag) return;
+      const order = (this.state.dockOrder || []).filter((id) => id !== this.drag);
+      let at = 0;
+      document.querySelectorAll('#hu-dock [data-dock]').forEach((el) => {
+        const id = el.getAttribute('data-dock');
+        if (id === this.drag) return;
+        const r = el.getBoundingClientRect();
+        if (ev.clientX > r.left + r.width / 2) at = order.indexOf(id) + 1;
+      });
+      order.splice(at, 0, this.drag);
+      if (order.join() !== (this.state.dockOrder || []).join()) this.setState({ dockOrder: order });
+    };
+    const up = () => {
+      clearTimeout(this.holdTimer);
+      if (this.drag) { this.drag = null; this.dockCommit(this.live(), this.state.dockOrder); this.setState({ dragId: null }); }
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', up);
+  }
+
+  dockVals(L) {
+    this.dockBind(L);
+    const saved = this.dockSaved(L);
+    const info = {}; saved.forEach((x) => { info[x.id] = x; });
+    const editing = !!this.state.dockEdit;
+    const ids = editing && this.state.dockOrder ? this.state.dockOrder.filter((id) => info[id] || Component.DOCK_ICONS[id]) : saved.map((x) => x.id);
+    const mem = this.memVals(L);
+    const page = (n) => { location.href = n + (location.pathname.endsWith('.dc.html') ? '.dc.html' : '.html'); };
+    const open = (id) => {
+      if (id === 'home') return;
+      if (id === 'music') return page('Music');
+      if (id === 'energy') return page('Energy');
+      if (id === 'car') return page('Settings');
+      if (id === 'lights') return page('Ambient');
+      if (id === 'mem') return mem.freeMem();
+      if (id.startsWith('app:')) { if (L) { try { HU.dockOpen(id); } catch (e) {} } return; }
+      const label = (Component.DOCK_ICONS[id] || [id])[0];
+      if (L) L.open(label); else console.log('openApp', label);
+    };
+    const startEdit = () => this.setState({ dockEdit: true, dockOrder: ids });
+    return {
+      dockEditing: editing,
+      dockBorder: editing ? 'var(--accent)' : 'var(--line)',
+      dockW: ids.length > 11 ? '64px' : '80px',
+      dockDone: () => this.setState({ dockEdit: false, dockOrder: null, dragId: null }),
+      dockAdd: () => {
+        if (L) { try { HU.dockAdd(); } catch (e) {} return; }
+        // Browser preview: add a sample app.
+        const n = ids.filter((x) => x.startsWith('app:')).length + 1;
+        const id = 'app:demo.app' + n + '/.Main';
+        const list = this.dockSaved(null).concat([{ id, label: 'Sample app ' + n, icon: 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#3A86FF"/><circle cx="24" cy="24" r="10" fill="#fff"/></svg>') }]);
+        try { localStorage.setItem('hu.dock', JSON.stringify(list)); } catch (e) {}
+        this.setState({ dockOrder: editing ? ids.concat([id]) : null });
+      },
+      dockItems: ids.map((id) => {
+        const app = id.startsWith('app:');
+        const meta = Component.DOCK_ICONS[id];
+        const name = app ? ((info[id] && info[id].label) || 'App') : meta[0];
+        const isMem = id === 'mem';
+        const lifted = this.state.dragId === id;
+        return {
+          id, name,
+          label: editing ? name + ', drag to move' : (isMem ? mem.memLabel : name),
+          icon: app ? (info[id] && info[id].icon) || null : null,
+          path: app ? null : meta[1],
+          color: id === 'home' ? 'var(--fg)' : isMem ? mem.memColor : 'var(--mute)',
+          spin: isMem ? mem.memSpin : '',
+          bg: id === 'home' && !editing ? 'var(--on)' : isMem && !editing ? mem.memBg : lifted ? 'var(--on)' : 'transparent',
+          lift: lifted ? 'translateY(-8px) scale(1.08)' : 'none',
+          wiggle: editing && !lifted ? 'animation: dockWiggle .32s ease-in-out infinite' : '',
+          canRemove: editing && id !== 'home',
+          remove: (ev) => { if (ev) ev.stopPropagation(); const next = ids.filter((x) => x !== id); this.setState({ dockOrder: next }); this.dockCommit(L, next); },
+          down: (ev) => {
+            if (ev && ev.target && ev.target.closest && ev.target.closest('[role="button"]')) return;
+            if (editing) { this.drag = id; this.setState({ dragId: id }); return; }
+            clearTimeout(this.holdTimer);
+            this.held = false;
+            this.holdTimer = setTimeout(() => { this.held = true; startEdit(); }, 600);
+          },
+          tap: () => {
+            clearTimeout(this.holdTimer);
+            if (this.held) { this.held = false; return; }
+            if (!editing) open(id);
+          }
+        };
+      })
+    };
+  }
+
   renderVals() {
     const d = new Date(this.state.now), h = d.getHours();
     const L = this.live();
@@ -394,6 +515,7 @@ class Component extends DCLogic {
       ...this.themeVals(),
       ...(L ? this.liveVals(L) : this.demoVals()),
       ...this.memVals(L),
+      ...this.dockVals(L),
       plateText: (this.state.saved ? this.state.saved.text : (this.props.plate ?? 'MY CAMRY')) || ' ',
       ...(() => {
         const st = (this.state.saved ? this.state.saved.style : this.props.plateStyle) || 'NT';

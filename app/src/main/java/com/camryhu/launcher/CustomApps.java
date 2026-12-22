@@ -65,7 +65,7 @@ final class CustomApps {
         LiveState.put("customApps", arr);
     }
 
-    private static String iconUrl(Drawable d) {
+    static String iconUrl(Drawable d) {
         Bitmap b = Bitmap.createBitmap(96, 96, Bitmap.Config.ARGB_8888);
         Canvas cv = new Canvas(b);
         d.setBounds(0, 0, 96, 96);

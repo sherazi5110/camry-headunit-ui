@@ -26,6 +26,8 @@ import java.util.List;
 /** Plain app drawer, plus the car data log as the first tile. */
 public class AppsActivity extends Activity {
     static final String EXTRA_PICK_SLOT = "pickSlot";
+    /** Pick an app to add at the end of the home dock. */
+    static final int PICK_DOCK = 99;
     private int pickSlot;
     private static final class Item {
         String label, pkg, cls;
@@ -39,7 +41,7 @@ public class AppsActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         pickSlot = getIntent().getIntExtra(EXTRA_PICK_SLOT, 0);
-        if (pickSlot > 0) setTitle("Choose an app for the dock");
+        if (pickSlot > 0) setTitle("Choose an app to add to the dock");
         final PackageManager pm = getPackageManager();
         Intent q = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
         for (ResolveInfo ri : pm.queryIntentActivities(q, 0)) {
@@ -152,7 +154,8 @@ public class AppsActivity extends Activity {
                 if (it.off) {
                     confirmSwitch(it, true);
                 } else if (pickSlot > 0 && it.pkg != null) {
-                    CustomApps.set(AppsActivity.this, pickSlot, it.pkg + "/" + it.cls);
+                    if (pickSlot == PICK_DOCK) Dock.add(AppsActivity.this, it.pkg + "/" + it.cls);
+                    else CustomApps.set(AppsActivity.this, pickSlot, it.pkg + "/" + it.cls);
                     finish();
                 } else if ("lights".equals(it.cls)) {
                     startActivity(new Intent(AppsActivity.this, MainActivity.class).putExtra("page", "Ambient"));
@@ -215,7 +218,7 @@ public class AppsActivity extends Activity {
         back.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { finish(); } });
         bar.addView(back, new LinearLayout.LayoutParams(dp(48), dp(48)));
         TextView title = new TextView(this);
-        title.setText(pickSlot > 0 ? "Choose an app for the dock" : "Apps");
+        title.setText(pickSlot > 0 ? "Choose an app to add to the dock" : "Apps");
         title.setTextSize(24);
         title.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
         title.setTextColor(Color.WHITE);
