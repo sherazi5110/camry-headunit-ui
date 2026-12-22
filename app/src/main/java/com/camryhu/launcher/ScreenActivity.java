@@ -131,6 +131,8 @@ public class ScreenActivity extends Activity implements CarInfoClient.Listener, 
         spdMedia.connect();
         Setup.selfEnable(this);
         Setup.keepRailOn(this);
+        // First start: switch the whole head unit to the red-and-black wallpaper too.
+        if (!NavRailService.prefs(this).getBoolean("wallApplied", false)) Setup.applyWallpaper(this, null);
         Odometer.init(this);
         AmbientLight.get(this).start();
         LiveState.put("memFreeMb", Cleaner.availMb(this));

@@ -11,6 +11,7 @@
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.SET_WALLPAPER" />
     <!-- Granted once with adb (see README); lets the app turn on its own music access and side buttons. -->
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
 

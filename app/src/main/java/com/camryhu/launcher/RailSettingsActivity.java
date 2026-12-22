@@ -234,6 +234,20 @@ public class RailSettingsActivity extends Activity {
         });
         root.addView(flt);
 
+        section("Wallpaper");
+        root.addView(text("The red-and-black wallpaper is shown behind the head unit's own screens, such as car settings."
+                + ("failed".equals(prefs.getString("wallState", "")) ? " The head unit refused it last time." : ""), 14));
+        LinearLayout wrow = new LinearLayout(this);
+        wrow.addView(button("Use red and black wallpaper", new Runnable() { @Override public void run() {
+            Setup.applyWallpaper(RailSettingsActivity.this, new Runnable() { @Override public void run() {
+                result.setText("failed".equals(prefs.getString("wallState", "")) ? "The head unit refused the wallpaper." : "Wallpaper set.");
+            } });
+        } }));
+        wrow.addView(button("Head unit's own wallpaper", new Runnable() { @Override public void run() {
+            Setup.resetWallpaper(RailSettingsActivity.this, new Runnable() { @Override public void run() { result.setText("Original wallpaper back."); } });
+        } }));
+        root.addView(wrow);
+
         result = text("", 14);
         result.setTextColor(Color.rgb(140, 200, 255));
         root.addView(result);

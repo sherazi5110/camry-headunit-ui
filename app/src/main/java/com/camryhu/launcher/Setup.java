@@ -183,6 +183,39 @@ final class Setup {
                 + " && settings put system SIDEBAR_APPS_FLOAT_BUTTON " + (hide ? 0 : 2));
     }
 
+    /**
+     * Sets the red-and-black GR Sport wallpaper for the whole head unit (home and lock screen),
+     * which the stock apps such as car settings show behind their screens. Off the main thread.
+     */
+    static void applyWallpaper(final Context ctx, final Runnable done) {
+        final Context c = ctx.getApplicationContext();
+        new Thread(new Runnable() {
+            @Override public void run() {
+                boolean ok = false;
+                try (java.io.InputStream in = c.getResources().openRawResource(R.raw.gr_wallpaper)) {
+                    android.app.WallpaperManager wm = android.app.WallpaperManager.getInstance(c);
+                    wm.setStream(in, null, true, android.app.WallpaperManager.FLAG_SYSTEM | android.app.WallpaperManager.FLAG_LOCK);
+                    ok = true;
+                } catch (Exception ignored) { }
+                NavRailService.prefs(c).edit().putBoolean("wallApplied", true).putString("wallState", ok ? "ok" : "failed").apply();
+                if (done != null) new android.os.Handler(android.os.Looper.getMainLooper()).post(done);
+            }
+        }, "wallpaper").start();
+    }
+
+    /** Puts the head unit's own wallpaper back. */
+    static void resetWallpaper(final Context ctx, final Runnable done) {
+        final Context c = ctx.getApplicationContext();
+        new Thread(new Runnable() {
+            @Override public void run() {
+                try { android.app.WallpaperManager.getInstance(c).clear(android.app.WallpaperManager.FLAG_SYSTEM | android.app.WallpaperManager.FLAG_LOCK); }
+                catch (Exception ignored) { }
+                NavRailService.prefs(c).edit().putString("wallState", "stock").apply();
+                if (done != null) new android.os.Handler(android.os.Looper.getMainLooper()).post(done);
+            }
+        }, "wallpaper").start();
+    }
+
     /** Runs a command as root; false if root is missing or refused. Blocks briefly. */
     static boolean su(String cmd) {
         try {
