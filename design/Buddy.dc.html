@@ -37,6 +37,7 @@ button{font-family:inherit;cursor:pointer}
 @keyframes bdProud{0%,100%{transform:translateY(-14px) scale(1.04)}50%{transform:translateY(-20px) scale(1.06)}}
 @keyframes bdLean{0%,100%{transform:translateX(70px) rotate(6deg)}50%{transform:translateX(80px) rotate(7deg)}}
 @keyframes bdShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-12px)}75%{transform:translateX(12px)}}
+@keyframes bdLift{0%,100%{transform:translateY(0)}50%{transform:translateY(-170px)}}@keyframes bdBrush{0%,100%{transform:translateX(0)}50%{transform:translateX(-34px)}}@keyframes bdTowel{0%,100%{transform:translateX(-24px) rotate(-3deg)}50%{transform:translateX(24px) rotate(3deg)}}@keyframes bdDrop{0%{transform:translate(0,0);opacity:.9}100%{transform:translate(var(--dx,0px),var(--dy,520px));opacity:.2}}@keyframes bdTv{0%,100%{opacity:1}50%{opacity:.82}}.bd-tvpic{animation:bdTv .3s steps(2) infinite;transition:fill .3s}.bd-tvshow{animation:bdSway 3s ease-in-out infinite}
 @keyframes bdUp{0%{transform:translateY(0) scale(.6);opacity:0}20%{opacity:1}100%{transform:translateY(-220px) scale(1.2);opacity:0}}
 @keyframes bdZ{0%{transform:translate(0,0) scale(.6);opacity:0}25%{opacity:1}100%{transform:translate(80px,-160px) scale(1.4);opacity:0}}
 #bd-fuelAlarm{position:absolute;inset:0;pointer-events:none;z-index:4;display:none}
@@ -133,6 +134,7 @@ button{font-family:inherit;cursor:pointer}
 .bd-bow{animation:bdStrum .4s ease-in-out infinite;transform-origin:40px 66px}
 .bd-a-windy{animation:bdWindy .5s ease-in-out infinite}
 .bd-shake{animation:bdShake .12s linear 6!important}
+.bd-sec{width:100%;font-size:13px;color:#6E7685;margin-top:10px;text-transform:uppercase;letter-spacing:.06em}
 .bd-chip[aria-pressed=true]{background:#22D3EE;color:#04222A;border-color:#22D3EE}
 .bd-chip{height:44px;padding:0 16px;border-radius:22px;border:1px solid #23262D;background:#0E0F12;color:#C9CED8;font:500 15px Rubik,sans-serif}
 .bd-chip:active{background:#1B1D22}
@@ -199,14 +201,35 @@ button{font-family:inherit;cursor:pointer}
 <button type="button" onClick="{{toggleMore}}" aria-label="{{moreLabel}}" style="position: absolute; left: 96px; top: 20px; height: 56px; padding: 0 20px; border-radius: 28px; background: #0E0F12; border: 1px solid #23262D; color: #C9CED8; font: 500 16px Rubik, sans-serif; z-index: 5">{{moreText}}</button>
 
 <sc-if value="{{showMore}}" hint-placeholder-val="{{ false }}">
-<div style="position: absolute; left: 24px; top: 90px; width: 540px; max-height: 610px; overflow-y: auto; display: flex; flex-wrap: wrap; gap: 8px; z-index: 6; padding: 12px; border-radius: 22px; background: rgba(10,11,14,.94); border: 1px solid #23262D; box-sizing: border-box">
+<div style="position: absolute; left: 24px; top: 90px; width: 540px; max-height: 610px; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-wrap: wrap; gap: 8px; z-index: 6; padding: 12px; border-radius: 22px; background: rgba(10,11,14,.94); border: 1px solid #23262D; box-sizing: border-box">
+<div style="width: 100%; display: flex; gap: 8px; flex-wrap: wrap"><button type="button" class="bd-chip" onClick="{{tourTap}}" style="background: #3EE8FF; color: #000; border-color: #3EE8FF">{{tourText}}</button><button type="button" class="bd-chip" onClick="{{planTap}}">What would Pip do now?</button><button type="button" class="bd-chip" onClick="{{musicTap}}" aria-pressed="{{musicOn}}">{{musicText}}</button></div>
+<div style="width: 100%; font-size: 13px; color: #8B93A3">{{planText}}</div>
+<div class="bd-sec">Needs (Pip's routine follows these)</div>
+<sc-for list="{{needBars}}" as="n" hint-placeholder-count="5"><div style="width: 100%; display: flex; align-items: center; gap: 10px; font-size: 14px; color: #C9CED8"><span style="width: 80px">{{n.label}}</span><span style="flex: 1; height: 10px; border-radius: 5px; background: #1A1D24; overflow: hidden"><span style="display: block; height: 100%; {{n.bar}}"></span></span><span style="width: 34px; text-align: right">{{n.val}}</span></div></sc-for>
+<sc-for list="{{needBtns}}" as="v" hint-placeholder-count="6"><button type="button" class="bd-chip" onClick="{{v.tap}}">{{v.label}}</button></sc-for>
+<div class="bd-sec">Pretend time of day</div>
+<sc-for list="{{timeBtns}}" as="v" hint-placeholder-count="6"><button type="button" class="bd-chip" onClick="{{v.tap}}" aria-pressed="{{v.on}}">{{v.label}}</button></sc-for>
+<div class="bd-sec">Life: things Pip does by itself</div>
+<sc-for list="{{lifeBtns}}" as="v" hint-placeholder-count="18"><button type="button" class="bd-chip" onClick="{{v.tap}}">{{v.label}}</button></sc-for>
+<div class="bd-sec">Routines and smooth changes</div>
+<sc-for list="{{routineBtns}}" as="v" hint-placeholder-count="12"><button type="button" class="bd-chip" onClick="{{v.tap}}">{{v.label}}</button></sc-for>
+<div class="bd-sec">Moods</div>
 <sc-for list="{{moods}}" as="m" hint-placeholder-count="20"><button type="button" class="bd-chip" onClick="{{m.tap}}">{{m.label}}</button></sc-for>
-<sc-if value="{{demo}}" hint-placeholder-val="{{ true }}"><div style="width: 100%; font-size: 13px; color: #6E7685; margin-top: 6px">Pretend car speed (preview only)</div>
+<div class="bd-sec">Dances</div>
+<sc-for list="{{danceBtns}}" as="v" hint-placeholder-count="14"><button type="button" class="bd-chip" onClick="{{v.tap}}">{{v.label}}</button></sc-for>
+<div class="bd-sec">Singing styles</div>
+<sc-for list="{{songBtns}}" as="v" hint-placeholder-count="11"><button type="button" class="bd-chip" onClick="{{v.tap}}">{{v.label}}</button></sc-for>
+<div class="bd-sec">Sounds</div>
+<sc-for list="{{soundBtns}}" as="v" hint-placeholder-count="30"><button type="button" class="bd-chip" onClick="{{v.tap}}">{{v.label}}</button></sc-for>
+<div class="bd-sec">Mira voice sounds</div>
+<sc-for list="{{miraBtns}}" as="v" hint-placeholder-count="5"><button type="button" class="bd-chip" onClick="{{v.tap}}">{{v.label}}</button></sc-for>
+<div class="bd-sec">Pretend car speed</div>
 <sc-for list="{{simSpeeds}}" as="v" hint-placeholder-count="6"><button type="button" class="bd-chip" onClick="{{v.tap}}">{{v.label}}</button></sc-for>
-<div style="width: 100%; font-size: 13px; color: #6E7685; margin-top: 6px">Pretend fuel range (preview only)</div>
+<div class="bd-sec">Pretend fuel range</div>
 <sc-for list="{{simRanges}}" as="v" hint-placeholder-count="5"><button type="button" class="bd-chip" onClick="{{v.tap}}">{{v.label}}</button></sc-for>
-<div style="width: 100%; font-size: 13px; color: #6E7685; margin-top: 6px">Pretend car data (preview only)</div>
-<sc-for list="{{simCars}}" as="v" hint-placeholder-count="10"><button type="button" class="bd-chip" onClick="{{v.tap}}" aria-pressed="{{v.on}}">{{v.label}}</button></sc-for></sc-if>
+<div class="bd-sec">Pretend car data</div>
+<sc-for list="{{simCars}}" as="v" hint-placeholder-count="10"><button type="button" class="bd-chip" onClick="{{v.tap}}" aria-pressed="{{v.on}}">{{v.label}}</button></sc-for>
+<div style="width: 100%; font-size: 13px; color: #6E7685">In the car, pretend values only apply while this panel is open.</div>
 <div style="width: 100%; font-size: 13px; color: #6E7685; line-height: 1.5; margin-top: 6px">Say: hello · fight · how are you · tell me a joke · a fact · sing · dance · I love you · are you sick · good night · wake up · what time is it · weather · how fast · fuel · call me Sam · eat · drink · drive · drama · spy · police · teacher · chef · pirate · wizard · guitar · piano · drums · DJ · toilet · thank you · bye</div>
 </div>
 </sc-if>
@@ -290,6 +313,12 @@ class Component extends DCLogic {
       pleading:  { L: e({ w: 270, h: 280, r: 120, lid: -10, lidDown: .08, sparkle: 1 }), R: e({ w: 270, h: 280, r: 120, lid: -10, lidDown: .08, sparkle: 1 }), mouth: 'M -36 14 C -18 2 18 2 36 14', color: '#7FB8FF' },
       ranting:   { L: e({ h: 210, lid: 26, lidDown: .36 }), R: e({ h: 210, lid: 26, lidDown: .36 }), mouth: 'M -70 -6 C -40 40 40 40 70 -6 Z', color: '#FF4B4B' },
       sulky:     { L: e({ lid: 14, lidDown: .45, dx: -80 }), R: e({ lid: 14, lidDown: .45, dx: -80 }), mouth: 'M -30 14 C -15 4 15 4 30 14', color: '#9A8CD8' },
+      groggy:    { L: e({ h: 120, lidDown: .55, lid: -6, dy: 30 }), R: e({ h: 150, lidDown: .62, dy: 30 }), mouth: 'M -40 8 C -20 4 20 14 40 6', color: '#4A86C8' },
+      fresh:     { L: e({ cheek: .4, sparkle: 1 }), R: e({ cheek: .4, sparkle: 1 }), mouth: GRIN, color: '#5BF0D8' },
+      sweaty:    { L: e({ h: 220, cheek: .3, lidDown: .15 }), R: e({ h: 220, cheek: .3, lidDown: .15 }), mouth: 'M -50 -6 C -30 40 30 40 50 -6 Z', color: '#FF9F5A' },
+      hiding:    { L: e({ w: 180, h: 180, r: 90 }), R: e({ w: 180, h: 180, r: 90 }), mouth: 'M -20 6 C -10 12 10 12 20 6', color: '#3EE8FF' },
+      calm:      { L: e({ h: 26, r: 13 }), R: e({ h: 26, r: 13 }), mouth: 'M -40 4 C -20 14 20 14 40 4', color: '#7FC8FF' },
+      watching:  { L: e({ w: 240, h: 250, dx: -80 }), R: e({ w: 240, h: 250, dx: -80 }), mouth: SMILE, color: '#7FE3FF' },
       attention: { L: e({ w: 280, h: 290, r: 100, sparkle: 1 }), R: e({ w: 280, h: 290, r: 100, sparkle: 1 }), mouth: OPEN, color: '#3EE8FF' }
     };
   }
@@ -392,6 +421,26 @@ class Component extends DCLogic {
     saxophone: { face: 'chill', anim: ['sway', 'swing'], tools: ['sax'], sound: 'none', show: 'inst', inst: 'sax', say: ['Smooth jazz... 🎷', 'A little sax appeal!'] },
     violinist: { face: 'love', anim: ['sway', 'swing'], tools: ['violin'], sound: 'none', show: 'inst', inst: 'violin', say: ['Something classical... 🎻', 'So fancy!'] },
     singer:    { face: 'happy', anim: ['sway', 'bob', 'nod'], tools: ['mic'], fx: ['note'], sound: 'none', show: 'inst', inst: 'singer', say: ['Sing along! 🎤', 'Mic check, one two!', 'This one goes out to {you|the driver}!'] },
+    groggy:    { anim: ['sink', 'float'], sound: ['yawn2', 'sleepy'], say: ['Mmmh...'] },
+    fresh:     { anim: ['proud', 'hop', 'nod'], fx: ['star'], sound: ['sparkle', 'happy2'], say: ['All fresh! ✨'] },
+    sweaty:    { anim: ['float', 'bob'], props: ['sweat'], sound: ['sigh2'], say: ['Phew!'] },
+    calmdown:  { face: 'calm', anim: ['float', 'sink'], sound: ['sigh', 'sigh2'], say: ['Deep breath in... and out...', 'Okay... okay... calming down...', 'Phew. Counting to ten... one... two... three...'] },
+    puffed:    { face: 'sweaty', anim: ['float', 'sink'], props: ['sweat'], sound: ['sigh2'], say: ['Phew... slowing down now...', 'Puff puff... that was a lot!', 'Okay, winding down...'] },
+    perkup:    { face: 'curious', anim: ['perk', 'tilt'], sound: ['curious', 'curious2'], say: ['Hmm? Oh! Ooh!', 'Wait... something fun?', 'Huh? I\'m listening...'] },
+    tv:        { face: 'watching', anim: ['float', 'bob'], tools: ['tv', 'popcorn'], sound: 'tap', show: 'life' },
+    football:  { face: 'sporty', anim: ['hop', 'bob'], tools: ['ball'], sound: 'whistle', show: 'life' },
+    cards:     { face: 'thinking', anim: ['tilt', 'float'], tools: ['cards'], sound: 'shuffle', show: 'life' },
+    hideseek:  { face: 'cheeky', anim: ['bob'], sound: 'sneaky2', show: 'life', wait: true, tapSay: ['Aww, you found me! 😆', 'Found! How did you know? 🙈', 'Hehe, you got me! Again?'], tapMood: 'laugh' },
+    reading:   { face: 'smart', anim: ['float', 'nod'], tools: ['book'], props: ['nerd'], sound: 'page', show: 'life' },
+    gaming:    { face: 'excited', anim: ['bob', 'lean'], tools: ['controller'], sound: 'beeps', show: 'life' },
+    exercise:  { face: 'sporty', anim: ['jump'], tools: ['dumbbell'], sound: 'whistle', show: 'life' },
+    nap:       { face: 'sleepy', anim: ['float', 'sink'], sound: 'yawn', show: 'life', wait: true },
+    myday:     { face: 'happy', anim: ['tilt', 'nod'], sound: 'happy2', show: 'life' },
+    weather:   { face: 'smart', anim: ['tilt', 'nod'], sound: 'thinking', show: 'life' },
+    hot:       { face: 'worried', anim: ['float', 'sink'], props: ['sweat'], tools: ['fan'], sound: 'sigh2', show: 'life' },
+    rainwatch: { face: 'chill', anim: ['float', 'sway'], sound: 'chill', show: 'life' },
+    roadtrip:  { face: 'happy', anim: ['bob', 'tilt', 'sway'], sound: 'happy3', show: 'life' },
+    cheermusic:{ face: 'pleading', anim: ['float'], sound: 'whine2', show: 'life' },
     hungry:    { anim: ['float', 'tilt'], props: ['batt'], sound: ['growl', 'gulp'], say: ['My battery is hungry...', 'Could eat a whole power station!', 'Snack time? Electrons please!', 'Mmm... {pies|sausage rolls|chips}... I can dream.'] },
     hiccup:    { anim: 'float', sound: 'hiccup', loop: 'hiccup', say: ['Hic! Oh no... hic!', "I've got the hic... hiccups!", 'Boo me! Scare them away! Hic!'] },
     dizzy:     { anim: ['wobble', 'spin'], props: ['dizzy'], sound: 'dizzy', say: ['Whoaaa, everything is spinning!', 'Round and round and round...', 'Which one of you is the real one?'] },
@@ -440,6 +489,7 @@ class Component extends DCLogic {
       i.onkeydown = (e) => { if (e.key === 'Enter') this.$('bd-nameSave').click(); if (e.key === 'Escape') close(); };
     }
     this.mood = 'neutral';
+    this.recent = []; this.diary = [];
     this.lastTouch = Date.now();
     this.nextRandom = Date.now() + 30000;
     this.look = [0, 0];
@@ -456,6 +506,7 @@ class Component extends DCLogic {
       const held = Date.now() - downAt;
       this.touched();
       const m = Component.MOODS[this.mood];
+      if (this.cheerPending) { this.cheerGo(); return; }
       if (this.answered()) return;
       if (held > 650) { this.sfx('tickle'); return this.play('shy', 'Hehe, that tickles!'); }
       taps = taps.filter((t) => Date.now() - t < 1200).concat([Date.now()]);
@@ -469,16 +520,29 @@ class Component extends DCLogic {
       this.offLive = window.Live.on(() => this.onLive());
       this.lastHeard = (window.Live.s.buddyHeard || {}).at || 0;
     }
-    setTimeout(() => this.play('happy', this.greeting()), 500);
+    this.needsLoad();
+    setTimeout(() => this.firstHello(), 500);
+  }
+
+  firstHello() {
+    const away = this.awayMs || 0, ph = this.phase();
+    if (away > 4 * 3600000 && (ph === 'waking' || ph === 'morning')) return this.wakeRoutine(Math.random() < .75);
+    if (ph === 'night') return this.play('sleepy', this.line('hello.night', ['Oh... hi... it\'s late, isn\'t it? *yawn*', 'Mmm, hello... sleepy time soon.']));
+    if (away > 3 * 3600000) return this.play('happy', this.greeting() + ' ' + this.line('hello.back', ['I missed you!', 'Where did you go?', 'Long time no see!']));
+    this.play('happy', this.greeting());
   }
 
   componentWillUnmount() {
+    this.needsSave(); this.chainStop(); this.tourStop();
     if (this.esp) { try { this.esp.terminate(); } catch (e) {} }
     clearInterval(this.tickT); clearInterval(this.fxT); clearInterval(this.loopT); clearTimeout(this.blinkT); clearTimeout(this.moodT); clearTimeout(this.talkT); clearTimeout(this.bubbleT);
     if (this._ac) { try { this._ac.close(); } catch (e) {} }
     if (this.offLive) this.offLive();
     if (this.live()) { try { HU.buddyListen(false, false); } catch (e) {} }
   }
+
+  /* Pretend values win while the showcase panel is open or the demo tour runs. */
+  simOn() { return !this.live() || !!this.state.more || !!this.touring; }
 
   live() { return window.Live && window.Live.isApp ? window.Live : null; }
   pick(a) { return a[Math.floor(Math.random() * a.length)]; }
@@ -497,13 +561,13 @@ class Component extends DCLogic {
 
   speed() {
     const L = this.live();
-    if (L) { const v = L.speed ? L.speed() : null; return v != null && isFinite(v) ? v : null; }
+    if (L && !(this.simOn() && this.state.simSpeed != null)) { const v = L.speed ? L.speed() : null; return v != null && isFinite(v) ? v : null; }
     return this.state.simSpeed != null ? this.state.simSpeed : null;
   }
 
   range() {
     const L = this.live();
-    if (L) { const r = L.s.range; return r != null && isFinite(r) ? +r : null; }
+    if (L && !(this.simOn() && this.state.simRange != null)) { const r = L.s.range; return r != null && isFinite(r) ? +r : null; }
     return this.state.simRange != null ? this.state.simRange : null;
   }
 
@@ -512,7 +576,7 @@ class Component extends DCLogic {
     const prev = this.lastRange;
     this.lastRange = r;
     if (prev == null) { this.fuelDone = [200, 150, 100, 50, 25].filter((k) => r <= k).slice(0, -1); if (r > 100) return; }
-    else if (r > prev + 60) { this.fuelDone = []; this.fuelAlarm(false); this.waiting = false; this.play('celebrate', this.pick(['Yum yum! Full tank! 😋⛽✨', 'Ahh, tank\'s full! ' + Math.round(r) + ' km to go! 🚗💨', 'Burp! Thanks for the fuel! ⛽😊'])); this.sfx('yum'); return; }
+    else if (r > prev + 60) { this.log('car', 'We filled up with petrol!'); this.need('hunger', 20); this.fuelDone = []; this.fuelAlarm(false); this.waiting = false; this.play('celebrate', this.pick(['Yum yum! Full tank! 😋⛽✨', 'Ahh, tank\'s full! ' + Math.round(r) + ' km to go! 🚗💨', 'Burp! Thanks for the fuel! ⛽😊'])); this.sfx('yum'); return; }
     const step = [200, 150, 100, 50, 25].find((k) => r <= k && !(this.fuelDone || []).includes(k));
     if (step == null) return;
     this.fuelDone = (this.fuelDone || []).concat([200, 150, 100, 50, 25].filter((k) => k >= step));
@@ -557,20 +621,16 @@ class Component extends DCLogic {
     this.musicWatch(now);
     this.fuelAlarm(this.mood === 'fuel');
     if (this.mood === 'fuel' && Math.random() < .5) this.spawn('fuel');
+    this.needsTick(now);
+    if (v != null && v > (this.topSpeed || 0)) this.topSpeed = v;
+    this.lifeGuard(now, v != null && v > 5);
+    if (this.state.more && now - (this.panelAt || 0) > 2000) { this.panelAt = now; this.setState({ t: now }); }
+    if (this.mood === 'sleep' && this.needs && this.needs.energy >= 96 && ['waking', 'morning'].includes(this.phase()) && !this.state.more) { this.waiting = false; this.wakeRoutine(true); return; }
     if (this.waiting) { this.nag(now); return; }
     if (this.talking || this.busy) return;
-    const quiet = now - this.lastTouch;
     const moving = v != null && v > 5;
-    if (now > this.nextRandom) {
-      this.nextRandom = now + 45000 + Math.random() * 55000;
-      let list = Component.RANDOM;
-      if (moving) list = list.filter(([m]) => !['sleep', 'sleepy', 'lonely', 'bored', 'sick'].includes(m));
-      if (quiet > 240000 && !moving) list = [['sleep', 4], ['sleepy', 3], ['lonely', 2], ['bored', 2], ['attention', 2]];
-      const total = list.reduce((a, [, w]) => a + w, 0);
-      let r = Math.random() * total;
-      for (const [m, w] of list) { r -= w; if (r <= 0) { if (this.mood !== m) this.play(m); break; } }
-      return;
-    }
+    if (this.state.more || this.touring || this.chainName || this.musicOn()) return;
+    if (now > this.nextRandom) { this.planNext(now); return; }
     if (this.mood === 'neutral' && !moving && now > (this.nextQuirk || 0)) { this.nextQuirk = now + 9000 + Math.random() * 16000; if (this.nextQuirk && this.quirked) this.quirk(); this.quirked = true; return; }
     if (this.mood === 'neutral' && Math.random() < 0.4) {
       const spots = [[0, 0], [-70, -20], [70, -20], [-50, 30], [50, 30], [0, -40], [0, 0]];
@@ -589,6 +649,11 @@ class Component extends DCLogic {
       const stage = waited < 30000 ? 'attention' : waited < 55000 ? 'pleading' : waited < 90000 ? 'ranting' : 'sulky';
       if (stage !== this.mood) { this.play(stage); return; }
     }
+    if (this.mood === 'sulky' && waited > 300000) {
+      this.waiting = false; this.need('social', 15);
+      this.play('bored', this.line('sulk.over', ['Okay... I\'ll play by myself then.', '*sigh* Fine. I\'ll find something to do.', 'Sulking is boring. Time for something else!']));
+      this.nextRandom = now + 25000; return;
+    }
     const every = { fuel: 10000, attention: 8000, pleading: 9000, ranting: 6500, sulky: 20000, lonely: 15000, sick: 15000, sleep: 0 }[this.mood];
     if (every && now - (this.lastNag || 0) > every) { this.lastNag = now; this.say(this.line('say.' + this.mood, m.say)); const an = this.bag('anim.' + this.mood, m.anim); if (an && Array.isArray(m.anim)) { const fe = this.$('bd-face'); fe.className = an !== 'float' && an !== 'shake' ? 'bd-a-' + an : 'bd-float'; } }
   }
@@ -600,6 +665,8 @@ class Component extends DCLogic {
     this.waiting = false;
     this.nextRandom = Date.now() + 60000;
     this.sfx('tap');
+    this.need('social', 10);
+    if (this.mood === 'sleep' || this.mood === 'nap') { const ph = this.phase(); this.wakeRoutine(this.mood === 'sleep' && (ph === 'waking' || ph === 'morning')); return true; }
     this.play(m.tapMood || 'happy', m.tapSay);
     return true;
   }
@@ -720,6 +787,7 @@ class Component extends DCLogic {
   stopShow() {
     clearTimeout(this.showT); clearInterval(this.showI); (this.showTs || []).forEach(clearTimeout); this.showTs = [];
     if (this.moveA) { try { this.moveA.cancel(); } catch (e) {} this.moveA = null; }
+    if (this.hideA) { try { this.hideA.cancel(); } catch (e) {} this.hideA = null; }
     if (this.mus) { const g = this.mus; try { g.gain.setTargetAtTime(0, this._ac.currentTime, .05); } catch (e) {} setTimeout(() => { try { g.disconnect(); } catch (e) {} }, 300); this.mus = null; }
     this.showing = false;
   }
@@ -775,8 +843,8 @@ class Component extends DCLogic {
   }
 
   /* Dance: a dance style (never the same twice in a row), moves on the beat, music, a line. */
-  dance(text) {
-    const st = this.bag('dances', Component.DANCES), bars = st.bars ? 6 : 8;
+  dance(text, pick) {
+    const st = pick || this.bag('dances', Component.DANCES), bars = st.bars ? 6 : 8;
     const { secs } = this.compose(st, bars);
     this.showing = true;
     this.say(text || this.line('dance.' + st.name, st.say));
@@ -789,8 +857,8 @@ class Component extends DCLogic {
   }
 
   /* Singing: a style, generated tune, lyric line in the bubble, mouth on every note. */
-  sing(text) {
-    const st = this.bag('songs', Component.SONGS), bars = 8;
+  sing(text, pick) {
+    const st = pick || this.bag('songs', Component.SONGS), bars = 8;
     const { notes, secs } = this.compose(st, bars);
     this.showing = true;
     const lyric = text || this.line('song.' + st.name, st.lyr);
@@ -832,7 +900,7 @@ class Component extends DCLogic {
   /* ---------- driving fast ---------- */
   wet() {
     const L = this.live();
-    if (!L) return !!this.simWet;
+    if (!L || (this.simOn() && this.simWet != null)) return !!this.simWet;
     const w = L.s.weather, d = w && w.d; if (!d) return false;
     try {
       const h = d.hourly, now = new Date(), key = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0') + 'T' + String(now.getHours()).padStart(2, '0') + ':00';
@@ -852,6 +920,7 @@ class Component extends DCLogic {
   /* Called while the car is fast. Picks a reaction from the speed, the limit, rain, night and Pip's mood. */
   fastReact(v, lim) {
     const km = Math.round(v), hr = new Date().getHours(), night = hr >= 19 || hr < 6, wet = this.wet();
+    this.log('car', this.pick(['We went zooming at ' + km + '!', 'You drove us at ' + km + ' km/h!']) + (wet ? ' In the rain!' : ''));
     const limit = lim || null, over = limit ? v - limit : v - 130;
     const p = this.persona();
     let mood, key, lines, sound = null;
@@ -894,8 +963,8 @@ class Component extends DCLogic {
   /* ---------- the car: CAN data from the head unit's CAN box ---------- */
   car() {
     const L = this.live();
-    if (L) return L.s;
-    return Object.assign({ gearName: 'P', modeName: 'Normal', evMode: 0, battLevel: 5, outTemp: 32, turn: 0, lights: 0, acPower: 1, doors: {}, energy: null }, this.simCar || {});
+    if (L && !(this.simOn() && this.simCar)) return L.s;
+    return Object.assign({ gearName: 'P', modeName: 'Normal', evMode: 0, battLevel: 5, outTemp: 32, turn: 0, lights: 0, acPower: 1, doors: {}, energy: null }, L ? L.s : {}, this.simCar || {});
   }
 
   /* What the hybrid system is doing now, from the energy flow. */
@@ -1048,6 +1117,21 @@ class Component extends DCLogic {
     rockhair: { x: -184, y: -100, w: 369, h: 160, svg: '<svg viewBox="0 0 300 130"><path d="M20 130C0 60 40 0 150 0s150 60 130 130c-20-40-40-50-60-40 0-30-30-40-70-40s-70 10-70 40c-20-10-40 0-60 40z" fill="#2A1A10"/></svg>' },
     teacherbun:{ x: -88, y: -90, w: 177, h: 130, svg: '<svg viewBox="0 0 150 110"><circle cx="75" cy="40" r="34" fill="#6B4A2B"/><path d="M10 110c0-50 30-76 65-76s65 26 65 76c-20-30-40-40-65-40s-45 10-65 40z" fill="#5A3E24"/><rect x="60" y="2" width="30" height="8" rx="3" fill="#E0182D"/></svg>' },
     puddle:   { x: -170, y: 450, w: 340, h: 60, a: 'bdPuddle 4s ease-out forwards', svg: '<svg viewBox="0 0 170 30"><ellipse cx="85" cy="15" rx="82" ry="12" fill="#FFE14D" opacity=".85"/><ellipse cx="60" cy="12" rx="20" ry="3" fill="#FFF6B0" opacity=".8"/></svg>' },
+    tv:       { abs: 1, x: 70, y: 220, w: 400, h: 300, svg: '<svg viewBox="0 0 200 150"><rect x="0" y="0" width="200" height="130" rx="10" fill="#1A1D24" stroke="#2A2E37" stroke-width="4"/><rect class="bd-tvpic" x="10" y="10" width="180" height="110" rx="4" fill="#3A86FF"/><g class="bd-tvshow"><circle cx="60" cy="62" r="18" fill="#FFD23E" opacity=".85"/><path d="M110 100l30-40 30 40z" fill="#5BF0A0" opacity=".85"/></g><rect x="10" y="10" width="180" height="110" rx="4" fill="url(#bdScan)" opacity=".25"/><defs><pattern id="bdScan" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="2" fill="#000"/></pattern></defs><path d="M70 130l-20 18M130 130l20 18" stroke="#2A2E37" stroke-width="6"/></svg>' },
+    popcorn:  { x: 190, y: 250, w: 130, h: 160, svg: '<svg viewBox="0 0 60 80"><path d="M8 28h44l-6 50H14z" fill="#E0182D"/><path d="M18 28l2 50M30 28v50M42 28l-2 50" stroke="#F4F8FF" stroke-width="4"/><g fill="#FFF3D6"><circle cx="14" cy="24" r="8"/><circle cx="26" cy="18" r="9"/><circle cx="40" cy="20" r="9"/><circle cx="50" cy="26" r="7"/><circle cx="32" cy="10" r="7"/></g></svg>' },
+    ball:     { x: -60, y: 430, w: 120, h: 120, svg: '<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="28" fill="#F4F8FF" stroke="#14161B" stroke-width="2"/><path d="M30 18l10 7-4 12H24l-4-12z" fill="#14161B"/><path d="M30 18V4M40 25l13-4M36 37l8 12M24 37l-8 12M20 25L7 21" stroke="#14161B" stroke-width="2"/></svg>' },
+    cards:    { x: 170, y: 250, w: 220, h: 170, a: 'bdSway 2.4s ease-in-out infinite', svg: '<svg viewBox="0 0 110 85"><g transform="translate(55 80)"><g transform="rotate(-30)"><rect x="-16" y="-70" width="32" height="46" rx="4" fill="#F4F8FF" stroke="#C9CED8"/><text x="0" y="-42" text-anchor="middle" font-size="18" fill="#E0182D" font-family="sans-serif">♥</text></g><g transform="rotate(-10)"><rect x="-16" y="-70" width="32" height="46" rx="4" fill="#F4F8FF" stroke="#C9CED8"/><text x="0" y="-42" text-anchor="middle" font-size="18" fill="#14161B" font-family="sans-serif">♠</text></g><g transform="rotate(10)"><rect x="-16" y="-70" width="32" height="46" rx="4" fill="#F4F8FF" stroke="#C9CED8"/><text x="0" y="-42" text-anchor="middle" font-size="18" fill="#E0182D" font-family="sans-serif">♦</text></g><g transform="rotate(30)"><rect x="-16" y="-70" width="32" height="46" rx="4" fill="#F4F8FF" stroke="#C9CED8"/><text x="0" y="-42" text-anchor="middle" font-size="18" fill="#14161B" font-family="sans-serif">♣</text></g></g></svg>' },
+    book:     { x: -210, y: 330, w: 420, h: 190, svg: '<svg viewBox="0 0 210 95"><path d="M105 14C80 2 40 2 6 10v80c34-8 74-8 99 4z" fill="#F4F8FF"/><path d="M105 14c25-12 65-12 99-4v80c-34-8-74-8-99 4z" fill="#E8ECF4"/><path d="M105 14v80" stroke="#C9CED8" stroke-width="2"/><path d="M20 26h70M20 38h66M20 50h70M20 62h60M120 26h70M120 38h66M120 50h70M120 62h50" stroke="#9AA3B2" stroke-width="3"/><path d="M0 12v84c40-10 80-8 105 4 25-12 65-14 105-4V12" fill="none" stroke="#5B3CC4" stroke-width="6"/></svg>' },
+    controller:{ x: -140, y: 400, w: 280, h: 150, a: 'bdSway .8s ease-in-out infinite', svg: '<svg viewBox="0 0 140 75"><path d="M30 6h80c18 0 26 16 28 34 2 20-4 34-18 34-12 0-16-14-26-14H46c-10 0-14 14-26 14C6 74 0 60 2 40 4 22 12 6 30 6z" fill="#2A2E37"/><path d="M28 30h20M38 20v20" stroke="#9AA3B2" stroke-width="6" stroke-linecap="round"/><circle cx="100" cy="24" r="6" fill="#FF5C9A"/><circle cx="112" cy="36" r="6" fill="#3EE8FF"/><circle cx="88" cy="36" r="6" fill="#5BF0A0"/><circle cx="100" cy="48" r="6" fill="#FFD23E"/></svg>' },
+    dumbbell: { x: -320, y: 360, w: 640, h: 120, a: 'bdLift 1.1s ease-in-out infinite', svg: '<svg viewBox="0 0 320 60"><rect x="40" y="26" width="240" height="8" rx="4" fill="#9AA3B2"/><rect x="10" y="4" width="22" height="52" rx="6" fill="#2A2E37"/><rect x="32" y="12" width="14" height="36" rx="4" fill="#3A3F4A"/><rect x="288" y="4" width="22" height="52" rx="6" fill="#2A2E37"/><rect x="274" y="12" width="14" height="36" rx="4" fill="#3A3F4A"/></svg>' },
+    sink:     { x: -240, y: 440, w: 480, h: 160, svg: '<svg viewBox="0 0 240 80"><path d="M10 30h220c0 30-30 48-110 48S10 60 10 30z" fill="#E8ECF4"/><rect x="4" y="24" width="232" height="10" rx="5" fill="#F4F8FF"/><path d="M120 24V6h24v8" fill="none" stroke="#9AA3B2" stroke-width="7" stroke-linecap="round"/><rect x="104" y="16" width="12" height="9" rx="2" fill="#5C8DFF"/><rect x="150" y="16" width="12" height="9" rx="2" fill="#FF5A3C"/><path d="M144 18v10" stroke="#7FD3FF" stroke-width="3" stroke-dasharray="3 3" class="bd-tap"/></svg>' },
+    toothbrush:{ x: 110, y: 250, w: 230, h: 70, a: 'bdBrush .35s ease-in-out infinite', svg: '<svg viewBox="0 0 115 35"><rect x="30" y="14" width="84" height="10" rx="5" fill="#22D3EE"/><rect x="0" y="12" width="34" height="14" rx="4" fill="#F4F8FF"/><path d="M2 12V2M8 12V2M14 12V2M20 12V2M26 12V2" stroke="#F4F8FF" stroke-width="4"/><rect x="2" y="0" width="26" height="6" rx="2" fill="#FFFFFF"/></svg>' },
+    shower:   { x: -420, y: -110, w: 220, h: 120, svg: '<svg viewBox="0 0 110 60"><path d="M0 8h60q14 0 14 14v8" fill="none" stroke="#9AA3B2" stroke-width="8" stroke-linecap="round"/><path d="M50 30h48l-8 16H58z" fill="#C9CED8"/></svg>' },
+    towel:    { x: -260, y: -60, w: 520, h: 150, a: 'bdTowel .4s ease-in-out infinite', svg: '<svg viewBox="0 0 260 75"><path d="M10 70C10 20 60 4 130 4s120 16 120 66c-20-14-40-18-60-10-20-14-60-14-80 0-20-8-40-4-60 10z" fill="#FF9EC7"/><path d="M30 50c30-20 170-20 200 0" stroke="#FFF" stroke-width="5" fill="none" opacity=".6"/></svg>' },
+    bin:      { abs: 1, x: 640, y: 460, w: 130, h: 160, svg: '<svg viewBox="0 0 65 80"><rect x="6" y="16" width="53" height="62" rx="6" fill="#3A8F5C"/><rect x="2" y="8" width="61" height="10" rx="4" fill="#2C6E46"/><rect x="24" y="2" width="17" height="8" rx="3" fill="#2C6E46"/><path d="M20 28v40M32 28v40M44 28v40" stroke="#2C6E46" stroke-width="4"/></svg>' },
+    wrapper:  { x: 170, y: 260, w: 70, h: 70, svg: '<svg viewBox="0 0 40 40"><path d="M6 14l8-8 10 4 10-2 2 12-4 10-12 4-10-4-4-8z" fill="#E8ECF4" stroke="#9AA3B2" stroke-width="2"/><path d="M12 16l8 4 8-6M14 26l10-2" stroke="#9AA3B2" stroke-width="1.5" fill="none"/></svg>' },
+    nightcap: { x: -230, y: -95, w: 300, h: 150, svg: '<svg viewBox="0 0 200 100"><path d="M10 90C30 30 90 6 150 20c20 6 30 24 40 44-30-20-60-10-70 10z" fill="#3A5BD9"/><rect x="0" y="80" width="140" height="18" rx="9" fill="#F4F8FF"/><circle cx="190" cy="66" r="12" fill="#F4F8FF"/><circle cx="80" cy="50" r="4" fill="#FFD23E"/><circle cx="120" cy="38" r="3" fill="#FFD23E"/></svg>' },
+    bottle:   { x: 200, y: 200, w: 90, h: 210, svg: '<svg viewBox="0 0 40 94"><rect x="14" y="0" width="12" height="10" rx="2" fill="#22D3EE"/><path d="M12 10h16v10l6 8v60a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6V28l6-8z" fill="rgba(127,211,255,.55)" stroke="#C9E8FF" stroke-width="2"/><rect x="8" y="44" width="24" height="18" fill="#3A86FF"/></svg>' },
     tissue:   { x: -420, y: 260, w: 140, h: 140, svg: '<svg viewBox="0 0 70 70"><path d="M10 20h50v44H10z" fill="#F4F8FF"/><path d="M20 20c0-14 30-14 30 0" fill="#F4F8FF" stroke="#C9CED8"/></svg>' }
   }; }
 
@@ -1155,7 +1239,7 @@ class Component extends DCLogic {
   /* ---------- the car's music ---------- */
   musicOn() {
     const L = this.live();
-    if (!L) return !!this.simMusic;
+    if (!L || (this.simOn() && this.simMusic != null)) return !!this.simMusic;
     const m = L.s.media, lm = L.s.localMedia;
     return !!((m && m.playing) || (lm && lm.playing));
   }
@@ -1172,7 +1256,7 @@ class Component extends DCLogic {
     }
     if (!on) return;
     const L = this.live(), m = L && (L.s.media || {}), title = m && m.title;
-    if (title && title !== this.lastTitle) { this.lastTitle = title; this.jamNext = 0; this.trackLine = this.line('music.new', ['Ooh, "' + title + '"! 🎶', 'I love this one! 🎵', 'Tune! 🔥', 'Turn it up! 🎶']); }
+    if (title && title !== this.lastTitle) { this.lastTitle = title; this.log('did', 'listened to "' + title + '"'); this.need('fun', 10); this.jamNext = 0; this.trackLine = this.line('music.new', ['Ooh, "' + title + '"! 🎶', 'I love this one! 🎵', 'Tune! 🔥', 'Turn it up! 🎶']); }
     if (this.waiting) return;
     if (now > (this.jamNext || 0)) {
       this.jamNext = now + 18000 + Math.random() * 14000;
@@ -1229,10 +1313,12 @@ class Component extends DCLogic {
       this.play(mood, text); this.nextRandom = now + 30000; return true;
     };
     const band = v < 3 ? 0 : v < 40 ? 1 : v < 80 ? 2 : v < 110 ? 3 : v < 125 ? 4 : 5;
+    if (band === 0 && this.prevBand !== 0) this.parkedAt = this.prevBand == null ? 0 : now;
     if (v2 != null && v2 - v > 18) { if (talk(this.persona() === 'wild' ? 'surprised' : 'scared', this.line('brake', ['Whoa! Easy on the brakes!', 'Eek! That was a big stop!', 'Hold on tight!', '{Woah|Yikes|Oof}! {My eyes nearly fell off|I nearly flew off the screen}!', 'Emergency stop! Is everyone okay?']), 3000)) this.sfx('screech'); }
     else if (v2 != null && v - v2 > 15) { if (talk(this.persona() === 'timid' ? 'surprised' : this.pick(['excited', 'speedy', 'sporty']), this.line('accel', ['Wheee! Feel that power!', 'Zoom! Hybrid boost!', 'Vroom vroom!', '{Whoosh|Zoom}! {Pinned to my seat|G-force}!', 'Rocket launch! 🚀']), 6000)) this.sfx('vroom'); }
     else if (this.prevBand != null && band !== this.prevBand) {
-      if (this.prevBand === 0 && band >= 1) { if (talk(this.pick(['energetic', 'excited', 'happy']), this.line('pullaway', ['Let\'s go! Vroom vroom!', 'Off we go! Buckle up!', 'Adventure time!', '{Wheels|Engine|Pip} ready! {Let\'s roll|Here we go}!', 'And we\'re off!']), 8000)) this.sfx('vroom'); }
+      if (this.prevBand === 0 && band >= 1 && now - (this.parkedAt || 0) > 180000 && !this.chainName && !this.musicOn()) { this.lastSpeedTalk = now; this.waiting = false; this.driveRoutine(); }
+      else if (this.prevBand === 0 && band >= 1) { if (talk(this.pick(['energetic', 'excited', 'happy']), this.line('pullaway', ['Let\'s go! Vroom vroom!', 'Off we go! Buckle up!', 'Adventure time!', '{Wheels|Engine|Pip} ready! {Let\'s roll|Here we go}!', 'And we\'re off!']), 8000)) this.sfx('vroom'); }
       else if (band === 0 && v20 > 20) talk(this.pick(['chill', 'happy']), this.line('stop', ['Ahh, nice smooth stop.', 'Taking a little break.', 'Stopped. Time to stretch my eyes.', '{Red light|Stop sign|Pause}? I\'ll wait.', 'Phew, a breather.']), 10000);
       else if (band === 2 && this.prevBand < 2) talk(this.pick(['happy', 'chill', 'cool']), this.line('cruise', ['Cruising nicely at ' + Math.round(v) + '.', '{Nice|Lovely|Smooth} {cruising|driving}, {driver|buddy}!', 'Town speed, all good.', 'Rolling along at ' + Math.round(v) + '. {La la la|Doo doo doo}...']));
       else if (band >= 3 && band > this.prevBand && now - (this.lastFast || 0) > 12000 && !this.waiting) { this.lastFast = now; this.lastSpeedTalk = now; this.fastReact(v, lim); this.nextRandom = now + 50000; }
@@ -1420,6 +1506,17 @@ class Component extends DCLogic {
       case 'tap': C(1175, 0, .1, 1.3, .05); break;
       case 'tickle': for (let i = 0; i < 4; i++) C(1500 + i * 160, i * .07, .1, 1.25, .06); break;
       case 'mic': C(988, 0, .1, 1.4); break;
+      case 'kick': T(180, 60, .12, 0, 'sine', .22); N(.05, 0, 3000, 800, .1); break;
+      case 'crowd': N(1.6, 0, 1800, 900, .08); for (let i = 0; i < 8; i++) C(900 + Math.random() * 600, .1 + i * .12, .2, 1.3, .05); break;
+      case 'shuffle': for (let i = 0; i < 10; i++) N(.03, i * .05, 5000, 2500, .06); break;
+      case 'flip': N(.06, 0, 4000, 1500, .07); break;
+      case 'page': N(.3, 0, 2600, 600, .07); break;
+      case 'brush': for (let i = 0; i < 8; i++) N(.07, i * .11, 5000, 3000, .05); break;
+      case 'gargle': for (let i = 0; i < 14; i++) T(220 + Math.random() * 90, 200, .05, i * .06, 'sawtooth', .05); C(600, .95, .1, .6, .08); break;
+      case 'shower': N(2.6, 0, 6500, 4200, .045); break;
+      case 'towel': for (let i = 0; i < 5; i++) N(.12, i * .16, 1500, 700, .06); break;
+      case 'water': N(1.2, 0, 5000, 3500, .05); for (let i = 0; i < 4; i++) C(1300 + Math.random() * 500, .2 + i * .22, .06, 1.6, .04); break;
+      case 'bin': T(300, 120, .15, 0, 'triangle', .12); N(.1, 0, 1200, 300, .08); T(520, 500, .25, .05, 'sine', .05); break;
       case 'babble': { const n = 4 + Math.floor(Math.random() * 3); for (let i = 0; i < n; i++) { const f = 900 + Math.random() * 800; T(f, f * (0.85 + Math.random() * 0.5), .065, i * .08, 'sine', .08, .02); } break; }
       default: break;
     }
@@ -1468,7 +1565,30 @@ class Component extends DCLogic {
         if (m.loop === 'hiccup') { const h = this.$('bd-head'); h.style.marginTop = '-40px'; setTimeout(() => { h.style.marginTop = ''; }, 140); }
       }, gap);
     }
-    this.setState({ faceLabel: 'Pip looks ' + name, moodName: name === 'neutral' ? '' : '· ' + name });
+    const nice = { hideseek: 'hide and seek', tv: 'watching TV', cheermusic: 'wants music', myday: 'chatting', rainwatch: 'watching the rain', roadtrip: 'road trip', calmdown: 'calming down', perkup: 'perking up', puffed: 'winding down', gaming: 'video game', exercise: 'workout', hot: 'too hot', lowfuel: 'low fuel' }[name] || name;
+    this.setState({ faceLabel: 'Pip looks ' + nice, moodName: name === 'neutral' ? '' : '· ' + nice });
+  }
+
+  /* Changes just the face, keeping the current activity and its props. */
+  faceOnly(name) {
+    const f = Component.FACES[name]; if (!f) return;
+    const root = this.$('bd-root');
+    root.style.setProperty('--bd-c', f.color); root.style.setProperty('--bd-g', f.color + '73');
+    const mouth = this.$('bd-mouthPath');
+    mouth.style.d = 'path("' + f.mouth + '")'; mouth.setAttribute('stroke', f.color); mouth.setAttribute('fill', /Z\s*$/.test(f.mouth) ? f.color : 'none');
+    this.face = f; this.placeEyes();
+  }
+
+  /* How an activity ends: tidy up, cool down, wake up slowly... */
+  lifeEnd(name) {
+    if (this.mood !== name) return;
+    this.activity = null; this.waiting = false;
+    if (name === 'football' || name === 'exercise') return this.sportRoutine();
+    if (name === 'nap') return this.wakeRoutine(false);
+    if (name === 'hideseek') { this.play('proud', this.line('hide.win', ['Here I am! You never found me! I win! 😆', 'Ta-da! Best hider ever! 🏆', 'Boo! I was here the whole time! Hehe.'])); return; }
+    const tidy = { tv: ['tap', 'TV off. *click* 📺', 'That\'s enough telly for now. Popcorn in the bin! 🍿'], cards: ['shuffle', 'Cards back in the box. 🃏', 'Good game! Packing up. 🃏'], reading: ['page', 'Bookmark in. 🔖 To be continued...', 'Closing my book. Good chapter! 📕'], gaming: ['beeps2', 'Game saved. 💾', 'Controller down. My thumbs need a rest! 🎮'], rainwatch: [null, 'Ahh, that was relaxing.'] }[name];
+    if (tidy) { this.play('happy', this.line('tidy.' + name, tidy.slice(1)), 6000); if (tidy[0]) this.sfx(tidy[0]); return; }
+    this.setFace('neutral');
   }
 
   placeEyes() {
@@ -1527,6 +1647,10 @@ class Component extends DCLogic {
     if (kind === 'wind') { x = 1700 + Math.random() * 200; y = 80 + Math.random() * 560; html = '<div style="width:' + (120 + Math.random() * 200) + 'px;height:4px;border-radius:2px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(200,240,255,.8))"></div>'; anim = 'bdWind ' + (.5 + Math.random() * .4) + 's linear forwards'; }
     if (kind === 'fuel') { x = 80 + Math.random() * 1760; y = -60; html = '<div style="font-size:' + (50 + Math.random() * 40) + 'px">' + this.pick(['⛽', '⛽', '⛽', '🚗', '💨', '😋', '🛢️']) + '</div>'; anim = 'bdFall ' + (2.4 + Math.random() * 1.6) + 's linear forwards'; }
     if (kind === 'confetti') { x = Math.random() * 1920; y = -40; const c = this.pick(['#FF5C9A', '#FFD23E', '#3EE8FF', '#5BF0A0', '#B98CFF', '#E0182D']); html = '<div style="width:16px;height:26px;border-radius:3px;background:' + c + '"></div>'; anim = 'bdFall ' + (2.2 + Math.random() * 1.5) + 's linear forwards'; }
+    if (kind === 'foam') { x = 1080 + Math.random() * 70; y = 420 + Math.random() * 30; html = '<div style="width:' + (10 + Math.random() * 12) + 'px;height:' + (10 + Math.random() * 12) + 'px;border-radius:50%;background:#F4F8FF;opacity:.9"></div>'; anim = 'bdUp 1.3s ease-out forwards'; }
+    if (kind === 'bubble') { x = 780 + Math.random() * 360; y = 600; html = '<div style="width:' + (14 + Math.random() * 20) + 'px;height:' + (14 + Math.random() * 20) + 'px;border-radius:50%;border:2px solid #C9E8FF;background:rgba(200,232,255,.15)"></div>'; anim = 'bdUp ' + (1.4 + Math.random()) + 's ease-out forwards'; }
+    if (kind === 'shower') { x = 680 + Math.random() * 560; y = 110; html = '<div style="width:4px;height:' + (18 + Math.random() * 18) + 'px;border-radius:2px;background:#7FD3FF;--dx:' + (Math.random() * 40) + 'px;--dy:' + (420 + Math.random() * 160) + 'px;animation:bdDrop ' + (.6 + Math.random() * .3) + 's linear forwards"></div>'; anim = 'none'; }
+    if (kind === 'rain') { x = Math.random() * 1920; y = -30; html = '<div style="width:3px;height:26px;border-radius:2px;background:rgba(127,190,255,.7);--dx:-30px;--dy:780px;animation:bdDrop ' + (.7 + Math.random() * .4) + 's linear forwards"></div>'; anim = 'none'; }
     d.style.cssText = 'position:absolute;left:' + x + 'px;top:' + y + 'px;animation:' + anim;
     d.innerHTML = html;
     layer.appendChild(d);
@@ -1539,14 +1663,33 @@ class Component extends DCLogic {
      text: undefined = a line from the mood, a string = that line, false = say nothing. */
   play(name, text, ms) {
     clearTimeout(this.moodT);
+    if (!this.viaGo) clearTimeout(this.viaT);
+    if (!this.inChain) this.chainStop();
     const m = Component.MOODS[name] || {};
     const was = this.mood;
+    /* Big jumps go through an in-between state first (sleep -> groggy, angry -> calming down, wild -> puffed out). */
+    if (!this.inChain && !this.noVia && !this.viaGo) {
+      const mid = this.via(was, name);
+      if (mid && Component.MOODS[mid]) {
+        this.viaGo = true; this.play(mid, undefined, 6000); this.viaGo = false;
+        this.viaT = setTimeout(() => this.play(name, text, ms), 3800);
+        return;
+      }
+    }
     this.setFace(name, this.bag('anim.' + name, m.anim));
     if (name !== 'neutral') this.lastRealMood = name;
     const snd = this.bag('sound.' + name, m.sound);
     const mg = Component.MIRA[name];
     if (mg && Math.random() < .7 && this.mira(mg)) { /* Mira does the sound */ }
     else if (snd && snd !== 'none') this.sfx(name === 'happy' && text && /hello|hi there|g'day/i.test(text) ? 'hello' : was === 'sleep' && name !== 'sleep' ? 'wake' : snd);
+    if (m.show === 'life') {
+      this.say(null);
+      const len = this.scene(name);
+      this.waiting = !!m.wait;
+      if (m.wait) { this.waitStart = Date.now(); this.lastNag = Date.now(); }
+      this.moodT = setTimeout(() => this.lifeEnd(name), ms || len);
+      return;
+    }
     const picked = m.foods ? this.bag('food', m.foods) : m.drinks ? this.bag('drinkpick', m.drinks) : null;
     if (picked) this.showTools([picked]);
     const NAMES = { burger: 'a burger 🍔', pizza: 'pizza 🍕', donut: 'a donut 🍩', icecream: 'ice cream 🍦', pie: 'a meat pie 🥧', cookie: 'a cookie 🍪', cola: 'a fizzy cola 🥤', shake: 'a milkshake 🥤', juice: 'orange juice 🧃' };
@@ -1572,7 +1715,7 @@ class Component extends DCLogic {
     this.moodT = setTimeout(() => this.setFace('neutral'), hold);
   }
 
-  touched() { this.lastTouch = Date.now(); }
+  touched() { this.lastTouch = Date.now(); this.need('social', 4); this.need('fun', 1); }
 
   /* Speech bubble pops up next to Pip, and Pip says it out loud. */
   say(text) {
@@ -1704,14 +1847,29 @@ class Component extends DCLogic {
     const nm = String(raw).match(/(?:call me|my name is|my name's|i am called)\s+([a-z][a-z' -]{0,23})/i);
     if (nm) return this.setName(nm[1].replace(/\b(please|pip)\b/gi, '').trim());
     if (has('my name', 'who am i')) return this.play('happy', this.name() ? 'You\'re ' + this.name() + ', of course!' : 'I call you driver. Say "call me" and your name!');
+    if (this.cheerPending) {
+      if (has(' no ', 'nope', 'not now', 'don t')) { this.cheerPending = false; return this.play('shy', 'Okay, no music. Maybe later!'); }
+      if (has('yes', 'yeah', 'sure', 'okay', ' ok ', 'go on', 'please')) return this.cheerGo();
+    }
+    if (has('play music', 'play a song', 'play some', 'put on music', 'put a song', 'some music')) return this.cheerGo();
+    if (has('good morning', 'wake up', ' wake ') && ['sleep', 'nap', 'sleepy', 'groggy'].includes(this.mood)) { this.waiting = false; return this.wakeRoutine(true); }
+    if (has('good night', 'go to bed', 'bed time', 'bedtime', ' sleep ')) { this.waiting = false; return this.bedRoutine(); }
+    if (has('brush', 'teeth')) return this.teethRoutine();
+    if (has('shower', ' bath', 'wash yourself')) return this.showerRoutine();
+    if (has(' eat', 'food', 'burger', 'pizza', 'snack', 'donut', 'ice cream', 'breakfast', 'lunch', 'dinner')) return this.mealRoutine('eating');
+    if (has('drink', 'coke', 'cola', 'thirsty', 'milkshake', 'juice')) return this.mealRoutine('drinking');
+    if (has(' wee', ' pee', 'toilet', ' loo')) return this.weeRoutine();
+    const LIFEW = [[[' tv ', 'telly', 'television', 'cartoon'], 'tv'], [['football', 'soccer', 'footy', 'kick'], 'football'], [['cards', 'card game', 'go fish', 'snap'], 'cards'], [['hide and seek', ' hide'], 'hideseek'],
+      [[' read ', 'reading', 'book', 'story'], 'reading'], [['video game', 'gaming', 'play a game', 'computer game'], 'gaming'], [['exercise', 'workout', 'yoga', 'stretch', ' gym'], 'exercise'],
+      [['your day', 'what did you do', 'what have you been'], 'myday'], [[' nap', ' rest ', 'tired'], 'nap'], [['road trip', 'i spy', 'eye spy'], 'roadtrip'], [['weather', 'forecast', 'temperature', ' rain'], 'weather']];
+    for (const [words, act] of LIFEW) if (has(...words)) { this.activity = act; return this.play(act); }
     const ROLE = [[['steering', 'drive', 'driving'], 'driving'], [['eat', 'food', 'burger', 'pizza', 'snack', 'hungry', 'donut', 'ice cream'], 'eating'], [['drink', 'coke', 'cola', 'thirsty', 'milkshake', 'juice'], 'drinking'],
       [['wee', 'pee', 'toilet', 'loo'], 'wee'], [['drama', 'queen', 'actor', 'act '], 'drama'], [['teacher', 'school', 'class'], 'teacher'], [['spy', 'secret', 'agent'], 'spy'], [['police', 'cop'], 'police'],
       [['shoot', 'pew', 'laser', 'blaster', 'gun'], 'spy'], [['chef', 'cook'], 'chef'], [['doctor', 'nurse'], 'doctor'], [['pilot', 'plane', 'fly'], 'pilot'], [['fire'], 'firefighter'], [['astronaut', 'space', 'rocket'], 'astronaut'],
       [['pirate'], 'pirate'], [['wizard', 'magic'], 'wizard'], [['detective', 'clue'], 'detective'], [['guitar', 'rock'], 'rockstar'], [['piano'], 'pianist'], [['drum'], 'drummer'], [[' dj ', 'deejay', 'turntable'], 'dj'],
       [['sax'], 'saxophone'], [['violin'], 'violinist'], [['microphone', 'karaoke'], 'singer']];
     for (const [words, mood] of ROLE) if (has(...words)) return this.play(mood);
-    if (has(' wake ', 'wake up')) return this.play('yawn', P(['Yaaawn... I\'m up!', 'Huh? I\'m awake! Mostly.']));
-    if (has('good night', ' sleep', 'go to bed', 'nap')) return this.play('sleep', 'Good night... zzz');
+    if (has(' wake ', 'wake up', 'good morning') && false) return this.play('yawn', P(['Yaaawn... I\'m up!', 'Huh? I\'m awake! Mostly.']));
     if (has('fight', 'punch', ' box', 'boxing', 'battle')) return this.play('fight', P(['Fight! Put \'em up!', 'Let\'s fight! I\'m ready!', 'Bring it on!']), 6000);
     if (has(' hello ', ' hi ', ' hey ', 'g day', 'good morning', 'good afternoon', 'good evening', 'howdy')) return this.play('happy', P(['Hello!', 'Hello! Nice to see you!', 'Hi there, driver!', 'G\'day mate!']));
     if (has('how are you', 'how you doing', 'how s it going', 'feeling')) return this.play('happy', 'I\'m feeling ' + (this.mood === 'neutral' ? 'great' : this.mood) + '! Thanks for asking.');
@@ -1771,6 +1929,572 @@ class Component extends DCLogic {
     return 'It\'s ' + Math.round(temp) + ' degrees' + (w.place ? ' in ' + w.place : '') + (rain >= 40 ? ', and it might rain.' : '.');
   }
 
+  /* =================== Pip's life: needs, body clock, routine planner, diary =================== */
+
+  /* Needs are 0..100 and saved, so they carry over between visits (decayed by real time passed). */
+  needsLoad() {
+    let d = null;
+    try { d = JSON.parse(localStorage.getItem('hu.pipNeeds') || 'null'); } catch (e) {}
+    this.needs = (d && d.v) || { energy: 80, fun: 70, social: 70, hunger: 75, comfort: 75 };
+    this.needsAt = (d && d.at) || Date.now();
+    this.awayMs = d && d.at ? Date.now() - d.at : 0;
+    try { this.diary = JSON.parse(localStorage.getItem('hu.pipDiary') || '[]'); } catch (e) { this.diary = []; }
+    this.recent = [];
+    this.needsTick(Date.now(), true);
+  }
+
+  needsSave() {
+    try { localStorage.setItem('hu.pipNeeds', JSON.stringify({ v: this.needs, at: this.needsAt })); localStorage.setItem('hu.pipDiary', JSON.stringify(this.diary.slice(-40))); } catch (e) {}
+  }
+
+  need(k, d) { if (!this.needs) return; this.needs[k] = Math.max(0, Math.min(100, (this.needs[k] || 0) + d)); }
+
+  /* How needs drift each minute: awake tires, nothing to do bores, nobody around lonely, slowly hungry. */
+  needsTick(now, catchUp) {
+    if (!this.needs) return;
+    const mins = Math.min(catchUp ? 12 * 60 : 5, (now - this.needsAt) / 60000);
+    if (mins <= 0) return;
+    this.needsAt = now;
+    const asleep = this.mood === 'sleep' || this.mood === 'nap' || (catchUp && mins > 30);
+    const busy = !!this.activity, hr = new Date().getHours(), night = hr >= 22 || hr < 5;
+    this.need('energy', asleep ? 2.2 * mins : -(busy ? .5 : .3) * mins * (night ? 1.6 : 1));
+    this.need('fun', asleep ? 0 : (busy ? .15 : -.45) * mins);
+    this.need('social', asleep ? 0 : -.35 * mins);
+    this.need('hunger', -.22 * mins);
+    const s = this.car(), t = s.outTemp, hot = t != null && t >= 32, ac = s.acPower;
+    let target = 72;
+    if (hot && ac === 0) target = 30; else if (hot && ac) target = 85; else if (t != null && t <= 10) target = 45;
+    if (this.wet() && (this.speed() || 0) > 80) target = 35;
+    this.need('comfort', (target - this.needs.comfort) * Math.min(1, .08 * mins));
+    if (now - (this.savedAt || 0) > 30000) { this.savedAt = now; this.needsSave(); }
+  }
+
+  /* A small diary of real things, used when Pip talks about its day. */
+  log(kind, text) {
+    if (!this.diary) return;
+    this.diary.push({ t: Date.now(), k: kind, x: text });
+    if (this.diary.length > 40) this.diary.shift();
+  }
+
+  phase() {
+    const h = this.simHour != null && this.simOn() ? this.simHour : new Date().getHours();
+    return h < 5 ? 'night' : h < 8 ? 'waking' : h < 12 ? 'morning' : h < 14 ? 'lunch' : h < 16 ? 'slump' : h < 19 ? 'afternoon' : h < 22 ? 'evening' : 'night';
+  }
+
+  /* Every activity Pip can choose, with what makes it more or less likely. */
+  static get LIFE() { return {
+    nap:      { w: 1.5, still: 1, time: { slump: 3, night: 2, evening: 1.2, morning: .3 }, need: (n) => n.energy < 30 ? 5 : n.energy < 55 ? 1.6 : .15 },
+    sleep:    { w: 1, still: 1, time: { night: 6, evening: .6, waking: .4 }, need: (n) => n.energy < 45 ? 3 : .4, only: (c) => c.phase === 'night' || c.phase === 'evening' },
+    tv:       { w: 2, still: 1, time: { evening: 3, afternoon: 1.5, slump: 1.3, morning: .5, night: .4 }, need: (n) => n.fun < 50 ? 1.6 : 1 },
+    football: { w: 1.8, still: 1, time: { morning: 1.6, afternoon: 1.6, evening: .7, night: .1 }, need: (n) => n.energy > 55 ? 1.5 : n.energy < 30 ? .1 : .6 },
+    cards:    { w: 1.5, still: 1, time: { evening: 2.2, afternoon: 1, night: .5 }, need: (n) => n.social < 60 ? 1.4 : 1 },
+    hideseek: { w: 1.2, still: 1, time: { morning: 1.2, afternoon: 1.4, night: .2 }, need: (n) => n.social < 55 ? 1.8 : .8 },
+    reading:  { w: 1.2, time: { evening: 1.8, night: 1.4, slump: 1.2 }, need: (n) => n.energy < 60 ? 1.3 : .9, moving: .3 },
+    gaming:   { w: 1.5, still: 1, time: { afternoon: 1.6, evening: 1.3, night: .3 }, need: (n) => n.fun < 45 ? 1.8 : 1 },
+    exercise: { w: 1.2, still: 1, time: { waking: 2, morning: 2, afternoon: .9, evening: .5, night: .05 }, need: (n) => n.energy > 60 ? 1.4 : .2 },
+    snack:    { w: 1, time: { waking: 2, lunch: 3.5, afternoon: 1, evening: 1.3, night: .3 }, need: (n) => n.hunger < 25 ? 5 : n.hunger < 50 ? 1.8 : .25 },
+    myday:    { w: .7, time: { evening: 3, afternoon: 1, night: 1.2, morning: .3 }, need: (n) => n.social < 60 ? 1.4 : 1, when: (c) => c.diary >= 3 },
+    weather:  { w: .8, time: { waking: 4, morning: 2, lunch: 1, afternoon: .8, evening: .7 }, need: () => 1, when: (c) => c.weather, moving: 1.2 },
+    quiet:    { w: 2.5, time: { night: 2, slump: 1.5, evening: 1.2 }, need: (n) => n.energy < 40 ? 1.5 : 1, moving: 1.5 },
+    cheermusic: { w: 3, time: { night: .2 }, need: (n) => (n.fun < 35 || (n.fun + n.social) / 2 < 35) ? 2 : 0, when: (c) => c.canMusic, moving: .6 },
+    hot:      { w: 2, time: {}, need: (n) => n.comfort < 40 ? 3 : 0, when: (c) => c.hot },
+    rainwatch:{ w: 2, still: 1, time: { night: .5 }, need: () => 1, when: (c) => c.wet },
+    wee:      { w: .5, time: { night: .3 }, need: (n) => n.hunger > 75 ? 1.6 : .7 },
+    roadtrip: { w: 3.5, drive: 1, time: { night: .7 }, need: (n) => n.fun < 60 ? 1.5 : 1 },
+    mood:     { w: 2.6, time: {}, need: () => 1, moving: 1 },
+    attention:{ w: .6, time: { night: .1 }, need: (n) => n.social < 25 ? 6 : n.social < 45 ? 1 : .1, moving: .3 },
+    play:     { w: 1.2, time: { night: .3 }, need: (n) => n.fun < 50 ? 1.5 : 1, moving: .6 }
+  }; }
+
+  /* Picks the next thing to do from time of day, needs, what the car is doing and what Pip did recently. */
+  planNext(now, why) {
+    const v = this.speed() || 0, moving = v > 5, n = this.needs || {}, ph = this.phase(), s = this.car();
+    const c = { phase: ph, moving, diary: (this.diary || []).filter((d) => Date.now() - d.t < 86400000).length, weather: !!this.weatherNow(),
+      hot: s.outTemp != null && s.outTemp >= 32 && s.acPower !== 1, wet: this.wet() && !moving, canMusic: this.canPlayMusic(now) };
+    const L = Component.LIFE, scores = [];
+    for (const id in L) {
+      const a = L[id];
+      if (moving && a.still) continue;
+      if (!moving && a.drive) continue;
+      if (a.when && !a.when(c)) continue;
+      if (a.only && !a.only(c)) continue;
+      let sc = a.w * (a.time[ph] != null ? a.time[ph] : 1) * a.need(n) * (moving ? (a.moving != null ? a.moving : 1) : 1);
+      if (now - (this.wokeAt || 0) < 300000) sc *= { football: .15, exercise: .4, gaming: .4, nap: .1, sleep: 0, snack: 2.5, weather: 2, quiet: 1.5 }[id] || 1;
+      const k = this.recent.indexOf(id);
+      if (k === this.recent.length - 1 && k >= 0 && id !== 'quiet' && id !== 'mood') sc = 0; else if (k >= 0) sc *= .25;
+      if (sc > 0) scores.push([id, sc]);
+    }
+    if (this.nextPlan && L[this.nextPlan]) { const np = this.nextPlan; this.nextPlan = null; this.lastPlan = { pick: np, top: 'planned after the last routine', why: why || '' }; this.startLife(np, now); return; }
+    scores.sort((a, b) => b[1] - a[1]);
+    const top = scores.slice(0, 5), total = top.reduce((t, x) => t + x[1], 0);
+    let r = Math.random() * total, pick = top.length ? top[0][0] : 'quiet';
+    for (const [id, sc] of top) { r -= sc; if (r <= 0) { pick = id; break; } }
+    this.lastPlan = { pick, top: top.map(([id, sc]) => id + ' ' + sc.toFixed(1)).join(', '), why: why || '' };
+    this.startLife(pick, now);
+  }
+
+  startLife(id, now) {
+    now = now || Date.now();
+    this.recent.push(id); if (this.recent.length > 6) this.recent.shift();
+    this.activity = id;
+    let len = 40000;
+    if (id === 'quiet') { this.setFace('neutral'); len = 50000 + Math.random() * 70000; }
+    else if (id === 'mood') {
+      const v = this.speed() || 0, ph = this.phase();
+      let list = Component.RANDOM.filter(([m]) => !Component.LIFE[m] && !['eating', 'drinking', 'wee', 'sleep', 'attention'].includes(m));
+      if (v > 5) list = list.filter(([m]) => !['sleep', 'sleepy', 'lonely', 'bored', 'sick', 'wee', 'eating', 'drinking'].includes(m));
+      if (ph === 'night') list = list.filter(([m]) => !['energetic', 'excited', 'sporty', 'fight', 'celebrate'].includes(m));
+      const n = this.needs || {};
+      list = list.map(([m, w]) => [m, w * (n.energy < 35 && ['sleepy', 'bored', 'chill'].includes(m) ? 3 : 1) * (n.fun < 35 && ['bored', 'sad'].includes(m) ? 2 : 1) * (this.recent.includes(m) ? .2 : 1)]);
+      const total = list.reduce((a, [, w]) => a + w, 0);
+      let r = Math.random() * total, m = 'happy';
+      for (const [k, w] of list) { r -= w; if (r <= 0) { m = k; break; } }
+      this.play(m); len = 20000;
+    } else if (id === 'play') {
+      const roles = ['driving', 'drama', 'teacher', 'spy', 'police', 'chef', 'doctor', 'pilot', 'firefighter', 'astronaut', 'pirate', 'wizard', 'detective', 'rockstar', 'pianist', 'drummer', 'dj', 'saxophone', 'violinist', 'singer', 'dance', 'singing'];
+      this.play(this.bag('life.play', roles)); len = 30000;
+    } else if (id === 'snack') { this.mealRoutine(this.needs && this.needs.hunger < 50 && Math.random() < .65 ? 'eating' : (this.car().outTemp >= 30 ? 'drinking' : this.pick(['eating', 'drinking']))); len = 30000; }
+    else if (id === 'sleep') { this.bedRoutine(); len = 120000; }
+    else if (id === 'wee') { this.weeRoutine(); len = 25000; }
+    else if (id === 'attention') { this.play('attention'); len = 30000; }
+    else { this.play(id); len = this.lifeLen || 40000; }
+    this.nextRandom = now + len + 20000 + Math.random() * 40000;
+  }
+
+  /* Ends the activity when it isn't right any more (the car starts moving during TV, music starts...). */
+  lifeGuard(now, moving) {
+    if (moving && (this.chainName === 'wake' || this.chainName === 'bedtime')) { this.chainStop(); this.play('surprised', this.line('life.goWake', ['Oh! We\'re off already? I\'ll freshen up later! 🚗', 'Whoa, driving time! Wide awake now! 👀'])); this.nextRandom = now + 40000; return; }
+    const a = Component.LIFE[this.mood];
+    const mm = Component.MOODS[this.mood];
+    if (moving && a && a.still && mm && (mm.show === 'life' || this.mood === 'sleep')) {
+      const was = this.mood;
+      this.waiting = false; this.activity = null;
+      this.play(was === 'sleep' || was === 'nap' ? 'yawn' : 'surprised', this.line('life.interrupt', ['Oh! We\'re moving! ' + ({ tv: 'TV off.', football: 'Game paused!', cards: 'Cards away!', hideseek: 'Here I am!', gaming: 'Game saved!', exercise: 'Workout over!', nap: 'I\'m up!', sleep: 'I\'m awake!' }[was] || ''), 'Whoops, off we go! ' + ({ tv: 'Bye TV!', football: 'Ball away!' }[was] || '')]));
+      this.nextRandom = now + 40000;
+    }
+  }
+
+  /* ---------- weather talk ---------- */
+  weatherNow() {
+    const L = this.live();
+    const w = L && !(this.simOn() && this.simWx) ? L.s.weather : { d: { current: { temperature_2m: 31, weather_code: 2, relative_humidity_2m: 66, uv_index: 11 }, daily: { temperature_2m_max: [34, 33], temperature_2m_min: [25, 24], weather_code: [2, 95], precipitation_probability_max: [30, 70], uv_index_max: [11.6, 10] } }, place: 'the city' };
+    if (!w || !w.d) return null;
+    const d = w.d, cur = d.current || {}, dl = d.daily || {};
+    return { temp: cur.temperature_2m, code: cur.weather_code, max: dl.temperature_2m_max && dl.temperature_2m_max[0], min: dl.temperature_2m_min && dl.temperature_2m_min[0],
+      rain: dl.precipitation_probability_max && dl.precipitation_probability_max[0], uv: dl.uv_index_max && dl.uv_index_max[0], tmrw: dl.weather_code && dl.weather_code[1], tmrwMax: dl.temperature_2m_max && dl.temperature_2m_max[1], place: w.place };
+  }
+
+  wxWord(code) { return code == null ? 'nice' : code <= 1 ? 'sunny' : code <= 3 ? 'partly cloudy' : code <= 48 ? 'foggy' : code <= 67 ? 'rainy' : code <= 77 ? 'snowy' : code <= 82 ? 'showery' : 'stormy'; }
+
+  weatherTalk() {
+    const w = this.weatherNow(); if (!w) return 'I can\'t see the weather right now. Connect me to Wi-Fi sometime!';
+    const r = (x) => Math.round(x);
+    const parts = [];
+    if (w.temp != null) parts.push(this.gen('{Right now|At the moment} it\'s ' + r(w.temp) + '° and ' + this.wxWord(w.code) + (w.place ? ' in ' + w.place : '') + '.'));
+    if (w.max != null) parts.push('Top of ' + r(w.max) + (w.min != null ? ', low of ' + r(w.min) : '') + ' today.');
+    if (w.rain != null && w.rain >= 50) parts.push(this.gen('{Good chance|Likely} of rain, ' + r(w.rain) + '%. ☔'));
+    if (w.uv != null && w.uv >= 8) parts.push(this.gen('UV is ' + r(w.uv) + '! {Slip, slop, slap|Hat and sunscreen}! 🧴'));
+    if (w.max != null && w.max >= 35) parts.push('Stinking hot. Keep the aircon on! 🥵');
+    if (w.tmrw != null) parts.push('Tomorrow looks ' + this.wxWord(w.tmrw) + (w.tmrwMax != null ? ', ' + r(w.tmrwMax) + '°' : '') + '.');
+    return parts.slice(0, 3).join(' ');
+  }
+
+  /* ---------- talking about the day, from the diary ---------- */
+  dayTalk() {
+    const today = (this.diary || []).filter((d) => new Date(d.t).toDateString() === new Date().toDateString());
+    const did = [...new Set(today.filter((d) => d.k === 'did').map((d) => d.x))].slice(-3);
+    const car = today.filter((d) => d.k === 'car').map((d) => d.x).slice(-1);
+    const n = this.needs || {};
+    let s = did.length ? 'Today I ' + (did.length > 1 ? did.slice(0, -1).join(', ') + ' and ' + did[did.length - 1] : did[0]) + '.' : 'Today was a quiet day for me.';
+    if (car.length) s += ' ' + car[0];
+    if (this.topSpeed) s += ' Top speed: ' + Math.round(this.topSpeed) + ' km/h!';
+    s += ' ' + (n.energy < 35 ? 'Now I\'m pretty tired. 😴' : n.fun < 40 ? 'I could do with some fun!' : n.social > 70 ? 'And I loved hanging out with you! 💙' : 'Not bad at all!');
+    return s;
+  }
+
+  /* ---------- music to cheer up (songs saved on the head unit, played by the app's own player) ---------- */
+  musicAllowed() { try { return localStorage.getItem('hu.pipMusic') !== 'off'; } catch (e) { return true; } }
+
+  canPlayMusic(now) {
+    if (!this.musicAllowed() || this.musicOn()) return false;
+    if (now - (this.lastCheerMusic || 0) < 3600000) return false;
+    if ((this.speed() || 0) > 90) return false;
+    if (!this.live()) return true;
+    const lib = this.songs();
+    return lib.length > 0;
+  }
+
+  songs() {
+    if (this.songList && Date.now() - this.songListAt < 600000) return this.songList;
+    let rows = [];
+    try { const j = JSON.parse(HU.library(false)); rows = j && j.permission && j.songs ? j.songs : []; } catch (e) {}
+    this.songList = rows; this.songListAt = Date.now();
+    return rows;
+  }
+
+  playSomeMusic() {
+    this.lastCheerMusic = Date.now();
+    this.log('did', 'played some music');
+    if (!this.live()) { this.simMusic = true; this.setState({ t: Date.now() }); setTimeout(() => { this.simMusic = false; this.setState({ t: Date.now() }); }, 40000); return 'Demo Song'; }
+    const rows = this.songs(); if (!rows.length) return null;
+    const ids = rows.map((r) => r[0]);
+    for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
+    try { HU.local(JSON.stringify({ cmd: 'play', ids: ids.slice(0, 50), index: 0 })); } catch (e) { return null; }
+    const first = rows.find((r) => r[0] === ids[0]);
+    return first ? first[1] : 'a song';
+  }
+
+  /* ---------- the scenes ---------- */
+  scene(name) {
+    this.showing = true;
+    const n = this.needs || {};
+    const done = (what, gains) => { this.log('did', what); Object.keys(gains || {}).forEach((k) => this.need(k, gains[k])); };
+    const say = (key, list, ms) => this.later(ms, () => this.say(this.line(key, list)));
+    const bub = (key, list, ms) => this.later(ms, () => this.bubble(this.line(key, list)));
+    switch (name) {
+      case 'tv': {
+        const shows = ['a cooking show', 'the footy', 'cartoons', 'a nature show about crocs', 'the news', 'a robot movie', 'a car show', 'a quiz show'];
+        const show = this.bag('tv.show', shows);
+        this.say(this.line('tv.start', ['TV time! 📺 There\'s ' + show + ' on!', 'Ooh, ' + show + '! My favourite! 📺', 'Couch mode: ON. Watching ' + show + '.']));
+        const react = () => {
+          const k = this.bag('tv.react', ['laugh', 'gasp', 'click', 'comment', 'laugh', 'munch']);
+          if (k === 'laugh') { if (!this.mira('laugh')) this.sfx('laugh2'); this.bubble(this.line('tv.laugh', ['Hahaha! 😂', 'Hehe, so funny!', 'LOL! 🤣'])); }
+          if (k === 'gasp') { if (!this.mira('gasp')) this.sfx('surprised2'); this.bubble(this.line('tv.gasp', ['Oh no! 😱', 'Whoa! Did you see that?', 'No way!'])); }
+          if (k === 'click') { this.sfx('tap'); const sc = this.$('bd-tools').querySelector('.bd-tvpic'); if (sc) sc.style.fill = this.pick(['#3A86FF', '#FF5C9A', '#5BF0A0', '#FFB547', '#B98CFF']); this.bubble(this.line('tv.chan', ['Click! Next channel...', 'Boring. Click!', 'Ooh, this one!'])); }
+          if (k === 'comment') this.bubble(this.line('tv.comment', ['I could do that.', 'Who even drives like that?', 'This is my favourite bit!', 'Shh, shh, the good part!']));
+          if (k === 'munch') { this.sfx('munch'); this.spawn('crumb'); }
+        };
+        for (let i = 1; i <= 7; i++) this.later(i * 6000 + Math.random() * 2000, react);
+        done('watched ' + show, { fun: 25, energy: 5 });
+        this.lifeLen = 50000; return 50000;
+      }
+      case 'football': {
+        this.say(this.line('ball.start', ['Football time! ⚽ Watch this!', 'Kick-off! ⚽', 'Footy practice! Pass it here!']));
+        const kick = (i) => {
+          const b = this.tool('ball'); if (!b) return;
+          this.move(this.pick(['hop', 'bounce', 'jump']), 700);
+          this.sfx('kick');
+          b.animate([{ transform: 'translate(0,0) rotate(0)' }, { transform: 'translate(' + this.pick([-300, 200, 380]) + 'px,-260px) rotate(360deg)', offset: .5 }, { transform: 'translate(0,0) rotate(720deg)' }], { duration: 1300, easing: 'ease-in-out' });
+          if (i === 4) this.later(1400, () => { this.sfx('crowd'); for (let k = 0; k < 25; k++) this.spawn('confetti'); this.bubble(this.line('ball.goal', ['GOOOAL! ⚽🎉', 'What a strike! GOAL!', 'Back of the net! 🥅'])); this.faceOnly('celebrate'); });
+          else if (Math.random() < .5) this.bubble(this.line('ball.kick', ['Header!', 'Bicycle kick!', 'Pass! Pass!', 'Dribble dribble...', 'Ooh, nutmeg!']));
+        };
+        for (let i = 0; i < 5; i++) this.later(1500 + i * 3200, () => kick(i));
+        done('played football', { fun: 30, energy: -12 });
+        this.lifeLen = 22000; return 22000;
+      }
+      case 'cards': {
+        const game = this.bag('cards.game', ['Go Fish', 'Snap', 'Uno... I mean Pip-o', 'Solitaire']);
+        this.say('Card game! Let\'s play ' + game + '! 🃏');
+        this.later(1500, () => this.sfx('shuffle'));
+        const lines = { 'Go Fish': ['Got any sevens?', 'Go fish! 🐟', 'Hmm... got any kings?'], 'Snap': ['Snap! ...No wait.', 'SNAP! 🖐️', 'So close!'], 'Uno... I mean Pip-o': ['Draw two! Hehe.', 'Reverse!', 'One card left!'], 'Solitaire': ['Red on black...', 'Where does this go?', 'Ooh, an ace!'] }[game];
+        for (let i = 0; i < 4; i++) this.later(5000 + i * 5500, () => { this.sfx('flip'); this.look = [this.pick([-60, 60]), 30]; this.placeEyes(); this.bubble(this.line('cards.' + game, lines)); });
+        const win = Math.random() < .55;
+        this.later(28000, () => { if (win) { this.sfx('fanfare2'); this.bubble(this.line('cards.win', ['I WIN! 🏆 Hehe!', 'Winner winner, robot dinner!'])); } else { this.mira('sigh') || this.sfx('sad2'); this.bubble(this.line('cards.lose', ['Aww, I lost. Rematch?', 'You win this time... 😤'])); } });
+        done('played ' + game.split('.')[0], { fun: 22, social: 8 });
+        this.lifeLen = 33000; return 33000;
+      }
+      case 'reading': {
+        const book = this.bag('book', ['The Robot Who Loved Road Trips', 'Crocodiles of the Top End', 'How to Be a Good Car', 'The Mystery of the Missing Servo', 'Space Robots Volume 3']);
+        this.say(this.line('read.start', ['Reading time 📖 "' + book + '".', 'Shh... I\'m reading "' + book + '".']));
+        for (let i = 1; i <= 4; i++) this.later(i * 8000, () => { this.sfx('page'); if (Math.random() < .5) this.bubble(this.line('read.react', ['Ooh, a plot twist!', 'Chapter ' + (i + 2) + '...', 'This bit is spooky! 😨', 'Hehe, funny bit.', 'I can\'t put it down!'])); });
+        done('read "' + book + '"', { fun: 12, energy: 4 });
+        this.lifeLen = 40000; return 40000;
+      }
+      case 'gaming': {
+        this.say(this.line('game.start', ['Video game time! 🎮', 'Player one, ready!', 'Just one more level...']));
+        this.playInstrumentStyle({ bpm: 150, beat: 'four', scale: 'major', wave: 'square', arp: 1 });
+        for (let i = 1; i <= 4; i++) this.later(i * 5000, () => { this.sfx(this.pick(['beeps', 'pew', 'sparkle'])); this.bubble(this.line('game.mid', ['Jump! Jump!', 'Level ' + (i + 1) + '!', 'Power-up! ⭐', 'Boss fight! 😬', 'Combo!'])); });
+        const won = Math.random() < .6;
+        this.later(23000, () => { if (won) { this.sfx('fanfare'); this.bubble('High score! 🏆'); } else { this.sfx('sad2'); this.bubble(this.line('game.over', ['Game over... 😩', 'Nooo, one life left!'])); } });
+        done('played a video game', { fun: 25, energy: -4 });
+        this.lifeLen = 27000; return 27000;
+      }
+      case 'exercise': {
+        this.say(this.line('ex.start', ['Workout time! 💪', 'Stretch and go!', 'Let\'s get moving! One, two!']));
+        for (let i = 1; i <= 8; i++) this.later(i * 2200, () => { this.move(this.pick(['jump', 'squash', 'hop', 'twistL', 'twistR']), 900); this.sfx(i % 4 ? 'tap' : 'whistle'); this.bubble(String(i) + (i === 8 ? '! Phew! 💦' : '!')); });
+        done('did a workout', { fun: 12, energy: -15 });
+        this.lifeLen = 22000; return 22000;
+      }
+      case 'nap': {
+        this.say(this.line('nap.start', ['I\'m tired... just a little nap. 😴', 'Nap time. Wake me if you need me.', 'Five minutes... zzz...']));
+        this.later(3500, () => { this.faceOnly('sleep'); this.showI = setInterval(() => { if (this.showing) this.spawn('z'); }, 1300); });
+        done('had a nap', { energy: 35 });
+        this.lifeLen = 62000; return 62000;
+      }
+      case 'myday': { this.say(this.dayTalk()); this.need('social', 8); this.lifeLen = 15000; return 15000; }
+      case 'weather': { this.say(this.weatherTalk()); this.log('did', 'checked the weather'); this.lifeLen = 15000; return 15000; }
+      case 'hot': {
+        const t = this.car().outTemp;
+        this.say(this.line('hot', ['Phew, it\'s ' + (t != null ? Math.round(t) + '° ' : '') + 'hot! 🥵 Aircon please?', 'I\'m melting! Fan, fan, fan! 🪭', 'So hot... could you turn the aircon on? 🙏']));
+        this.later(9000, () => this.bubble(this.line('hot2', ['Fan, fan, fan...', 'Is it hot or is it just me?', 'Ice block, anyone? 🧊'])));
+        this.lifeLen = 18000; return 18000;
+      }
+      case 'rainwatch': {
+        this.say(this.line('rain', ['Pitter patter... 🌧️ I love the rain sound.', 'Cosy rain! Perfect for staying in.', 'Look at all those raindrops!']));
+        this.showI = setInterval(() => { if (this.showing) this.spawn('rain'); }, 120);
+        this.later(16000, () => this.bubble(this.line('rain2', ['Smells like rain! 🌿', 'Hope the roads aren\'t flooded.', 'Mmm, so relaxing...'])));
+        done('watched the rain', { fun: 10, comfort: 10 });
+        this.lifeLen = 30000; return 30000;
+      }
+      case 'roadtrip': {
+        const g = this.bag('road.game', ['ispy', 'cars', 'scenery', 'song', 'count']);
+        if (g === 'ispy') { const w = this.pick([['R', 'road'], ['S', 'sky'], ['T', 'trees'], ['C', 'clouds'], ['W', 'wheels']]); this.say('I spy with my little eye, something beginning with... ' + w[0] + '! 👀'); this.later(9000, () => this.bubble('It\'s the ' + w[1] + '! Hehe, too easy?')); }
+        if (g === 'cars') { const col = this.pick(['white', 'red', 'black', 'silver']); const k = 2 + Math.floor(Math.random() * 6); this.say('Car spotting! That\'s ' + k + ' ' + col + ' cars so far! 🚗'); }
+        if (g === 'scenery') this.say(this.line('road.view', ['Look at those termite mounds! 🏜️', 'Ooh, pretty trees out there!', 'Big sky country! ☁️', 'Is that a roo? 🦘 No, a bush.', 'What a view!']));
+        if (g === 'song') { this.later(400, () => this.play('singing')); }
+        if (g === 'count') { this.say('How many trucks can we count? Road trains count double! 🚛'); }
+        done('played road trip games', { fun: 15, social: 6 });
+        this.lifeLen = 15000; return 15000;
+      }
+      case 'cheermusic': {
+        this.say(this.line('cheer.ask', ['I\'m a bit down... can I play a song to cheer up? 🎶 Tap me if yes!', 'Music would make me happy! Can I put a song on? 🎵']));
+        this.cheerPending = true;
+        this.later(12000, () => { if (this.cheerPending) this.cheerGo(); });
+        this.lifeLen = 15000; return 15000;
+      }
+      case 'hideseek': {
+        this.say(this.line('hide.start', ['Hide and seek! I\'ll hide, you find me! Close your eyes... 1, 2, 3! 🙈', 'Let\'s play hide and seek! Count to three... ready or not!']));
+        this.later(4500, () => {
+          this.faceOnly('hiding');
+          const f = this.$('bd-face');
+          try { this.hideA = f.animate([{ transform: 'translate(0,0)' }, { transform: this.pick(['translate(-1180px,60px)', 'translate(1180px,60px)', 'translate(0,470px)']) }], { duration: 900, fill: 'forwards', easing: 'ease-in' }); } catch (e) {}
+          this.sfx('whoosh'); this.say(null);
+        });
+        [16000, 30000, 44000].forEach((ms) => this.later(ms, () => { this.sfx(this.pick(['silly2', 'sneaky2', 'tickle'])); if (Math.random() < .5) this.bubble(this.line('hide.giggle', ['Hehe... 🤭', 'You\'ll never find me!', 'Getting warmer...', 'Shhh...'])); }));
+        this.lifeLen = 65000; return 65000;
+      }
+    }
+    return 30000;
+  }
+
+  cheerGo() {
+    this.cheerPending = false;
+    const song = this.playSomeMusic();
+    if (song) { this.need('fun', 35); this.play('celebrate', this.line('cheer.go', ['Yay! Playing "' + song + '"! 🎶', 'Here\'s a tune: "' + song + '"! 🎵'])); }
+    else this.play('sad', 'No songs on the head unit... I\'ll hum instead. Hmm hmm hmm.');
+  }
+
+  /* Instruments with a given style (used by gaming). */
+  playInstrumentStyle(st) { const { secs } = this.compose(st, 8); this.showing = true; return secs * 1000; }
+
+  /* A demo tour for showing Pip to people: highlights one after another. */
+  static get TOUR() { return [
+    ['say', 'Hi! I\'m Pip, your car buddy! Let me show you what I can do!'], ['mood', 'happy'], ['mood', 'excited'], ['mood', 'romantic'], ['mood', 'cheeky'], ['mood', 'sick'],
+    ['mood', 'dance'], ['mood', 'singing'], ['mood', 'rockstar'], ['life', 'tv'], ['life', 'football'], ['mood', 'eating'], ['mood', 'drinking'],
+    ['mood', 'spy'], ['mood', 'police'], ['mood', 'drama'], ['mood', 'wizard'], ['mood', 'astronaut'], ['mood', 'teacher'],
+    ['car', { gearName: 'R' }], ['car', { modeName: 'Sport' }], ['speed', 125], ['fuel', 90], ['car', { doors: { fl: 1 } }], ['mood', 'ranting'], ['mood', 'celebrate'], ['say', 'That\'s me! Thanks for watching! 💙']
+  ]; }
+
+  tourStep() {
+    const T = Component.TOUR;
+    if (!this.touring || this.tourI >= T.length) { this.tourStop(); return; }
+    const [k, v] = T[this.tourI++];
+    this.waiting = false;
+    if (k === 'say') this.play('happy', v);
+    if (k === 'mood') this.play(v);
+    if (k === 'life') { this.activity = v; this.play(v); }
+    if (k === 'car') { this.simCar = Object.assign({}, this.simCar || {}, v); }
+    if (k === 'speed') { this.simTarget = v; this.setState({ simSpeed: 60 }); this.simTarget = v; }
+    if (k === 'fuel') { this.setState({ simRange: 140 }); this.simRangeTarget = v; }
+    this.setState({ t: Date.now() });
+    this.tourT = setTimeout(() => this.tourStep(), k === 'life' ? 14000 : k === 'speed' ? 12000 : 8000);
+  }
+
+  tourStart() { this.tourStop(); this.touring = true; this.tourI = 0; this.simCar = {}; this.setState({ more: false, touring: true }); this.tourStep(); }
+
+  tourStop() {
+    clearTimeout(this.tourT);
+    if (!this.touring) return;
+    this.touring = false;
+    if (this.live()) this.clearSims();
+    this.setState({ touring: false });
+  }
+
+  clearSims() { this.simCar = null; this.simWet = null; this.simMusic = null; this.simHour = null; this.simTarget = null; this.simRangeTarget = null; this.setState({ simSpeed: null, simRange: null }); }
+  /* =================== routines: real-life steps between states =================== */
+  /* A routine is a list of steps. Each step: m (mood/face), say or bubble, tools, sfx, fx (spawned while the step lasts), ms, fn.
+     Steps keep running when the face changes; anything new the driver asks for cancels the routine. */
+  runChain(name, steps, then) {
+    this.chainStop();
+    this.chainName = name;
+    if (name !== 'drive') this.log('did', { wake: 'woke up slowly', bedtime: 'got ready for bed', meal: 'had a snack (and washed my hands!)', sport: 'cooled down after sport', wee: 'went to the toilet' }[name] || name);
+    let i = 0;
+    const step = () => {
+      clearInterval(this.chainFx);
+      if (i >= steps.length) { this.chainName = null; this.inChain = false; if (then) then(); return; }
+      const s = steps[i++];
+      this.inChain = true;
+      try {
+        if (s.m) this.play(s.m, s.say !== undefined ? s.say : false, s.ms + 4000);
+        else if (s.say) this.say(s.say);
+        if (s.tools) this.showTools(s.tools);
+        if (s.bubble) this.bubble(s.bubble);
+        if (s.sfx) this.sfx(s.sfx);
+        if (s.mira) this.mira(s.mira);
+        if (s.anim) { const f = this.$('bd-face'); f.className = 'bd-a-' + s.anim; }
+        if (s.fx) this.chainFx = setInterval(() => this.spawn(s.fx), s.fxEvery || 160);
+        if (s.fn) s.fn();
+      } finally { this.inChain = false; }
+      this.setState({ moodName: '· ' + ({ wake: 'waking up', bedtime: 'getting ready for bed', meal: 'snack time', sport: 'cooling down', wee: 'toilet break', teeth: 'brushing teeth', shower: 'shower', drive: 'setting off' }[name] || name) });
+      this.chainT = setTimeout(step, s.ms);
+    };
+    step();
+  }
+
+  chainStop() { clearTimeout(this.chainT); clearInterval(this.chainFx); clearInterval(this.brushI); (this.chainTs || []).forEach(clearTimeout); this.chainTs = []; this.chainName = null; this.inChain = false; }
+
+  /* Pieces the routines are built from. */
+  teethSteps() { return [
+    { m: 'groggy', say: false, tools: ['sink', 'toothbrush'], sfx: 'brush', fx: 'foam', fxEvery: 300, bubble: this.line('wake.brush', ['Brushing my teeth... 🪥 brush brush brush.', 'Top, bottom, side to side! 🪥', 'Minty fresh coming up... 🪥']), ms: 8000, fn: () => { clearInterval(this.brushI); this.brushI = setInterval(() => this.sfx('brush'), 1400); } },
+    { m: 'happy', say: false, tools: ['sink'], sfx: 'gargle', bubble: this.line('wake.gargle', ['Gargle gargle... ptoo! 💦', 'Rinse and spit! 💦']), ms: 3500, fn: () => clearInterval(this.brushI) }
+  ]; }
+
+  showerSteps() { return [
+    { m: 'chill', say: false, tools: ['shower'], sfx: 'shower', fx: 'shower', fxEvery: 60, bubble: this.line('wake.shower', ['Shower time! 🚿 La la laaa!', 'Ahh, warm water... 🚿', 'Scrub-a-dub-dub! 🧼']), ms: 9000, fn: () => { this.later2(2600, () => this.sfx('shower')); this.later2(5200, () => { this.sfx('shower'); this.sfx('hum'); }); } },
+    { m: 'shy', say: false, tools: ['towel'], sfx: 'towel', anim: 'wiggle', bubble: this.line('wake.towel', ['Towel... rub rub rub! 🧺', 'Drying off... brrr! 🧺']), ms: 4000 }
+  ]; }
+
+  handSteps(why) { return [{ m: 'happy', say: why, tools: ['sink'], sfx: 'water', fx: 'bubble', fxEvery: 200, ms: 6000, fn: () => this.later2(2500, () => this.sfx('water')) }]; }
+
+  teethRoutine() { this.runChain('teeth', this.teethSteps().concat([{ m: 'fresh', say: this.line('teeth.done', ['Sparkly clean teeth! 😁✨', 'Minty fresh! Ha! *breathes*']), sfx: 'sparkle', ms: 5000 }]), () => this.setFace('neutral')); }
+  showerRoutine() { this.runChain('shower', this.showerSteps().concat([{ m: 'fresh', say: this.line('shower.done', ['Squeaky clean! ✨', 'I smell like flowers now! 🌸']), sfx: 'sparkle', ms: 5000 }]), () => this.setFace('neutral')); this.need('comfort', 20); }
+
+  /* Toilet: hopping, relief, flush, then hands washed. */
+  weeRoutine() {
+    this.runChain('wee', [
+      { fn: () => this.play('wee'), ms: 10500 },
+      ...this.handSteps(this.line('wee.hands', ['Now wash my hands! Soap, scrub, rinse. 🧼', 'Hands washed, of course! 🧼'])),
+      { m: 'happy', say: this.line('wee.done', ['Much better! 😌', 'Phew! Back to business.']), ms: 4000 }
+    ], () => this.setFace('neutral'));
+  }
+
+  /* Waking up: lazy and groggy first, then stretch, brush teeth, maybe a shower, towel, fresh. */
+  wakeRoutine(full) {
+    const steps = [
+      { m: 'groggy', say: this.line('wake.groggy', ['Mmmh... wha...? Is it morning already?', 'Five more minutes... mmm...', 'Huh...? Oh... hello... *yawn*']), ms: 7000, mira: 'sigh' },
+      { m: 'yawn', say: false, sfx: 'yawn', anim: 'squash', bubble: this.line('wake.stretch', ['Streeetch... 🙆', 'Big yawn... *crack* ahh.', 'Stretch the pixels...']), ms: 5000 }
+    ];
+    if (Math.random() < .5) steps.splice(1, 0, { m: 'groggy', say: false, anim: 'sink', bubble: this.line('wake.lazy', ['*rolls over* ...not yet...', 'Just lying here... thinking about getting up...', 'Mmm... cosy...']), sfx: 'sleepy', ms: 6000 });
+    if (full) {
+      steps.push(...this.teethSteps());
+      if (Math.random() < .65 || this.car().outTemp >= 30) steps.push({ m: 'groggy', say: false, bubble: this.line('wake.shower?', ['Hmm... shower? Yes, shower.', 'I feel a bit sticky. Shower time!']), ms: 3000 }, ...this.showerSteps());
+    }
+    const showered = steps.some((x) => x.tools && x.tools.includes('towel')), gm = 'Good ' + (new Date().getHours() < 12 ? 'morning' : new Date().getHours() < 18 ? 'afternoon' : 'evening');
+    steps.push(full ? { m: 'fresh', say: this.line(showered ? 'wake.clean' : 'wake.teeth', showered ? ['Fresh as a daisy! ' + gm + '! 🌼', 'Squeaky clean and wide awake! 😁', 'All fresh and ready to go! ✨'] : ['Teeth done! ' + gm + '! 😁', 'Minty fresh and ready! ✨']), sfx: 'sparkle', ms: 6000 }
+      : { m: 'happy', say: this.line('wake.up', ['Okay... I\'m up! ' + gm + '! 😊', 'Right, awake now. Hello! 👋', 'Mmm, that was a good sleep. Hi!']), sfx: 'happy2', ms: 6000 });
+    this.need('energy', 10); this.need('comfort', 10);
+    this.wokeAt = Date.now();
+    this.runChain('wake', steps, () => {
+      this.activity = null; this.setFace('neutral');
+      const ph = this.phase();
+      if ((ph === 'waking' || ph === 'morning') && this.needs && this.needs.hunger < 80) { this.nextPlan = 'snack'; this.nextRandom = Date.now() + 15000; }
+      else if (Math.random() < .5) { this.nextPlan = 'weather'; this.nextRandom = Date.now() + 20000; }
+    });
+  }
+
+  /* Bedtime: yawns, brushes teeth, night cap on, good night, sleep. */
+  bedRoutine() {
+    this.runChain('bedtime', [
+      { m: 'sleepy', say: this.line('bed.tired', ['I\'m getting sleepy... *yawn*', 'Long day... my eyes are heavy.', 'Time for bed, I think...']), ms: 6000 },
+      { m: 'sleepy', say: false, tools: ['sink', 'toothbrush'], sfx: 'brush', fx: 'foam', fxEvery: 300, bubble: 'Teeth first... 🪥', ms: 7000 },
+      { m: 'sleepy', say: false, tools: ['nightcap'], sfx: 'shy2', bubble: this.line('bed.cap', ['Night cap on... 🌙', 'Cosy time...']), ms: 4000 },
+      { m: 'sleepy', say: this.line('bed.night', ['Good night, ' + (this.name() || 'driver') + '... 🌙', 'Night night... sleep tight...']), tools: ['nightcap'], ms: 5000 }
+    ], () => { this.play('sleep'); this.showTools(['nightcap']); });
+  }
+
+  /* Meals: wash hands, eat or drink, put the rubbish in the bin, wipe mouth. */
+  mealRoutine(kind) {
+    const eat = kind === 'eating', ph = this.phase();
+    const meal = eat ? (ph === 'waking' || ph === 'morning' ? 'Breakfast' : ph === 'lunch' ? 'Lunch' : ph === 'evening' ? 'Dinner' : 'Snack') : 'Drink';
+    const steps = eat ? this.handSteps(this.line('meal.hands', [meal + ' time! But hands first. Wash wash wash. 🧼', 'Can\'t eat with dirty hands! 🧼', 'Soap, scrub, rinse... then ' + meal.toLowerCase() + '! 🧼'])) : [];
+    steps.push({ fn: () => this.play(kind), ms: eat ? 9500 : 8500 });
+    steps.push({ m: 'proud', say: false, tools: ['bin', 'wrapper'], bubble: this.line(eat ? 'meal.bin' : 'drink.bin', eat ? ['Rubbish in the bin! 🗑️', 'Don\'t be a litterbug! 🗑️', 'Into the bin it goes! ✅'] : ['Empty can in the recycling! ♻️', 'Recycle! ♻️ Good robot.']), ms: 3500,
+      fn: () => this.later2(400, () => { const w = this.tool('wrapper'); if (w) w.animate([{ transform: 'translate(0,0) rotate(0)' }, { transform: 'translate(-230px,-170px) rotate(200deg)', offset: .5 }, { transform: 'translate(-460px,40px) rotate(400deg) scale(.6)', opacity: .2 }], { duration: 900, fill: 'forwards', easing: 'ease-in' }); this.later2(850, () => this.sfx('bin')); }) });
+    steps.push({ m: 'happy', say: this.line(eat ? 'meal.done' : 'drink.done', eat ? ['Mouth wiped. All clean! 😊', 'That hit the spot! 😋', 'Yum! And tidy too!'] : ['Ahh, refreshed! 😊', 'Thirst: gone! 💧']), ms: 4000 });
+    this.runChain('meal', steps, () => { this.activity = null; this.setFace('neutral'); });
+    this.need('hunger', eat ? 45 : 15); this.need('comfort', 5);
+  }
+
+  /* After football or a workout: puffed and sweaty, a drink of water, maybe a shower. */
+  sportRoutine() {
+    const steps = [
+      { m: 'sweaty', say: this.line('sport.puff', ['Phew! *pant pant* 💦', 'Whoo, that was a workout! 💦', 'I\'m all sweaty! 😅']), sfx: 'sigh2', ms: 5000 },
+      { m: 'happy', say: false, tools: ['bottle'], bubble: 'Water! Glug glug glug... 💧', sfx: 'slurp', ms: 5000, fn: () => { this.later2(300, () => { const b = this.tool('bottle'); if (b) b.animate([{ transform: 'translate(0,0) rotate(0)' }, { transform: 'translate(-110px,40px) rotate(-40deg)', offset: .3 }, { transform: 'translate(-110px,40px) rotate(-40deg)', offset: .8 }, { transform: 'translate(0,0) rotate(0)' }], { duration: 3000 }); }); this.later2(1800, () => this.sfx('gulp')); } }
+    ];
+    if (Math.random() < .5) steps.push({ m: 'chill', say: false, tools: ['shower'], sfx: 'shower', fx: 'shower', fxEvery: 60, bubble: 'Quick shower! 🚿', ms: 7000 }, { m: 'shy', say: false, tools: ['towel'], sfx: 'towel', bubble: 'Rub rub rub! 🧺', ms: 3500 });
+    steps.push({ m: 'fresh', say: this.line('sport.fresh', ['Refreshed! ✨', 'Ahh, much better!']), ms: 4500 });
+    this.runChain('sport', steps, () => { this.activity = null; this.setFace('neutral'); });
+  }
+
+  /* Setting off after being parked: seatbelt, mirrors, go. Short, so it never distracts. */
+  driveRoutine() {
+    const sleepy = ['sleep', 'nap', 'sleepy'].includes(this.mood);
+    this.runChain('drive', [
+      ...(sleepy ? [{ m: 'groggy', say: this.line('drive.wake', ['Huh...? Oh! We\'re driving! *yawn*', 'Mmh? Are we going somewhere? I\'m up, I\'m up!']), mira: 'gasp', ms: 4000 }] : []),
+      { m: 'perkup', say: this.line('drive.belt', ['Seatbelt... click! ✅', 'Buckle up! Click! ✅', 'Belt on! Click! ✅']), sfx: 'tap', ms: 3500 },
+      { m: 'curious', say: false, bubble: this.line('drive.mirror', ['Mirrors... check! 👀', 'Left, right... all clear! 👀']), ms: 3000, fn: () => { this.look = [-110, 0]; this.placeEyes(); this.later2(1200, () => { this.look = [110, 0]; this.placeEyes(); }); this.later2(2400, () => { this.look = [0, 0]; this.placeEyes(); }); } },
+      { m: 'excited', say: this.line('pullaway', ['Let\'s go! Vroom vroom!', 'Off we go!', 'Adventure time!', 'And we\'re off!']), sfx: 'vroom', ms: 4500 }
+    ], () => this.setFace('neutral'));
+  }
+
+  /* Timers that survive face changes (unlike later()). */
+  later2(ms, fn) { this.chainTs = this.chainTs || []; this.chainTs.push(setTimeout(fn, ms)); }
+
+  /* Mood changes don't jump: a big change goes through an in-between state first. */
+  via(from, to) {
+    const calm = ['angry', 'ranting', 'fight', 'sulky'], hi = ['excited', 'energetic', 'celebrate', 'dance', 'speedy', 'sporty', 'naughty', 'football', 'exercise'], lo = ['sleepy', 'sleep', 'nap', 'bored', 'sad', 'lonely', 'chill', 'reading'];
+    const happyish = ['happy', 'love', 'romantic', 'celebrate', 'laugh', 'excited', 'shy', 'proud'];
+    if (from === 'sleep' || from === 'nap') return to === 'yawn' || to === 'groggy' ? null : 'groggy';
+    if (calm.includes(from) && happyish.includes(to)) return 'calmdown';
+    if (hi.includes(from) && lo.includes(to)) return 'puffed';
+    if (lo.includes(from) && hi.includes(to)) return 'perkup';
+    if (['sad', 'lonely', 'sulky'].includes(from) && ['laugh', 'celebrate', 'excited', 'silly'].includes(to)) return 'perkup';
+    return null;
+  }
+
+  /* ---------- the showcase panel ---------- */
+  sfxNames() {
+    if (!this._sfxNames) { const src = String(this.sfx); this._sfxNames = [...new Set((src.match(/case '([a-z0-9]+)'/g) || []).map((x) => x.slice(6, -1)))].sort(); }
+    return this._sfxNames;
+  }
+
+  showStyle(kind, i) {
+    this.touched(); this.waiting = false; this.chainStop();
+    this.noVia = true; this.setFace(kind === 'dance' ? 'dance' : 'singing'); this.noVia = false;
+    this.lastRealMood = kind === 'dance' ? 'dance' : 'singing';
+    const len = kind === 'dance' ? this.dance(null, Component.DANCES[i]) : this.sing(null, Component.SONGS[i]);
+    clearTimeout(this.moodT); this.moodT = setTimeout(() => this.setFace('neutral'), len);
+  }
+
+  showcaseVals() {
+    const n = this.needs || {}, LBL = { nap: 'Nap', sleep: 'Bedtime and sleep', tv: 'Watch TV', football: 'Football', cards: 'Cards', hideseek: 'Hide and seek', reading: 'Reading', gaming: 'Video game',
+      exercise: 'Workout', snack: 'Snack time', myday: 'Tell me about your day', weather: 'Weather chat', quiet: 'Quiet time', cheermusic: 'Cheer-up music', hot: 'Too hot', rainwatch: 'Watch the rain',
+      roadtrip: 'Road trip games', wee: 'Toilet', mood: 'A mood', play: 'Pretend play', attention: 'Wants attention' };
+    const go = (fn) => () => { this.touched(); this.waiting = false; this.chainStop(); this.nextRandom = Date.now() + 60000; fn(); };
+    const trans = (a, b) => go(() => { this.noVia = true; this.play(a, undefined, 9000); this.noVia = false; clearTimeout(this.demoT); this.demoT = setTimeout(() => this.play(b), 3500); });
+    const col = (v) => v < 25 ? '#FF5A3C' : v < 50 ? '#FFB547' : '#3EE8FF';
+    const hr = this.simHour;
+    return {
+      needBars: ['energy', 'fun', 'social', 'hunger', 'comfort'].map((k) => ({ label: k[0].toUpperCase() + k.slice(1), val: String(Math.round(n[k] || 0)), bar: 'width: ' + Math.round(n[k] || 0) + '%; background: ' + col(n[k] || 0) })),
+      needBtns: [['Tired', 'energy'], ['Bored', 'fun'], ['Lonely', 'social'], ['Hungry', 'hunger'], ['Uncomfortable', 'comfort'], ['All full', null]].map(([label, k]) => ({ label, tap: () => {
+        if (!this.needs) return; if (k) this.needs[k] = 12; else Object.keys(this.needs).forEach((x) => { this.needs[x] = 90; }); this.needsSave(); this.setState({ t: Date.now() }); } })),
+      timeBtns: [['Real time', null], ['Morning 7am', 7], ['Lunch 1pm', 13], ['Afternoon 3pm', 15], ['Evening 8pm', 20], ['Night 11pm', 23]].map(([label, h]) => ({ label, on: hr === h || (h === null && hr == null) ? 'true' : 'false', tap: () => { this.simHour = h; this.setState({ t: Date.now() }); } })),
+      lifeBtns: Object.keys(Component.LIFE).map((k) => ({ label: LBL[k] || k, tap: go(() => { this.activity = k; this.startLife(k); }) })),
+      routineBtns: [['Wake up slowly', () => this.wakeRoutine(false)], ['Morning routine (teeth, shower)', () => this.wakeRoutine(true)], ['Bedtime', () => this.bedRoutine()], ['Brush teeth', () => this.teethRoutine()],
+        ['Shower', () => this.showerRoutine()], ['Meal (wash hands, bin)', () => this.mealRoutine('eating')], ['Drink (can in recycling)', () => this.mealRoutine('drinking')], ['Toilet (wash hands)', () => this.weeRoutine()],
+        ['After sport', () => this.sportRoutine()], ['Setting off (seatbelt, mirrors)', () => this.driveRoutine()], ['Angry, then happy', trans('ranting', 'happy')], ['Asleep, then excited', trans('sleep', 'excited')], ['Wild, then sleepy', trans('energetic', 'sleepy')], ['Sad, then laughing', trans('sad', 'laugh')]].map(([label, fn]) => ({ label, tap: go(fn) })),
+      danceBtns: Component.DANCES.map((d, i) => ({ label: d.name, tap: () => this.showStyle('dance', i) })),
+      songBtns: Component.SONGS.map((d, i) => ({ label: d.name, tap: () => this.showStyle('sing', i) })),
+      soundBtns: this.sfxNames().map((k) => ({ label: k, tap: () => this.sfx(k) })),
+      miraBtns: ['laugh', 'sigh', 'gasp', 'groan', 'throat'].map((g) => ({ label: g, tap: () => { if (!this.mira(g)) this.bubble('Mira sounds come with the head unit app build.'); } })),
+      tourText: this.touring ? 'Stop the tour' : 'Demo tour', tourTap: () => { if (this.touring) this.tourStop(); else this.tourStart(); },
+      planTap: () => { this.chainStop(); this.waiting = false; this.planNext(Date.now(), 'asked'); this.setState({ t: Date.now() }); },
+      planText: this.lastPlan ? 'Last choice: ' + (LBL[this.lastPlan.pick] || this.lastPlan.pick) + ' · ' + this.phase() + ' · top: ' + this.lastPlan.top : 'Pip picks what to do from the time of day, its needs, the car and what it did lately.',
+      musicOn: this.musicAllowed() ? 'true' : 'false', musicText: 'Pip may play songs: ' + (this.musicAllowed() ? 'on' : 'off'),
+      musicTap: () => { try { localStorage.setItem('hu.pipMusic', this.musicAllowed() ? 'off' : 'on'); } catch (e) {} this.setState({ t: Date.now() }); }
+    };
+  }
+
   renderVals() {
     const L = this.live();
     const mic = L ? L.s.buddyMic || 'idle' : this.state.demoMic || 'idle';
@@ -1793,9 +2517,10 @@ class Component extends DCLogic {
       speedLabel: v == null ? 'No speed signal' : 'Speed ' + Math.round(v) + ' km/h',
       speedCol: over ? '#FF3B3B' : v != null && v > 3 ? '#3EE8FF' : '#C9CED8',
       speedBorder: over ? '#FF3B3B' : '#23262D',
-      showMore: !!this.state.more, moreText: this.state.more ? 'Hide' : 'Play', moreLabel: this.state.more ? 'Hide the mood buttons' : 'Show mood buttons',
-      toggleMore: () => this.setState({ more: !this.state.more }),
-      moods: moods.map((m) => ({ label: m[0].toUpperCase() + m.slice(1), tap: () => { this.touched(); this.waiting = false; this.nextRandom = Date.now() + 60000; this.play(m); } })),
+      showMore: !!this.state.more, moreText: this.touring ? 'Stop tour' : this.state.more ? 'Hide' : 'Showcase', moreLabel: this.state.more ? 'Hide the mood buttons' : 'Show mood buttons',
+      toggleMore: () => { if (this.touring) { this.tourStop(); return; } const open = !this.state.more; if (!open && this.live()) this.clearSims(); this.setState({ more: open }); },
+      ...this.showcaseVals(),
+      moods: moods.map((m) => ({ label: m[0].toUpperCase() + m.slice(1), tap: () => { this.touched(); this.waiting = false; this.nextRandom = Date.now() + 60000; this.noVia = true; this.play(m); this.noVia = false; } })),
       simCars: [['Gear P', { gearName: 'P' }], ['Gear R', { gearName: 'R' }], ['Gear D', { gearName: 'D' }], ['Sport mode', { modeName: 'Sport' }], ['Eco mode', { modeName: 'Eco' }],
         ['EV mode', { evMode: 1 }, { evMode: 0 }], ['Regen', { energy: { wheelMotor: 1, motorBattery: 1 } }, { energy: null }], ['Left blinker', { turn: 1 }, { turn: 0 }], ['Hazards', { turn: 3 }, { turn: 0 }],
         ['Door open', { doors: { fl: 1 } }, { doors: {} }], ['Boot open', { doors: { trunk: 1 } }, { doors: {} }], ['Lights', { lights: 1 }, { lights: 0 }], ['Battery full', { battLevel: 8 }, { battLevel: 5 }],
