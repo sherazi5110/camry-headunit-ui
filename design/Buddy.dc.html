@@ -207,6 +207,7 @@ button{font-family:inherit;cursor:pointer}
 #bd-cape{left:640px;top:650px;width:640px;height:430px;z-index:1;background:linear-gradient(170deg,var(--cape,#E0182D),rgba(0,0,0,.35)),var(--cape,#E0182D);clip-path:polygon(28% 0,72% 0,100% 100%,80% 94%,60% 100%,40% 94%,20% 100%,0 100%);opacity:0;transition:opacity .4s;transform-origin:50% 0;animation:bdCape 1.6s ease-in-out infinite}
 #bd-cape.bd-on{opacity:1}
 @keyframes bdCape{0%,100%{transform:skewX(-6deg) scaleY(1)}50%{transform:skewX(6deg) scaleY(1.04)}}
+.bd-arm.bd-dancer,.bd-foot.bd-dancer{animation:none!important;transition:none!important}
 .bd-held{position:absolute;left:0;top:178px;width:0;height:0;transform:rotate(calc(var(--a,0deg) * -1));pointer-events:none}
 .bd-held > div{position:absolute}
 .bd-bodyItem{position:absolute;z-index:6;pointer-events:none}
@@ -977,7 +978,7 @@ class Component extends DCLogic {
     { name: 'the Bunny hop', bpm: 126, beat: 'march', scale: 'major', wave: 'square', moves: ['hop', 'hop', 'hopL', 'hopR'], say: ['Hop! Hop! Bunny hop!', 'Boing! Boing! Boing!'] },
     { name: 'Waltz', bpm: 96, beat: 'waltz', scale: 'major', wave: 'sine', moves: ['glideL', 'twistR', 'glideR'], bars: 3, say: ['May I have this dance? A waltz!', 'One two three, one two three...'] },
     { name: 'Breakdance', bpm: 136, beat: 'trap', scale: 'blues', wave: 'square', moves: ['spin', 'squash', 'flip', 'freeze'], say: ['Breakdance! Windmill! Freeze!', 'B-boy Pip in the house!'] },
-    { name: 'Wave', bpm: 108, beat: 'four', scale: 'dorian', wave: 'triangle', moves: ['waveL', 'waveR', 'waveL', 'waveR'], say: ['Doing the wave!', 'Ripple ripple!'] }
+    { name: 'the Wave', bpm: 108, beat: 'four', scale: 'dorian', wave: 'triangle', moves: ['waveL', 'waveR', 'waveL', 'waveR'], say: ['Doing the wave!', 'Ripple ripple!'] }
   ]; }
 
   /* 11 singing styles: their own tune maker, voice colour, lyrics and syllables. */
@@ -996,7 +997,82 @@ class Component extends DCLogic {
   ]; }
 
   /* Dance moves made with the Web Animations API on the face. */
+
+  /* =================== dancing with the whole body =================== */
+  /* Each move, timed to one beat:
+     b = whole body keyframes (origin at the feet), a = [left arm angles, right arm angles] across the beat
+     (left + is outwards, right - is outwards, 180 is straight up), f = [left shoe, right shoe] lifts in px
+     (negative x slides), h = head keyframes, t = which way to face, e = easing. */
+  static get DMOVES() {
+    const T = (x, y, r, sx, sy) => ({ transform: 'translate(' + (x || 0) + 'px,' + (y || 0) + 'px) rotate(' + (r || 0) + 'deg) scale(' + (sx || 1) + ',' + (sy || sx || 1) + ')' });
+    return {
+      robotL:   { b: [T(0), T(-50, 0, -3)], a: [[18, 90, 90], [-18, -10, -10]], f: [[0, -20, 0], [0, 0, 0]], h: [T(0), T(-14, 0, -8), T(-14, 0, -8)], e: 'steps(3,end)' },
+      robotR:   { b: [T(-50, 0, -3), T(0, 0, 3)], a: [[90, 10, 10], [-10, -90, -90]], f: [[0, 0, 0], [0, -20, 0]], h: [T(-14, 0, -8), T(14, 0, 8), T(14, 0, 8)], e: 'steps(3,end)' },
+      robotUp:  { b: [T(0, 0, 3), T(0, -24), T(0, -24)], a: [[10, 90, 170], [-90, -90, -170]], f: [[0, -14, 0], [0, -14, 0]], e: 'steps(3,end)' },
+      freeze:   { b: [T(0, -10, -6, 1.04), T(0, -10, -6, 1.04)], a: [[140, 140], [-40, -40]], f: [[-24, -24], [0, 0]], h: [T(0, 0, -10), T(0, 0, -10)] },
+      pointUp:  { b: [T(0), T(30, -10, 8), T(0)], a: [[25, 30, 25], [-18, -150, -18]], f: [[0, -30, 0], [0, 0, 0]], h: [T(0), T(10, -8, 12), T(0)] },
+      pointDown:{ b: [T(0), T(-30, 10, -8), T(0)], a: [[25, 30, 25], [-18, 55, -18]], f: [[0, 0, 0], [0, -24, 0]], h: [T(0), T(-10, 6, -10), T(0)] },
+      sway:     { b: [T(-30, 0, -5), T(30, 0, 5)], a: [[150, 120], [-120, -150]], f: [[-16, 0], [0, -16]], h: [T(0, 0, -6), T(0, 0, 6)] },
+      spin:     { b: [T(0), T(0, -30), T(0)], a: [[18, 100, 18], [-18, -100, -18]], f: [[0, -20, 0], [0, -20, 0]], t: 'spin' },
+      spinBack: { b: [T(0), T(0, -30), T(0)], a: [[18, 100, 18], [-18, -100, -18]], f: [[0, -20, 0], [0, -20, 0]], t: 'spinBack' },
+      slideL:   { b: [T(40), T(-80)], a: [[60, 10], [-10, -60]], f: [[0, -18, 0], [0, 0, -10]], t: 0 },
+      slideR:   { b: [T(-80), T(40)], a: [[10, 60], [-60, -10]], f: [[0, 0, -10], [0, -18, 0]], t: 0 },
+      glideL:   { b: [T(110), T(-110)], a: [[30, -5, 30], [5, -30, 5]], f: [[-22, 0, -22], [0, -22, 0]], t: 70, e: 'linear' },
+      glideR:   { b: [T(-110), T(110)], a: [[5, 30, 5], [-30, 5, -30]], f: [[0, -22, 0], [-22, 0, -22]], t: -70, e: 'linear' },
+      hop:      { b: [T(0, 0, 0, 1.06, .92), T(0, -80, 0, .96, 1.06), T(0, 0, 0, 1.04, .96), T(0)], a: [[18, 150, 60, 18], [-18, -150, -60, -18]], f: [[0, -30, 0, 0], [0, -30, 0, 0]] },
+      hopL:     { b: [T(0), T(-70, -60, -6), T(-110, 0)], a: [[18, 140, 30], [-18, -60, -18]], f: [[0, -30, 0], [0, -30, 0]] },
+      hopR:     { b: [T(-110, 0), T(-40, -60, 6), T(0)], a: [[18, 60, 18], [-18, -140, -30]], f: [[0, -30, 0], [0, -30, 0]] },
+      bang:     { b: [T(0), T(0, 14, 0, 1.03, .97), T(0)], a: [[40, 46, 40], [-30, 20, -30]], f: [[0, 0, 0], [0, -26, 0]], h: [T(0), T(0, 60, 0, 1, .86), T(0)] },
+      jump:     { b: [T(0, 0, 0, 1.1, .88), T(0, -120, 0, .94, 1.08), T(0, 0, 0, 1.08, .92), T(0)], a: [[18, 170, 120, 18], [-18, -170, -120, -18]], f: [[0, -50, -10, 0], [0, -50, -10, 0]] },
+      twistL:   { b: [T(0, 0, 0), T(0, 18, -10, .97, 1)], a: [[18, 80], [-18, 40]], f: [[0, -8], [0, 0]], t: -35 },
+      twistR:   { b: [T(0, 18, -10, .97, 1), T(0, 18, 10, .97, 1)], a: [[80, -40], [40, -80]], f: [[-8, 0], [0, -8]], t: 35 },
+      wiggle:   { b: [T(0, 0, -6), T(0, 0, 6), T(0, 0, -6), T(0, 0, 6), T(0)], a: [[30, 70, 30, 70, 30], [-70, -30, -70, -30, -70]], f: [[0, -10, 0, -10, 0], [-10, 0, -10, 0, 0]] },
+      squash:   { b: [T(0), T(0, 10, 0, 1.18, .82), T(0, -20, 0, .9, 1.12), T(0)], a: [[18, 100, 160, 18], [-18, -100, -160, -18]], f: [[0, 0, -20, 0], [0, 0, -20, 0]] },
+      bounce:   { b: [T(0), T(0, -36), T(0)], a: [[30, 80, 30], [-30, -80, -30]], f: [[0, -14, 0], [0, -14, 0]] },
+      nod:      { b: [T(0), T(0, 8), T(0)], a: [[30, 50, 30], [-50, -30, -50]], f: [[0, -12, 0], [0, 0, 0]], h: [T(0), T(0, 26, 3), T(0)] },
+      flip:     { b: [T(0), T(0, -150, 180, .9), T(0, 0, 360)], a: [[18, 170, 18], [-18, -170, -18]], f: [[0, -40, 0], [0, -40, 0]], o: 'center' },
+      waveL:    { b: [T(0), T(-10, -16, -4), T(0)], a: [[18, 170, 60], [-18, -18, -90]], f: [[0, -18, 0], [0, 0, 0]], h: [T(0), T(-8, -12, -6), T(0)] },
+      waveR:    { b: [T(0), T(10, -16, 4), T(0)], a: [[90, 18, 18], [-60, -170, -18]], f: [[0, 0, 0], [0, -18, 0]], h: [T(0), T(8, -12, 6), T(0)] }
+    };
+  }
+
+  danceMove(name, ms) {
+    const M = Component.DMOVES[name]; if (!M) return false;
+    const f = this.$('bd-face'); if (!f || !f.animate) return false;
+    const opt = { duration: ms, easing: M.e || 'ease-in-out', fill: 'forwards' };
+    this.dancing = true;
+    try {
+      f.style.transformOrigin = M.o === 'center' ? '960px 440px' : '960px 626px';
+      if (this.moveA) this.moveA.cancel(); this.moveA = f.animate(M.b, opt);
+      (this.danceAs || []).forEach((a) => { try { a.cancel(); } catch (e) {} }); this.danceAs = [];
+      ['L', 'R'].forEach((side, i) => {
+        const arm = this.$('bd-arm' + side);
+        if (arm && M.a) { arm.classList.add('bd-dancer'); const k = side === 'L' ? -1 : 1; this.danceAs.push(arm.animate(M.a[i].map((d) => { const up = Math.max(0, Math.min(1, (Math.abs(d) - 80) / 80)); return { transform: 'translate(' + (k * up * 120) + 'px,' + (-up * 40) + 'px) rotate(' + d + 'deg)' }; }), opt)); }
+        const sh = this.$('bd-foot' + side);
+        if (sh && M.f) { sh.classList.add('bd-dancer'); this.danceAs.push(sh.animate(M.f[i].map((y0) => y0 * 2).map((y) => ({ transform: y < -40 && (name === 'glideL' || name === 'glideR') ? 'translateY(' + (y * .5) + 'px) rotate(' + (side === 'L' ? -14 : 14) + 'deg)' : 'translateY(' + y + 'px)' })), opt)); }
+      });
+      const hd = this.$('bd-head');
+      if (hd) this.danceAs.push(hd.animate(M.h || [{ transform: 'none' }, { transform: 'none' }], opt));
+    } catch (e) {}
+    if (M.t === 'spin') this.turnTo(360, ms * .9);
+    else if (M.t === 'spinBack') this.turnTo(-360, ms * .9);
+    else { const t = M.t || 0; if (Math.abs((this.theta || 0) - t) > 1) this.turnTo(t, Math.min(ms * .6, 500)); }
+    clearTimeout(this.danceEndT); if (!this.showing) this.danceEndT = setTimeout(() => { if (!this.showing) this.danceEnd(); }, ms + 120);
+    if (Math.random() < .5) { this.look = [this.pick([-70, 0, 70]), this.pick([-30, 0, 20])]; this.placeEyes(); }
+    return true;
+  }
+
+  danceEnd() {
+    if (!this.dancing) return;
+    this.dancing = false;
+    (this.danceAs || []).forEach((a) => { try { a.cancel(); } catch (e) {} }); this.danceAs = [];
+    document.querySelectorAll('.bd-dancer').forEach((e) => e.classList.remove('bd-dancer'));
+    const f = this.$('bd-face'); if (f) f.style.transformOrigin = '';
+    if (Math.abs(this.theta || 0) > 1) this.turnTo(0, 500);
+  }
+
   move(name, ms) {
+    if (this.bodyOn() && !this.airborne && this.danceMove(name, ms)) return;
     const f = this.$('bd-face'); if (!f || !f.animate) return;
     const K = {
       robotL: [{ transform: 'translateX(0) rotate(0)' }, { transform: 'translateX(-60px) rotate(-10deg)', offset: .2 }, { transform: 'translateX(-60px) rotate(-10deg)' }],
@@ -1034,6 +1110,7 @@ class Component extends DCLogic {
 
   stopShow() {
     clearTimeout(this.showT); clearInterval(this.showI); (this.showTs || []).forEach(clearTimeout); this.showTs = [];
+    this.danceEnd();
     if (this.moveA) { try { this.moveA.cancel(); } catch (e) {} this.moveA = null; }
     if (this.hideA) { try { this.hideA.cancel(); } catch (e) {} this.hideA = null; }
     if (this.mus) { const g = this.mus; try { g.gain.setTargetAtTime(0, this._ac.currentTime, .05); } catch (e) {} setTimeout(() => { try { g.disconnect(); } catch (e) {} }, 300); this.mus = null; }
@@ -2268,7 +2345,7 @@ class Component extends DCLogic {
     const ang = Component.MOODTURN[name] || 0;
     clearTimeout(this.spinT);
     this.turnTo(ang, 1000);
-    if (['dance', 'celebrate', 'energetic', 'season'].includes(name) && Math.random() < .55) this.spinT = setTimeout(() => { if (this.mood === name) this.turnTo(360, 1400); }, 2200 + Math.random() * 2500);
+    if (['energetic', 'season'].includes(name) && Math.random() < .55) this.spinT = setTimeout(() => { if (this.mood === name) this.turnTo(360, 1400); }, 2200 + Math.random() * 2500);
   }
 
   /* Shows its side and back, then turns to the front again. */
