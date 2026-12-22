@@ -147,7 +147,7 @@ button{font-family:inherit;cursor:pointer}
 @keyframes bdGrow{to{transform:scale(1)}}
 @keyframes bdBurst{0%{transform:scale(.1);opacity:1}70%{opacity:1}100%{transform:scale(1.35);opacity:0}}
 @keyframes bdPopIn{from{transform:scale(0)}}
-#bd-rig{position:absolute;inset:0;transform-origin:960px 0;transform:translateY(44px) scale(.56);transition:transform .6s cubic-bezier(.3,1.2,.5,1)}
+#bd-rig{position:absolute;inset:0;transform-origin:960px 0;transform:translateY(150px) scale(.44);transition:transform .6s cubic-bezier(.3,1.2,.5,1)}
 .bd-nobody #bd-rig{transform:none}
 #bd-turnF,#bd-screen{transition:filter 4s}
 .bd-off #bd-turnF{filter:brightness(.25)}
@@ -200,9 +200,25 @@ button{font-family:inherit;cursor:pointer}
 .bd-foot{z-index:1}
 #bd-floorS{z-index:0}
 .bd-arm{z-index:7}
+#bd-outfit{position:absolute;inset:0;opacity:0;transition:opacity .45s}
+#bd-outfit.bd-on{opacity:1}
+#bd-outfit svg{position:absolute;inset:0;width:100%;height:100%}
+#bd-torso.bd-dressed::before,#bd-torso.bd-dressed::after{display:none}
+#bd-cape{left:640px;top:650px;width:640px;height:430px;z-index:1;background:linear-gradient(170deg,var(--cape,#E0182D),rgba(0,0,0,.35)),var(--cape,#E0182D);clip-path:polygon(28% 0,72% 0,100% 100%,80% 94%,60% 100%,40% 94%,20% 100%,0 100%);opacity:0;transition:opacity .4s;transform-origin:50% 0;animation:bdCape 1.6s ease-in-out infinite}
+#bd-cape.bd-on{opacity:1}
+@keyframes bdCape{0%,100%{transform:skewX(-6deg) scaleY(1)}50%{transform:skewX(6deg) scaleY(1.04)}}
+.bd-held{position:absolute;left:0;top:178px;width:0;height:0;transform:rotate(calc(var(--a,0deg) * -1));pointer-events:none}
+.bd-held > div{position:absolute}
+.bd-bodyItem{position:absolute;z-index:6;pointer-events:none}
+@keyframes bdArmC{from{transform:rotate(calc(var(--a) - 4deg))}to{transform:rotate(calc(var(--a) + 22deg))}}
+.bd-arm-c{animation:bdArmC .24s ease-in infinite alternate}
+#bd-armR.bd-arm-c{animation-delay:0s}
+@keyframes bdArmR{from{transform:rotate(calc(var(--a) - 6deg))}to{transform:rotate(calc(var(--a) + 6deg))}}
+.bd-arm-r{animation:bdArmR .2s linear infinite alternate}
+@keyframes bdSplatL{0%{transform:scale(.7,1.12) translateX(-80px)}100%{transform:scale(1,1)}}
 .bd-arm.bd-free{animation:none!important;transition:none!important}
 .bd-arm.bd-behind{z-index:1;filter:brightness(.78)}
-#bd-ground{position:absolute;left:160px;width:1600px;top:500px;height:220px;pointer-events:none;background:radial-gradient(50% 42% at 50% 100%,var(--bd-ground,#3E6BFF) 0%,transparent 100%);opacity:.55;animation:bdGround 5s ease-in-out infinite;transition:background 3s}
+#bd-ground{position:absolute;left:160px;width:1600px;top:478px;height:220px;pointer-events:none;background:radial-gradient(50% 42% at 50% 100%,var(--bd-ground,#3E6BFF) 0%,transparent 100%);opacity:.55;animation:bdGround 5s ease-in-out infinite;transition:background 3s}
 #bd-ground::after{content:"";position:absolute;left:18%;right:18%;bottom:46px;height:3px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--bd-ground,#3E6BFF),transparent);opacity:.7}
 @keyframes bdGround{0%,100%{opacity:.45;transform:scaleX(1)}50%{opacity:.7;transform:scaleX(1.05)}}
 .bd-skyL{position:absolute;inset:0;opacity:0;transition:opacity 3s ease;overflow:hidden}
@@ -283,7 +299,8 @@ button{font-family:inherit;cursor:pointer}
 <div id="bd-earL" class="bd-bp bd-ear" style="left: 900px"></div><div id="bd-earR" class="bd-bp bd-ear" style="left: 900px"></div>
 <div id="bd-floorS" class="bd-bp"></div>
 <div id="bd-footL" class="bd-bp bd-foot" style="left: 775px"></div><div id="bd-footR" class="bd-bp bd-foot" style="left: 975px"></div>
-<div id="bd-torso" class="bd-bp"><div id="bd-seamT" class="bd-seam"></div></div><div id="bd-core" class="bd-bp"></div>
+<div id="bd-cape" class="bd-bp"></div>
+<div id="bd-torso" class="bd-bp"><div id="bd-outfit"></div><div id="bd-seamT" class="bd-seam"></div></div><div id="bd-core" class="bd-bp"></div>
 <div id="bd-shell" class="bd-bp"><div id="bd-screen"></div><div id="bd-seamB" class="bd-seam"></div></div>
 </div>
 <div id="bd-turnF"><div id="bd-head" style="position: absolute; left: 960px; top: 170px; width: 0; height: 0; transition: transform .35s cubic-bezier(.3,1.3,.5,1)">
@@ -311,6 +328,7 @@ button{font-family:inherit;cursor:pointer}
 <div id="bd-dizzyL" class="bd-fx" style="left: -270px; top: 60px; width: 140px; height: 140px"><svg width="140" height="140" viewBox="-20 -20 40 40" aria-hidden="true" style="animation: bdSpin 1s linear infinite"><path d="M0 0c2 0 3 2 2 4s-5 2-6-1 2-8 7-8 9 5 8 10-6 9-12 8" fill="none" stroke="#000" stroke-width="3.4" stroke-linecap="round"></path></svg></div>
 <div id="bd-dizzyR" class="bd-fx" style="left: 130px; top: 60px; width: 140px; height: 140px"><svg width="140" height="140" viewBox="-20 -20 40 40" aria-hidden="true" style="animation: bdSpin 1s linear infinite"><path d="M0 0c2 0 3 2 2 4s-5 2-6-1 2-8 7-8 9 5 8 10-6 9-12 8" fill="none" stroke="#000" stroke-width="3.4" stroke-linecap="round"></path></svg></div>
 </div></div>
+<div id="bd-bodyItems" class="bd-bp" aria-hidden="true" style="inset: 0; pointer-events: none"></div>
 <div class="bd-bp" aria-hidden="true" style="inset: 0; pointer-events: none">
 <div id="bd-armL" class="bd-arm" style="left: 690px; top: 700px"><div class="bd-limb"></div><div class="bd-hand"></div></div>
 <div id="bd-armR" class="bd-arm" style="left: 1230px; top: 700px"><div class="bd-limb"></div><div class="bd-hand"></div></div>
@@ -361,7 +379,7 @@ button{font-family:inherit;cursor:pointer}
 <sc-for list="{{timeBtns}}" as="v" hint-placeholder-count="6"><button type="button" class="bd-chip" onClick="{{v.tap}}" aria-pressed="{{v.on}}">{{v.label}}</button></sc-for>
 <div class="bd-sec">Life: things Pip does by itself</div>
 <sc-for list="{{lifeBtns}}" as="v" hint-placeholder-count="18"><button type="button" class="bd-chip" onClick="{{v.tap}}">{{v.label}}</button></sc-for>
-<div class="bd-sec">Body: arms, hands and feet (tap the tummy or a hand)</div>
+<div class="bd-sec">Body (tap the tummy or a hand · hold Pip to lift, then throw or shake · swipe back and forth to tickle)</div>
 <button type="button" class="bd-chip" onClick="{{bodyTap}}" style="background: #3EE8FF; color: #000; border-color: #3EE8FF">{{bodyText}}</button>
 <button type="button" class="bd-chip" onClick="{{skyTap}}" style="background: #3EE8FF; color: #000; border-color: #3EE8FF">{{skyText}}</button>
 <sc-for list="{{poseBtns}}" as="v" hint-placeholder-count="20"><button type="button" class="bd-chip" onClick="{{v.tap}}">{{v.label}}</button></sc-for>
@@ -594,6 +612,8 @@ class Component extends DCLogic {
     gaming:    { face: 'excited', anim: ['bob', 'lean'], tools: ['controller'], sound: 'beeps', show: 'life' },
     exercise:  { face: 'sporty', anim: ['jump'], tools: ['dumbbell'], sound: 'whistle', show: 'life' },
     doze:      { face: 'sleepy', anim: ['float'], sound: 'yawn', show: 'life' },
+    cook:      { face: 'happy', anim: ['float'], tools: ['chefhat', 'knife'], sound: 'sizzle', show: 'life' },
+    listen:    { face: 'happy', anim: ['float'], tools: ['headphones', 'player'], sound: 'note', show: 'life' },
     juggle:    { face: 'excited', anim: ['bob'], sound: 'boing', show: 'life' },
     bubbles:   { face: 'happy', anim: ['float'], sound: 'bubble', show: 'life' },
     paint:     { face: 'thinking', anim: ['float'], sound: 'page', show: 'life' },
@@ -673,17 +693,36 @@ class Component extends DCLogic {
     this.tickT = setInterval(() => this.tick(), 1000);
     const face = this.$('bd-face');
     let downAt = 0, taps = [], stroke = 0, lastX = 0;
+    let tk = { dir: 0, seg: 0, rev: 0 }, holdT = 0, downX = 0, downY = 0, lastY = 0;
+    const onPip = (ev) => { if (!this.bodyOn()) return false; const inR = (el) => { if (!el) return false; const r = el.getBoundingClientRect(); return ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom; }; return inR(this.$('bd-shell')) || inR(this.$('bd-torso')); };
     face.addEventListener('pointerdown', (ev) => {
-      downAt = Date.now(); stroke = 0; lastX = ev.clientX;
+      downAt = Date.now(); stroke = 0; lastX = downX = ev.clientX; lastY = downY = ev.clientY; tk = { dir: 0, seg: 0, rev: 0 };
       const z = this.touchZone(ev);
+      clearTimeout(holdT);
       if ((z === 'belly' || z === 'shoe') && this.canGrab()) { this.grabStart(ev); try { face.setPointerCapture(ev.pointerId); } catch (e) {} }
+      else if (onPip(ev) && this.canGrab()) {
+        const pid = ev.pointerId, e0 = { clientX: ev.clientX, clientY: ev.clientY };
+        holdT = setTimeout(() => { if (downAt && !tk.rev && Math.hypot(lastX - downX, lastY - downY) < 24) { this.liftStart({ clientX: lastX, clientY: lastY }); try { face.setPointerCapture(pid); } catch (e) {} } }, 480);
+      }
     });
-    face.addEventListener('pointermove', (ev) => { if (this.grab) { this.grabMove(ev); return; } if (downAt && ev.buttons) { stroke += Math.abs(ev.clientX - lastX); lastX = ev.clientX; } });
+    face.addEventListener('pointermove', (ev) => {
+      if (this.grab) { const dx = ev.clientX - lastX, dy = ev.clientY - lastY; lastX = ev.clientX; lastY = ev.clientY; if (this.grabMove(ev) || this.grab.moved) this.shakeCheck(dx, dy); return; }
+      if (!downAt || !ev.buttons) return;
+      const dx = ev.clientX - lastX; lastY = ev.clientY;
+      stroke += Math.abs(dx); lastX = ev.clientX;
+      if (Math.abs(dx) > 1) {
+        const dir = Math.sign(dx), need = (window.innerWidth || 1920) * .018;
+        if (tk.dir && dir !== tk.dir) { if (tk.seg > need) { tk.rev++; clearTimeout(holdT); this.tickleTick(tk.rev); } tk.seg = 0; }
+        tk.dir = dir; tk.seg += Math.abs(dx);
+      }
+    });
     face.addEventListener('pointercancel', () => { if (this.grab) this.grabEnd(); });
     face.addEventListener('pointerup', (ev) => {
+      clearTimeout(holdT);
       if (this.grab && this.grabEnd()) { downAt = 0; return; }
       this.grab = null;
       if (!downAt) return;
+      if (this.tickling) { downAt = 0; this.touched(); return this.tickleEnd(); }
       const held = Date.now() - downAt; downAt = 0;
       const stroked = stroke / (window.innerWidth || 1920) > .25;
       this.touched();
@@ -1346,6 +1385,9 @@ class Component extends DCLogic {
     towel:    { x: -260, y: -60, w: 520, h: 150, a: 'bdTowel .4s ease-in-out infinite', svg: '<svg viewBox="0 0 260 75"><path d="M10 70C10 20 60 4 130 4s120 16 120 66c-20-14-40-18-60-10-20-14-60-14-80 0-20-8-40-4-60 10z" fill="#FF9EC7"/><path d="M30 50c30-20 170-20 200 0" stroke="#FFF" stroke-width="5" fill="none" opacity=".6"/></svg>' },
     bin:      { abs: 1, x: 640, y: 460, w: 130, h: 160, svg: '<svg viewBox="0 0 65 80"><rect x="6" y="16" width="53" height="62" rx="6" fill="#3A8F5C"/><rect x="2" y="8" width="61" height="10" rx="4" fill="#2C6E46"/><rect x="24" y="2" width="17" height="8" rx="3" fill="#2C6E46"/><path d="M20 28v40M32 28v40M44 28v40" stroke="#2C6E46" stroke-width="4"/></svg>' },
     wrapper:  { x: 170, y: 260, w: 70, h: 70, svg: '<svg viewBox="0 0 40 40"><path d="M6 14l8-8 10 4 10-2 2 12-4 10-12 4-10-4-4-8z" fill="#E8ECF4" stroke="#9AA3B2" stroke-width="2"/><path d="M12 16l8 4 8-6M14 26l10-2" stroke="#9AA3B2" stroke-width="1.5" fill="none"/></svg>' },
+    knife:    { x: 300, y: 300, w: 230, h: 60, svg: '<svg viewBox="0 0 115 30"><path d="M4 15C20 4 60 6 70 8v14C60 24 20 26 4 15z" fill="#DDE3EA" stroke="#9AA3B0" stroke-width="2"/><rect x="68" y="6" width="44" height="18" rx="6" fill="#6B3E1F"/><circle cx="80" cy="15" r="2.5" fill="#E8C54A"/><circle cx="98" cy="15" r="2.5" fill="#E8C54A"/></svg>' },
+    player:   { x: 300, y: 300, w: 100, h: 160, svg: '<svg viewBox="0 0 50 80"><rect x="3" y="3" width="44" height="74" rx="10" fill="#1E2430" stroke="#3EE8FF" stroke-width="2"/><rect x="9" y="9" width="32" height="26" rx="4" fill="#3A86FF"/><path d="M14 28l6-10 5 6 4-4 7 8z" fill="#9FD3FF"/><circle cx="25" cy="56" r="12" fill="#2A3140" stroke="#5E6675" stroke-width="2"/><circle cx="25" cy="56" r="4" fill="#5E6675"/><path d="M25 3C25 -6 40 -8 46 -14" stroke="#F4F8FF" stroke-width="2" fill="none"/></svg>' },
+    stick:    { x: 300, y: 300, w: 40, h: 200, svg: '<svg viewBox="0 0 20 100"><rect x="7" y="0" width="6" height="100" rx="3" fill="#D9A15C"/><circle cx="10" cy="4" r="6" fill="#E8C580"/></svg>' },
     can:      { x: -560, y: 120, w: 180, h: 140, svg: '<svg viewBox="0 0 90 70"><path d="M74 26c14 0 14 26 0 26" fill="none" stroke="#2E8BC0" stroke-width="6"/><rect x="28" y="20" width="48" height="44" rx="8" fill="#3AA0DC"/><path d="M30 50L8 22" stroke="#3AA0DC" stroke-width="8" stroke-linecap="round"/><rect x="0" y="12" width="16" height="10" rx="3" fill="#2E8BC0" transform="rotate(-40 8 17)"/><rect x="34" y="14" width="36" height="8" rx="4" fill="#2E8BC0"/></svg>' },
     card:     { x: -420, y: 250, w: 110, h: 150, svg: '<svg viewBox="0 0 55 75"><rect x="2" y="2" width="51" height="71" rx="6" fill="#F4F8FF" stroke="#C9CED8" stroke-width="2"/><text x="8" y="20" font-size="15" font-weight="700" font-family="Rubik,sans-serif" fill="#E0182D">7</text><path d="M27 54s-12-8-12-16a6 6 0 0 1 12-3 6 6 0 0 1 12 3c0 8-12 16-12 16z" fill="#E0182D"/></svg>' },
     santa:    { x: -250, y: -150, w: 320, h: 170, svg: '<svg viewBox="0 0 200 106"><path d="M14 86C30 30 90 4 150 16c24 6 34 30 40 52-28-22-56-14-66 8z" fill="#E0182D"/><rect x="0" y="78" width="150" height="24" rx="12" fill="#F4F8FF"/><circle cx="188" cy="70" r="14" fill="#F4F8FF"/></svg>' },
@@ -1365,21 +1407,25 @@ class Component extends DCLogic {
     const HAT = { santa: 'L', wizard: 'L', nightcap: 'L', partyhat: 'R', chefhat: 'both', fedora: 'both', pilotcap: 'both', helmet: 'both', pirate: 'both', crown: 'both', rockhair: 'both', teacherbun: 'both', astro: 'both' };
     const hats = (list || []).map((n) => HAT[n]).filter(Boolean);
     const ant = this.$('bd-antB'); if (ant) { ant.style.opacity = hats.length ? '0' : ''; this.$('bd-antS').style.opacity = hats.length ? '0' : ''; }
+    if (this.bodyOn()) hats.length = 0;
     this.hatShown = hats.includes('both') || (hats.includes('L') && hats.includes('R')) ? 'both' : hats[0] || null;
-    const tp = (list || []).map((n) => Component.TOOLPOSE[n]).filter(Boolean)[0];
+    const tp = (list || []).map((n) => Component.TOOLPOSE[n]).filter(Boolean).pop();
     if (tp) this.setPose(tp, (list || []).includes('ball') ? 'kick' : this.feetName);
     else if ((list || []).includes('ball')) this.setPose(this.poseName || 'rest', 'kick');
+    this.clearHeld();
     (list || []).forEach((name) => {
       const t = Component.TOOLS[name]; if (!t) return;
+      if (this.bodyOn() && (Component.HELD[name] || name === 'guitar') && this.holdItem(name, t)) return;
       const d = document.createElement('div');
       d.className = 'bd-tool'; d.dataset.tool = name;
-      d.style.cssText = 'position:absolute;left:' + t.x + 'px;top:' + t.y + 'px;width:' + t.w + 'px;height:' + t.h + 'px;' + (t.a ? 'animation:' + t.a : '');
+      const gm = this.hatGeom(name, t);
+      d.style.cssText = 'position:absolute;left:' + gm.x + 'px;top:' + gm.y + 'px;width:' + gm.w + 'px;height:' + gm.h + 'px;' + (t.a ? 'animation:' + t.a : '');
       d.innerHTML = t.svg.replace('<svg ', '<svg width="100%" height="100%" style="overflow:visible" ');
       (t.abs ? abs : layer).appendChild(d);
     });
   }
 
-  tool(name) { const l = this.$('bd-tools'); return l ? l.querySelector('[data-tool="' + name + '"]') : null; }
+  tool(name) { const l = this.$('bd-rig') || this.$('bd-tools'); return l ? l.querySelector('[data-tool="' + name + '"]') : null; }
 
   /* Steps of a show, cancelled when the mood changes. */
   later(ms, fn) { this.showTs = this.showTs || []; this.showTs.push(setTimeout(() => { if (this.showing) fn(); }, ms)); }
@@ -1725,6 +1771,7 @@ class Component extends DCLogic {
       case 'bell': for (let i = 0; i < 6; i++) T(1318, 1318, .35, i * .12, 'triangle', .07, .01); break;
       case 'tap': B(1046, 0, .06, .06); B(1046, .2, .06, .06); break;
       case 'siren': for (let i = 0; i < 4; i++) T(i % 2 ? 950 : 1250, i % 2 ? 1250 : 950, .35, i * .35, 'triangle', .06); break;
+      case 'chop': N(.05, 0, 3000, 1500, .1); T(900, 500, .05, 0, 'triangle', .08); break;
       case 'thud': T(140, 60, .22, 0, 'sine', .22); N(.12, 0, 900, 200, .1); break;
       case 'bubble': C(500 + Math.random() * 300, 0, .06, 2.2, .07); break;
       case 'buzz': T(220, 235, .45, 0, 'sawtooth', .025, .08); break;
@@ -1885,7 +1932,9 @@ class Component extends DCLogic {
     const k = 1920 / (this.$('bd-root').getBoundingClientRect().width || 1920);
     const a = g.hist[0], b = g.hist[g.hist.length - 1], dt = Math.max(.016, (b[0] - a[0]) / 1000);
     this.vx = Math.max(-3000, Math.min(3000, (b[1] - a[1]) * k / dt)); this.vy = Math.max(-3000, Math.min(3000, (b[2] - a[2]) * k / dt));
-    this.faceOnly('excited');
+    this.shook = g.shake || 0; this.wallHits = 0; this.stuckUntil = 0;
+    if (Math.hypot(this.vx, this.vy) > 700) { this.throws = (this.throws || []).filter((t) => Date.now() - t < 600000).concat([Date.now()]); this.faceOnly('scared'); this.robo('gasp'); this.bubble(this.line('thrown', ['Wheeeeee! 😱', 'Aaaaah! 🚀', 'I can fly! I can fl— 😱'])); }
+    else this.faceOnly('excited');
     this.flyLast = performance.now(); this.hardest = 0; this.bounces = 0;
     this.flyRaf = requestAnimationFrame((t) => this.flyStep(t));
     return true;
@@ -1894,9 +1943,11 @@ class Component extends DCLogic {
   flyStep(t) {
     const dt = Math.min(.04, (t - this.flyLast) / 1000); this.flyLast = t;
     const G = 2600, W = 700;
+    if (this.stuckUntil && t < this.stuckUntil) { this.flyRaf = requestAnimationFrame((tt) => this.flyStep(tt)); return; }
+    if (this.stuckUntil) { this.stuckUntil = 0; this.vy = 120; }
     this.vy += G * dt; this.vx *= Math.pow(.6, dt);
     this.px += this.vx * dt; this.py += this.vy * dt;
-    if (this.px < -W || this.px > W) { this.px = Math.max(-W, Math.min(W, this.px)); this.vx *= -.55; this.sfx('tap'); }
+    if (this.px < -W || this.px > W) { const side = this.px < 0 ? -1 : 1; this.px = Math.max(-W, Math.min(W, this.px)); if (Math.abs(this.vx) > 900) { this.hardest = Math.max(this.hardest, Math.abs(this.vx)); this.splat(side); } else { this.vx *= -.55; this.sfx('tap'); } }
     if (this.py < -300) { this.py = -300; this.vy = Math.abs(this.vy) * .3; }
     let landed = false;
     if (this.py > 0) {
@@ -1927,7 +1978,11 @@ class Component extends DCLogic {
     const hard = this.hardest || 0;
     ['L', 'R'].forEach((s2) => { const a = this.$('bd-arm' + s2); if (a) { a.classList.remove('bd-free'); a.style.transform = ''; } });
     this.airborne = false;
-    if (hard > 2200) this.play('dizzy', this.line('land.hard', ['Ooof! The room is spinning... 😵', 'Ouch! Gentle, please!', 'Bonk! I saw stars! ⭐']));
+    const thrown = (this.throws || []).filter((t) => Date.now() - t < 600000).length;
+    if (this.shook > 10) { this.play('dizzy', this.line('land.shook', ['My circuits are scrambled... 😵‍💫', 'Everything is spinning... wheee... ugh. 😵', 'Who turned the world into a washing machine? 😵'])); for (let i = 0; i < 4; i++) setTimeout(() => this.spawn('star'), i * 300); this.after(5000, () => this.play('sulky', 'Please don\'t shake me like that... 🥺', 9000)); }
+    else if (this.wallHits) { this.play('sad', this.line('land.wall', ['Ow... you threw me at the wall! 😣', 'That hurt my helmet... 🤕', 'Ouchie. Wall 1, Pip 0. 😖'])); this.setPose('rub', null); this.need('comfort', -10); this.after(4500, () => thrown >= 3 ? this.play('angry', this.line('land.mad', ['I\'m not a ball, you know! 😤', 'Hmph! No more throwing! 😠'])) : this.play('happy', 'I\'m OK! Tough little robot! 💪', 6000)); }
+    else if (thrown >= 4) this.play('sulky', this.line('land.tired', ['Again?! I\'m getting dizzy... 😮‍💨', 'OK, that\'s enough flying for today. 😤']));
+    else if (hard > 2200) this.play('dizzy', this.line('land.hard', ['Ooof! The room is spinning... 😵', 'Ouch! Gentle, please!', 'Bonk! I saw stars! ⭐']));
     else if (hard > 900) { this.play('laugh', this.line('land.fun', ['Wheee! Again! Again! 😆', 'That was fun! Let\'s do it again!', 'Ten out of ten landing! 🏅'])); this.need('fun', 10); }
     else this.play('happy', this.line('land.soft', ['Thanks for the lift! 😊', 'Safe and sound!', 'Back on my feet!']));
     this.walkHome();
@@ -1949,11 +2004,175 @@ class Component extends DCLogic {
     setTimeout(() => { this.walkRaf = requestAnimationFrame(go); }, 1400);
   }
 
+
+
+  /* =================== outfits on Pip's body =================== */
+  /* Drawn in the body's box (540 x 390). bg colours the body, sleeve the top of the hands, shoe the shoes. */
+  static get OUTFITS() {
+    const V = (c) => '<path d="M200 0 L270 120 L340 0 Z" fill="' + c + '"/>';
+    const tie = (c) => '<path d="M262 40h16l6 14-6 8 12 110-20 26-20-26 12-110-6-8z" fill="' + c + '"/>';
+    const belt = (c, b) => '<rect x="0" y="292" width="540" height="30" fill="' + c + '"/><rect x="250" y="288" width="40" height="38" rx="6" fill="none" stroke="' + b + '" stroke-width="7"/>';
+    const btn = (x, ys, c) => ys.map((y) => '<circle cx="' + x + '" cy="' + y + '" r="9" fill="' + c + '"/>').join('');
+    return {
+      police: { bg: 'linear-gradient(160deg,#2C4278,#15234A)', sleeve: '#1F3263', shoe: '#15171C', nocore: 1, svg: V('#DCE6F5') + tie('#0E1730') + '<path d="M150 120l14 30 32 4-24 22 6 32-28-16-28 16 6-32-24-22 32-4z" fill="#E8C54A" stroke="#B8902A" stroke-width="3"/><rect x="345" y="120" width="70" height="44" rx="6" fill="#1A2A55" stroke="#3A5290" stroke-width="3"/><rect x="380" y="150" width="34" height="56" rx="6" fill="#111"/><rect x="404" y="122" width="5" height="30" fill="#111"/><circle cx="392" cy="168" r="4" fill="#E0182D"/>' + belt('#111318', '#C9CED8') + '<rect x="40" y="70" width="70" height="24" rx="8" fill="#3A5290"/><rect x="430" y="70" width="70" height="24" rx="8" fill="#3A5290"/>' },
+      detective: { bg: 'linear-gradient(160deg,#D6B37A,#A8844C)', sleeve: '#C29C5E', shoe: '#5A3A22', svg: '<path d="M200 0 L270 150 L190 230 L150 40 Z" fill="#B48E56"/><path d="M340 0 L270 150 L350 230 L390 40 Z" fill="#B48E56"/>' + V('#F4EFE4') + btn(225, [200, 250], '#5A3A22') + btn(315, [200, 250], '#5A3A22') + belt('#8A6436', '#E8C54A') + '<rect x="70" y="330" width="110" height="20" rx="6" fill="#B48E56"/><rect x="360" y="330" width="110" height="20" rx="6" fill="#B48E56"/>' },
+      chef: { bg: 'linear-gradient(160deg,#FFFFFF,#E6EAF0)', sleeve: '#F6F8FB', shoe: '#2A2E37', svg: '<path d="M170 0c30 50 170 50 200 0v40c-40 40-160 40-200 0z" fill="#E0182D"/><path d="M250 60l20 40 20-40z" fill="#C01225"/>' + btn(220, [140, 200, 260], '#2A2E37') + btn(320, [140, 200, 260], '#2A2E37') + '<path d="M150 300h240v90H150z" fill="#DDE3EA"/>' },
+      doctor: { bg: 'linear-gradient(160deg,#FFFFFF,#E6EAF0)', sleeve: '#F6F8FB', shoe: '#E6EAF0', svg: '<path d="M205 0 L270 110 L335 0 Z" fill="#6FB7E8"/><path d="M200 0 L270 160 L230 390 L180 390 L160 30 Z" fill="none" stroke="#C9D0D8" stroke-width="5"/><path d="M340 0 L270 160 L310 390 L360 390 L380 30 Z" fill="none" stroke="#C9D0D8" stroke-width="5"/><rect x="380" y="160" width="70" height="60" rx="8" fill="#F4F8FF" stroke="#C9D0D8" stroke-width="3"/><path d="M404 178h22v10h10v22h-10v10h-22v-10h-10v-22h10z" fill="#E0182D" transform="translate(0 -6) scale(1)"/><path d="M190 10c-30 90 10 170 60 170s60-60 50-100" fill="none" stroke="#5E6675" stroke-width="7"/><circle cx="300" cy="78" r="16" fill="#9AA3B2" stroke="#5E6675" stroke-width="5"/>' },
+      pilot: { bg: 'linear-gradient(160deg,#27396A,#131D3A)', sleeve: '#1F2F55', band: '#E8C54A', shoe: '#111', nocore: 1, svg: V('#F4F8FF') + tie('#131D3A') + '<path d="M120 130h80l-10 12h-60zM120 130l-40-14 40 8zM200 130l40-14-40 8z" fill="#E8C54A"/><circle cx="160" cy="132" r="10" fill="#E8C54A"/>' + btn(270, [240, 300], '#E8C54A') },
+      firefighter: { bg: 'linear-gradient(160deg,#C88A3C,#8F5E22)', sleeve: '#B57A30', band: '#F2D21B', shoe: '#1A1A1A', svg: '<rect x="0" y="210" width="540" height="22" fill="#F2D21B"/><rect x="0" y="232" width="540" height="12" fill="#D9DEE6"/><rect x="0" y="244" width="540" height="22" fill="#F2D21B"/><rect x="0" y="330" width="540" height="22" fill="#F2D21B"/><path d="M270 0v390" stroke="#6E4818" stroke-width="6"/>' + [110, 170, 290, 350].map((y) => '<rect x="254" y="' + y + '" width="32" height="14" rx="4" fill="#2A2E37"/>').join('') },
+      astronaut: { bg: 'linear-gradient(160deg,#FFFFFF,#D3D9E2)', sleeve: '#EEF1F5', shoe: '#9AA3B0', svg: '<rect x="185" y="150" width="170" height="110" rx="14" fill="#C9D0DA" stroke="#9AA3B0" stroke-width="4"/>' + ['#E0182D', '#3EE8FF', '#5BF0A0', '#FFD23E'].map((c, i) => '<circle cx="' + (215 + i * 36) + '" cy="185" r="11" fill="' + c + '"/>').join('') + '<rect x="205" y="215" width="130" height="24" rx="6" fill="#1E2430"/><rect x="70" y="100" width="70" height="46" rx="4" fill="#2F6BFF"/><path d="M70 100h70M70 116h70M70 132h70" stroke="#F4F8FF" stroke-width="4"/><path d="M90 330c40-30 80-30 120 0M330 330c40-30 80-30 120 0" fill="none" stroke="#9AA3B0" stroke-width="10"/>' },
+      pirate: { bg: 'repeating-linear-gradient(0deg,#F4F8FF 0 30px,#C8102E 30px 60px)', sleeve: '#F4F8FF', shoe: '#3A2416', svg: '<path d="M0 0h160l40 390H0zM540 0H380l-40 390h200z" fill="#1A1A1D"/><path d="M60 250L480 200v40L60 300z" fill="#E0182D"/>' + belt('#3A2416', '#E8C54A') },
+      wizard: { bg: 'linear-gradient(160deg,#5B3CC4,#2C1A6C)', sleeve: '#4A2FA8', shoe: '#2C1A6C', svg: '<path d="M262 0h16v390h-16z" fill="#E8C54A"/>' + [[120, 120], [400, 90], [170, 280], [380, 260], [300, 330]].map(([x, y]) => '<path d="M' + x + ' ' + (y - 18) + 'l5 12 13 1-10 9 3 13-11-7-11 7 3-13-10-9 13-1z" fill="#FFD23E"/>').join('') + '<path d="M120 200a26 26 0 1 0 26 30 20 20 0 1 1-26-30z" fill="#F4F8FF"/>' },
+      spy: { bg: 'linear-gradient(160deg,#24272E,#0D0F13)', sleeve: '#1A1D22', shoe: '#0B0B0B', nocore: 1, svg: V('#F4F8FF') + tie('#0B0B0B') + '<path d="M390 130h50l-8 22h-34z" fill="#E0182D"/>' + btn(270, [240, 300], '#3A3F48') },
+      teacher: { bg: 'linear-gradient(160deg,#A0714C,#6E4A30)', sleeve: '#8A5E3E', shoe: '#3A2416', svg: '<path d="M190 0 L270 200 L350 0 Z" fill="#DCE6F5"/>' + btn(270, [230, 280, 330], '#3A2416') + '<rect x="360" y="120" width="100" height="56" rx="8" fill="#F4F8FF" stroke="#C9D0D8" stroke-width="3"/><text x="410" y="157" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="700" font-size="28" fill="#2F6BFF">PIP</text>' },
+      rockstar: { bg: 'linear-gradient(160deg,#2C2C33,#0F0F12)', sleeve: '#1E1E22', shoe: '#E0182D', svg: '<path d="M200 0l80 390" stroke="#C9CED8" stroke-width="6"/>' + [[120, 90], [160, 90], [380, 90], [420, 90]].map(([x, y]) => '<circle cx="' + x + '" cy="' + y + '" r="8" fill="#C9CED8"/>').join('') + '<path d="M380 180l-30 60h28l-18 60 50-80h-30l20-40z" fill="#FFD23E"/>' },
+      dj: { bg: 'linear-gradient(160deg,#7B4CE0,#4A2A9E)', sleeve: '#6A3FD0', shoe: '#F4F8FF', svg: '<path d="M150 0c20 70 220 70 240 0" fill="none" stroke="#5A34B8" stroke-width="30"/><path d="M230 60v80M310 60v80" stroke="#F4F8FF" stroke-width="5"/><circle cx="230" cy="146" r="7" fill="#F4F8FF"/><circle cx="310" cy="146" r="7" fill="#F4F8FF"/><path d="M150 250h240l-30 80H180z" fill="#5A34B8"/>' },
+      jersey: { bg: 'linear-gradient(160deg,#E0182D,#A50F1F)', sleeve: '#D01528', shoe: '#F4F8FF', svg: '<path d="M200 0 L270 70 L340 0" fill="none" stroke="#F4F8FF" stroke-width="16"/><text x="270" y="250" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="800" font-size="140" fill="#F4F8FF">10</text><path d="M0 340h540" stroke="#F4F8FF" stroke-width="10"/>' },
+      pajamas: { bg: 'linear-gradient(160deg,#3A5BD9,#22378F)', sleeve: '#3552C8', shoe: '#8FA4F0', svg: [[110, 100], [400, 120], [160, 270], [390, 300], [270, 350]].map(([x, y], i) => i % 2 ? '<path d="M' + x + ' ' + (y - 16) + 'a18 18 0 1 0 14 30 14 14 0 1 1-14-30z" fill="#FFD23E"/>' : '<path d="M' + x + ' ' + (y - 14) + 'l4 10 11 1-8 7 2 11-9-6-9 6 2-11-8-7 11-1z" fill="#FFD23E"/>').join('') + btn(270, [210, 260, 310], '#F4F8FF') + '<path d="M190 0c20 40 140 40 160 0" fill="none" stroke="#F4F8FF" stroke-width="10"/>' },
+      santa: { bg: 'linear-gradient(160deg,#E0182D,#A50F1F)', sleeve: '#D01528', band: '#F4F8FF', shoe: '#111', svg: '<rect x="245" y="0" width="50" height="390" fill="#F4F8FF"/><rect x="0" y="350" width="540" height="40" fill="#F4F8FF"/>' + belt('#111', '#E8C54A') + btn(270, [120, 190], '#111') },
+      raincoat: { bg: 'linear-gradient(160deg,#FFD23E,#E8A80C)', sleeve: '#F7C21C', shoe: '#2E8B57', svg: '<path d="M270 0v390" stroke="#C98A0A" stroke-width="6"/>' + btn(250, [120, 190, 260], '#2A2E37') + '<rect x="80" y="240" width="110" height="60" rx="10" fill="none" stroke="#C98A0A" stroke-width="6"/><rect x="350" y="240" width="110" height="60" rx="10" fill="none" stroke="#C98A0A" stroke-width="6"/>' },
+      hero: { bg: 'linear-gradient(160deg,#2F6BFF,#1A3C9E)', sleeve: '#2A5FE8', shoe: '#E0182D', cape: '#E0182D', nocore: 1, svg: '<path d="M270 70l70 50-70 100-70-100z" fill="#FFD23E" stroke="#E0182D" stroke-width="8"/><text x="270" y="170" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="800" font-size="70" fill="#E0182D">P</text>' + belt('#FFD23E', '#E0182D') },
+      tux: { bg: 'linear-gradient(160deg,#FFFFFF,#E6EAF0)', sleeve: '#15171C', shoe: '#0B0B0B', svg: '<path d="M0 0h200l70 200 70-200h200v390H0z" fill="#15171C"/><path d="M240 30l30 16 30-16v36l-30-16-30 16z" fill="#E0182D"/>' + btn(270, [130, 180], '#15171C') + '<path d="M390 130h50l-8 22h-34z" fill="#FF5C9A"/>' },
+      medal: { svg: '<path d="M235 0l35 120 35-120h-20l-15 70-15-70z" fill="#2F6BFF"/><circle cx="270" cy="150" r="42" fill="#FFD23E" stroke="#E8A80C" stroke-width="8"/><path d="M270 126l7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z" fill="#E8A80C"/>' },
+      sweater: { bg: 'linear-gradient(160deg,#2E8B57,#1D6640)', sleeve: '#2A7F50', shoe: '#5A3A22', svg: '<path d="M0 170l45-30 45 30 45-30 45 30 45-30 45 30 45-30 45 30 45-30 45 30 45-30 45 30" fill="none" stroke="#F4F8FF" stroke-width="12"/><path d="M0 230l45-30 45 30 45-30 45 30 45-30 45 30 45-30 45 30 45-30 45 30 45-30 45 30" fill="none" stroke="#E0182D" stroke-width="10"/><path d="M140 0h260v60c-40 30-220 30-260 0z" fill="#E0182D"/><path d="M330 40l40 0 10 160-30 10z" fill="#C8102E"/><path d="M140 20h260M140 40h260" stroke="#F4F8FF" stroke-width="6" opacity=".7"/>' },
+      explorer: { bg: 'linear-gradient(160deg,#B9A57A,#8C7A50)', sleeve: '#A8956A', shoe: '#5A3A22', svg: '<rect x="80" y="0" width="40" height="390" fill="#6E5A34"/><rect x="420" y="0" width="40" height="390" fill="#6E5A34"/><rect x="150" y="150" width="90" height="70" rx="8" fill="#9C8A5E" stroke="#6E5A34" stroke-width="4"/><rect x="300" y="150" width="90" height="70" rx="8" fill="#9C8A5E" stroke="#6E5A34" stroke-width="4"/><path d="M180 230h50l-25 40z" fill="#3FAE5A"/>' }
+    };
+  }
+
+  static get MOODOUTFIT() { return {
+    police: 'police', detective: 'detective', chef: 'chef', cook: 'chef', doctor: 'doctor', pilot: 'pilot', firefighter: 'firefighter', astronaut: 'astronaut', pirate: 'pirate',
+    wizard: 'wizard', magic: 'wizard', spy: 'spy', teacher: 'teacher', rockstar: 'rockstar', dj: 'dj', sporty: 'jersey', football: 'jersey', exercise: 'jersey',
+    sleep: 'pajamas', nap: 'pajamas', energetic: 'hero', romantic: 'tux', love: 'tux', proud: 'medal', celebrate: 'medal', roadtrip: 'explorer', rainwatch: 'raincoat'
+  }; }
+
+  setOutfit(k) {
+    if (k === this.outfitName) return;
+    this.outfitName = k;
+    const o = (k && Component.OUTFITS[k]) || null, el = this.$('bd-outfit'), torso = this.$('bd-torso');
+    if (!el) return;
+    if (o) { el.style.background = o.bg || 'none'; el.innerHTML = '<svg viewBox="0 0 540 390" preserveAspectRatio="none">' + o.svg + '</svg>'; el.classList.add('bd-on'); }
+    else el.classList.remove('bd-on');
+    torso.classList.toggle('bd-dressed', !!(o && o.bg));
+    const core = this.$('bd-core'); if (core) core.style.display = o && o.nocore ? 'none' : '';
+    const cape = this.$('bd-cape'); if (cape) { cape.classList.toggle('bd-on', !!(o && o.cape)); if (o && o.cape) cape.style.setProperty('--cape', o.cape); }
+    const white = 'linear-gradient(90deg,#BFC7D2,#FFFFFF 38%,#E8ECF1 72%,#BBC3CE)';
+    document.querySelectorAll('.bd-hand').forEach((h) => {
+      h.style.background = o && o.sleeve ? 'linear-gradient(180deg,' + o.sleeve + ' 0 50%,' + (o.band || o.sleeve) + ' 50% 56%,transparent 56%),' + white : '';
+    });
+    ['L', 'R'].forEach((side) => { const f = this.$('bd-foot' + side); if (f) f.style.background = o && o.shoe ? 'linear-gradient(160deg,' + o.shoe + ',' + o.shoe + ' 60%,rgba(0,0,0,.35))' : ''; });
+  }
+
+  /* Hats sit on top of the helmet when Pip has a body (they were drawn for the big face). */
+  hatGeom(name, t) {
+    if (!this.bodyOn()) return t;
+    if (name === 'headphones') return { x: -470, y: -143, w: 940, h: 386 };
+    if (name === 'astro') return { x: -520, y: -170, w: 1040, h: 780 };
+    if (!['santa', 'partyhat', 'wizard', 'nightcap', 'chefhat', 'fedora', 'pilotcap', 'helmet', 'pirate', 'crown', 'rockhair', 'teacherbun', 'police', 'deer'].includes(name)) return t;
+    const k = 1.55, w = t.w * k, h = t.h * k;
+    return { x: (t.x + t.w / 2) * 1.1 - w / 2, y: -108 + h * .24 - h, w, h };
+  }
+
+  /* =================== things in Pip's hands =================== */
+  /* Hand-held props: which hand ('L', 'R' or both 'B'), size, and offset from the hand (upright in the world). */
+  static get HELD() { return {
+    mic: ['R', 90, 150, 0, -70], burger: ['R', 150, 130, 0, -50], pizza: ['R', 150, 130, 0, -50], donut: ['R', 140, 140, 0, -50], icecream: ['R', 110, 170, 0, -70],
+    pie: ['R', 150, 120, 0, -40], cookie: ['R', 120, 120, 0, -40], cola: ['R', 100, 160, 0, -50], shake: ['R', 100, 170, 0, -60], juice: ['R', 100, 160, 0, -50], bottle: ['R', 90, 170, 0, -60],
+    toothbrush: ['R', 180, 70, -30, -20], wand: ['R', 150, 150, 40, -60], blaster: ['R', 210, 140, 90, -20], book: ['R', 240, 110, -90, -30], cards: ['L', 180, 140, 40, -50],
+    controller: ['R', 190, 120, -80, -20], popcorn: ['L', 120, 150, 10, -50], card: ['L', 100, 140, 0, -70], can: ['L', 170, 130, -40, -30], magnifier: ['R', 140, 140, 30, -60],
+    pointer: ['R', 240, 70, 110, -10], mirror: ['L', 110, 110, 0, -60], hose: ['R', 260, 120, 100, -20], knife: ['R', 200, 52, -90, -10], player: ['L', 90, 140, 20, -50],
+    stick: ['B', 36, 180, 0, -60], dumbbell: ['B', 200, 50, 0, -10], pan: ['R', 260, 190, 70, -40], sax: ['R', 160, 210, -60, -60], violin: ['L', 180, 230, 50, -80]
+  }; }
+
+  /* Puts a prop in Pip's hand (or against its body for a guitar), using the same drawing as before. */
+  holdItem(name, t) {
+    if (name === 'guitar') {
+      const box = this.$('bd-bodyItems'); if (!box) return false;
+      const d = document.createElement('div'); d.className = 'bd-bodyItem'; d.dataset.tool = name;
+      d.style.cssText = 'left:690px;top:690px;width:560px;height:240px;transform:scaleX(-1) rotate(-22deg)';
+      d.innerHTML = t.svg.replace('<svg ', '<svg width="100%" height="100%" style="overflow:visible" ');
+      box.appendChild(d); return true;
+    }
+    const h = Component.HELD[name]; if (!h) return false;
+    (h[0] === 'B' ? ['L', 'R'] : [h[0]]).forEach((side) => {
+      const arm = this.$('bd-arm' + side); if (!arm) return;
+      const w = document.createElement('div'); w.className = 'bd-held';
+      const k = side === 'L' && h[0] !== 'L' ? -1 : 1;
+      const inner = document.createElement('div'); inner.dataset.tool = name;
+      inner.style.cssText = 'left:' + (k * h[3] - h[1] / 2) + 'px;top:' + (h[4] - h[2] / 2) + 'px;width:' + h[1] + 'px;height:' + h[2] + 'px;' + (t.a && !/bdLift|bdStrum|bdSway|bdMicBob/.test(t.a) ? 'animation:' + t.a : '');
+      inner.innerHTML = t.svg.replace('<svg ', '<svg width="100%" height="100%" style="overflow:visible" ');
+      w.appendChild(inner); arm.appendChild(w);
+    });
+    return true;
+  }
+
+  clearHeld() {
+    document.querySelectorAll('.bd-held').forEach((e) => e.remove());
+    const box = this.$('bd-bodyItems'); if (box) box.innerHTML = '';
+  }
+
+  /* =================== tickles, lifting, shaking, wall splats =================== */
+  tickleTick(n) {
+    if (n < 3) return;
+    const now = Date.now();
+    if (!this.tickling) {
+      this.tickling = true; this.tickleN = 0; this.tickleStartPose = [this.poseName, this.feetName];
+      this.faceOnly('laugh'); this.setPose('belly', 'step'); this.robo('giggle') || this.sfx('tickle');
+      this.bubble(this.line('tk1', ['Hehe! Hehe! 😆', 'Eek! That tickles!', 'Hehehe, no, stop!']));
+    }
+    this.tickleN = n;
+    try { this.$('bd-breath').animate([{ transform: 'rotate(-3deg)' }, { transform: 'rotate(3deg)' }, { transform: 'rotate(0)' }], { duration: 260 }); } catch (e) {}
+    if (now - (this.tickleSay || 0) < 900) return;
+    this.tickleSay = now;
+    if (n >= 16) { this.spawn('tear'); this.robo('laugh') || this.sfx('laugh2'); this.bubble(this.pick(['HAHAHA! I... can\'t... breathe! 🤣', 'Hahaha! Mercy! MERCY! 😂', 'Stop stop stop! Hahaha! 🤣'])); this.setPose('swing', 'stomp'); }
+    else if (n >= 9) { this.robo('laugh') || this.sfx('laugh'); this.bubble(this.pick(['Hahaha! Stop it! 😂', 'Hahaha, no fair! 😂', 'Ha ha ha! My circuits! 😂'])); this.setPose('swing', 'step'); }
+    else { this.robo('giggle') || this.sfx('tickle'); this.bubble(this.pick(['Hehe! Hehe!', 'Hihihi! 😆', 'Hehe, that tickles!'])); }
+    this.need('fun', 2); this.need('social', 2);
+  }
+
+  tickleEnd() {
+    const n = this.tickleN || 0; this.tickling = false;
+    this.play(n > 12 ? 'laugh' : 'happy', n > 12 ? this.line('tkEnd2', ['Phew... hahaha... you got me good! 😆', '*wheeze* ...I need a minute. Hehe.', 'You\'re the tickle champion! 🏆😂']) : this.line('tkEnd', ['Hehe, that tickled! 😊', 'Ticklish robot, that\'s me!', 'Hehe! Again later?']), 7000);
+  }
+
+  /* Hold Pip still for a moment to pick it up. */
+  liftStart(ev) {
+    if (!this.canGrab()) return;
+    this.grabStart(ev);
+    const g = this.grab; g.moved = true; g.oy = (this.py || 0) - 80; g.ox = this.px || 0;
+    this.airborne = true; cancelAnimationFrame(this.flyRaf); this.flyRaf = 0; cancelAnimationFrame(this.walkRaf);
+    ['L', 'R'].forEach((s2) => { const a = this.$('bd-arm' + s2); if (a) a.classList.add('bd-free'); });
+    const wary = (this.throws || []).filter((t) => Date.now() - t < 600000).length >= 3;
+    this.faceOnly(wary ? 'scared' : 'surprised'); this.robo(wary ? 'uhoh' : 'gasp') || this.sfx('boing');
+    this.bubble(wary ? this.line('liftWary', ['Oh no, not again! 😨', 'Please don\'t throw me... 🥺', 'Gentle this time, OK?']) : this.line('lift', ['Whoa! Up I go! 😲', 'Wheee! Lift off! 🚀', 'Hey! Put me down! Hehe.']));
+    this.py = g.oy; this.placeBody(0, 0);
+  }
+
+  /* Back-and-forth while holding = shaking. */
+  shakeCheck(dx, dy) {
+    const g = this.grab; if (!g) return;
+    const axis = Math.abs(dx) >= Math.abs(dy) ? dx : dy, dir = Math.sign(axis);
+    if (Math.abs(axis) < 6) return;
+    if (g.dir && dir !== g.dir) { g.revs = (g.revs || []).filter((t) => performance.now() - t < 1200).concat([performance.now()]); }
+    g.dir = dir;
+    if ((g.revs || []).length >= 4) {
+      g.shake = (g.shake || 0) + 1;
+      if (!g.shaking) { g.shaking = true; this.faceOnly('dizzy'); this.robo('groan') || this.sfx('dizzy'); this.bubble(this.line('shake', ['Stooop! Don\'t shake meee! 😵', 'Whoa-oa-oa-oa! 😵‍💫', 'I\'m not a snow globe! 😵'])); }
+      if (g.shake % 6 === 0) this.sfx('boing');
+    }
+  }
+
+  splat(side) {
+    this.vx = 0; this.vy = 0; this.stuckUntil = performance.now() + 550; this.wallHits = (this.wallHits || 0) + 1;
+    try { this.$('bd-breath').animate([{ transform: 'scale(.72,1.1) translateX(' + (side * 90) + 'px)' }, { transform: 'scale(.72,1.1) translateX(' + (side * 90) + 'px)', offset: .6 }, { transform: 'scale(1,1)' }], { duration: 750, easing: 'ease-out' }); } catch (e) {}
+    this.sfx('thud'); this.faceOnly('dizzy'); this.spawn('star'); this.spawn('star');
+    this.bubble(this.line('splat', ['SPLAT! 💥 Ow!', 'Bonk! Hello, wall! 😵', 'Ouch! Right into the wall!']));
+  }
+
   /* =================== Pip's body: arms, hands and feet =================== */
   bodyOn() { try { return localStorage.getItem('hu.pipBody') !== 'off'; } catch (e) { return true; } }
   applyBody() { const r = this.$('bd-root'); if (r) r.classList.toggle('bd-nobody', !this.bodyOn()); if (!this.bodyOn()) { cancelAnimationFrame(this.turnRaf); this.view(0); } }
   /* A point on the big face -> where it is now that the head is smaller (it has a body under it). */
-  mapPt(x, y) { return this.bodyOn() ? [960 + (x - 960) * .56, 44 + y * .56] : [x, y]; }
+  mapPt(x, y) { return this.bodyOn() ? [960 + (x - 960) * .44, 150 + y * .44] : [x, y]; }
 
   /* Arm angles at the shoulder (0 = hanging down; left arm + = outwards, right arm - = outwards, 180 = up),
      and a movement for each hand: w wave, s swing, f fast, p pump, b brush, t talk. */
@@ -1963,7 +2182,8 @@ class Component extends DCLogic {
     hold: [-32, 32], open: [75, -75, { L: 't', R: 't' }], shrug: [72, -72], swing: [40, -40, { L: 's', R: 's' }], lift: [150, -150, { L: 'p', R: 'p' }],
     guard: [-150, 150, { L: 'p', R: 'p' }], pump: [18, -125, { R: 'p' }], mash: [-32, 32, { L: 'f', R: 'f' }], brush: [18, 158, { R: 'b' }], paint: [105, -18, { L: 'w' }],
     can: [78, -18], wand: [18, -130, { R: 'w' }], fan: [18, 162, { R: 'f' }], belly: [-26, 26], scrub: [150, -150, { L: 'f', R: 'f' }], juggle: [-62, 62, { L: 'p', R: 'p' }],
-    drum: [-45, 45, { L: 'p', R: 'p' }], strum: [-35, 40, { R: 'f' }], highfive: [18, -150]
+    drum: [-45, 45, { L: 'p', R: 'p' }], strum: [70, 40, { R: 'f' }], highfive: [18, -150], chop: [-30, 38, { R: 'c' }], stir: [-30, 30, { R: 'r' }],
+    groove: [-34, -30, { R: 't' }], rub: [18, 168, { R: 'b' }]
   }; }
 
   static get MOODPOSE() { return {
@@ -1976,19 +2196,19 @@ class Component extends DCLogic {
     sweaty: 'droop', calmdown: 'hug', puffed: 'hips', perkup: 'surprise', tv: 'hold', football: 'rest', cards: 'hold', hideseek: 'cover', reading: 'hold', gaming: 'mash',
     exercise: 'lift', doze: 'droop', juggle: 'juggle', bubbles: 'rest', paint: 'paint', garden: 'can', magic: 'wand', rps: 'pump', coin: 'pump', dice: 'pump', season: 'wave',
     nap: 'droop', myday: 'open', weather: 'open', hot: 'fan', rainwatch: 'rest', roadtrip: 'steer', cheermusic: 'swing', hungry: 'belly', hiccup: 'belly', dizzy: 'shrug',
-    curious: 'think', laugh: 'belly', love: 'hug', watching: 'hold'
+    curious: 'think', laugh: 'belly', love: 'hug', watching: 'hold', cook: 'chop', listen: 'groove'
   }; }
 
   static get MOODFEET() { return {
     angry: 'stomp', ranting: 'stomp', fight: 'step', dance: 'step', energetic: 'step', celebrate: 'step', excited: 'step', cheermusic: 'step', silly: 'step', exercise: 'step',
-    bored: 'tap', attention: 'tap', pleading: 'tap', sulky: 'tap', football: 'kick', scared: 'shake', worried: 'shake', rps: 'tap', juggle: 'step', season: 'step'
+    bored: 'tap', attention: 'tap', listen: 'tap', pleading: 'tap', sulky: 'tap', football: 'kick', scared: 'shake', worried: 'shake', rps: 'tap', juggle: 'step', season: 'step'
   }; }
 
   static get TOOLPOSE() { return {
     toothbrush: 'brush', towel: 'scrub', shower: 'scrub', sink: 'mash', dumbbell: 'lift', controller: 'mash', book: 'hold', cards: 'hold', popcorn: 'mouth', wheel: 'steer',
     burger: 'mouth', pizza: 'mouth', donut: 'mouth', icecream: 'mouth', pie: 'mouth', cookie: 'mouth', cola: 'mouth', shake: 'mouth', juice: 'mouth', bottle: 'mouth',
     wrapper: 'point', can: 'can', wand: 'wand', guitar: 'strum', violin: 'strum', piano: 'mash', drums: 'drum', turntable: 'mash', sax: 'hold', mic: 'open', pan: 'mash',
-    hose: 'hold', blaster: 'point', pointer: 'point', magnifier: 'think', tissue: 'mouth', mirror: 'hold', stetho: 'hold', fan: 'fan'
+    knife: 'chop', player: 'groove', stick: 'drum', hose: 'hold', blaster: 'point', pointer: 'point', magnifier: 'think', tissue: 'mouth', mirror: 'hold', stetho: 'hold', fan: 'fan'
   }; }
 
   /* ---------- turning: front, three-quarter, side and back views (2.5D) ----------
@@ -2131,6 +2351,9 @@ class Component extends DCLogic {
     const m = Component.MOODS[name] || {};
     const k = Component.MOODPOSE[name] || (m.show === 'act' ? 'point' : m.show === 'inst' ? 'hold' : m.show === 'dance' ? 'swing' : m.show === 'sing' ? 'open' : 'rest');
     this.setPose(k, Component.MOODFEET[name] || (m.show === 'dance' ? 'step' : null));
+    let fit = Component.MOODOUTFIT[name] || null;
+    if (!fit && !m.show && !(m.tools || []).length) { const c = this.car(); if (c && c.outTemp != null && c.outTemp < 14) fit = 'sweater'; else if (this.wet && this.wet() && !this.speed()) fit = 'raincoat'; }
+    this.setOutfit(fit);
     this.moodTurn(name);
     clearTimeout(this.offT); const rt = this.$('bd-root'); if (rt) rt.classList.remove('bd-off');
     if (name === 'sleep') this.offT = setTimeout(() => { if (this.mood === 'sleep' && rt) rt.classList.add('bd-off'); }, 25000);
@@ -2489,6 +2712,45 @@ class Component extends DCLogic {
         this.lifeLen = 8000; return 8000;
       }
       case 'season': return this.seasonScene();
+      case 'cook': {
+        this.say(this.line('cook.start', ['Chef Pip\'s kitchen! Pancakes and veggies today! 👨‍🍳', 'Cooking time! Let me chop chop chop! 🔪🥕', 'Kitchen\'s open! Today\'s special: Pip-cakes! 🥞']));
+        const box = this.$('bd-bodyItems');
+        const board = () => { if (box) box.insertAdjacentHTML('beforeend', '<div class="bd-bodyItem" data-tool="board" style="left:700px;top:880px;width:520px;height:110px"><svg width="100%" height="100%" viewBox="0 0 260 55"><rect x="0" y="12" width="260" height="40" rx="10" fill="#C98A4B"/><rect x="0" y="12" width="260" height="10" rx="5" fill="#DDA466"/><g class="bd-veg"><rect x="40" y="2" width="120" height="18" rx="9" fill="#FF8A1F"/><path d="M160 11l26-10v20z" fill="#3FAE5A"/></g></svg></div>'); };
+        board();
+        let chops = 0;
+        const [bx, by] = this.mapPt(940, 860);
+        this.showI = setInterval(() => {
+          if (!this.showing || this.mood !== 'cook') return;
+          if (chops < 18) { chops++; this.sfx('chop'); const el = document.createElement('div'); el.innerHTML = '<div style="width:22px;height:22px;border-radius:50%;background:#FF8A1F;box-shadow:inset 0 0 0 4px #FFB060"></div>'; el.style.cssText = 'position:absolute;left:0;top:0'; this.$('bd-fxLayer').appendChild(el); this.physAdd(el, { kind: 'slice', x: bx + Math.random() * 60 - 30, y: by, vx: Math.random() * 300 - 150, vy: -350 - Math.random() * 200, vr: 500, life: 1.6 });
+            const v = box && box.querySelector('.bd-veg'); if (v) v.style.transform = 'scaleX(' + Math.max(.1, 1 - chops / 18) + ')'; v && (v.style.transformOrigin = '186px 10px'); }
+        }, 330);
+        this.later(3500, () => this.bubble(this.line('cook.chop', ['Chop chop chop! 🥕', 'Mind the fingers! I don\'t have fingers. 😆', 'Look at my knife skills!'])));
+        this.later(7000, () => { clearInterval(this.showI); this.showTools(['chefhat', 'pan']); board(); this.setPose('stir', null); this.bubble('Into the pan! Sizzle sizzle! 🍳'); this.showI = setInterval(() => { if (this.showing) { this.sfx('sizzle'); this.spawn('steam'); } }, 1600); });
+        const flip = (ms) => this.later(ms, () => {
+          const pc = this.tool('pan'), g = pc && pc.querySelector('.bd-flip');
+          this.setPose('pump', null); setTimeout(() => this.setPose('stir', null), 500);
+          if (g) g.animate([{ transform: 'translate(0,0) rotate(0)' }, { transform: 'translate(-6px,-70px) rotate(180deg)', offset: .5 }, { transform: 'translate(0,0) rotate(360deg)' }], { duration: 900, easing: 'ease-in-out' });
+          this.sfx('boing'); this.look = [40, -60]; this.placeEyes(); setTimeout(() => { this.look = [0, 0]; this.placeEyes(); this.sfx('sizzle'); }, 900);
+          this.bubble(this.pick(['Flip! 🥞', 'Hup! Perfect flip!', 'Wheee! Flip!']));
+        });
+        flip(10500); flip(13500);
+        this.later(16500, () => {
+          clearInterval(this.showI); this.showTools(['chefhat', 'pie']); this.faceOnly('proud'); this.setPose('mouth', null);
+          if (box) box.insertAdjacentHTML('beforeend', '<div class="bd-bodyItem" style="left:760px;top:900px;width:400px;height:110px"><svg width="100%" height="100%" viewBox="0 0 200 55"><ellipse cx="100" cy="44" rx="96" ry="10" fill="#F4F8FF"/><ellipse cx="100" cy="36" rx="60" ry="10" fill="#E2A65A"/><ellipse cx="100" cy="28" rx="58" ry="10" fill="#EDB46A"/><ellipse cx="100" cy="20" rx="56" ry="10" fill="#F2BD72"/><path d="M70 16c10 8 50 8 60 0v8c-8 6-14 2-16 12-4-8-10 2-14-6-6 6-12-2-14 4-4-8-10-6-16-10z" fill="#9A4F12"/><rect x="92" y="6" width="16" height="10" rx="2" fill="#FFE9A0"/></svg></div>');
+          this.robo('yum') || this.sfx('nom'); this.bubble(this.line('cook.done', ['Ta-da! Pip-cakes with syrup! Bon appétit! 🥞', 'Chef\'s kiss! 😘👨‍🍳 Dinner is served!', 'Mmm! Five stars! ⭐⭐⭐⭐⭐']));
+        });
+        this.log('did', 'cooked pancakes'); this.need('hunger', 30); this.need('fun', 10);
+        this.lifeLen = 23000; return 23000;
+      }
+      case 'listen': {
+        this.say(this.line('listen.start', ['Headphones on! My favourite beep-pop playlist 🎧', 'Shh, I\'m listening to a banger! 🎶', 'Music time! 🎧 Boots and cats and boots and cats...']));
+        let n = 0;
+        this.showI = setInterval(() => { if (!this.showing) return; n++; this.move('nod', 420); if (n % 2) this.spawn('note'); if (n % 8 === 0) this.bubble(this.pick(['🎶 Beep boop bee-doo 🎶', 'Ooh, this part is the best! 🎧', '*taps foot* 🎵', 'Dum dum tss, dum dum tss!'])); }, 500);
+        this.later(9000, () => { this.setPose('swing', 'step'); this.faceOnly('excited'); this.bubble('The drop! 🔥'); });
+        this.later(12500, () => { this.setPose('groove', 'tap'); this.faceOnly('happy'); });
+        this.log('did', 'listened to music'); this.need('fun', 12); this.need('comfort', 6);
+        this.lifeLen = 17000; return 17000;
+      }
     }
     return 20000;
   }
@@ -2498,7 +2760,7 @@ class Component extends DCLogic {
     const tl = this.$('bd-tools');
     const fx = (k, every) => { this.showI = setInterval(() => { if (this.showing) this.spawn(k); }, every); };
     if (s === 'xmas') {
-      this.showTools(['santa', 'present']); this.showing = true;
+      this.showTools(['santa', 'present']); this.showing = true; this.setOutfit('santa');
       this.say(this.line('xmas', [this.seasonLine(), 'Christmas in the city: 34 degrees and Santa\'s in thongs! 🎅🩴', 'Ho ho ho! Have you been good this year? 🎅', 'Wrapping presents! Don\'t peek! 🎁']));
       fx('snow', 140);
       this.later(5000, () => { this.compose({ bpm: 150, beat: 'four', scale: 'major', wave: 'triangle', vib: .01 }, 8); this.sfx('jingle'); this.bubble('Jingle bells, jingle bells, Pip all the way! 🔔'); this.talkMouth('jingle bells jingle bells pip all the way', 3000); });
@@ -2513,7 +2775,7 @@ class Component extends DCLogic {
       this.lifeLen = 13000; return 13000;
     }
     if (s === 'halloween') {
-      this.showTools(['wizard', 'pumpkin']); this.showing = true;
+      this.showTools(['wizard', 'pumpkin']); this.showing = true; this.setOutfit('wizard');
       this.say(this.line('hw', ['Happy Halloween! 🎃', 'Trick or treat! 👻', 'Boo! Did I scare you? 👻']));
       fx('ghost', 1400);
       this.later(7000, () => { this.faceOnly('scared'); this.robo('gasp'); this.bubble('Eek! A ghost! 👻'); });
@@ -2534,7 +2796,7 @@ class Component extends DCLogic {
     }
     // birthday
     let age = 1; try { age = Math.max(1, new Date().getFullYear() - new Date(+localStorage.getItem('hu.pipBorn')).getFullYear()); } catch (e) {}
-    this.showTools(['partyhat', 'cake']); this.showing = true;
+    this.showTools(['partyhat', 'cake']); this.showing = true; this.setOutfit('medal');
     this.say('It\'s my birthday! I\'m ' + age + '! 🎂');
     this.later(4000, () => this.bubble('Make a wish... 🤫'));
     this.later(6500, () => { const f = this.$('bd-toolsAbs').querySelector('.bd-flame'); if (f) f.style.opacity = '0'; this.sfx('poof'); this.bubble('Fwoo! Candle out! 🎉'); for (let i = 0; i < 30; i++) this.spawn('confetti'); this.robo('yay'); });
@@ -2626,6 +2888,7 @@ class Component extends DCLogic {
     if (kind === 'bubble') { x = 780 + Math.random() * 360; y = 600; html = '<div style="width:' + (14 + Math.random() * 20) + 'px;height:' + (14 + Math.random() * 20) + 'px;border-radius:50%;border:2px solid #C9E8FF;background:rgba(200,232,255,.15)"></div>'; anim = 'bdUp ' + (1.4 + Math.random()) + 's ease-out forwards'; }
     if (kind === 'shower') { x = 680 + Math.random() * 560; y = 110; html = '<div style="width:4px;height:' + (18 + Math.random() * 18) + 'px;border-radius:2px;background:#7FD3FF;--dx:' + (Math.random() * 40) + 'px;--dy:' + (420 + Math.random() * 160) + 'px;animation:bdDrop ' + (.6 + Math.random() * .3) + 's linear forwards"></div>'; anim = 'none'; }
     if (kind === 'dropL') { x = 392 + Math.random() * 26; y = 350; html = '<div style="width:9px;height:13px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:#7CC8FF;--dx:' + (Math.random() * 16 - 8) + 'px;--dy:190px;animation:bdDrop .55s ease-in forwards"></div>'; anim = 'none'; }
+    if (kind === 'steam') { [x, y] = this.mapPt(1080 + Math.random() * 60, 700); html = '<div style="width:26px;height:26px;border-radius:50%;background:rgba(230,236,245,.45)"></div>'; anim = 'bdUp 2s ease-out forwards'; }
     if (kind === 'snow') { x = Math.random() * 1920; y = -20; const sz = 6 + Math.random() * 10; html = '<div style="width:' + sz + 'px;height:' + sz + 'px;border-radius:50%;background:#F4F8FF;opacity:.85;--dx:' + (Math.random() * 120 - 60) + 'px;--dy:760px;animation:bdDrop ' + (3 + Math.random() * .8) + 's linear forwards"></div>'; anim = 'none'; }
     if (kind === 'ghost') { x = 200 + Math.random() * 1500; y = 460 + Math.random() * 100; html = '<svg width="90" height="110" viewBox="0 0 30 36"><path d="M3 34V15a12 12 0 0 1 24 0v19l-4-3-4 3-4-3-4 3-4-3z" fill="#F4F8FF" opacity=".9"/><circle cx="11" cy="15" r="2.4" fill="#14161B"/><circle cx="19" cy="15" r="2.4" fill="#14161B"/><ellipse cx="15" cy="22" rx="2.5" ry="3" fill="#14161B"/></svg>'; anim = 'bdUp 3.4s ease-out forwards'; }
     if (kind === 'firework') { x = 260 + Math.random() * 1400; y = 30 + Math.random() * 260; const c = this.pick(['#FF5C9A', '#FFD23E', '#3EE8FF', '#5BF0A0', '#B98CFF', '#FF8A1F']); html = '<svg width="220" height="220" viewBox="-50 -50 100 100">' + Array.from({ length: 14 }, (_, i) => { const a = i / 14 * Math.PI * 2; return '<line x1="' + (Math.cos(a) * 10).toFixed(1) + '" y1="' + (Math.sin(a) * 10).toFixed(1) + '" x2="' + (Math.cos(a) * 44).toFixed(1) + '" y2="' + (Math.sin(a) * 44).toFixed(1) + '" stroke="' + c + '" stroke-width="4" stroke-linecap="round"/><circle cx="' + (Math.cos(a) * 48).toFixed(1) + '" cy="' + (Math.sin(a) * 48).toFixed(1) + '" r="3" fill="' + c + '"/>'; }).join('') + '</svg>'; anim = 'bdBurst 1.1s ease-out forwards'; }
@@ -2875,7 +3138,7 @@ class Component extends DCLogic {
     for (const [words, k] of SEAS) if (has(...words)) { this.forceSeason = k; this.activity = 'season'; return this.play('season'); }
     if (has('sneeze', 'achoo')) return this.sneeze();
     if (has('turn around', 'spin around', 'your back', 'your side', 'show me around')) return this.turnAround();
-    LIFEW.push([['rock paper', 'scissors'], 'rps'], [['flip a coin', 'coin', 'heads or tails'], 'coin'], [['roll a dice', ' dice', 'roll a die'], 'dice'], [['juggl'], 'juggle'], [['bubble'], 'bubbles'], [['paint', 'draw me', 'drawing'], 'paint'], [['magic', 'trick'], 'magic'], [['garden', 'plant', 'flower'], 'garden'], [['doze', 'forty winks'], 'doze']);
+    LIFEW.push([['rock paper', 'scissors'], 'rps'], [['flip a coin', 'coin', 'heads or tails'], 'coin'], [['roll a dice', ' dice', 'roll a die'], 'dice'], [['juggl'], 'juggle'], [['bubble'], 'bubbles'], [['paint', 'draw me', 'drawing'], 'paint'], [['magic', 'trick'], 'magic'], [['garden', 'plant', 'flower'], 'garden'], [['doze', 'forty winks'], 'doze'], [['cook', 'pancake', 'kitchen'], 'cook'], [['headphones', 'your playlist', 'listen to music'], 'listen']);
     for (const [words, act] of LIFEW) if (has(...words)) { this.activity = act; return this.play(act); }
     const ROLE = [[['steering', 'drive', 'driving'], 'driving'], [['eat', 'food', 'burger', 'pizza', 'snack', 'hungry', 'donut', 'ice cream'], 'eating'], [['drink', 'coke', 'cola', 'thirsty', 'milkshake', 'juice'], 'drinking'],
       [['wee', 'pee', 'toilet', 'loo'], 'wee'], [['drama', 'queen', 'actor', 'act '], 'drama'], [['teacher', 'school', 'class'], 'teacher'], [['spy', 'secret', 'agent'], 'spy'], [['police', 'cop'], 'police'],
@@ -3009,6 +3272,8 @@ class Component extends DCLogic {
     snack:    { w: 1, time: { waking: 2, lunch: 3.5, afternoon: 1, evening: 1.3, night: .3 }, need: (n) => n.hunger < 25 ? 5 : n.hunger < 50 ? 1.8 : .25 },
     myday:    { w: .7, time: { evening: 3, afternoon: 1, night: 1.2, morning: .3 }, need: (n) => n.social < 60 ? 1.4 : 1, when: (c) => c.diary >= 3 },
     weather:  { w: .8, time: { waking: 4, morning: 2, lunch: 1, afternoon: .8, evening: .7 }, need: () => 1, when: (c) => c.weather, moving: 1.2 },
+    cook:     { w: 1.1, still: 1, time: { lunch: 2.5, evening: 2, morning: 1, afternoon: .8, night: .2 }, need: (n) => n.hunger < 50 ? 2 : 1 },
+    listen:   { w: 1.1, time: { afternoon: 1.4, evening: 1.4, morning: 1, slump: 1.3, night: .5 }, need: (n) => n.fun < 55 ? 1.5 : 1, moving: 1.2 },
     doze:     { w: .9, still: 1, time: { slump: 3, evening: 1.2, night: 1, afternoon: .8, morning: .2 }, need: (n) => n.energy < 45 ? 2.5 : .3 },
     juggle:   { w: 1, still: 1, time: { morning: 1.2, afternoon: 1.5, evening: 1, night: .2 }, need: (n) => n.fun < 55 ? 1.5 : .9 },
     bubbles:  { w: 1, still: 1, time: { afternoon: 1.5, morning: 1, evening: 1, night: .2 }, need: (n) => n.fun < 55 ? 1.6 : 1 },
@@ -3169,7 +3434,7 @@ class Component extends DCLogic {
   /* ---------- the scenes ---------- */
   scene(name) {
     this.showing = true;
-    if (['doze', 'juggle', 'bubbles', 'paint', 'garden', 'magic', 'rps', 'coin', 'dice', 'season'].includes(name)) return this.scene2(name);
+    if (['doze', 'juggle', 'bubbles', 'paint', 'garden', 'magic', 'rps', 'coin', 'dice', 'season', 'cook', 'listen'].includes(name)) return this.scene2(name);
     const n = this.needs || {};
     const done = (what, gains) => { this.log('did', what); Object.keys(gains || {}).forEach((k) => this.need(k, gains[k])); };
     const say = (key, list, ms) => this.later(ms, () => this.say(this.line(key, list)));
@@ -3492,7 +3757,7 @@ class Component extends DCLogic {
   showcaseVals() {
     const n = this.needs || {}, LBL = { nap: 'Nap', sleep: 'Bedtime and sleep', tv: 'Watch TV', football: 'Football', cards: 'Cards', hideseek: 'Hide and seek', reading: 'Reading', gaming: 'Video game',
       exercise: 'Workout', snack: 'Snack time', myday: 'Tell me about your day', weather: 'Weather chat', quiet: 'Quiet time', cheermusic: 'Cheer-up music', hot: 'Too hot', rainwatch: 'Watch the rain',
-      roadtrip: 'Road trip games', wee: 'Toilet', doze: 'Dozing off', juggle: 'Juggling', bubbles: 'Bubbles (tap to pop)', paint: 'Painting', garden: 'Gardening', magic: 'Magic trick', rps: 'Rock paper scissors', season: 'Special day', mood: 'A mood', play: 'Pretend play', attention: 'Wants attention' };
+      roadtrip: 'Road trip games', wee: 'Toilet', doze: 'Dozing off', cook: 'Cooking (chop, flip, serve)', listen: 'Music player and headphones', juggle: 'Juggling', bubbles: 'Bubbles (tap to pop)', paint: 'Painting', garden: 'Gardening', magic: 'Magic trick', rps: 'Rock paper scissors', season: 'Special day', mood: 'A mood', play: 'Pretend play', attention: 'Wants attention' };
     const go = (fn) => () => { this.touched(); this.waiting = false; this.chainStop(); this.nextRandom = Date.now() + 60000; fn(); };
     const trans = (a, b) => go(() => { this.noVia = true; this.play(a, undefined, 9000); this.noVia = false; clearTimeout(this.demoT); this.demoT = setTimeout(() => this.play(b), 3500); });
     const col = (v) => v < 25 ? '#FF5A3C' : v < 50 ? '#FFB547' : '#3EE8FF';
@@ -3514,6 +3779,7 @@ class Component extends DCLogic {
         .map(([label, k]) => ({ label, tap: () => this.setPose(k, this.feetName) }))
         .concat([['Stomp', 'stomp'], ['Step', 'step'], ['Foot tap', 'tap'], ['Kick', 'kick'], ['Tremble', 'shake'], ['Feet still', null]].map(([label, k]) => ({ label, tap: () => this.setPose(this.poseName, k) })))
         .concat([['Turn around (all views)', () => this.turnAround()], ['Three-quarter', () => this.turnTo(-40, 700)], ['Side view', () => this.turnTo(-90, 700)], ['Back view', () => this.turnTo(180, 900)], ['Front', () => this.turnTo(0, 700)], ['Spin', () => this.turnTo(360, 1400)]].map(([label, fn]) => ({ label, tap: fn })))
+        .concat(Object.keys(Component.OUTFITS).map((k) => ({ label: 'Wear: ' + k, tap: () => this.setOutfit(k) }))).concat([{ label: 'No outfit', tap: () => this.setOutfit(null) }])
         .concat([['Tickle tummy', () => this.tummy()], ['High five', () => this.highFive()]].map(([label, fn]) => ({ label, tap: fn }))),
       dayBtns: [['Christmas', 'xmas'], ['New Year', 'newyear'], ['Halloween', 'halloween'], ['Valentine\'s', 'valentine'], ['Australia Day', 'ausday'], ['Pip\'s birthday', 'birthday']].map(([label, k]) => ({ label, tap: go(() => { this.forceSeason = k; this.activity = 'season'; this.play('season'); }) })),
       danceBtns: Component.DANCES.map((d, i) => ({ label: d.name, tap: () => this.showStyle('dance', i) })),
