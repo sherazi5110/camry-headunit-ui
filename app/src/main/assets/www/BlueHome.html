@@ -210,8 +210,8 @@ button{font-family:inherit;cursor:pointer}
 <div style="width: 200px"><sc-if value="{{showAc}}" hint-placeholder-val="{{ true }}"><div style="font-size: 12px; color: var(--mute)">Passenger</div><div style="font-size: 26px; font-weight: 600">{{acPass}}</div></sc-if></div>
 <div id="hu-dock" style="position: relative; display: flex; align-items: center; gap: 6px; background: var(--panel); border: 1px solid {{dockBorder}}; border-radius: 22px; padding: 6px; box-shadow: var(--shadow)">
 <sc-for list="{{dockItems}}" as="d" hint-placeholder-count="10"><button type="button" data-dock="{{d.id}}" aria-label="{{d.label}}" onPointerdown="{{d.down}}" onClick="{{d.tap}}" style="position: relative; width: {{dockW}}; height: 56px; flex-shrink: 0; border-radius: 16px; border: 0; padding: 0; background: {{d.bg}}; display: flex; align-items: center; justify-content: center; touch-action: none; transition: transform .15s; transform: {{d.lift}}; {{d.wiggle}}">
-<sc-if value="{{d.icon}}"><img src="{{d.icon}}" alt="" draggable="false" style="width: 34px; height: 34px; border-radius: 9px; pointer-events: none"></sc-if>
-<sc-if value="{{d.path}}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" style="stroke: {{d.color}}; pointer-events: none; {{d.spin}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{d.path}}"></path></svg></sc-if>
+<sc-if value="{{d.icon}}"><img src="{{d.icon}}" alt="" draggable="false" style="width: 46px; height: 46px; border-radius: 50%; pointer-events: none; box-shadow: 0 3px 8px rgba(0,0,0,.45)"></sc-if>
+<sc-if value="{{d.path}}"><span style="width: 46px; height: 46px; border-radius: 50%; background: {{d.disc}}; box-shadow: {{d.ring}}, 0 3px 8px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.25); display: flex; align-items: center; justify-content: center; pointer-events: none"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" style="stroke: #FFFFFF; {{d.spin}}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{d.path}}"></path></svg></span></sc-if>
 <sc-if value="{{d.canRemove}}"><span role="button" aria-label="Remove {{d.name}} from the dock" onClick="{{d.remove}}" style="position: absolute; top: -8px; right: 2px; width: 24px; height: 24px; border-radius: 12px; background: var(--accent); color: #FFFFFF; font: 700 16px/24px Rubik, sans-serif; text-align: center; box-shadow: 0 2px 6px rgba(0,0,0,.5)">×</span></sc-if>
 </button></sc-for>
 <button type="button" onClick="{{dockAdd}}" aria-label="Add an app to the dock" style="width: 30px; height: 56px; flex-shrink: 0; border: 0; border-radius: 12px; background: transparent; color: var(--mute); display: flex; align-items: center; justify-content: center; padding: 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
@@ -403,6 +403,7 @@ class Component extends DCLogic {
     apps: ['All apps', 'M5 4h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM15 4h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM5 14h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1zM15 14h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1z'],
     mem: ['Free memory', 'M8 6h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM10.5 9.5h3a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1zM9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4']
   }; }
+  static get DOCK_COLORS() { return { home: ['#FF4D5E', '#C0101F'], music: ['#FF9A3D', '#E8590C'], phone: ['#4ADE80', '#15803D'], energy: ['#2DD4BF', '#0F766E'], car: ['#60A5FA', '#1D4ED8'], lights: ['#C084FC', '#7E22CE'], nav: ['#38BDF8', '#0369A1'], apps: ['#94A3B8', '#475569'], mem: ['#FBBF24', '#B45309'] }; }
   static get DOCK_DEFAULT() { return ['home', 'music', 'phone', 'energy', 'car', 'lights', 'nav', 'apps', 'mem']; }
 
   dockSaved(L) {
@@ -489,9 +490,10 @@ class Component extends DCLogic {
           label: editing ? name + ', drag to move' : (isMem ? mem.memLabel : name),
           icon: app ? (info[id] && info[id].icon) || null : null,
           path: app ? null : meta[1],
-          color: id === 'home' ? 'var(--fg)' : isMem ? mem.memColor : 'var(--mute)',
+          disc: app ? '' : 'linear-gradient(145deg, ' + Component.DOCK_COLORS[id][0] + ', ' + Component.DOCK_COLORS[id][1] + ')',
+          ring: id === 'home' && !editing ? '0 0 0 3px var(--panel), 0 0 0 5px ' + Component.DOCK_COLORS.home[0] : '0 0 0 0 transparent',
           spin: isMem ? mem.memSpin : '',
-          bg: id === 'home' && !editing ? 'var(--on)' : isMem && !editing ? mem.memBg : lifted ? 'var(--on)' : 'transparent',
+          bg: lifted ? 'var(--on)' : 'transparent',
           lift: lifted ? 'translateY(-8px) scale(1.08)' : 'none',
           wiggle: editing && !lifted ? 'animation: dockWiggle .32s ease-in-out infinite' : '',
           canRemove: editing && id !== 'home',

@@ -66,10 +66,7 @@ final class CustomApps {
     }
 
     static String iconUrl(Drawable d) {
-        Bitmap b = Bitmap.createBitmap(96, 96, Bitmap.Config.ARGB_8888);
-        Canvas cv = new Canvas(b);
-        d.setBounds(0, 0, 96, 96);
-        d.draw(cv);
+        Bitmap b = RoundIcon.of(d, 96);
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         b.compress(Bitmap.CompressFormat.PNG, 100, out);
         return "data:image/png;base64," + Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP);
