@@ -3220,7 +3220,7 @@ class Component extends DCLogic {
     if (name === 'guitar') {
       const box = this.$('bd-bodyItems'); if (!box) return false;
       const d = document.createElement('div'); d.className = 'bd-bodyItem'; d.dataset.tool = name;
-      d.style.cssText = 'left:690px;top:690px;width:560px;height:240px;transform:scaleX(-1) rotate(-22deg)';
+      d.style.cssText = 'left:640px;top:620px;width:560px;height:240px;transform:rotate(22deg)'; /* body at the strumming fist, neck up towards the other hand */
       d.innerHTML = t.svg.replace('<svg ', '<svg width="100%" height="100%" style="overflow:visible" ');
       box.appendChild(d); return true;
     }
