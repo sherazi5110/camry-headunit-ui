@@ -2966,7 +2966,7 @@ class Component extends DCLogic {
         this.setPose('juggle2', null);
         const cols = ['#FF5C9A', '#FFD23E', '#3EE8FF'], balls = [];
         this.later(700, () => {
-          const L = this.handPt('L'), R = this.handPt('R'), mx = (L[0] + R[0]) / 2, my = Math.min(L[1], R[1]) - 60, d = Math.max(140, (R[0] - L[0]) / 2);
+          const L = this.handPt('L'), R = this.handPt('R'), mx = (L[0] + R[0]) / 2, my = Math.min(L[1], R[1]) - 60, d = Math.max(this.bodyOn() ? 430 : 140, (R[0] - L[0]) / 2); /* wide enough that the balls pass beside and over the head, never across the visor */
           cols.forEach((c, i) => {
             const o = this.prop('<div style="position:absolute;left:-40px;top:-40px;width:80px;height:80px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFFFFF,' + c + ' 45%,' + c + ');box-shadow:0 0 24px ' + c + '88"></div>', mx, my, 0, 0, { css: 'z-index:4' });
             const inner = o.firstChild; balls.push(o);
@@ -3207,8 +3207,8 @@ class Component extends DCLogic {
     toothbrush: ['R', 180, 70, -30, -20], wand: ['R', 150, 150, 40, -60], blaster: ['R', 210, 140, 90, -20], book: ['R', 240, 110, -90, -30], cards: ['L', 180, 140, 40, -50],
     controller: ['R', 190, 120, -80, -20], popcorn: ['L', 120, 150, 10, -50], card: ['L', 100, 140, 0, -70], can: ['L', 170, 130, -40, -30], magnifier: ['R', 140, 140, 30, -60],
     pointer: ['R', 240, 70, 110, -10], mirror: ['L', 110, 110, 0, -60], hose: ['R', 260, 120, 100, -20], knife: ['R', 200, 52, -90, -10], player: ['L', 90, 140, 20, -50],
-    bwand: ['R', 120, 220, 0, -100], brush: ['L', 44, 200, 0, -90], palette: ['R', 200, 150, -40, -40], remote: ['R', 60, 140, 0, -60], umbrella: ['R', 640, 640, -90, -190],
-    bow: ['R', 340, 44, -150, -10, -14], fan: ['R', 160, 140, 0, -70], tissue: ['R', 120, 120, 0, -60], wrapper: ['R', 70, 70, 0, -40],
+    bwand: ['R', 100, 160, 10, -40], brush: ['L', 44, 200, 0, -90], palette: ['R', 200, 150, -40, -40], remote: ['R', 60, 140, 0, -60], umbrella: ['R', 640, 640, -90, -190],
+    bow: ['R', 340, 44, -150, -10, -14], fan: ['R', 160, 140, 110, -40, 20], tissue: ['R', 120, 120, 0, -60], wrapper: ['R', 70, 70, 0, -40],
     trowel: ['R', 150, 90, 60, -20], saw: ['R', 260, 110, 110, -20], hammer: ['R', 120, 150, 0, -60], wrench: ['R', 200, 72, 70, -10], roller: ['R', 120, 220, 0, -100],
     rose: ['R', 60, 130, 0, -60], saber: ['R', 50, 280, 0, -150], staff: ['R', 60, 320, 0, -150],
     stick: ['B', 30, 200, -30, 60, 35], dumbbell: ['B', 200, 50, 0, -10], pan: ['R', 260, 190, 70, -40], sax: ['R', 300, 390, -40, 10], violin: ['L', 290, 380, 40, 30, -42]
