@@ -169,9 +169,9 @@ class ModelManager(private val context: Context) {
 
         /** Piper VITS voices, int8-quantised by sherpa-onnx (~19 MB model each). */
         val VOICES = listOf(
-            // Default: with speaker 4 and voicePitch 1.3 it sounds like a cheerful kid (~315 Hz).
-            Voice("vits-piper-en_GB-southern_english_female-medium-int8", "Southern English", "en_GB-southern_english_female-medium.onnx", 23_714_066),
+            // Default: with voicePitch 1.4 Amy sounds like a cute kid (~280 Hz).
             Voice("vits-piper-en_US-amy-medium-int8", "Amy (US, warm)", "en_US-amy-medium.onnx", 21_028_122),
+            Voice("vits-piper-en_GB-southern_english_female-medium-int8", "Southern English", "en_GB-southern_english_female-medium.onnx", 23_714_066),
             Voice("vits-piper-en_GB-alba-medium-int8", "Alba (Scottish)", "en_GB-alba-medium.onnx", 21_104_326),
             Voice("vits-piper-en_US-hfc_female-medium-int8", "HFC (US, bright)", "en_US-hfc_female-medium.onnx", 21_021_379),
         )

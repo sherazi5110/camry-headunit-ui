@@ -26,8 +26,8 @@ data class CompanionConfig(
     // Child-like voice: synthesise slower by this factor, then play faster by the same factor.
     // Pitch (and voice "size") go up, talking pace stays the same, and it costs nothing extra.
     // 1.0 = the voice as recorded (adult), 1.2 = younger, 1.3 = kid, 1.4 = cartoon-cute.
-    val voicePitch: Float = 1.3f,
-    val voiceSpeaker: Int = 4,          // Southern English has 6 speakers; 4 is the highest, youngest-sounding
+    val voicePitch: Float = 1.4f,       // Amy x1.4: picked by ear
+    val voiceSpeaker: Int = 0,          // multi-speaker voices: Southern English has 6 (4 sounds youngest)
     val voiceThreads: Int = 2,
     val noiseScale: Float = 0.667f,     // expressiveness
     val noiseScaleW: Float = 0.8f,      // rhythm variation
