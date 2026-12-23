@@ -17,9 +17,10 @@ import java.util.ArrayList;
 import java.util.Locale;
 
 /**
- * Voice for the robot buddy page. Listens with Android's speech recognition (offline when the
- * head unit has offline speech installed) and talks with text to speech, in a higher, cheerful voice.
- * The page gets "buddyMic" (idle, listening, error, no-permission, unavailable) and "buddyHeard" {text, at}.
+ * Voice for the robot buddy page. Listens with the built-in offline recogniser (Vosk, its small
+ * English model ships inside the app), and falls back to Android's speech recognition if that
+ * can't start. Talks with text to speech, in a higher, cheerful voice.
+ * The page gets "buddyMic" (idle, loading, listening, error, no-permission, unavailable) and "buddyHeard" {text, at}.
  */
 final class Buddy {
     static final int REQ_MIC = 7;
@@ -28,7 +29,7 @@ final class Buddy {
     private static boolean ttsReady, keep, speaking, preferOffline = true, active;
     private static Activity act;
     /** Pip's own voice (eSpeak in the page) is talking until this time: don't listen, or it hears itself. */
-    private static long muteUntil;
+    static long muteUntil;
     private static int fails;
 
     private Buddy() {}
@@ -43,6 +44,7 @@ final class Buddy {
             a.requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQ_MIC);
             return;
         }
+        if (Ears.usable(a)) { Ears.listen(a, keep); return; }
         if (!SpeechRecognizer.isRecognitionAvailable(a)) { LiveState.put("buddyMic", "unavailable"); return; }
         // A tap always listens, even with music on: the music is turned down while Pip listens.
         fails = 0;
@@ -54,6 +56,7 @@ final class Buddy {
     /** The page is about to talk for about ms milliseconds. */
     static void busy(long ms) {
         muteUntil = Math.max(muteUntil, System.currentTimeMillis() + Math.min(ms, 20000));
+        Ears.mute(muteUntil);
         if (active && rec != null) {
             try { rec.cancel(); } catch (Exception ignored) { }
             active = false; duck(false);
@@ -147,7 +150,7 @@ final class Buddy {
     /** Turn other audio down while the microphone is open, and back up afterwards. */
     private static android.media.AudioFocusRequest focus;
     private static boolean ducked;
-    private static void duck(boolean on) {
+    static void duck(boolean on) {
         if (act == null || on == ducked) return;
         try {
             android.media.AudioManager am = (android.media.AudioManager) act.getSystemService(Context.AUDIO_SERVICE);
@@ -163,6 +166,7 @@ final class Buddy {
     }
 
     static void stop() {
+        Ears.stop();
         duck(false);
         keep = false; active = false;
         try { if (rec != null) { rec.cancel(); rec.destroy(); } } catch (Exception ignored) { }

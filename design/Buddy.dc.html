@@ -3809,9 +3809,9 @@ class Component extends DCLogic {
     const L = this.live(); if (!L) return;
     if (!this.always() || this.musicOn() || now < (this.micPauseUntil || 0) || document.hidden) { this.micIdleAt = 0; return; }
     const st = L.s.buddyMic || 'idle';
-    if (st === 'listening' || st === 'no-permission' || st === 'unavailable') { this.micIdleAt = 0; return; }
+    if (st === 'listening' || st === 'loading' || st === 'no-permission') { this.micIdleAt = 0; return; }
     if (!this.micIdleAt) { this.micIdleAt = now; return; }
-    if (now - this.micIdleAt > (st === 'network' ? 30000 : 4000)) { this.micIdleAt = 0; try { HU.buddyListen(true, true); } catch (e) {} }
+    if (now - this.micIdleAt > (st === 'network' || st === 'unavailable' ? 30000 : 4000)) { this.micIdleAt = 0; try { HU.buddyListen(true, true); } catch (e) {} }
   }
 
   /* ---------- spoken commands ---------- */
@@ -4573,7 +4573,7 @@ class Component extends DCLogic {
   renderVals() {
     const L = this.live();
     const mic = L ? L.s.buddyMic || 'idle' : this.state.demoMic || 'idle';
-    const MICTXT = { 'no-permission': 'Allow the microphone to talk to ' + Component.NAME, unavailable: 'No speech recognition on this head unit. Install the Google app (voice typing).',
+    const MICTXT = { 'no-permission': 'Allow the microphone to talk to ' + Component.NAME, unavailable: 'My ears aren\'t working right now. Tap to try again.', loading: 'Getting my ears ready... 👂',
       error: 'Didn\'t hear anything. Tap to try again.', nospeech: 'Didn\'t hear anything. Tap and speak up close.', nomatch: 'Couldn\'t make that out. Tap and try again.',
       network: 'Speech needs internet here (no offline English installed).', busy: 'Speech is busy. Tap again in a second.',
       blocked: 'The microphone is blocked. Allow it, then tap again.', nosupport: 'This browser has no speech recognition.', music: 'Keep listening waits while music plays. Tap the mic to talk.' };

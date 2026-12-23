@@ -2,6 +2,27 @@ plugins {
     id 'com.android.application'
 }
 
+// Pip's offline ears: the small Vosk English model (about 40 MB), fetched once and built into the app
+// as assets/model-en-us. Vosk's StorageService copies it to the head unit's storage on first use.
+def voskName = 'vosk-model-small-en-us-0.15'
+def voskDir = file('vosk-assets/model-en-us')
+if (!new File(voskDir, 'uuid').exists()) {
+    def zip = file("libs/${voskName}.zip")
+    if (!zip.exists()) {
+        zip.parentFile.mkdirs()
+        def url = "https://alphacephei.com/vosk/models/${voskName}.zip"
+        logger.lifecycle("Downloading ${url}")
+        def tmp = new File(zip.path + '.part')
+        new URL(url).withInputStream { input -> tmp.withOutputStream { it << input } }
+        tmp.renameTo(zip)
+    }
+    def unpacked = file("libs/vosk-unpacked")
+    project.delete(unpacked, voskDir)
+    project.copy { from zipTree(zip); into unpacked }
+    project.copy { from new File(unpacked, voskName); into voskDir }
+    new File(voskDir, 'uuid').text = voskName
+}
+
 def runNumber = (System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
 
 android {
@@ -14,9 +35,20 @@ android {
         targetSdk 28 // the head unit runs Android 9
         versionCode runNumber
         versionName "0.1." + runNumber
+
+        ndk {
+            abiFilters 'arm64-v8a', 'armeabi-v7a' // the head unit is ARM; leave out the emulator builds
+        }
+    }
+
+    sourceSets {
+        main { assets.srcDirs += ['vosk-assets'] }
     }
 
     packaging {
+        jniLibs {
+            useLegacyPackaging true // keep the speech library compressed in the APK
+        }
         resources {
             excludes += ['META-INF/DEPENDENCIES', 'META-INF/LICENSE*', 'META-INF/NOTICE*', 'META-INF/versions/9/module-info.class']
         }
@@ -55,4 +87,7 @@ android {
 }
 
 dependencies {
+    // Offline speech recognition (Vosk) and the JNA bridge it uses, as Android libraries.
+    implementation 'com.alphacephei:vosk-android:0.3.47@aar'
+    implementation 'net.java.dev.jna:jna:5.13.0@aar'
 }

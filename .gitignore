@@ -7,3 +7,4 @@ local.properties
 CamryHU.apk
 app/libs/
 app/.cxx/
+app/vosk-assets/
