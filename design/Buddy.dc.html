@@ -2422,15 +2422,17 @@ class Component extends DCLogic {
     this.faceName = fname; this.faceTok = (this.faceTok || 0) + 1;
     this.face = f;
     this.bodyPose(name);
-    this.showTools(m.tools || []);
-    if (!(m.tools || []).length && !m.show && name !== 'sleep') { const hat = this.seasonHat(); if (hat) this.showTools([hat]); }
+    /* With the body on, a rose is held in the hand rather than drawn in the visor. */
+    const heldRose = this.bodyOn() && (m.props || []).indexOf('rose') >= 0 && (m.tools || []).indexOf('rose') < 0;
+    this.showTools((m.tools || []).concat(heldRose ? ['rose'] : []));
+    if (!(m.tools || []).length && !heldRose && !m.show && name !== 'sleep') { const hat = this.seasonHat(); if (hat) this.showTools([hat]); }
     this.placeEyes();
     const props = new Set(m.props || []);
     const on = (id, v) => this.$(id).classList.toggle('bd-on', !!v);
     on('bd-blushL', props.has('blush')); on('bd-blushR', props.has('blush')); on('bd-anger', props.has('anger')); on('bd-sweat', props.has('sweat'));
     on('bd-glasses', props.has('glasses')); on('bd-dizzyL', props.has('dizzy')); on('bd-dizzyR', props.has('dizzy')); on('bd-gloves', props.has('gloves') && !this.bodyOn());
     on('bd-nerd', props.has('nerd')); on('bd-band', props.has('band')); on('bd-thermo', props.has('thermo')); on('bd-ice', props.has('ice'));
-    on('bd-rose', props.has('rose')); on('bd-batt', props.has('batt')); on('bd-pump', props.has('pump')); { const lv = this.$('bd-pumpLevel'), rg = this.range(); if (lv) lv.style.transform = 'scaleY(' + (rg == null ? .3 : Math.max(.05, Math.min(1, rg / 600))) + ')'; } on('bd-dots', props.has('dots')); on('bd-tongue', props.has('tongue'));
+    on('bd-rose', props.has('rose') && !this.bodyOn()); on('bd-batt', props.has('batt')); on('bd-pump', props.has('pump')); { const lv = this.$('bd-pumpLevel'), rg = this.range(); if (lv) lv.style.transform = 'scaleY(' + (rg == null ? .3 : Math.max(.05, Math.min(1, rg / 600))) + ')'; } on('bd-dots', props.has('dots')); on('bd-tongue', props.has('tongue'));
     ['bd-eyeL', 'bd-eyeR'].forEach((id) => this.$(id).classList.toggle('bd-sparkle', !!f.L.sparkle));
     const faceEl = this.$('bd-face');
     const an = anim || (Array.isArray(m.anim) ? m.anim[0] : m.anim);
@@ -2765,6 +2767,8 @@ class Component extends DCLogic {
   }
   hatGeom(name, t) {
     const g = this.hatGeom0(name, t);
+    /* the stethoscope hangs on the chest, below the visor */
+    if (name === 'stetho' && this.bodyOn()) return { x: t.x * 1.3, y: t.y + 150, w: t.w * 1.3, h: t.h * 1.3 };
     if (g === t || !this.bodyOn()) return g;
     return { x: g.x * 1.43, y: -169 + (g.y + 108) * 1.43, w: g.w * 1.43, h: g.h * 1.43 };
   }
@@ -3519,7 +3523,7 @@ class Component extends DCLogic {
       if (!window.PipRoom && this.skyOn()) return this.skyOld();
       sky.innerHTML = ''; this.skyKey = 'off'; return;
     }
-    if (!this.room) { sky.innerHTML = ''; this.skyKey = 'room'; this.room = window.PipRoom(sky); root.classList.add('bd-room'); }
+    if (!this.room) { sky.innerHTML = ''; this.skyKey = 'room'; this.room = window.PipRoom(sky); root.classList.add('bd-room'); this.boltT = Date.now() - 240000; }
     const w = this.live() && this.live().s && this.live().s.weather, sim = this.simOn() && this.simHour != null;
     this.room.set({ hour: sim ? this.simHour : null, weather: this.roomWeather(), place: w && /melb/i.test(w.place || '') ? 'melbourne' : 'hometown' });
     const lit = this.room.light().filter;
@@ -5864,7 +5868,7 @@ class Component extends DCLogic {
 
   /* Carpenter: measures, saws, hammers (sometimes a thumb) and makes something. */
   life_carpenter() {
-    const G = 1082, bx = 1160, by = G - 310, make = this.bag('carp.make', ['birdhouse', 'stool', 'toycar']);
+    const G = 1082, bx = 1060, by = G - 310, make = this.bag('carp.make', ['birdhouse', 'stool', 'toycar']);
     this.say(this.line('carp.start', ['Carpenter Pip! 🪚 Measure twice, cut once!', 'Woodwork time! What shall I make? 🪵', 'Sawdust and fresh pine. I love this smell! 🌲']));
     this.turnTo(35, 500); this.setPose('hold', null);
     this.prop('<svg viewBox="0 0 640 60"><rect x="0" y="0" width="640" height="44" rx="8" fill="#B07A45"/><rect x="0" y="34" width="640" height="14" fill="#8B5A2B"/></svg>' + this.legs(262), bx, by, 640, 50);
@@ -5881,9 +5885,9 @@ class Component extends DCLogic {
     });
     /* saw */
     this.later(5000, () => {
-      this.showTools(['saw']); this.arm('R', -70); this.lookAt(bx + 560, by);
+      this.showTools(['saw']); this.arm('R', -45); this.lookAt(bx + 560, by);
       this.bubble(this.line('carp.saw', ['Saw, saw, saw! 🪚', 'Back and forth, back and forth...', 'Nice and steady...']));
-      this.armSwing('R', [-60, -88, -60], { duration: 380, iterations: 11 });
+      this.armSwing('R', [-36, -56, -36], { duration: 380, iterations: 11 });
       for (let k = 0; k < 11; k++) this.later(k * 380, () => { this.sfx('brush'); this.puff(bx + 560, by + 10, 'rgba(232,192,138,.9)', 2, 14, -60); });
     });
     this.later(9400, () => {
@@ -5941,19 +5945,20 @@ class Component extends DCLogic {
 
   /* Mechanic: takes a wheel off, checks the tyre, pumps it up, and sometimes gets an oil facial. */
   life_mechanic() {
-    const G = 1082, tx = 1300, ty = G - 320;
+    const G = 1082, tx = 1180, ty = G - 410;
+    this.prop('<svg viewBox="0 0 160 100"><path d="M20 100L60 10h40l40 90" fill="none" stroke="#5E6675" stroke-width="14" stroke-linejoin="round"/><rect x="40" y="0" width="80" height="20" rx="6" fill="#8A93A3"/></svg>', tx + 80, G - 100, 160, 100, { back: 1 });
     this.say(this.line('mech.start', ['Mechanic Pip reporting for duty! 🔧', 'Time for a service! Pass me the spanner! 🔧', 'Pit stop! Pit crew Pip! 🏁']));
     this.turnTo(35, 500); this.setPose('hold', null);
     const tyre = this.prop('<svg viewBox="0 0 320 320"><circle cx="160" cy="160" r="156" fill="#1C1E22"/><circle cx="160" cy="160" r="150" fill="none" stroke="#2E3138" stroke-width="18" stroke-dasharray="14 10"/><circle cx="160" cy="160" r="92" fill="#B8C0CC" stroke="#8A93A3" stroke-width="8"/><circle cx="160" cy="160" r="26" fill="#6E7685"/></svg>', 0, 0, 320, 320, { css: 'z-index:2' });
-    this.fly(tyre, [[3400, ty, 0], [tx, ty, -1080]], 1800, 'ease-out'); this.sfx('vroom');
+    this.fly(tyre, [[3400, G - 320, 0], [tx + 260, G - 320, -900], [tx, ty, -1080]], 1800, 'ease-out'); this.sfx('vroom');
     const nuts = [];
     this.later(1900, () => { this.sfx('thud'); this.bubble(this.line('mech.tyre', ['Here\'s our patient. 🛞', 'Let\'s have a look at this wheel...', 'Wheel off, let\'s check it!'])); });
     this.later(2200, () => { for (let k = 0; k < 5; k++) { const a = k / 5 * Math.PI * 2 - Math.PI / 2, n = this.prop('<svg viewBox="0 0 30 30"><polygon points="15,1 28,8 28,22 15,29 2,22 2,8" fill="#E6EAF0" stroke="#6E7685" stroke-width="3"/></svg>', tx + 160 + Math.cos(a) * 58 - 15, ty + 160 + Math.sin(a) * 58 - 15, 30, 30, { css: 'z-index:3' }); n._top = ty + 160 + Math.sin(a) * 58 - 15; nuts.push(n); } });
-    this.later(3000, () => { this.showTools(['wrench']); this.arm('R', -80); });
+    this.later(3000, () => { this.showTools(['wrench']); this.arm('R', -20); });
     for (let k = 0; k < 5; k++) this.later(3400 + k * 1100, () => {
       const n = nuts[k]; if (!n) return;
       this.lookAt(tx + 160, ty + 160);
-      this.armSwing('R', [-70, -110, -70], { duration: 450, iterations: 2 }); this.sfx('tap');
+      this.armSwing('R', [-14, -36, -14], { duration: 450, iterations: 2 }); this.sfx('tap');
       this.anim(n, [{ transform: 'rotate(0)' }, { transform: 'rotate(-360deg)' }], { duration: 800 });
       setTimeout(() => { if (!this.showing) return; this.fly(n, this.arcPts(0, 0, -200 - k * 40, G - 30 - n._top, 100, 0, 200, 8), 600, 'ease-in'); this.sfx('ding'); }, 850);
     });
@@ -5990,7 +5995,7 @@ class Component extends DCLogic {
     const G = 1082, wx = 1320, wy = G - 600, ww = 780, wh = 600, col = this.bag('paint.col', ['#5BF0A0', '#3EE8FF', '#FFB547', '#FF5C9A', '#B98CFF', '#7FB8FF']);
     const col2 = this.pick(['#E0182D', '#2A2E37', '#FFFFFF', '#FFD23E'].filter((c) => c !== col));
     this.say(this.line('hp.start', ['Painter Pip! 🎨 This wall needs some colour!', 'Paint day! Roller ready! 🖌️', 'Let\'s make this wall beautiful! 🎨']));
-    this.turnTo(35, 500); this.showTools(['beret', 'roller']); this.arm('R', -90);
+    this.turnTo(35, 500); this.showTools(['beret', 'roller']); this.arm('R', -50);
     const wall = this.prop('<div style="position:relative;width:100%;height:100%;background:#E9E4DA;box-shadow:inset 0 0 0 6px #D3CCBE;overflow:hidden"></div>', wx, wy, ww, wh, { back: true });
     this.prop('<svg viewBox="0 0 150 120"><path d="M10 20h130l-10 96H20z" fill="#C9CED8"/><ellipse cx="75" cy="22" rx="65" ry="12" fill="' + col + '"/></svg>', 980, G - 120, 150, 120, { css: 'z-index:2' });
     const N = 8, sw = ww / N;
@@ -5998,7 +6003,7 @@ class Component extends DCLogic {
       const x = k * sw;
       const s = document.createElement('div'); s.style.cssText = 'position:absolute;left:' + x + 'px;bottom:0;width:' + (sw + 2) + 'px;height:0;background:' + col + ';transition:height 1.6s ease-in-out';
       wall.firstChild.appendChild(s); requestAnimationFrame(() => { s.style.height = '100%'; });
-      this.armSwing('R', [-60, -150, -60], { duration: 1600 }); this.sfx('brush'); setTimeout(() => this.showing && this.sfx('brush'), 800);
+      this.armSwing('R', [-38, -74, -38], { duration: 1600 }); this.sfx('brush'); setTimeout(() => this.showing && this.sfx('brush'), 800);
       this.lookAt(wx + x + sw / 2, wy + 300);
       if (k === 3) this.bubble(this.line('hp.mid', ['Roll, roll, roll... 🎶', 'Halfway there! Ooh, pretty colour!', 'Smooth strokes. Up and down...']));
       if (k > 3 && k < 7 && this.bx > -40) this.walkX(this.bodyRx() + 60, 600);
