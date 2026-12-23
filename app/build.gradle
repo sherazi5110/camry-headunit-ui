@@ -2,26 +2,29 @@ plugins {
     id 'com.android.application'
 }
 
-// Pip's offline ears: the small Vosk English model (about 40 MB), fetched once and built into the app
-// as assets/model-en-us. Vosk's StorageService copies it to the head unit's storage on first use.
-def voskName = 'vosk-model-small-en-us-0.15'
-def voskDir = file('vosk-assets/model-en-us')
-if (!new File(voskDir, 'uuid').exists()) {
-    def zip = file("libs/${voskName}.zip")
+// Pip's offline ears: two small Vosk English models (US, and South Asian), fetched once and built into
+// the app as assets/model-en-us and assets/model-en-in. Vosk's StorageService copies one to storage on first use.
+def fetchVosk = { String name, String dirName ->
+    def dir = file("vosk-assets/${dirName}")
+    if (new File(dir, 'uuid').exists()) return
+    def zip = file("libs/${name}.zip")
     if (!zip.exists()) {
         zip.parentFile.mkdirs()
-        def url = "https://alphacephei.com/vosk/models/${voskName}.zip"
+        def url = "https://alphacephei.com/vosk/models/${name}.zip"
         logger.lifecycle("Downloading ${url}")
         def tmp = new File(zip.path + '.part')
         new URL(url).withInputStream { input -> tmp.withOutputStream { it << input } }
         tmp.renameTo(zip)
     }
-    def unpacked = file("libs/vosk-unpacked")
-    project.delete(unpacked, voskDir)
+    def unpacked = file("libs/${name}-unpacked")
+    project.delete(unpacked, dir)
     project.copy { from zipTree(zip); into unpacked }
-    project.copy { from new File(unpacked, voskName); into voskDir }
-    new File(voskDir, 'uuid').text = voskName
+    project.copy { from new File(unpacked, name); into dir }
+    new File(dir, 'uuid').text = name
 }
+fetchVosk('vosk-model-small-en-us-0.15', 'model-en-us')
+// South Asian English (trained on Indian English): much better for Pakistani and Indian accents.
+fetchVosk('vosk-model-small-en-in-0.4', 'model-en-in')
 
 // Pip's cute voice: sherpa-onnx (offline neural text to speech, from its GitHub release) and the
 // Piper "Amy" voice, built into the app as assets/voice-amy. Only the English pronunciation data is kept.
@@ -74,6 +77,20 @@ android {
 
         ndk {
             abiFilters 'arm64-v8a', 'armeabi-v7a' // the head unit is ARM; leave out the emulator builds
+        }
+        externalNativeBuild {
+            cmake {
+                arguments '-DCMAKE_BUILD_TYPE=Release'
+                cppFlags '-O3'
+            }
+        }
+    }
+
+    // Pip's chat brain: llama.cpp (CPU) built from source; the model itself is downloaded on the head unit.
+    externalNativeBuild {
+        cmake {
+            path 'src/main/cpp/CMakeLists.txt'
+            version '3.22.1'
         }
     }
 

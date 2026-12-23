@@ -469,6 +469,15 @@ button{font-family:inherit;cursor:pointer}
 <div style="display: flex; gap: 12px; margin-top: 10px; flex-wrap: wrap">
 <sc-for list="{{accSw}}" as="e" hint-placeholder-count="10"><button type="button" onClick="{{e.pick}}" aria-label="{{e.name}} theme" aria-pressed="{{e.on}}" style="width: 92px; height: 72px; border-radius: 18px; background: #0A0B0E; border: 3px solid {{e.ring}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: #C9CED8; font: 500 13px Rubik, sans-serif"><span style="width: 40px; height: 22px; border-radius: 11px; background: {{e.c}}"></span>{{e.name}}</button></sc-for>
 </div>
+<div style="font-size: 17px; color: #C9CED8; margin-top: 20px">Pip listens for</div>
+<div style="display: flex; gap: 12px; margin-top: 10px; flex-wrap: wrap">
+<sc-for list="{{accSw2}}" as="e" hint-placeholder-count="2"><button type="button" onClick="{{e.pick}}" aria-pressed="{{e.on}}" style="height: 56px; padding: 0 22px; border-radius: 28px; background: {{e.bg}}; border: 1px solid #353A45; color: {{e.fg}}; font: 500 16px Rubik, sans-serif">{{e.name}}</button></sc-for>
+</div>
+<div style="font-size: 17px; color: #C9CED8; margin-top: 20px">Chat brain (small offline language model for open chats)</div>
+<div style="display: flex; gap: 14px; margin-top: 10px; align-items: center; flex-wrap: wrap"><span style="font-size: 15px; color: #8A93A3; flex: 1; min-width: 300px">{{brainText}}</span>
+<sc-if value="{{brainCanGet}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{brainGet}}" style="height: 52px; padding: 0 22px; border-radius: 26px; background: var(--hu-acc, #22D3EE); border: 0; color: #fff; font: 600 16px Rubik, sans-serif">{{brainGetText}}</button></sc-if>
+<sc-if value="{{brainHas}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{brainToggle}}" style="height: 52px; padding: 0 22px; border-radius: 26px; background: transparent; border: 1px solid #353A45; color: #C9CED8; font: 500 16px Rubik, sans-serif">{{brainToggleText}}</button><button type="button" onClick="{{brainDel}}" style="height: 52px; padding: 0 22px; border-radius: 26px; background: transparent; border: 1px solid #353A45; color: #C9CED8; font: 500 16px Rubik, sans-serif">Delete (free 270 MB)</button></sc-if>
+</div>
 <div style="font-size: 17px; color: #C9CED8; margin-top: 20px">Background</div>
 <div style="display: flex; gap: 12px; margin-top: 10px; flex-wrap: wrap">
 <sc-for list="{{bgSw}}" as="e" hint-placeholder-count="4"><button type="button" onClick="{{e.pick}}" aria-pressed="{{e.on}}" style="height: 56px; padding: 0 22px; border-radius: 28px; background: {{e.bg}}; border: 1px solid #353A45; color: {{e.fg}}; font: 500 16px Rubik, sans-serif">{{e.name}}</button></sc-for>
@@ -762,7 +771,9 @@ class Component extends DCLogic {
       this.$('bd-sDone').onclick = () => this.setState({ sndOpen: false });
     }
     if (this.live()) {
+      try { HU.buddyAccent(this.accent2()); } catch (e) {}
       try { HU.buddyWords(JSON.stringify(this.vocab())); } catch (e) {}
+      try { HU.brainStatus(); } catch (e) {}
       if (this.engine() === 'cute') { try { HU.pipWarm(); } catch (e) {} }
       this.applyAudio();
     }
@@ -916,6 +927,7 @@ class Component extends DCLogic {
     const L = this.live(); if (!L) return;
     const heard = L.s.buddyHeard;
     if (heard && heard.at > (this.lastHeard || 0)) { this.lastHeard = heard.at; if (heard.text) this.hear(heard.text, heard.alt); }
+    if (L.s.brainReply && L.s.brainReply !== this.lastBrainR) { this.lastBrainR = L.s.brainReply; this.brainAnswer(L.s.brainReply); }
     const talk = L.s.buddyTalk;
     if (talk && talk.at > (this.lastTalkAt || 0)) { this.lastTalkAt = talk.at; clearTimeout(this.cuteMouthT); this.talkMouth(this.lastSaid || 'hello', talk.ms); }
     this.wakeCheck();
@@ -968,6 +980,10 @@ class Component extends DCLogic {
   tick() {
     try { this.skyUpdate(); } catch (e) {}
     const now = Date.now();
+    if (this.brainReady() && now > (this.chatNext || (this.chatNext = now + 600000)) && !this.waiting && !this.chainName && !this.showing && (this.speed() || 0) < 5
+        && now - (this.lastTouch || 0) > 120000 && this.mood !== 'sleep' && this.always() && !this.musicOn()) {
+      this.chatNext = now + 900000 + Math.random() * 900000; this.chatStart();
+    }
     if (this.gossipOn && now > (this.gossipNext || 0) && !this.waiting && !this.chainName && !this.showing && now - (this.lastTouch || 0) > 20000 && this.mood !== 'sleep') {
       this.gossipNext = now + 90000 + Math.random() * 60000; this.gossip();
     }
@@ -1842,6 +1858,7 @@ class Component extends DCLogic {
     let o = {}; try { o = JSON.parse(localStorage.getItem('hu.pipLook') || '{}') || {}; } catch (e) {}
     return { eye: /^#[0-9a-f]{6}$/i.test(o.eye || '') ? o.eye : '', moodEyes: o.moodEyes !== false };
   }
+  accent2() { try { return localStorage.getItem('hu.pipAccent') === 'us' ? 'us' : 'in'; } catch (e) { return 'in'; } }
   accent() { try { const a = localStorage.getItem('hu.accent') || ''; return /^#[0-9a-f]{6}$/i.test(a) ? a : ''; } catch (e) { return ''; } }
   /* The face's own colour unless you picked one: then the calm faces use yours, and with "mood colours" off every face does. */
   eyeColor(c) {
@@ -1905,6 +1922,21 @@ class Component extends DCLogic {
     };
   }
 
+  brainVals() {
+    const L = this.live(), b = (L && L.s.brain) || { state: L ? 'none' : 'demo', pct: 0 };
+    const st = b.state;
+    return {
+      brainText: { demo: 'Works in the head unit app.', unsupported: 'Not available on this head unit.', none: 'Not downloaded yet. About 270 MB, once, over Wi-Fi or your phone hotspot. Then Pip can chat about anything, offline.' + (b.pct ? ' (' + b.pct + '% done before)' : ''),
+        downloading: 'Downloading... ' + b.pct + '%', error: 'Download stopped (' + (b.why || 'error') + '). Tap to carry on.', ready: this.brainOff() ? 'Downloaded, switched off.' : 'Ready! Ask Pip anything, or just chat. Pip answers in 2 to 5 seconds.' }[st] || st,
+      brainCanGet: L && (st === 'none' || st === 'error'), brainGetText: b.pct ? 'Continue download' : 'Download',
+      brainGet: () => { try { HU.brainGet(); } catch (e) {} },
+      brainHas: st === 'ready',
+      brainToggleText: this.brainOff() ? 'Switch on' : 'Switch off',
+      brainToggle: () => { try { localStorage.setItem('hu.pipBrain', this.brainOff() ? 'on' : 'off'); } catch (e) {} this.setState({ t: Date.now() }); },
+      brainDel: () => { try { HU.brainDelete(); } catch (e) {} }
+    };
+  }
+
   lookVals() {
     const o = this.custom(), acc = this.accent(), bd = this.backdrop();
     const cur = o.eye || '#3EE8FF';
@@ -1917,6 +1949,9 @@ class Component extends DCLogic {
       toggleMoodEyes: (e) => this.setLook({ moodEyes: !!(e && e.target ? e.target.checked : !o.moodEyes) }),
       accSw: Component.ACCENTS.map(([c, name]) => ({ c: c || 'linear-gradient(90deg,#1F7BEA,#E0182D)', name, on: c === acc ? 'true' : 'false', ring: c === acc ? '#FFFFFF' : '#23262D', pick: () => this.setAccent(c) })),
       bgSw: [['gr', 'Carbon black'], ['night', 'Night blue'], ['day', 'Day'], ['auto', 'Auto day/night']].map(([t, name]) => ({ name, on: t === bd ? 'true' : 'false', bg: t === bd ? '#F4F8FF' : 'transparent', fg: t === bd ? '#0B0D12' : '#C9CED8', pick: () => this.setBackdrop(t) })),
+      accSw2: [['in', 'South Asian English (Pakistan, India)'], ['us', 'American English']].map(([k, name]) => ({ name, on: k === this.accent2() ? 'true' : 'false', bg: k === this.accent2() ? '#F4F8FF' : 'transparent', fg: k === this.accent2() ? '#0B0D12' : '#C9CED8',
+        pick: () => { try { localStorage.setItem('hu.pipAccent', k); } catch (e) {} if (this.live()) { try { HU.buddyAccent(k); } catch (e) {} } this.setState({ t: Date.now() }); } })),
+      ...this.brainVals(),
       lookRed: () => { this.setLook({ eye: '#FF2A3D' }); this.setAccent('#E0182D'); this.setBackdrop('gr'); this.play('happy', this.pick(['Ooh, red! Just like the seats!', 'Red looks so sporty!', 'Matching outfits! I love it!'])); }
     };
   }
@@ -4105,6 +4140,7 @@ class Component extends DCLogic {
     // raw: what the command-word listener heard; alt: the free listener's guess (for names and things to remember).
     if (alt && alt !== raw && /\b(call me|my name|remember|remind|note that|don't forget|dont forget)\b/i.test(alt)) { const x = raw; raw = alt; alt = x; }
     this.altGuess = alt && alt !== raw ? alt : null;
+    if (alt !== undefined) this.freeHeard = alt || raw; // the free listener's words (best for chatting)
     this.touched(); this.heardAt = Date.now();
     const t = ' ' + String(raw).toLowerCase().replace(/[^a-z0-9' ]/g, ' ') + ' ';
     if (this.waiting) {
@@ -4118,6 +4154,9 @@ class Component extends DCLogic {
     const heardEl = this.$('bd-heard'); if (heardEl) heardEl.textContent = '"' + raw + '"';
     const has = (...w) => w.some((x) => t.indexOf(x) >= 0);
     const P = (a) => this.pick(a);
+    // Chatting: right after a chat line (or an open question), anything that isn't a clear command goes to the brain.
+    const CMD = /\b(play|pause|stop|next|previous|skip|louder|quieter|volume|music|song|sing|dance|fight|joke|remember|forget|gossip|sleep|good night|weather|time|plan|call me|tickle|cook|football|juggle|paint|magic)\b/;
+    if (this.brainReady() && !CMD.test(t) && (Date.now() < (this.chatUntil || 0) || this.openEnded(t))) return this.chat(this.freeHeard || raw);
     const nm = String(raw).match(/(?:call me|my name is|my name's|i am called)\s+([a-z][a-z' -]{0,23})/i);
     if (nm) return this.setName(nm[1].replace(/\b(please|pip)\b/gi, '').trim());
     if (has('my name', 'who am i')) return this.play('happy', this.name() ? 'You\'re ' + this.name() + ', of course!' : 'I call you driver. Say "call me" and your name!');
@@ -4164,7 +4203,7 @@ class Component extends DCLogic {
       const M = this.memory(), f = this.favourite(), LB = { football: 'football', cook: 'cooking', tv: 'TV', cards: 'cards', juggle: 'juggling', paint: 'painting', magic: 'magic tricks', gaming: 'video games', bubbles: 'bubbles', rps: 'rock paper scissors', reading: 'stories' };
       return this.play('smart', 'Today you tapped me ' + M.today.taps + ' times' + (M.today.woken ? ', woke me ' + M.today.woken + (M.today.woken === 1 ? ' time' : ' times') : '') + (M.today.throws ? ', and threw me ' + M.today.throws + ' times! 😅' : '.') + (f ? ' Your favourite is ' + (LB[f] || f) + '!' : '') + (this.name() ? ' And you\'re ' + this.name() + '.' : ''), 11000);
     }
-    if (has('what can you do', 'what can i say', ' help ', 'commands')) return this.play('smart', 'Try: play music, pause, next song, louder, gossip, remember my keys are in the drawer, what do you remember, hello, play, cook, dance, sing, joke, football, juggle, paint, magic, tickle, jump, high five, what\'s your plan, what do you remember, good night, or "call me" and your name!', 12000);
+    if (has('what can you do', 'what can i say', ' help ', 'commands')) return this.play('smart', (this.brainReady() ? 'Ask me anything, or try: ' : 'Try: ') + 'play music, pause, next song, louder, gossip, remember my keys are in the drawer, what do you remember, hello, play, cook, dance, sing, joke, football, juggle, paint, magic, tickle, jump, high five, what\'s your plan, what do you remember, good night, or "call me" and your name!', 12000);
     if (has(' stop ', 'be quiet', 'shush', 'shh', 'quiet please', 'enough')) { this.chainStop(); this.stopShow(); this.clearHeld(); this.waiting = false; this.nextRandom = Date.now() + 300000; return this.play('shy', P(['Okay, I\'ll be quiet. 🤫', 'Shh... quiet mode.', 'Okay! Tap me when you want me.'])); }
     if (has('tickle')) { this.chainStop(); this.stopShow(); [2, 4, 6, 9, 12].forEach((n, i) => setTimeout(() => this.tickleTick(n), i * 450)); setTimeout(() => { if (this.tickling) this.tickleEnd(); }, 2900); return; }
     if (has('high five', 'hi five', 'give me five', 'gimme five')) return this.highFive();
@@ -4249,6 +4288,7 @@ class Component extends DCLogic {
     if (has('yes', 'yeah')) return this.play('happy', 'Yay!');
     if (has(' no ', 'nope')) return this.play('sad', 'Oh, okay...');
     if (this.altGuess) { const a = this.altGuess; this.altGuess = null; return this.hear(a); }
+    if (this.brainReady()) return this.chat(this.freeHeard || raw);
     return this.play('confused', this.line('heard.unknown', ['Hmm? Say that again?', 'I didn\'t catch that.', 'Beep boop? Try hello, fight or tell me a joke.', '{Pardon|Sorry|Huh}? My ears are {tiny|made of pixels}.', 'That went whoosh, right over my head!', 'Say it {slower|louder|again}, {driver|buddy}?']));
   }
 
@@ -4265,6 +4305,71 @@ class Component extends DCLogic {
      'rock paper scissors coin dice tickle jump high five spin turn around sneeze countdown pirate police doctor chef pilot astronaut wizard spy teacher detective guitar piano drums dj violin karaoke')
       .split(' ').forEach((w) => words.add(w));
     return [...words].filter((w) => /^[a-z']+$/.test(w) && w.length <= 20);
+  }
+
+  /* ---------- the chat brain (small offline language model) ---------- */
+  brainReady() { const L = this.live(), b = L && L.s.brain; return !!(b && b.state === 'ready') && !this.brainOff(); }
+  brainOff() { try { return localStorage.getItem('hu.pipBrain') === 'off'; } catch (e) { return false; } }
+  openEnded(t) {
+    const words = t.trim().split(/\s+/).length;
+    return words >= 3 && /^ ?(what|why|how|who|where|when|which|do you|did you|are you|can you|could you|would you|will you|have you|is it|tell me about|tell me something|i think|i feel|i am|i m|im|i was|i went|i like|i love|i hate|i want|my |we |let s talk|lets talk|guess what|you know)/.test(t);
+  }
+
+  /* Pip's personality and what it knows right now, for the brain. Kept short: a small model on a small CPU. */
+  brainSys() {
+    const h = new Date().getHours(), v = this.speed();
+    const bits = ['You are Pip, a tiny, cute, cheerful robot who lives on the screen of the family car (a Toyota Camry) in Australia.',
+      'You talk with the driver' + (this.name() ? ', ' + this.name() : '') + '. Speak simple English, warm and playful, like a friendly 8-year-old.',
+      'Reply in ONE or TWO short sentences (under 25 words). Often end with a short, open question back. Never say you are an AI or a language model.',
+      'Now: ' + (h < 12 ? 'morning' : h < 18 ? 'afternoon' : 'evening') + ', you feel ' + (this.mood === 'neutral' ? 'happy' : this.mood) + '.'];
+    if (v != null && v > 5) bits.push('The car is driving at ' + Math.round(v) + ' km/h: keep it very short and never distract the driver.');
+    try { const w = this.weatherLine(); if (!/don't know/.test(w)) bits.push('Weather: ' + w); } catch (e) {}
+    const notes = (this.memory().notes || []).slice(-3).map((n) => n.text);
+    if (notes.length) bits.push('Things the driver told you: ' + notes.join('; ') + '.');
+    return bits.join(' ');
+  }
+
+  chat(text) {
+    text = String(text || '').trim(); if (!text) return;
+    this.chatHist = (this.chatHist || []).filter((x) => Date.now() - x.at < 300000).slice(-4);
+    this.chatHist.push({ role: 'user', text, at: Date.now() });
+    const id = (this.brainId = (this.brainId || 0) + 1);
+    this.chainStop(); this.waiting = false;
+    this.faceOnly('thinking'); this.look = [30, -40]; this.placeEyes();
+    this.chatUntil = Date.now() + 60000;
+    clearTimeout(this.brainHmT); this.brainHmT = setTimeout(() => { if (this.brainId === id && !this.brainGot) this.robo('hmm'); }, 1200);
+    this.brainGot = false;
+    try { HU.brainChat(JSON.stringify({ id, sys: this.brainSys(), turns: this.chatHist.map((x) => [x.role, x.text]) })); } catch (e) { this.play('confused', 'My brain is sleepy. Ask me again?'); }
+    clearTimeout(this.brainT); this.brainT = setTimeout(() => { if (this.brainId === id && !this.brainGot) { this.brainId++; this.play('confused', this.pick(['Hmm, my brain got stuck! Ask me again?', 'Oops, I lost my thought! 😅'])); } }, 25000);
+  }
+
+  brainAnswer(r) {
+    if (!r || r.id !== this.brainId || this.brainGot) return;
+    this.brainGot = true; clearTimeout(this.brainT);
+    let txt = String(r.text || '').replace(/<\|.*?\|>/g, '').replace(/^(pip|assistant)\s*:\s*/i, '').replace(/\s+/g, ' ').trim();
+    // At most two sentences, and no "As an AI..." talk.
+    const sent = txt.match(/[^.!?]+[.!?]+/g) || (txt ? [txt] : []);
+    let keep = []; for (const x of sent.map((y) => y.trim())) { if (keep.length >= 3 || (keep.length && (keep.join(' ') + ' ' + x).length > 170)) break; keep.push(x); }
+    txt = keep.join(' ').trim();
+    if (!txt || /\b(as an ai|language model|i am an ai|i'm an ai|openai|assistant)\b/i.test(txt)) {
+      return this.play('confused', this.pick(['Ooh, good question! I need to think about that one. 🤔', 'Hmm! What do YOU think?', 'That\'s a big one for a little robot! Tell me more?']));
+    }
+    if (txt.length > 200) txt = txt.slice(0, 197).replace(/\s+\S*$/, '') + '...';
+    this.chatHist.push({ role: 'assistant', text: txt, at: Date.now() });
+    this.chatUntil = Date.now() + 60000;
+    const mood = /[!]/.test(txt) ? this.pick(['happy', 'excited']) : /\?$/.test(txt) ? 'curious' : /sad|sorry|oh no/i.test(txt) ? 'sad' : 'happy';
+    this.play(mood, txt, Math.min(14000, 3000 + txt.length * 70));
+  }
+
+  /* Pip starts a little chat by itself now and then (only with the brain, when parked and quiet). */
+  static get CHATQ() { return ['What was the best part of your day so far?', 'If we could drive anywhere this weekend, where would you go?', 'What\'s your favourite food? I\'m curious!',
+    'What music makes you happy?', 'Did anything funny happen today?', 'What should I learn next?', 'Tell me about your favourite place!', 'What are you looking forward to this week?',
+    'If you were a robot, what would your superpower be?', 'What do you like most about driving?']; }
+  chatStart() {
+    const q = this.line('chatq', Component.CHATQ);
+    this.chatHist = [{ role: 'assistant', text: q, at: Date.now() }];
+    this.chatUntil = Date.now() + 60000;
+    this.play('curious', q, 6000);
   }
 
   remember(what) {

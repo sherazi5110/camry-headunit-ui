@@ -23,7 +23,9 @@ import java.io.IOException;
  * The model is unpacked once (about 10 s) and freed again after 3 minutes without listening.
  */
 final class Ears {
-    private static final String ASSET = "model-en-us";
+    /** "in": South Asian English (Pakistan, India: the default); "us": American English. */
+    private static volatile String accent = "in";
+    private static String asset() { return "model-en-" + accent; }
     private static final float RATE = 16000f;
     private static final Handler ui = new Handler(Looper.getMainLooper());
 
@@ -39,7 +41,7 @@ final class Ears {
     static boolean usable(Activity a) {
         if (broken) return false;
         if (shipped == null) {
-            try { shipped = a.getAssets().list(ASSET).length > 0; } catch (Exception e) { shipped = false; }
+            try { shipped = a.getAssets().list(asset()).length > 0; } catch (Exception e) { shipped = false; }
         }
         return shipped;
     }
@@ -53,7 +55,7 @@ final class Ears {
         loading = true;
         LiveState.put("buddyMic", "loading");
         try { LibVosk.setLogLevel(LogLevel.WARNINGS); } catch (Throwable ignored) { }
-        StorageService.unpack(a.getApplicationContext(), ASSET, "model",
+        StorageService.unpack(a.getApplicationContext(), asset(), "model-" + accent,
                 m -> { loading = false; model = m; if (act != null) start(); },
                 e -> { loading = false; broken = true; LiveState.put("buddyMic", "unavailable"); });
     }
@@ -168,6 +170,17 @@ final class Ears {
         LiveState.put("buddyMic", state);
         ui.removeCallbacks(release);
         ui.postDelayed(release, 180000);
+    }
+
+    /** Switch accent: the other model is loaded the next time Pip listens. */
+    static void accent(String a) {
+        String n = "us".equals(a) ? "us" : "in";
+        if (n.equals(accent)) return;
+        boolean wasKeep = keep;
+        stop();
+        accent = n; shipped = null; broken = false;
+        if (model != null && !loading) { try { model.close(); } catch (Throwable ignored) { } model = null; }
+        if (wasKeep && act != null) listen(act, true);
     }
 
     static void stop() {
