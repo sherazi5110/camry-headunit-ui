@@ -260,6 +260,7 @@ final class CarInfoClient {
             if (reply != null) reply.writeNoException();
             log(id + "  " + CarIds.name(ctx, id) + " = " + text);
             listener.onCarValue(id, json);
+            CanKeys.onCar(ctx, id, json);
             CarValues.onValue(id, json, lastExtra, true);
             return true;
         }

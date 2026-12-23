@@ -35,6 +35,8 @@ final class PipKeys {
     static String describe(Context c) {
         SharedPreferences p = prefs(c);
         int code = p.getInt("code", 0), scan = p.getInt("scan", 0);
+        if (code == 0 && scan == 0 && p.getInt("canId", 0) != 0)
+            return "Button: car signal " + p.getInt("canId", 0) + " " + CarIds.name(c, p.getInt("canId", 0)) + " = " + p.getString("canVal", "");
         if (code == 0 && scan == 0 && p.getString("rawKey", null) != null)
             return "Button: " + p.getString("rawKey", "").replace("KEY_", "").replace('_', ' ').toLowerCase() + " (raw signal, " + p.getString("rawDev", "") + ")";
         if (code == 0 && scan == 0 && p.getString("trigPkg", null) != null)
