@@ -385,6 +385,7 @@ button{font-family:inherit;cursor:pointer}
 <div style="position: absolute; left: 24px; top: 90px; width: 540px; max-height: 610px; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-wrap: wrap; gap: 8px; z-index: 6; padding: 12px; border-radius: 22px; background: rgba(10,11,14,.94); border: 1px solid #23262D; box-sizing: border-box">
 <div style="width: 100%; display: flex; gap: 8px; flex-wrap: wrap"><button type="button" class="bd-chip" onClick="{{tourTap}}" style="background: #3EE8FF; color: #000; border-color: #3EE8FF">{{tourText}}</button><button type="button" class="bd-chip" onClick="{{planTap}}">What would Pip do now?</button><button type="button" class="bd-chip" onClick="{{musicTap}}" aria-pressed="{{musicOn}}">{{musicText}}</button></div>
 <div style="width: 100%; font-size: 13px; color: #8B93A3">{{planText}}</div>
+<div style="width: 100%; font-size: 13px; color: #C9CED8">{{agendaText}}</div>
 <div class="bd-sec">Needs (Pip's routine follows these)</div>
 <sc-for list="{{needBars}}" as="n" hint-placeholder-count="5"><div style="width: 100%; display: flex; align-items: center; gap: 10px; font-size: 14px; color: #C9CED8"><span style="width: 80px">{{n.label}}</span><span style="flex: 1; height: 10px; border-radius: 5px; background: #1A1D24; overflow: hidden"><span style="display: block; height: 100%; {{n.bar}}"></span></span><span style="width: 34px; text-align: right">{{n.val}}</span></div></sc-for>
 <sc-for list="{{needBtns}}" as="v" hint-placeholder-count="6"><button type="button" class="bd-chip" onClick="{{v.tap}}">{{v.label}}</button></sc-for>
@@ -916,6 +917,8 @@ class Component extends DCLogic {
     this.lifeGuard(now, v != null && v > 5);
     if (this.state.more && now - (this.panelAt || 0) > 2000) { this.panelAt = now; this.setState({ t: now }); }
     if (this.mood === 'sleep' && this.needs && this.needs.energy >= 96 && ['waking', 'morning'].includes(this.phase()) && !this.state.more) { this.waiting = false; this.wakeRoutine(true); return; }
+    if (this.mood === 'sleep' && !this.state.more) { const it = this.planNow(now); if (it && it.id === 'wake' && Date.now() - (this.lastTouch || 0) > 60000) { it.done = true; this.memSave(); this.waiting = false; this.wakeRoutine(true); return; } }
+    if (!this.state.more && !this.touring && this.resumeCheck(now, v != null && v > 5)) return;
     if (this.waiting) { this.nag(now); return; }
     if (this.talking || this.busy) return;
     const moving = v != null && v > 5;
@@ -2090,7 +2093,7 @@ class Component extends DCLogic {
     const a = g.hist[0], b = g.hist[g.hist.length - 1], dt = Math.max(.016, (b[0] - a[0]) / 1000);
     this.vx = Math.max(-3000, Math.min(3000, (b[1] - a[1]) * k / dt)); this.vy = Math.max(-3000, Math.min(3000, (b[2] - a[2]) * k / dt));
     this.shook = g.shake || 0; this.wallHits = 0; this.stuckUntil = 0;
-    if (Math.hypot(this.vx, this.vy) > 700) { this.throws = (this.throws || []).filter((t) => Date.now() - t < 600000).concat([Date.now()]); this.faceOnly('scared'); this.robo('gasp'); this.bubble(this.line('thrown', ['Wheeeeee! 😱', 'Aaaaah! 🚀', 'I can fly! I can fl— 😱'])); }
+    if (Math.hypot(this.vx, this.vy) > 700) { this.memory().today.throws++; this.memSave(); this.throws = (this.throws || []).filter((t) => Date.now() - t < 600000).concat([Date.now()]); this.faceOnly('scared'); this.robo('gasp'); this.bubble(this.line('thrown', ['Wheeeeee! 😱', 'Aaaaah! 🚀', 'I can fly! I can fl— 😱'])); }
     else this.faceOnly('excited');
     this.flyLast = performance.now(); this.hardest = 0; this.bounces = 0;
     this.flyRaf = requestAnimationFrame((t) => this.flyStep(t));
@@ -2321,6 +2324,7 @@ class Component extends DCLogic {
     document.querySelectorAll('.bd-sceneProp').forEach((e) => e.remove());
     document.querySelectorAll('.bd-arm.bd-dancer,.bd-foot.bd-dancer').forEach((e) => e.classList.remove('bd-dancer'));
     const b = this.$('bd-breath'); if (b) b.style.transformOrigin = '';
+    this.getUp();
   }
 
   static get DOG() { return '<svg viewBox="0 0 300 240" width="100%" height="100%" style="overflow:visible"><path class="bd-tail" d="M64 112C40 100 26 74 30 50" fill="none" stroke="#B06E2C" stroke-width="16" stroke-linecap="round"/><rect class="bd-leg bd-legA" x="74" y="148" width="26" height="72" rx="12" fill="#B06E2C"/><rect class="bd-leg bd-legB" x="110" y="148" width="26" height="72" rx="12" fill="#C8843C"/><rect class="bd-leg bd-legB" x="182" y="148" width="26" height="72" rx="12" fill="#B06E2C"/><rect class="bd-leg bd-legA" x="216" y="148" width="26" height="72" rx="12" fill="#C8843C"/><ellipse cx="150" cy="128" rx="98" ry="52" fill="#C8843C"/><ellipse cx="150" cy="148" rx="70" ry="26" fill="#EBC694"/><ellipse cx="112" cy="110" rx="26" ry="18" fill="#9A5A22" opacity=".7"/><circle cx="238" cy="80" r="54" fill="#C8843C"/><ellipse cx="278" cy="100" rx="30" ry="22" fill="#F0D2A8"/><path class="bd-tongue" d="M272 116c0 22 18 22 18 0z" fill="#FF6A8A"/><circle cx="302" cy="90" r="10" fill="#2A1A10"/><circle cx="252" cy="66" r="8" fill="#1A1A1A"/><circle cx="255" cy="63" r="3" fill="#FFF"/><path d="M210 36c-28 6-30 52-12 64 10-10 16-40 12-64z" fill="#7A4318"/><rect x="186" y="116" width="70" height="16" rx="8" fill="#E0182D" transform="rotate(-24 220 124)"/><circle cx="214" cy="142" r="9" fill="#FFD23E"/></svg>'; }
@@ -2566,18 +2570,7 @@ class Component extends DCLogic {
       }
       case 'nap': {
         this.say(this.line('nap.start', ['I\'m tired... just a little nap. 😴', 'Nap time. Wake me if you need me.', 'Five minutes... zzz...']));
-        this.later(2200, () => {
-          this.prop('<svg width="100%" height="100%" viewBox="0 0 200 60" preserveAspectRatio="none"><path d="M10 30C10 6 40 2 100 2s90 4 90 28-30 28-90 28S10 54 10 30z" fill="#DCE6FF" stroke="#A8B8E8" stroke-width="3"/><path d="M40 30h120" stroke="#B8C6F0" stroke-width="3" stroke-dasharray="8 8"/></svg>', -300, 1000, 760, 170, { back: 1 });
-          const b = this.$('bd-breath'); if (b) b.style.transformOrigin = '960px 626px';
-          this.bodyMove([{ transform: 'translate(0,0) rotate(0)' }, { transform: 'translate(0,-40px) rotate(-30deg)', offset: .4 }, { transform: 'translate(-20px,-210px) rotate(-90deg)' }], { duration: 1400, easing: 'ease-in-out', fill: 'forwards' });
-          this.setPose('hug', null);
-        });
-        this.later(3600, () => {
-          const bl = this.prop('<svg width="100%" height="100%" viewBox="0 0 300 120" preserveAspectRatio="none"><path d="M10 110C0 60 20 10 70 8c60-4 140-6 200 6 30 8 30 70 20 96z" fill="#5B7BE8"/><path d="M10 110C0 60 20 10 70 8" fill="none" stroke="#3E5BC8" stroke-width="8"/>' + [[80, 40], [150, 70], [220, 40], [250, 90], [110, 90]].map(([x, y]) => '<circle cx="' + x + '" cy="' + y + '" r="9" fill="#FFD23E"/>').join('') + '</svg>', 300, 600, 820, 480, { css: 'transform-origin:50% 100%' });
-          this.anim(bl, [{ transform: 'scaleY(1)' }, { transform: 'scaleY(1.07)' }, { transform: 'scaleY(1)' }], { duration: 3200, iterations: Infinity, easing: 'ease-in-out' });
-          this.faceOnly('sleep');
-          this.showI = setInterval(() => { if (!this.showing) return; const sh = this.$('bd-shell').getBoundingClientRect(), [x, y] = this.stagePt(sh.left + sh.width * .2, sh.top); this.zAt(x, y); this.sfx('snore'); }, 2600);
-        });
+        this.later(1800, () => this.lieDown(true));
         done('had a nap', { energy: 35 });
         this.lifeLen = 62000; return 62000;
       }
@@ -2699,10 +2692,12 @@ class Component extends DCLogic {
   /* Hold Pip still for a moment to pick it up. */
   liftStart(ev, catching) {
     if (!this.canGrab()) return;
+    this.touched();
     /* Picking Pip up stops whatever it was doing. */
     if ((Component.MOODS[this.mood] || {}).show || this.inChain || this.showing) { this.chainStop(); clearTimeout(this.moodT); clearTimeout(this.viaT); this.stopShow(); this.clearHeld(); this.waiting = false; this.activity = null; }
     if (this.tickling) { this.tickling = false; }
     if (catching) { cancelAnimationFrame(this.flyRaf); this.flyRaf = 0; this.vx = 0; this.vy = 0; }
+    this.memory().today.lifts++;
     this.scaleFix = this.lifted ? 1 : .72;
     this.liftScale(true);
     this.grabStart(ev);
@@ -3503,6 +3498,7 @@ class Component extends DCLogic {
     }
     this.setFace(name, this.bag('anim.' + name, m.anim));
     if (name !== 'neutral') this.lastRealMood = name;
+    if (name === 'sleep') setTimeout(() => { if (this.mood === 'sleep' && !this.airborne) this.lieDown(false); }, 300);
     const snd = this.bag('sound.' + name, m.sound);
     const mg = Component.ROBO[name];
     if (mg && Math.random() < .75 && this.robo(mg)) { /* a robot sound clip instead of the synth sound */ }
@@ -3541,7 +3537,141 @@ class Component extends DCLogic {
     this.moodT = setTimeout(() => this.setFace('neutral'), hold);
   }
 
-  touched() { this.lastTouch = Date.now(); this.need('social', 4); this.need('fun', 1); }
+  touched() {
+    const now = Date.now();
+    this.lastTouch = now; this.need('social', 4); this.need('fun', 1);
+    const M = this.memory(); M.today.taps++;
+    /* Remember what Pip was doing when the driver interrupted, so it can go back to it once they stop. */
+    if (!this.resume && !this.state.more && !this.touring) {
+      const asleep = ['sleep', 'nap', 'doze'].includes(this.mood) || this.chainName === 'bedtime' || this.chainName === 'backtobed';
+      if (asleep) { this.resume = { what: 'sleep', at: now }; if (this.phase() === 'night') M.today.woken++; }
+      else if (this.activity && Component.LIFE[this.activity] && (Component.MOODS[this.mood] || {}).show === 'life') this.resume = { what: this.activity, at: now };
+    }
+    this.memSave();
+  }
+
+  /* ---------- memory: what happened today and what the driver likes (saved on the head unit only) ---------- */
+  memory() {
+    const day = new Date().toDateString();
+    if (!this.mem) { try { this.mem = JSON.parse(localStorage.getItem('hu.pipMem') || 'null'); } catch (e) {} }
+    if (!this.mem || !this.mem.v) this.mem = { v: 1, asked: {}, met: Date.now() };
+    if (this.mem.day !== day) { this.mem.yesterday = this.mem.today || null; this.mem.day = day; this.mem.today = { taps: 0, talks: 0, woken: 0, lifts: 0, throws: 0, did: [] }; this.mem.plan = this.makePlan(); }
+    return this.mem;
+  }
+  memSave() { clearTimeout(this.memT); this.memT = setTimeout(() => { try { localStorage.setItem('hu.pipMem', JSON.stringify(this.mem)); } catch (e) {} }, 1500); }
+  memAsk(act) { const M = this.memory(); M.asked[act] = (M.asked[act] || 0) + 1; M.today.talks++; this.memSave(); }
+  favourite() { const a = this.memory().asked; let best = null, n = 1; for (const k in a) if (a[k] > n && Component.LIFE[k]) { best = k; n = a[k]; } return best; }
+
+  /* ---------- daily plan: a timetable made each morning from the body clock, the weekday and the driver's favourites ---------- */
+  makePlan() {
+    const d = new Date(), weekend = d.getDay() === 0 || d.getDay() === 6;
+    let seed = d.getFullYear() * 372 + d.getMonth() * 31 + d.getDate();
+    const rnd = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+    const pick = (a) => a[Math.floor(rnd() * a.length)];
+    const fav = this.mem && this.mem.asked ? (() => { let b = null, n = 1; for (const k in this.mem.asked) if (this.mem.asked[k] > n && Component.LIFE[k] && Component.LIFE[k].still) { b = k; n = this.mem.asked[k]; } return b; })() : null;
+    const slots = [
+      [weekend ? 7.0 : 6.5, 'wake'], [weekend ? 7.6 : 7.1, 'snack'], [8.5, pick(['exercise', 'garden', 'weather'])], [10, pick(['football', 'juggle', 'paint', 'bubbles'])],
+      [11.2, pick(['reading', 'magic', 'rps'])], [12.5, pick(['snack', 'cook'])], [14.5, 'nap'], [16, pick(['gaming', 'pet', 'bubbles', 'football'])],
+      [17.5, pick(['tv', 'listen'])], [19, pick(['cook', 'snack'])], [20, pick(['cards', 'reading', 'myday', 'tv'])], [weekend ? 22.2 : 21.75, 'sleep']
+    ];
+    if (fav) slots[fav === 'tv' || fav === 'cards' ? 10 : 7][1] = fav;
+    return slots.map(([h, id]) => { const m = Math.round((h + (rnd() - .5) * .4) * 60); return { m, id, done: false }; });
+  }
+  planNow(now) {
+    const M = this.memory(), d = new Date(now || Date.now()), mins = d.getHours() * 60 + d.getMinutes();
+    return (M.plan || []).find((x) => !x.done && mins >= x.m && mins <= x.m + 45) || null;
+  }
+  planMark(id, now) {
+    const M = this.memory(), d = new Date(now || Date.now()), mins = d.getHours() * 60 + d.getMinutes();
+    const it = (M.plan || []).find((x) => !x.done && x.id === id && Math.abs(mins - x.m) <= 75);
+    if (it) { it.done = true; this.memSave(); }
+    if (M.today.did.length < 30) M.today.did.push(id);
+  }
+  planText() {
+    const M = this.memory(), d = new Date(), mins = d.getHours() * 60 + d.getMinutes();
+    const LBL = { wake: 'wake up', snack: 'a snack', sleep: 'bedtime', nap: 'a nap', tv: 'TV', myday: 'a chat', rps: 'rock paper scissors', gaming: 'video games', pet: 'the puppy', listen: 'music', cook: 'cooking' };
+    const t = (m) => { const h = Math.floor(m / 60), mm = m % 60, h12 = ((h + 11) % 12) + 1; return h12 + ':' + String(mm).padStart(2, '0') + (h < 12 ? 'am' : 'pm'); };
+    const next = (M.plan || []).filter((x) => !x.done && x.m + 45 >= mins).slice(0, 3);
+    if (!next.length) return 'I\'m all done for today! Just sleeping now. 😴';
+    return 'Next on my plan: ' + next.map((x) => (LBL[x.id] || x.id) + ' at ' + t(x.m)).join(', ') + '.';
+  }
+
+  /* Back to what Pip was doing, once the driver has left it alone for a bit. */
+  resumeCheck(now, moving) {
+    const r = this.resume; if (!r) return false;
+    if (now - r.at > 30 * 60000) { this.resume = null; return false; }
+    const quiet = now - (this.lastTouch || 0);
+    if (quiet < (r.what === 'sleep' ? 35000 : 25000)) return false;
+    if (this.waiting || this.inChain || this.grab || this.airborne || this.tickling || this.talking || this.showing || moving) return false;
+    if ((Component.MOODS[this.mood] || {}).show && !['groggy', 'yawn', 'perkup', 'happy', 'neutral', 'sleepy', 'fresh'].includes(this.mood)) return false;
+    this.resume = null;
+    if (r.what === 'sleep') {
+      const tired = this.phase() === 'night' || (this.needs && this.needs.energy < 45);
+      if (!tired) return false;
+      this.backToSleep(); return true;
+    }
+    if (!Component.LIFE[r.what]) return false;
+    this.say(this.line('resume', ['Now, where was I? Oh yes!', 'Okay, back to it!', 'Right! As I was saying...']));
+    setTimeout(() => this.startLife(r.what), 1800);
+    return true;
+  }
+
+  backToSleep() {
+    const n = (this.memory().today || {}).woken || 0;
+    this.activity = 'sleep';
+    this.runChain('backtobed', [
+      { m: 'sleepy', say: n >= 3 ? this.line('bed.again3', ['That\'s ' + n + ' times you\'ve woken me tonight! 😅 Night night...', 'Again? *yawn* You must miss me. Back to sleep... 😴']) : this.line('bed.again', ['*yawn* Okay... back to sleep... 😴', 'Mmm... where was I? Oh yes... sleeping. Night night.', 'Back to dreamland... 🌙', 'Okay, chat tomorrow... zzz.']), tools: ['nightcap'], ms: 4500 }
+    ], () => { this.play('sleep'); this.showTools(['nightcap']); });
+  }
+
+  /* ---------- sleeping: Pip lies on its back, face up, on a pillow, with a blanket over its whole body ---------- */
+  lieDown(snore) {
+    if (!this.bodyOn()) return;
+    const tok = (this.lieTok = (this.lieTok || 0) + 1), mood = this.mood;
+    const alive = () => tok === this.lieTok && this.mood === mood;
+    this.lying = true;
+    this.setPose('belly', null);
+    this.turnTo(62, 600);
+    setTimeout(() => {
+      if (!alive()) return;
+      const b = this.$('bd-breath'); if (b) b.style.transformOrigin = '960px 600px';
+      this.bodyMove([{ transform: 'translate(0,0) rotate(0)' }, { transform: 'translate(0,-30px) rotate(-35deg)', offset: .45 }, { transform: 'translate(10px,-150px) rotate(-90deg)' }], { duration: 1300, easing: 'ease-in-out', fill: 'forwards' });
+    }, 650);
+    setTimeout(() => {
+      if (!alive()) return;
+      /* Measure where the head, body and shoes ended up, then tuck Pip in. */
+      const R = (id) => { const e = this.$(id); if (!e) return null; const q = e.getBoundingClientRect(); if (!q.width) return null; const [x0, y0] = this.rigPt(q.left, q.top), [x1, y1] = this.rigPt(q.right, q.bottom); return { x0, y0, x1, y1 }; };
+      const head = R('bd-shell'), parts = ['bd-torso', 'bd-footL', 'bd-footR'].map(R).filter(Boolean);
+      if (!head || !parts.length) return;
+      const bx0 = Math.min(...parts.map((p) => p.x0)), bx1 = Math.max(...parts.map((p) => p.x1)), by0 = Math.min(...parts.map((p) => p.y0)), by1 = Math.max(...parts.map((p) => p.y1));
+      const hw = head.x1 - head.x0, hh = head.y1 - head.y0;
+      /* Pillow under the head (behind Pip). */
+      this.prop('<svg width="100%" height="100%" viewBox="0 0 200 80" preserveAspectRatio="none"><path d="M8 44C8 14 40 6 100 6s92 8 92 38-32 30-92 30S8 74 8 44z" fill="#E4ECFF" stroke="#A8B8E8" stroke-width="4"/><path d="M40 44h120" stroke="#C3D0F2" stroke-width="4" stroke-dasharray="10 10"/></svg>',
+        head.x0 - hw * .25, head.y1 - hh * .35, hw * 1.5, hh * .55, { back: 1 });
+      /* Blanket from the neck to past the shoes, down to the floor. */
+      const x0 = Math.min(bx0, head.x0 + hw * .6), x1 = bx1 + 70, y0 = Math.min(by0, head.y0 + hh * .22) - 10, y1 = Math.max(by1, 1082) + 8;
+      const stars = [[.22, .5], [.4, .38], [.58, .5], [.75, .62], [.32, .75], [.66, .82], [.86, .8]].map(([a, c]) => '<path transform="translate(' + a * 300 + ' ' + c * 120 + ')" d="M0-7 2-2 7-2 3 1 5 7 0 3-5 7-3 1-7-2-2-2z" fill="#FFD23E"/>').join('');
+      const bl = this.prop('<svg width="100%" height="100%" viewBox="0 0 300 120" preserveAspectRatio="none" style="overflow:visible">'
+        + '<path d="M0 120V40C0 14 22 4 46 6C110 10 170 4 220 18C268 30 296 70 300 120z" fill="#4E6FE0"/>'
+        + '<path d="M0 40C0 14 22 4 46 6C110 10 170 4 220 18C268 30 296 70 300 120" fill="none" stroke="#7F9BFF" stroke-width="5"/>'
+        + '<path d="M0 28C14 20 30 18 46 20C52 24 52 34 46 38C30 36 14 38 0 46z" fill="#E4ECFF"/>'
+        + '<path d="M120 30C140 60 150 90 152 120M215 40C226 70 230 95 230 120" stroke="#3B58C4" stroke-width="4" fill="none" opacity=".55"/>' + stars + '</svg>',
+        x0, y0, x1 - x0, y1 - y0, { css: 'transform-origin:50% 100%;z-index:3' });
+      this.anim(bl, [{ transform: 'scaleY(1)' }, { transform: 'scaleY(1.05)' }, { transform: 'scaleY(1)' }], { duration: 3600, iterations: Infinity, easing: 'ease-in-out' });
+      this.faceOnly('sleep');
+      clearInterval(this.lieI);
+      this.lieI = setInterval(() => {
+        if (!alive()) { clearInterval(this.lieI); return; }
+        const sh = this.$('bd-shell').getBoundingClientRect(), [x, y] = this.stagePt(sh.left + sh.width * .6, sh.top - 10); this.zAt(x, y); if (snore) this.sfx('snore');
+      }, 2800);
+    }, 2050);
+  }
+
+  getUp() {
+    if (!this.lying) return;
+    this.lying = false; this.lieTok = (this.lieTok || 0) + 1; clearInterval(this.lieI);
+    this.turnTo(0, 500);
+  }
 
   /* Speech bubble pops up next to Pip, and Pip says it out loud. */
   say(text) {
@@ -3698,13 +3828,19 @@ class Component extends DCLogic {
     }
     if (has('play music', 'play a song', 'play some', 'put on music', 'put a song', 'some music')) return this.cheerGo();
     /* Simple commands that work any time. */
-    if (has('what can you do', 'what can i say', ' help ', 'commands')) return this.play('smart', 'Try: hello, play, cook, dance, sing, joke, football, juggle, paint, magic, tickle, jump, high five, good night, or "call me" and your name!', 12000);
+    this.memory().today.talks++;
+    if (has('your plan', 'the plan', 'schedule', 'doing today', 'routine')) return this.play('smart', this.planText(), 10000);
+    if (has('remember', 'memory', 'what do you know')) {
+      const M = this.memory(), f = this.favourite(), LB = { football: 'football', cook: 'cooking', tv: 'TV', cards: 'cards', juggle: 'juggling', paint: 'painting', magic: 'magic tricks', gaming: 'video games', bubbles: 'bubbles', rps: 'rock paper scissors', reading: 'stories' };
+      return this.play('smart', 'Today you tapped me ' + M.today.taps + ' times' + (M.today.woken ? ', woke me ' + M.today.woken + (M.today.woken === 1 ? ' time' : ' times') : '') + (M.today.throws ? ', and threw me ' + M.today.throws + ' times! 😅' : '.') + (f ? ' Your favourite is ' + (LB[f] || f) + '!' : '') + (this.name() ? ' And you\'re ' + this.name() + '.' : ''), 11000);
+    }
+    if (has('what can you do', 'what can i say', ' help ', 'commands')) return this.play('smart', 'Try: hello, play, cook, dance, sing, joke, football, juggle, paint, magic, tickle, jump, high five, what\'s your plan, what do you remember, good night, or "call me" and your name!', 12000);
     if (has(' stop ', 'be quiet', 'shush', 'shh', 'quiet please', 'enough')) { this.chainStop(); this.stopShow(); this.clearHeld(); this.waiting = false; this.nextRandom = Date.now() + 300000; return this.play('shy', P(['Okay, I\'ll be quiet. 🤫', 'Shh... quiet mode.', 'Okay! Tap me when you want me.'])); }
     if (has('tickle')) { this.chainStop(); this.stopShow(); [2, 4, 6, 9, 12].forEach((n, i) => setTimeout(() => this.tickleTick(n), i * 450)); setTimeout(() => { if (this.tickling) this.tickleEnd(); }, 2900); return; }
     if (has('high five', 'hi five', 'give me five', 'gimme five')) return this.highFive();
     if (has(' jump', 'hop ', 'bounce')) { this.move('hop', 500); this.sfx('boing'); setTimeout(() => { this.move('hop', 500); this.sfx('boing'); }, 600); return this.play('excited', P(['Boing! Boing!', 'Jump jump!', 'Look how high I can go!']), 3000); }
     if (has(' pat ', 'pet you', 'stroke', 'good job')) return this.pet();
-    if (has('cook', 'make pancakes', 'pancake', 'make food', 'make dinner', 'make breakfast', 'kitchen', 'bake')) { this.activity = 'cook'; return this.play('cook'); }
+    if (has('cook', 'make pancakes', 'pancake', 'make food', 'make dinner', 'make breakfast', 'kitchen', 'bake')) { this.memAsk('cook'); this.activity = 'cook'; return this.play('cook'); }
     if (has('good morning', 'wake up', ' wake ') && ['sleep', 'nap', 'sleepy', 'groggy'].includes(this.mood)) { this.waiting = false; return this.wakeRoutine(true); }
     if (has('good night', 'go to bed', 'bed time', 'bedtime', ' sleep ')) { this.waiting = false; return this.bedRoutine(); }
     if (has('brush', 'teeth')) return this.teethRoutine();
@@ -3722,12 +3858,12 @@ class Component extends DCLogic {
     if (has('sneeze', 'achoo')) return this.sneeze();
     if (has('turn around', 'spin around', 'your back', 'your side', 'show me around')) return this.turnAround();
     LIFEW.push([['rock paper', 'scissors'], 'rps'], [['flip a coin', 'coin', 'heads or tails'], 'coin'], [['roll a dice', ' dice', 'roll a die'], 'dice'], [['juggl'], 'juggle'], [['bubble'], 'bubbles'], [['paint', 'draw me', 'drawing'], 'paint'], [['magic', 'trick'], 'magic'], [['garden', 'plant', 'flower'], 'garden'], [['doze', 'forty winks'], 'doze'], [['puppy', 'doggy', 'a dog', 'fetch'], 'pet'], [['cook', 'pancake', 'kitchen'], 'cook'], [['headphones', 'your playlist', 'listen to music'], 'listen']);
-    for (const [words, act] of LIFEW) if (has(...words)) { this.activity = act; return this.play(act); }
+    for (const [words, act] of LIFEW) if (has(...words)) { this.memAsk(act); this.activity = act; return this.play(act); }
     /* "play" or "let's play" on its own: Pip picks a game. */
     if (has(' play', 'game', 'something fun', 'entertain me', 'i m bored', 'im bored')) {
       const moving = (this.speed() || 0) >= 5;
       const games = moving ? ['roadtrip', 'rps', 'coin', 'dice'] : ['football', 'juggle', 'cards', 'rps', 'coin', 'dice', 'bubbles', 'magic', 'hideseek', 'gaming', 'paint'];
-      const g = this.bag('voice.play', games);
+      const f = this.favourite(), g = f && games.includes(f) && Math.random() < .4 ? f : this.bag('voice.play', games);
       this.activity = g; return this.play(g);
     }
     const ROLE = [[['steering', 'drive', 'driving'], 'driving'], [['eat', 'food', 'burger', 'pizza', 'snack', 'hungry', 'donut', 'ice cream'], 'eating'], [['drink', 'coke', 'cola', 'thirsty', 'milkshake', 'juice'], 'drinking'],
@@ -3900,7 +4036,13 @@ class Component extends DCLogic {
       if (now - (this.wokeAt || 0) < 300000) sc *= { doze: .1, juggle: .5, football: .15, exercise: .4, gaming: .4, nap: .1, sleep: 0, snack: 2.5, weather: 2, quiet: 1.5 }[id] || 1;
       const k = this.recent.indexOf(id);
       if (k === this.recent.length - 1 && k >= 0 && id !== 'quiet' && id !== 'mood') sc = 0; else if (k >= 0) sc *= .25;
+      if (this.memory().asked[id] >= 2) sc *= 1.3;
       if (sc > 0) scores.push([id, sc]);
+    }
+    const due = !this.nextPlan && this.planNow(now);
+    if (due && due.id !== 'wake' && L[due.id] && !(moving && L[due.id].still) && !(due.id === 'sleep' && this.mood === 'sleep')) {
+      due.done = true; this.memSave();
+      this.lastPlan = { pick: due.id, top: 'on today\'s plan', why: why || '' }; this.startLife(due.id, now); return;
     }
     if (this.nextPlan && L[this.nextPlan]) { const np = this.nextPlan; this.nextPlan = null; this.lastPlan = { pick: np, top: 'planned after the last routine', why: why || '' }; this.startLife(np, now); return; }
     scores.sort((a, b) => b[1] - a[1]);
@@ -3914,7 +4056,7 @@ class Component extends DCLogic {
   startLife(id, now) {
     now = now || Date.now();
     this.recent.push(id); if (this.recent.length > 6) this.recent.shift();
-    this.activity = id;
+    this.activity = id; this.planMark(id, now);
     let len = 40000;
     if (id === 'quiet') { this.setFace('neutral'); len = 50000 + Math.random() * 70000; }
     else if (id === 'mood') {
@@ -4394,6 +4536,7 @@ class Component extends DCLogic {
       roboBtns: Object.keys(this.roboIdx || {}).map((g) => ({ label: g, tap: () => { if (!this.robo(g, true)) this.bubble('Turn Sounds on to hear this.'); } })),
       tourText: this.touring ? 'Stop the tour' : 'Demo tour', tourTap: () => { if (this.touring) this.tourStop(); else this.tourStart(); },
       planTap: () => { this.chainStop(); this.waiting = false; this.planNext(Date.now(), 'asked'); this.setState({ t: Date.now() }); },
+      agendaText: 'Today: ' + (this.memory().plan || []).map((x) => { const h = Math.floor(x.m / 60), mm = x.m % 60; return (x.done ? '✓ ' : '') + h + ':' + String(mm).padStart(2, '0') + ' ' + (LBL[x.id] || x.id); }).join(' · '),
       planText: this.lastPlan ? 'Last choice: ' + (LBL[this.lastPlan.pick] || this.lastPlan.pick) + ' · ' + this.phase() + ' · top: ' + this.lastPlan.top : 'Pip picks what to do from the time of day, its needs, the car and what it did lately.',
       musicOn: this.musicAllowed() ? 'true' : 'false', musicText: 'Pip may play songs: ' + (this.musicAllowed() ? 'on' : 'off'),
       musicTap: () => { try { localStorage.setItem('hu.pipMusic', this.musicAllowed() ? 'off' : 'on'); } catch (e) {} this.setState({ t: Date.now() }); }
