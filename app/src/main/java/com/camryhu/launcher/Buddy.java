@@ -25,8 +25,11 @@ final class Buddy {
     static final int REQ_MIC = 7;
     private static SpeechRecognizer rec;
     private static TextToSpeech tts;
-    private static boolean ttsReady, keep, speaking;
+    private static boolean ttsReady, keep, speaking, preferOffline = true, active;
     private static Activity act;
+    /** Pip's own voice (eSpeak in the page) is talking until this time: don't listen, or it hears itself. */
+    private static long muteUntil;
+    private static int fails;
 
     private Buddy() {}
 
@@ -42,7 +45,20 @@ final class Buddy {
         }
         if (!SpeechRecognizer.isRecognitionAvailable(a)) { LiveState.put("buddyMic", "unavailable"); return; }
         if (musicPlaying()) { LiveState.put("buddyMic", "music"); again(3000); return; }
+        fails = 0;
+        long wait = muteUntil - System.currentTimeMillis();
+        if (wait > 0) { again(wait + 300); return; }
         start();
+    }
+
+    /** The page is about to talk for about ms milliseconds. */
+    static void busy(long ms) {
+        muteUntil = Math.max(muteUntil, System.currentTimeMillis() + Math.min(ms, 20000));
+        if (active && rec != null) {
+            try { rec.cancel(); } catch (Exception ignored) { }
+            active = false;
+            again(muteUntil - System.currentTimeMillis() + 300);
+        }
     }
 
     static void onPermission(Activity a) {
@@ -56,7 +72,7 @@ final class Buddy {
             if (rec == null) {
                 rec = SpeechRecognizer.createSpeechRecognizer(act);
                 rec.setRecognitionListener(new RecognitionListener() {
-                    @Override public void onReadyForSpeech(Bundle b) { LiveState.put("buddyMic", "listening"); }
+                    @Override public void onReadyForSpeech(Bundle b) { active = true; LiveState.put("buddyMic", "listening"); }
                     @Override public void onBeginningOfSpeech() { }
                     @Override public void onRmsChanged(float v) { }
                     @Override public void onBufferReceived(byte[] b) { }
@@ -64,12 +80,33 @@ final class Buddy {
                     @Override public void onPartialResults(Bundle b) { }
                     @Override public void onEvent(int t, Bundle b) { }
                     @Override public void onError(int e) {
-                        LiveState.put("buddyMic", keep ? "listening" : "error");
-                        again(e == SpeechRecognizer.ERROR_RECOGNIZER_BUSY ? 1500 : 600);
+                        active = false;
+                        String st; long wait = 700;
+                        switch (e) {
+                            case SpeechRecognizer.ERROR_NO_MATCH: st = "nomatch"; break;
+                            case SpeechRecognizer.ERROR_SPEECH_TIMEOUT: st = "nospeech"; break;
+                            case SpeechRecognizer.ERROR_RECOGNIZER_BUSY: st = "busy"; wait = 1500; break;
+                            case SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS: st = "no-permission"; keep = false; break;
+                            case SpeechRecognizer.ERROR_NETWORK: case SpeechRecognizer.ERROR_NETWORK_TIMEOUT: case SpeechRecognizer.ERROR_SERVER: case 12: case 13:
+                                // No offline English: try once more allowing the online service, then give up.
+                                if (preferOffline) { preferOffline = false; start(); return; }
+                                st = "network"; wait = 8000; break;
+                            case SpeechRecognizer.ERROR_CLIENT:
+                                try { rec.destroy(); } catch (Exception ignored) { }
+                                rec = null; st = "error"; break;
+                            default: st = "error";
+                        }
+                        fails++;
+                        // Keep listening quietly through silence; back off if it keeps failing.
+                        if (keep && fails >= 6) { wait = 10000; fails = 0; }
+                        LiveState.put("buddyMic", keep && ("nomatch".equals(st) || "nospeech".equals(st)) ? "listening" : st);
+                        again(wait);
                     }
                     @Override public void onResults(Bundle b) {
+                        active = false; fails = 0;
                         ArrayList<String> r = b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
-                        if (r != null && !r.isEmpty()) {
+                        boolean ownVoice = System.currentTimeMillis() < muteUntil;
+                        if (r != null && !r.isEmpty() && !ownVoice) {
                             try { LiveState.put("buddyHeard", new JSONObject().put("text", r.get(0)).put("at", System.currentTimeMillis())); }
                             catch (Exception ignored) { }
                         }
@@ -81,7 +118,7 @@ final class Buddy {
             Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
             i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
             i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "en-AU");
-            i.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true);
+            i.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, preferOffline);
             i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3);
             i.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, act.getPackageName());
             rec.cancel();
@@ -97,6 +134,8 @@ final class Buddy {
         act.getWindow().getDecorView().postDelayed(new Runnable() { @Override public void run() {
             if (!keep) return;
             if (speaking) { again(800); return; }
+            long mute = muteUntil - System.currentTimeMillis();
+            if (mute > 0) { again(mute + 300); return; }
             // Never take the microphone while music plays: speech recognition can pause it.
             if (musicPlaying()) { LiveState.put("buddyMic", "music"); again(3000); return; }
             start();
@@ -111,7 +150,7 @@ final class Buddy {
     }
 
     static void stop() {
-        keep = false;
+        keep = false; active = false;
         try { if (rec != null) { rec.cancel(); rec.destroy(); } } catch (Exception ignored) { }
         rec = null;
         LiveState.put("buddyMic", "idle");
