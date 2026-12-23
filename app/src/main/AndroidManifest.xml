@@ -155,30 +155,5 @@
                 android:resource="@xml/nav_rail" />
         </service>
 
-        <!-- Car buddy: neural-voice companion (Kotlin, com.camryhu.companion). -->
-        <activity
-            android:name="com.camryhu.companion.CompanionActivity"
-            android:exported="true"
-            android:label="Car Buddy"
-            android:taskAffinity="com.camryhu.launcher.buddy"
-            android:screenOrientation="landscape"
-            android:configChanges="orientation|screenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density"
-            android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
-
-        <!-- Keeps the companion's brain, voice and idle loop running (same process as the launcher). -->
-        <service
-            android:name="com.camryhu.companion.CompanionService"
-            android:exported="false" />
-
-        <!-- The tiny LLM runs only here, in its own short-lived process, and exits after each batch. -->
-        <service
-            android:name="com.camryhu.companion.LlmWorkerService"
-            android:exported="false"
-            android:process=":llm" />
     </application>
 </manifest>

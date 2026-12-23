@@ -131,6 +131,7 @@ public class ScreenActivity extends Activity implements CarInfoClient.Listener, 
         spdMedia.connect();
         Setup.selfEnable(this);
         Setup.keepRailOn(this);
+        removeOldBuddyFiles();
         // First start: switch the whole head unit to the red-and-black wallpaper too.
         if (!NavRailService.prefs(this).getBoolean("wallApplied", false)) Setup.applyWallpaper(this, null);
         Odometer.init(this);
@@ -307,6 +308,24 @@ public class ScreenActivity extends Activity implements CarInfoClient.Listener, 
         if (root != null) root.removeCallbacks(railWatch);
         web.onPause();
         super.onPause();
+    }
+
+    /** The old "Car Buddy" companion was removed: delete its downloaded voice and AI files once (about 125 MB). */
+    private void removeOldBuddyFiles() {
+        final android.content.SharedPreferences p = NavRailService.prefs(this);
+        if (p.getBoolean("oldBuddyGone", false)) return;
+        final java.io.File ext = getExternalFilesDir(null), in = getFilesDir();
+        new Thread(new Runnable() { @Override public void run() {
+            if (ext != null) deleteTree(new java.io.File(ext, "models"));
+            deleteTree(new java.io.File(in, "models"));
+            p.edit().putBoolean("oldBuddyGone", true).apply();
+        } }).start();
+    }
+
+    private static void deleteTree(java.io.File f) {
+        java.io.File[] kids = f.listFiles();
+        if (kids != null) for (java.io.File k : kids) deleteTree(k);
+        f.delete();
     }
 
     @Override

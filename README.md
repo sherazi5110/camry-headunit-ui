@@ -172,12 +172,3 @@ python3 -m http.server -d app/src/main/assets/www 8000
 ```
 
 Then open http://localhost:8000/BlueHome.html.
-
-
-## Car Buddy (neural-voice companion, native Android)
-
-The **Car Buddy** app in the app list is a Kotlin companion that entertains on its own: attention calls, jokes, gossip, micro-stories, songs, dances and cute noises. A tiny local LLM (SmolLM2-135M via llama.cpp/JNI) writes fresh lines in batches in a separate short-lived process, and a neural Piper voice (sherpa-onnx) speaks them. Music ducks while it talks, and it goes quiet for navigation prompts and calls. Tap **Download voice + brain** once (about 125 MB), or copy the files with adb. See `companion/ANDROID.md`.
-
-## companion/ (separate tiny voice companion)
-
-`companion/companion.py` is a standalone Python companion for 512 MB devices: SmolLM2-135M writes jokes, gossip and stories in batches in a short-lived child process, Piper speaks them, a mood engine acts on its own, and it streams `EVENT:` lines for a 2D renderer. See `companion/README.md`.
