@@ -130,6 +130,9 @@ def main():
     for f in os.listdir(os.path.join(DESIGN, 'img')):
         if f.endswith(('.png', '.webp')):
             shutil.copy(os.path.join(DESIGN, 'img', f), os.path.join(OUT, 'img', f))
+        elif os.path.isdir(os.path.join(DESIGN, 'img', f)):
+            # art sets such as Pip's body parts (design/img/pip)
+            shutil.copytree(os.path.join(DESIGN, 'img', f), os.path.join(OUT, 'img', f))
     shutil.copytree(os.path.join(WEB, 'fonts'), os.path.join(OUT, 'fonts'))
     # Pip's robot sounds (made by tools/robo_sounds.js)
     if os.path.isdir(os.path.join(WEB, 'sounds')):

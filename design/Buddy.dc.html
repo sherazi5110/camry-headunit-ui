@@ -8,6 +8,7 @@
 <body>
 <x-dc>
 <helmet>
+<script src="room.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,400;0,500;0,600;1,600&display=swap" rel="stylesheet">
 <style>
 body{margin:0;background:#000}
@@ -295,10 +296,125 @@ button{font-family:inherit;cursor:pointer}
 @keyframes bdWing{to{transform:scaleY(.3)}}
 .bd-wing{animation:bdWing .05s linear infinite alternate;transform-origin:17px 10px}
 .bd-bubbleP{position:absolute;border-radius:50%;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.9) 0 8%,rgba(160,230,255,.16) 30%,rgba(255,160,230,.22) 72%,rgba(255,255,255,.55) 100%);box-shadow:inset 0 0 14px rgba(255,255,255,.45);pointer-events:auto;cursor:pointer}
-.bd-rps{position:absolute;top:540px;width:145px;height:130px;border-radius:32px;background:#14161B;border:3px solid var(--bd-c);font-size:66px;line-height:1;pointer-events:auto;animation:bdPopIn .35s cubic-bezier(.3,1.6,.5,1)}
+.bd-rps{position:absolute;top:470px;width:145px;height:130px;border-radius:32px;background:#14161B;border:3px solid var(--bd-c);font-size:66px;line-height:1;pointer-events:auto;animation:bdPopIn .35s cubic-bezier(.3,1.6,.5,1)}
 .bd-rps:active{transform:scale(.92)}
 .bd-big{position:absolute;top:230px;width:150px;font-size:116px;text-align:center;animation:bdPopIn .4s cubic-bezier(.3,1.6,.5,1)}
 .bd-big span{display:block;font:600 22px Rubik,sans-serif;color:#C9CED8}
+
+/* ===== red robot body: art cut from the owner's sheets, placed per view by view() ===== */
+#bd-root{--bd-lit:brightness(1);--bd-cloth:brightness(1)}
+#bd-mirror{position:absolute;inset:0;transform-origin:960px 0}
+#bd-shell,#bd-torso,.bd-foot,.bd-hand{background-color:transparent!important;background-repeat:no-repeat!important;background-size:100% 100%!important;background-position:0 0!important;border-radius:0!important;box-shadow:none!important;filter:var(--bd-lit);transition:background-image .16s}
+#bd-shell{overflow:visible;z-index:4}
+#bd-torso{overflow:visible;z-index:2;filter:var(--bd-cloth) var(--bd-lit)}
+#bd-shell::after,#bd-torso::before,#bd-torso::after,.bd-foot::after,.bd-hand::after{display:none!important}
+#bd-screen,.bd-ear,#bd-antS,#bd-antB,#bd-core,.bd-seam,#bd-outfit,.bd-limb{display:none!important}
+.bd-foot{z-index:1}
+.bd-foot:not([class*="bd-foot-"]){animation:none}
+.bd-hand{animation:none!important}
+.bd-foot.bd-far,.bd-hip.bd-far{filter:var(--bd-lit) brightness(.72);z-index:0}
+.bd-hip{width:82px;height:75px;border-radius:27px;background:#4A101D;border:5px solid #1C070D;box-sizing:border-box;z-index:1;filter:var(--bd-lit)}
+.bd-headScale:not(#bd-faceScale){transform:none}
+#bd-faceScale{transform-origin:960px 350px}
+.bd-nobody #bd-faceScale{transform-origin:960px 640px}
+#bd-turnF{transform-origin:960px 350px}
+#bd-tools{transform-origin:0 0}
+.bd-vback #bd-head>:not(#bd-tools){visibility:hidden}
+.bd-held{left:var(--hx,0);top:calc(var(--hy,318px) * var(--k,1));transition:top .5s cubic-bezier(.3,1.4,.5,1)}
+.bd-armW{position:absolute;width:0;height:0;z-index:7}
+.bd-fist{position:absolute;left:var(--hx,0);top:calc(var(--hy,318px) * var(--k,1));width:0;height:0;pointer-events:none}
+.bd-hand{transform:scaleY(var(--k,1));transition:transform .5s cubic-bezier(.3,1.4,.5,1)}
+.bd-gloved .bd-hand::before{content:"";position:absolute;left:-8%;bottom:-6%;width:116%;height:42%;border-radius:50%;background:radial-gradient(circle at 40% 30%,#FF7A7A,#E0182D 55%,#A50F1F);box-shadow:0 8px 16px rgba(0,0,0,.4)}
+#bd-cape{left:700px;top:480px;width:520px;height:560px;z-index:0}
+#bd-badge{z-index:3;width:140px;height:140px;pointer-events:none;opacity:0;transform:scale(.5);transition:opacity .4s,transform .4s cubic-bezier(.3,1.5,.5,1)}
+#bd-badge.bd-on{opacity:1;transform:scale(1)}
+#bd-badge svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+
+
+/* walking side-on: legs and arms swing from the hip and shoulder */
+@keyframes bdLegSw{0%,100%{transform:rotate(-24deg)}50%{transform:rotate(24deg)}}
+@keyframes bdArmSw{0%,100%{transform:rotate(calc(var(--a,0deg) + 26deg))}50%{transform:rotate(calc(var(--a,0deg) - 26deg))}}
+.bd-vside .bd-foot-stepL,.bd-vside .bd-foot-stepR{animation:bdLegSw .7s ease-in-out infinite}
+.bd-vside .bd-foot-stepR{animation-delay:-.35s}
+.bd-walk.bd-vside #bd-armL,.bd-walk.bd-vside #bd-armR{animation:bdArmSw .7s ease-in-out infinite}
+.bd-walk.bd-vside #bd-armL{animation-delay:-.35s}
+/* With the body on, the mood sway moves Pip only; the room and floor props stay still. */
+#bd-moodA{position:absolute;inset:0;transform-origin:960px 420px}
+#bd-root:not(.bd-nobody) #bd-face.bd-float{animation:none!important}
+#bd-root:not(.bd-nobody) #bd-face.bd-float #bd-moodA{animation:bdFloat 4s ease-in-out infinite}
+#bd-root:not(.bd-nobody) #bd-face.bd-a-dance{animation:none!important}
+#bd-root:not(.bd-nobody) #bd-face.bd-a-dance #bd-moodA{animation:bdBounce .5s ease-in-out infinite}
+#bd-root:not(.bd-nobody) #bd-face.bd-a-hyper{animation:none!important}
+#bd-root:not(.bd-nobody) #bd-face.bd-a-hyper #bd-moodA{animation:bdHyper .28s ease-in-out infinite}
+#bd-root:not(.bd-nobody) #bd-face.bd-a-sway{animation:none!important}
+#bd-root:not(.bd-nobody) #bd-face.bd-a-sway #bd-moodA{animation:bdSway 4s ease-in-out infinite}
+#bd-root:not(.bd-nobody) #bd-face.bd-a-jog{animation:none!important}
+#bd-root:not(.bd-nobody) #bd-face.bd-a-jog #bd-moodA{animation:bdJog .6s ease-in-out infinite}
+#bd-root:not(.bd-nobody) #bd-face.bd-a-shiver{animation:none!important}
+#bd-root:not(.bd-nobody) #bd-face.bd-a-shiver #bd-moodA{animation:bdShiver .09s linear infinite}
+#bd-root:not(.bd-nobody) #bd-face.bd-a-wobble{animation:none!important}
+#bd-root:not(.bd-nobody) #bd-face.bd-a-wobble #bd-moodA{animation:bdWobble 2.4s ease-in-out infinite}
+#bd-root:not(.bd-nobody) #bd-face.bd-a-droop{animation:none!important}
+#bd-root:not(.bd-nobody) #bd-face.bd-a-droop #bd-moodA{animation:bdDroop 5s ease-in-out infinite}
+#bd-root:not(.bd-nobody) #bd-face.bd-a-jump{animation:none!important}
+#bd-root:not(.bd-nobody) #bd-face.bd-a-jump #bd-moodA{animation:bdJump 1.1s ease-in-out infinite}
+#bd-root:not(.bd-nobody) #bd-face.bd-a-nod{animation:none!important}
+#bd-root:not(.bd-nobody) #bd-face.bd-a-nod #bd-moodA{animation:bdNod 1.6s ease-in-out infinite}
+#bd-root:not(.bd-nobody) #bd-face.bd-a-proud{animation:none!important}
+#bd-root:not(.bd-nobody) #bd-face.bd-a-proud #bd-moodA{animation:bdProud 2.4s ease-in-out infinite}
+#bd-root:not(.bd-nobody) #bd-face.bd-a-lean{animation:none!important}
+#bd-root:not(.bd-nobody) #bd-face.bd-a-lean #bd-moodA{animation:bdLean 3s ease-in-out infinite}
+#bd-root:not(.bd-nobody) #bd-face.bd-a-rant{animation:none!important}
+#bd-root:not(.bd-nobody) #bd-face.bd-a-rant #bd-moodA{animation:bdShake .16s linear infinite}
+#bd-root:not(.bd-nobody) #bd-face.bd-a-bob{animation:none!important}
+#bd-root:not(.bd-nobody) #bd-face.bd-a-bob #bd-moodA{animation:bdBob 1.2s ease-in-out infinite}
+#bd-root:not(.bd-nobody) #bd-face.bd-a-tilt{animation:none!important}
+#bd-root:not(.bd-nobody) #bd-face.bd-a-tilt #bd-moodA{animation:bdTilt 3.2s ease-in-out infinite}
+#bd-root:not(.bd-nobody) #bd-face.bd-a-squash{animation:none!important}
+#bd-root:not(.bd-nobody) #bd-face.bd-a-squash #bd-moodA{animation:bdSquash .9s ease-in-out infinite}
+#bd-root:not(.bd-nobody) #bd-face.bd-a-perk{animation:none!important}
+#bd-root:not(.bd-nobody) #bd-face.bd-a-perk #bd-moodA{animation:bdPerk 1.6s ease-in-out infinite}
+#bd-root:not(.bd-nobody) #bd-face.bd-a-zigzag{animation:none!important}
+#bd-root:not(.bd-nobody) #bd-face.bd-a-zigzag #bd-moodA{animation:bdZigzag 1.8s ease-in-out infinite}
+#bd-root:not(.bd-nobody) #bd-face.bd-a-hop{animation:none!important}
+#bd-root:not(.bd-nobody) #bd-face.bd-a-hop #bd-moodA{animation:bdHop 1.8s ease-in-out infinite}
+#bd-root:not(.bd-nobody) #bd-face.bd-a-headbang{animation:none!important}
+#bd-root:not(.bd-nobody) #bd-face.bd-a-headbang #bd-moodA{animation:bdHeadbang .45s ease-in-out infinite}
+#bd-root:not(.bd-nobody) #bd-face.bd-a-sink{animation:none!important}
+#bd-root:not(.bd-nobody) #bd-face.bd-a-sink #bd-moodA{animation:bdSink 4s ease-in-out infinite}
+#bd-root:not(.bd-nobody) #bd-face.bd-a-slide{animation:none!important}
+#bd-root:not(.bd-nobody) #bd-face.bd-a-slide #bd-moodA{animation:bdSlide 3s ease-in-out infinite}
+#bd-root:not(.bd-nobody) #bd-face.bd-a-peek{animation:none!important}
+#bd-root:not(.bd-nobody) #bd-face.bd-a-peek #bd-moodA{animation:bdPeek 5s ease-in-out infinite}
+#bd-root:not(.bd-nobody) #bd-face.bd-a-wiggle{animation:none!important}
+#bd-root:not(.bd-nobody) #bd-face.bd-a-wiggle #bd-moodA{animation:bdWiggle .35s ease-in-out infinite}
+#bd-root:not(.bd-nobody) #bd-face.bd-a-spin{animation:none!important}
+#bd-root:not(.bd-nobody) #bd-face.bd-a-spin #bd-moodA{animation:bdSpin 2.6s ease-in-out infinite}
+#bd-root:not(.bd-nobody) #bd-face.bd-a-pulse{animation:none!important}
+#bd-root:not(.bd-nobody) #bd-face.bd-a-pulse #bd-moodA{animation:bdPulse 1.1s ease-in-out infinite}
+#bd-root:not(.bd-nobody) #bd-face.bd-a-swing{animation:none!important}
+#bd-root:not(.bd-nobody) #bd-face.bd-a-swing #bd-moodA{animation:bdSwing 2.4s ease-in-out infinite;transform-origin:50% 0}
+#bd-root:not(.bd-nobody) #bd-face.bd-a-shimmy{animation:none!important}
+#bd-root:not(.bd-nobody) #bd-face.bd-a-shimmy #bd-moodA{animation:bdShimmy .3s ease-in-out infinite}
+#bd-root:not(.bd-nobody) #bd-face.bd-a-swoon{animation:none!important}
+#bd-root:not(.bd-nobody) #bd-face.bd-a-swoon #bd-moodA{animation:bdSwoon 3s ease-in-out infinite}
+#bd-root:not(.bd-nobody) #bd-face.bd-a-windy{animation:none!important}
+#bd-root:not(.bd-nobody) #bd-face.bd-a-windy #bd-moodA{animation:bdWindy .5s ease-in-out infinite}
+#bd-root:not(.bd-nobody) #bd-face.bd-shake{animation:none!important}
+#bd-root:not(.bd-nobody) #bd-face.bd-shake #bd-moodA{animation:bdShake .12s linear 6!important}
+/* ===== Pip's room (room.js): wall, two windows, bed, floor; light follows the time of day ===== */
+.pr-room{position:absolute;inset:0;overflow:hidden;--pr-lit:url(#prLit)}
+.pr-wall{position:absolute;inset:0}
+.pr-out,.pr-wx{position:absolute;left:0;top:96px;width:1920px;height:300px;display:block}
+.pr-frame{position:absolute;top:96px;height:300px;border-radius:4px;box-shadow:0 0 0 12px #2A1F23,0 0 0 15px #140D10,0 18px 40px rgba(0,0,0,.55);background:linear-gradient(135deg,rgba(255,255,255,.07),transparent 38%);filter:var(--pr-lit)}
+.pr-sill{position:absolute;top:408px;height:16px;background:#3A2B30;border-radius:4px;box-shadow:0 8px 16px rgba(0,0,0,.5);filter:var(--pr-lit)}
+.pr-glow{position:absolute;left:0;right:0;top:0;height:80%;mix-blend-mode:screen}
+.pr-floor{position:absolute;left:0;right:0;top:588px;bottom:0;border-top:2px solid rgba(255,255,255,.06)}
+.pr-spill{position:absolute;left:0;right:0;top:588px;bottom:0}
+.pr-bed{position:absolute;left:34px;top:428px;width:515px;filter:var(--pr-lit) drop-shadow(0 12px 16px rgba(0,0,0,.45))}
+.pr-bed img{width:100%;display:block}
+.pr-flash{position:absolute;inset:0;background:#DFE8FF;opacity:0;mix-blend-mode:screen;pointer-events:none}
+.bd-room #bd-ground{display:none}
 </style>
 </helmet>
 <div id="bd-root" style="position: relative; width: 1920px; height: 720px; overflow: hidden; background: #000; font-family: Rubik, system-ui, sans-serif; color: #FFFFFF; --bd-c: #3EE8FF; --bd-g: rgba(62,232,255,.45)">
@@ -308,19 +424,20 @@ button{font-family:inherit;cursor:pointer}
 <div id="bd-face" class="bd-float" role="img" aria-label="{{faceLabel}}" style="position: absolute; left: 0; top: 0; width: 1920px; height: 720px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent">
 <div id="bd-toolsAbs" aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none; z-index: 0"></div>
 <div id="bd-worldB" class="bd-world" aria-hidden="true"></div>
-<div id="bd-lift" style="position: absolute; inset: 0; transform-origin: 960px 630px; transition: transform .28s cubic-bezier(.3,1.4,.5,1)"><div id="bd-breath"><div id="bd-rig">
+<div id="bd-lift" style="position: absolute; inset: 0; transform-origin: 960px 630px; transition: transform .28s cubic-bezier(.3,1.4,.5,1)"><div id="bd-moodA"><div id="bd-breath"><div id="bd-rig"><div id="bd-mirror">
 <div class="bd-bp" aria-hidden="true" style="inset: 0">
 <div id="bd-floorS" class="bd-bp"></div>
 <div id="bd-footL" class="bd-bp bd-foot" style="left: 775px"></div><div id="bd-footR" class="bd-bp bd-foot" style="left: 975px"></div>
 <div id="bd-cape" class="bd-bp"></div>
-<div id="bd-torso" class="bd-bp"><div id="bd-outfit"></div><div id="bd-seamT" class="bd-seam"></div></div><div id="bd-core" class="bd-bp"></div>
+<div id="bd-hipL" class="bd-bp bd-hip"></div><div id="bd-hipR" class="bd-bp bd-hip"></div>
+<div id="bd-torso" class="bd-bp"><div id="bd-outfit"></div><div id="bd-seamT" class="bd-seam"></div></div><div id="bd-core" class="bd-bp"></div><div id="bd-badge" class="bd-bp"></div>
 <div class="bd-headScale" style="z-index: 4">
 <div id="bd-antS" class="bd-bp"></div><div id="bd-antB" class="bd-bp"></div>
 <div id="bd-earL" class="bd-bp bd-ear" style="left: 900px"></div><div id="bd-earR" class="bd-bp bd-ear" style="left: 900px"></div>
 <div id="bd-shell" class="bd-bp"><div id="bd-screen"></div><div id="bd-seamB" class="bd-seam"></div></div>
 </div>
 </div>
-<div class="bd-headScale" style="z-index: 6"><div id="bd-turnF"><div id="bd-head" style="position: absolute; left: 960px; top: 170px; width: 0; height: 0; transition: transform .35s cubic-bezier(.3,1.3,.5,1)">
+<div class="bd-headScale" id="bd-faceScale" style="z-index: 6"><div id="bd-turnF"><div id="bd-head" style="position: absolute; left: 960px; top: 170px; width: 0; height: 0; transition: transform .35s cubic-bezier(.3,1.3,.5,1)">
 <div id="bd-eyeL" class="bd-eye" style="left: -330px; width: 260px; height: 260px; border-radius: 70px"><div class="bd-shine"></div><div class="bd-lid" id="bd-lidL"></div><div class="bd-cheek" id="bd-cheekL" style="top: 140%"></div></div>
 <div id="bd-browL" class="bd-brow" aria-hidden="true"></div><div id="bd-browR" class="bd-brow" aria-hidden="true"></div>
 <div id="bd-eyeR" class="bd-eye" style="left: 70px; width: 260px; height: 260px; border-radius: 70px"><div class="bd-shine"></div><div class="bd-lid" id="bd-lidR"></div><div class="bd-cheek" id="bd-cheekR" style="top: 140%"></div></div>
@@ -347,11 +464,11 @@ button{font-family:inherit;cursor:pointer}
 </div></div></div>
 <div id="bd-bodyItems" class="bd-bp" aria-hidden="true" style="inset: 0; pointer-events: none"></div>
 <div class="bd-bp" aria-hidden="true" style="inset: 0; pointer-events: none">
-<div id="bd-armL" class="bd-arm" style="left: 690px; top: 700px"><div class="bd-limb"></div><div class="bd-hand"></div></div>
-<div id="bd-armR" class="bd-arm" style="left: 1230px; top: 700px"><div class="bd-limb"></div><div class="bd-hand"></div></div>
+<div id="bd-armWL" class="bd-armW" style="left: 690px; top: 700px"><div id="bd-armL" class="bd-arm"><div class="bd-limb"></div><div class="bd-hand"></div></div></div>
+<div id="bd-armWR" class="bd-armW" style="left: 1230px; top: 700px"><div id="bd-armR" class="bd-arm"><div class="bd-limb"></div><div class="bd-hand"></div></div></div>
 </div>
 </div>
-</div></div>
+</div></div></div></div>
 <div id="bd-worldF" class="bd-world" aria-hidden="true"></div>
 </div>
 
@@ -781,6 +898,9 @@ class Component extends DCLogic {
   ]; }
 
   componentDidMount() {
+    window.__pip = this;
+    /* Load every body-part picture now, so turning never shows a part from the previous view while the new one loads. */
+    try { this.pipImgs = []; const seen = {}; const V = Component.PIPV; Object.keys(V).forEach((k) => ['head', 'torso', 'L', 'R', 'fL', 'fR'].forEach((q) => { const n = V[k][q] && V[k][q][0]; if (!n) return; [n, /_f$/.test(n) ? n.slice(0, -2) : n + '_f'].forEach((m) => { if (seen[m]) return; seen[m] = 1; const im = new Image(); im.src = 'img/pip/' + m + '.webp'; this.pipImgs.push(im); }); })); } catch (e) {} /* handle for testing in a browser */
     this.soundsLoad();
     this.$ = (id) => document.getElementById(id);
     {
@@ -1597,7 +1717,33 @@ class Component extends DCLogic {
 
   /* Things Pip can hold or wear. x, y are from the middle of Pip's face (eyes span about -330..330, mouth near y 330).
      abs: placed on the whole screen instead of on the face. */
-  static get TOOLS() { const W = '#F4F8FF'; return {
+  /* Props from the user's prop sheets, drawn into the same box as the old drawing: [file, rotate, align]. */
+  static get PROPIMG() { return {
+    burger: ['burger'], pizza: ['pizza'], donut: ['donut'], cola: ['cola'], cake: ['cake', 0, 'xMidYMax'],
+    crown: ['crown', 0, 'xMidYMax'], police: ['police', 0, 'xMidYMax'], hardhat: ['hardhat', 0, 'xMidYMax'], helmet: ['firehelmet', 0, 'xMidYMax'], pirate: ['pirate', 0, 'xMidYMax'],
+    goggles: ['goggles25', 0, 0, 1, { box: [-400, -40, 800, 300] }], shades: ['shades25', 0, 0, 1, { box: [-400, -40, 800, 300] }],
+    pan: ['pan'], knife: ['knife', 90], wrench: ['wrench', 90, 0, 1.2], hammer: ['hammer', 0, 0, 1.6], saber: ['saber', 0, 0, 1.7], blaster: ['blaster'],
+    palette: ['palette'], brush: ['brush', 0, 0, 1.6], wand: ['wand'], toothbrush: ['toothbrush', 90], controller: ['controller'],
+    sax: ['sax'], violin: ['violin'], guitar: ['guitar', -90], ball: ['ball'], sink: ['sink', 0, 'xMidYMax'],
+    rockhair: ['rockhair', 0, 'xMidYMax', 1, { ar: 1.13, dy: 30, q: 'rockhair_q', back: 'rockhair_b' }]
+  }; }
+  static get TOOLS() {
+    const T = Component.TOOLS0, P = Component.PROPIMG;
+    if (window.__noPropImg) return T;
+    Object.keys(P).forEach((k) => {
+      const t = T[k]; if (!t) return;
+      const o = P[k][4];
+      let vb = (/viewBox="([^"]+)"/.exec(t.svg) || [0, '0 0 100 100'])[1].split(/[ ,]+/).map(Number);
+      const gd = Component.GROUND[k]; if (gd) vb = [0, 0, gd[2], gd[3]];
+      if (o && o.box) { t.x = o.box[0]; t.y = o.box[1]; t.w = o.box[2]; t.h = o.box[3]; vb = [0, 0, t.w, t.h]; }
+      if (o && o.ar) { const nh = t.w / o.ar; t.y = t.y + t.h - nh + (o.dy || 0); t.h = nh; vb = [0, 0, t.w, nh]; }
+      const x = vb[0], y = vb[1], w = vb[2], h = vb[3], r = P[k][1] || 0, al = P[k][2] || 'xMidYMid', rot = r === 90 || r === -90;
+      const sc = P[k][3] || 1, iw = (rot ? h : w) * sc, ih = (rot ? w : h) * sc, cx = x + w / 2, cy = y + h / 2;
+      t.svg = '<svg viewBox="' + vb.join(' ') + '" style="overflow:visible"><image href="img/props/' + P[k][0] + '.webp" x="' + (cx - iw / 2) + '" y="' + (cy - ih / 2) + '" width="' + iw + '" height="' + ih + '" preserveAspectRatio="' + al + ' meet"' + (o && o.q ? ' data-front="' + P[k][0] + '" data-q="' + o.q + '" data-back="' + o.back + '"' : '') + (r ? ' transform="rotate(' + r + ' ' + cx + ' ' + cy + ')"' : '') + '/></svg>';
+    });
+    return T;
+  }
+  static get TOOLS0() { const W = '#F4F8FF'; return {
     mic:      { x: 150, y: 250, w: 120, h: 200, a: 'bdMicBob 1s ease-in-out infinite', svg: '<svg viewBox="0 0 60 100"><rect x="25" y="38" width="10" height="58" rx="4" fill="#2A2E37"/><circle cx="30" cy="22" r="20" fill="#9AA3B2"/><path d="M14 14h32M12 22h36M14 30h32" stroke="#5E6675" stroke-width="2"/></svg>' },
     guitar:   { x: -470, y: 250, w: 560, h: 240, a: 'bdStrum .3s ease-in-out infinite', svg: '<svg viewBox="0 0 280 120"><rect x="110" y="52" width="160" height="12" rx="3" fill="#6B3E1F"/><rect x="262" y="46" width="16" height="24" rx="3" fill="#3B2210"/><path d="M8 58c0-30 30-46 58-36 10 4 20 4 30 0 24-8 34 14 24 36 10 22 0 44-24 36-10-4-20-4-30 0-28 10-58-6-58-36z" fill="#E0182D"/><circle cx="76" cy="58" r="13" fill="#1A0A0C"/><rect x="40" y="50" width="10" height="16" rx="2" fill="#2A2E37"/><path d="M45 54h225M45 58h225M45 62h225" stroke="#F4F8FF" stroke-width=".8" opacity=".8"/></svg>' },
     piano:    { x: -330, y: 420, w: 660, h: 140, svg: '<svg viewBox="0 0 330 70"><rect x="0" y="0" width="330" height="70" rx="8" fill="#14161B"/><g fill="#F4F8FF">' + Array.from({ length: 14 }, (_, i) => '<rect class="bd-key" style="animation-delay:' + ((i * 37) % 9) * .11 + 's" x="' + (8 + i * 22.5) + '" y="12" width="20" height="54" rx="2"/>').join('') + '</g><g fill="#0B0D12">' + [0, 1, 3, 4, 5, 7, 8, 10, 11, 12].map((i) => '<rect x="' + (22 + i * 22.5) + '" y="12" width="12" height="32" rx="2"/>').join('') + '</g></svg>' },
@@ -1721,6 +1867,7 @@ class Component extends DCLogic {
       d.innerHTML = t.svg.replace('<svg ', '<svg width="100%" height="100%" style="overflow:visible" ');
       (t.abs ? abs : layer).appendChild(d);
     });
+    this.hairView();
   }
 
   tool(name) { const l = this.$('bd-face') || this.$('bd-tools'); return l ? l.querySelector('[data-tool="' + name + '"]') : null; }
@@ -2532,25 +2679,96 @@ class Component extends DCLogic {
     juggle: 'jester', hot: 'summer', pet: 'overalls', bubbles: 'summer', rainwatch: 'raincoat', season: null, energetic: 'hero', romantic: 'tux', love: 'tux', proud: 'medal', celebrate: 'medal', roadtrip: 'explorer', rainwatch: 'raincoat'
   }; }
 
+  /* Clothes recolour the body (torso) and pin a badge on the chest that says what Pip is being. */
+  static get CLOTH() {
+    return {
+      red: 'brightness(1)', blue: 'hue-rotate(212deg) saturate(1.05)', navy: 'hue-rotate(222deg) saturate(.85) brightness(.62)', sky: 'hue-rotate(195deg) saturate(.7) brightness(1.45)',
+      green: 'hue-rotate(112deg) saturate(.85) brightness(.85)', teal: 'hue-rotate(160deg) saturate(.9) brightness(.95)', purple: 'hue-rotate(262deg) saturate(.95)',
+      pink: 'hue-rotate(-28deg) saturate(.75) brightness(1.45)', yellow: 'hue-rotate(48deg) saturate(1.7) brightness(1.55)', orange: 'hue-rotate(22deg) saturate(1.5) brightness(1.3)',
+      white: 'grayscale(1) brightness(2.7) contrast(.62)', grey: 'grayscale(1) brightness(1.25)', black: 'grayscale(1) brightness(.42) contrast(1.15)',
+      tan: 'sepia(.85) saturate(.75) brightness(1.35)', brown: 'sepia(1) hue-rotate(-12deg) saturate(1.1) brightness(.7)'
+    };
+  }
+
+  static get BADGES() {
+    const disc = (bg, ring) => '<circle cx="50" cy="50" r="45" fill="' + bg + '" stroke="' + (ring || '#2A1F23') + '" stroke-width="6"/>';
+    const star = (cx, cy, r, c) => { let d = ''; for (let i = 0; i < 10; i++) { const a = Math.PI / 5 * i - Math.PI / 2, q = i % 2 ? r * .45 : r; d += (i ? 'L' : 'M') + (cx + q * Math.cos(a)).toFixed(1) + ' ' + (cy + q * Math.sin(a)).toFixed(1); } return '<path d="' + d + 'Z" fill="' + c + '"/>'; };
+    const T = (t, c, sz) => '<text x="50" y="' + (50 + sz * .36) + '" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="800" font-size="' + sz + '" fill="' + c + '">' + t + '</text>';
+    return {
+      police: '<path d="M50 4l38 14v30c0 24-18 40-38 48C30 88 12 72 12 48V18z" fill="#E8C54A" stroke="#9A7420" stroke-width="5"/>' + star(50, 50, 22, '#9A7420'),
+      detective: disc('#F4EFE4') + '<circle cx="44" cy="44" r="18" fill="none" stroke="#5A3A22" stroke-width="8"/><path d="M57 57l18 18" stroke="#5A3A22" stroke-width="10" stroke-linecap="round"/>',
+      chef: disc('#FFFFFF') + '<path d="M30 58c-12 0-14-20 0-20 0-14 18-16 22-6 6-10 24-6 20 8 12 2 10 18-2 18z" fill="#E6EAF0" stroke="#2A2E37" stroke-width="4"/><rect x="33" y="58" width="36" height="14" rx="3" fill="#E6EAF0" stroke="#2A2E37" stroke-width="4"/>',
+      doctor: disc('#FFFFFF', '#C9D0D8') + '<path d="M40 22h20v18h18v20H60v18H40V60H22V40h18z" fill="#E0182D"/>',
+      pilot: '<path d="M50 38c-20-6-36-4-46-8 8 10 22 16 40 18zM50 38c20-6 36-4 46-8-8 10-22 16-40 18z" fill="#E8C54A" stroke="#9A7420" stroke-width="3"/><circle cx="50" cy="44" r="12" fill="#E8C54A" stroke="#9A7420" stroke-width="4"/>',
+      firefighter: disc('#2A2E37', '#F2D21B') + '<path d="M50 18c4 16 22 22 18 40-3 14-14 20-18 20s-16-6-18-20c-2-12 6-18 8-26 4 6 6 10 10 10 0-8-4-14 0-24z" fill="#FF8A1F"/><path d="M50 50c4 8 10 10 8 18-2 6-6 8-8 8s-8-2-8-8c0-6 6-10 8-18z" fill="#FFD23E"/>',
+      astronaut: disc('#1E2A55', '#C9D0DA') + '<path d="M50 16c12 10 16 26 14 44H36c-2-18 2-34 14-44z" fill="#F4F8FF"/><circle cx="50" cy="40" r="7" fill="#3EA6FF"/><path d="M36 60l-8 14 10-4zM64 60l8 14-10-4z" fill="#E0182D"/><path d="M44 62h12l-6 16z" fill="#FFD23E"/>',
+      pirate: disc('#1A1A1D', '#E8C54A') + '<circle cx="50" cy="42" r="18" fill="#F4F8FF"/><rect x="40" y="52" width="20" height="12" rx="3" fill="#F4F8FF"/><circle cx="43" cy="42" r="5" fill="#1A1A1D"/><circle cx="57" cy="42" r="5" fill="#1A1A1D"/><path d="M22 70l56 12M22 82l56-12" stroke="#F4F8FF" stroke-width="6" stroke-linecap="round"/>',
+      wizard: disc('#2C1A6C', '#E8C54A') + '<path d="M44 26a22 22 0 1 0 22 34 17 17 0 1 1-22-34z" fill="#F4F8FF"/>' + star(64, 34, 12, '#FFD23E'),
+      spy: disc('#0D0F13', '#9AA3B2') + '<path d="M18 44h64v6c-2 12-26 12-28 0h-8c-2 12-26 12-28 0z" fill="#3EE8FF" opacity=".9"/>',
+      teacher: disc('#F4F8FF') + '<path d="M50 36c-18-10-34 4-28 24 4 14 16 22 28 16 12 6 24-2 28-16 6-20-10-34-28-24z" fill="#E0182D"/><path d="M50 36c0-8 4-14 10-16" stroke="#5A3A22" stroke-width="5" fill="none"/><path d="M52 28c8-8 18-6 20-2-8 6-16 6-20 2z" fill="#3FAE5A"/>',
+      rockstar: disc('#0F0F12', '#C9CED8') + '<path d="M58 12L28 56h20l-8 34 34-46H52z" fill="#FFD23E"/>',
+      dj: disc('#4A2A9E', '#F4F8FF') + '<path d="M40 70V30l32-8v40" fill="none" stroke="#F4F8FF" stroke-width="7"/><circle cx="32" cy="70" r="10" fill="#F4F8FF"/><circle cx="64" cy="62" r="10" fill="#F4F8FF"/>',
+      jersey: disc('#F4F8FF') + T('10', '#E0182D', 46),
+      pajamas: disc('#22378F', '#8FA4F0') + '<path d="M56 22a28 28 0 1 0 22 44 22 22 0 1 1-22-44z" fill="#FFD23E"/>' + star(36, 36, 9, '#F4F8FF'),
+      santa: disc('#F4F8FF') + '<path d="M50 50C40 30 22 30 18 40c10 0 16 6 14 14 10-8 14-6 18-4zM50 50c10-20 28-20 32-10-10 0-16 6-14 14-10-8-14-6-18-4z" fill="#2E8B57"/><circle cx="44" cy="58" r="8" fill="#E0182D"/><circle cx="56" cy="58" r="8" fill="#E0182D"/><circle cx="50" cy="66" r="8" fill="#E0182D"/>',
+      raincoat: disc('#F7C21C', '#2A2E37') + '<path d="M50 18c12 18 22 30 22 42a22 22 0 0 1-44 0c0-12 10-24 22-42z" fill="#3EA6FF"/><ellipse cx="42" cy="58" rx="5" ry="9" fill="#BFE6FF"/>',
+      hero: '<path d="M50 4l44 38-44 54L6 42z" fill="#FFD23E" stroke="#E0182D" stroke-width="7"/>' + T('P', '#E0182D', 44),
+      tux: '<path d="M50 50L14 30v40zM50 50l36-20v40z" fill="#15171C"/><circle cx="50" cy="50" r="10" fill="#E0182D"/>',
+      medal: '<path d="M34 0h12l4 40-10 4zM66 0H54l-4 40 10 4z" fill="#2F6BFF"/><circle cx="50" cy="62" r="28" fill="#FFD23E" stroke="#E8A80C" stroke-width="7"/>' + star(50, 62, 14, '#E8A80C'),
+      sweater: disc('#F4F8FF') + '<path d="M50 16v68M20 33l60 34M20 67l60-34" stroke="#3EA6FF" stroke-width="7" stroke-linecap="round"/><path d="M42 22l8 8 8-8M42 78l8-8 8 8" stroke="#3EA6FF" stroke-width="5" fill="none"/>',
+      overalls: disc('#F4F8FF', '#3A6BC8') + '<path d="M50 80V44" stroke="#2E8B57" stroke-width="7"/><path d="M50 50C30 50 22 34 24 20c16 0 28 10 26 30zM50 58c16 0 26-12 26-26-14 0-24 10-26 26z" fill="#3FAE5A"/>',
+      smock: '<path d="M50 8C24 8 6 26 6 48s16 40 36 40c8 0 10-8 6-14s0-14 10-12c18 4 36-2 36-20C94 22 76 8 50 8z" fill="#E8C9A0" stroke="#8B5A2B" stroke-width="5"/><circle cx="30" cy="40" r="8" fill="#E0182D"/><circle cx="48" cy="26" r="8" fill="#3EA6FF"/><circle cx="70" cy="32" r="8" fill="#FFD23E"/><circle cx="74" cy="54" r="8" fill="#3FAE5A"/>',
+      hoodie: disc('#2A2E37', '#3EE8FF') + '<rect x="18" y="36" width="64" height="32" rx="16" fill="#3EE8FF"/><path d="M32 44v16M24 52h16" stroke="#2A2E37" stroke-width="6"/><circle cx="62" cy="48" r="4" fill="#2A2E37"/><circle cx="70" cy="56" r="4" fill="#2A2E37"/>',
+      cardigan: disc('#F4F0E0', '#5E1E2C') + '<path d="M20 30c12-4 22-2 30 6 8-8 18-10 30-6v42c-12-4-22-2-30 6-8-8-18-10-30-6z" fill="#3A86FF"/><path d="M50 36v42" stroke="#F4F0E0" stroke-width="4"/>',
+      summer: disc('#0E7E76', '#FFD23E') + '<circle cx="50" cy="50" r="16" fill="#FFD23E"/><path d="M50 14v12M50 74v12M14 50h12M74 50h12M25 25l8 8M67 67l8 8M75 25l-8 8M33 67l-8 8" stroke="#FFD23E" stroke-width="6" stroke-linecap="round"/>',
+      jester: '<path d="M50 6l40 44-40 44-40-44z" fill="#FFD23E" stroke="#E0182D" stroke-width="6"/><path d="M50 26l22 24-22 24-22-24z" fill="#3A86FF"/>',
+      aussie: disc('#0E7A3E', '#FFD200') + star(50, 30, 10, '#F4F8FF') + star(30, 52, 8, '#F4F8FF') + star(70, 52, 8, '#F4F8FF') + star(50, 72, 9, '#F4F8FF'),
+      party: '<path d="M14 92L46 10l44 70z" fill="#FF5C9A" stroke="#7B2A4E" stroke-width="5"/><circle cx="46" cy="40" r="6" fill="#FFD23E"/><circle cx="60" cy="62" r="6" fill="#3EE8FF"/><circle cx="34" cy="70" r="6" fill="#5BF0A0"/>',
+      hivis: disc('#2A2E37', '#E6EAF0') + '<path d="M20 64c0-22 12-38 30-38s30 16 30 38z" fill="#FFD23E"/><rect x="14" y="62" width="72" height="10" rx="4" fill="#FFD23E"/><rect x="46" y="22" width="8" height="40" fill="#E8A80C"/>',
+      apron: disc('#F4EFE4', '#8B5A2B') + '<path d="M26 76l40-40" stroke="#8B5A2B" stroke-width="9" stroke-linecap="round"/><rect x="52" y="18" width="34" height="20" rx="4" fill="#7A8698" transform="rotate(45 69 28)"/><path d="M28 30l22 22-6 6-22-22z" fill="#C9D0D8"/><path d="M22 24l8 8-6 6-8-8z" fill="#8B5A2B"/>',
+      mechsuit: disc('#F4F8FF', '#1C3C78') + '<path d="M66 18a16 16 0 0 0-14 22L22 70a7 7 0 0 0 10 10l30-30a16 16 0 0 0 22-14l-10 6-8-8 6-10a16 16 0 0 0-6 0z" fill="#7A8698" stroke="#2A2E37" stroke-width="3"/>',
+      labcoat: disc('#F4F8FF', '#7FB8FF') + '<path d="M40 16h20v6h-4v20l18 30c3 6-1 12-8 12H34c-7 0-11-6-8-12l18-30V22h-4z" fill="#E6EAF0" stroke="#2A2E37" stroke-width="4"/><path d="M32 64h36l6 10c2 4 0 8-4 8H30c-4 0-6-4-4-8z" fill="#5BF0A0"/>',
+      robe: disc('#3A2416', '#C9A878') + '<path d="M20 50l44-30M30 64l44-30" stroke="#3EE8FF" stroke-width="7" stroke-linecap="round"/><rect x="16" y="60" width="14" height="18" rx="4" fill="#C9D0D8" transform="rotate(-34 23 69)"/>',
+      leather: disc('#1C1E22', '#9AA3B2') + '<circle cx="50" cy="44" r="20" fill="#C9D0D8"/><circle cx="42" cy="44" r="6" fill="#1C1E22"/><circle cx="58" cy="44" r="6" fill="#1C1E22"/><rect x="38" y="60" width="24" height="12" rx="3" fill="#C9D0D8"/>',
+      greyrobe: disc('#646A74', '#E6EAF0') + '<path d="M44 86V30" stroke="#8B5A2B" stroke-width="8" stroke-linecap="round"/><circle cx="44" cy="24" r="10" fill="#F4F8FF"/>' + star(66, 36, 10, '#F4F8FF'),
+      ruby: disc('#FFFFFF', '#5A8FE0') + '<path d="M50 80C20 60 14 44 20 32c6-12 22-14 30 0 8-14 24-12 30 0 6 12 0 28-30 48z" fill="#E0182D"/>',
+      ranger: disc('#7B4CE0', '#F4F8FF') + '<path d="M58 12L28 56h20l-8 34 34-46H52z" fill="#5BD06A"/>',
+      explorer: disc('#F4EFE4', '#6E5A34') + '<circle cx="50" cy="50" r="28" fill="none" stroke="#6E5A34" stroke-width="5"/><path d="M50 24l8 26-8 26-8-26z" fill="#E0182D"/><path d="M50 50l8 0-8 26-8-26z" fill="#2A2E37"/>'
+    };
+  }
+
+  /* Outfit -> body colour. Unlisted outfits keep the robot red. */
+  static get OUTFITCOLOR() {
+    return { police: 'navy', detective: 'tan', chef: 'white', doctor: 'white', pilot: 'navy', firefighter: 'brown', astronaut: 'white', pirate: 'black', wizard: 'purple', spy: 'black',
+      teacher: 'brown', rockstar: 'black', dj: 'purple', jersey: 'red', pajamas: 'blue', santa: 'red', raincoat: 'yellow', hero: 'blue', tux: 'black', medal: null, sweater: 'green',
+      overalls: 'blue', smock: 'white', hoodie: 'grey', cardigan: 'pink', summer: 'teal', jester: 'yellow', aussie: 'green', party: 'purple', hivis: 'orange', apron: 'tan',
+      mechsuit: 'navy', labcoat: 'white', robe: 'brown', leather: 'black', greyrobe: 'grey', ruby: 'sky', ranger: 'green', explorer: 'tan' };
+  }
+
   setOutfit(k) {
     if (k === this.outfitName) return;
     this.outfitName = k;
-    const o = (k && Component.OUTFITS[k]) || null, el = this.$('bd-outfit'), torso = this.$('bd-torso');
-    if (!el) return;
-    if (o) { el.style.background = o.bg || 'none'; el.innerHTML = '<svg viewBox="0 0 540 390" preserveAspectRatio="none">' + o.svg + '</svg>'; el.classList.add('bd-on'); }
-    else el.classList.remove('bd-on');
-    torso.classList.toggle('bd-dressed', !!(o && o.bg));
-    const core = this.$('bd-core'); if (core) core.style.display = o && o.nocore ? 'none' : '';
+    const o = (k && Component.OUTFITS[k]) || null, root = this.$('bd-root'), badge = this.$('bd-badge');
+    if (!root) return;
+    const col = o ? Component.OUTFITCOLOR[k] : null;
+    root.style.setProperty('--bd-cloth', (col && Component.CLOTH[col]) || 'brightness(1)');
+    const b = o && Component.BADGES[k];
+    if (badge) { if (b) badge.innerHTML = '<svg viewBox="0 0 100 100">' + b + '</svg>'; badge.classList.toggle('bd-on', !!b); }
     const cape = this.$('bd-cape'); if (cape) { cape.classList.toggle('bd-on', !!(o && o.cape)); if (o && o.cape) cape.style.setProperty('--cape', o.cape); }
-    const white = 'linear-gradient(90deg,#BFC7D2,#FFFFFF 38%,#E8ECF1 72%,#BBC3CE)';
-    document.querySelectorAll('.bd-hand').forEach((h) => {
-      h.style.background = o && o.sleeve ? 'linear-gradient(180deg,' + o.sleeve + ' 0 50%,' + (o.band || o.sleeve) + ' 50% 56%,transparent 56%),' + white : '';
-    });
-    ['L', 'R'].forEach((side) => { const f = this.$('bd-foot' + side); if (f) f.style.background = o && o.shoe ? 'linear-gradient(160deg,' + o.shoe + ',' + o.shoe + ' 60%,rgba(0,0,0,.35))' : ''; });
   }
 
   /* Hats sit on top of the helmet when Pip has a body (they were drawn for the big face). */
+  /* Hair from the user's sheet has front, three-quarter and back drawings: show the one for the way Pip faces. */
+  hairView() {
+    const k = this.pipView === 'side' ? 'q' : this.pipView || 'front';
+    document.querySelectorAll('#bd-tools image[data-front]').forEach((im) => im.setAttribute('href', 'img/props/' + (im.getAttribute('data-' + k) || im.getAttribute('data-front')) + '.webp'));
+  }
   hatGeom(name, t) {
+    const g = this.hatGeom0(name, t);
+    if (g === t || !this.bodyOn()) return g;
+    return { x: g.x * 1.43, y: -169 + (g.y + 108) * 1.43, w: g.w * 1.43, h: g.h * 1.43 };
+  }
+  hatGeom0(name, t) {
     if (!this.bodyOn()) return t;
     if (name === 'headphones') return { x: -470, y: -143, w: 940, h: 386 };
     if (name === 'astro') return { x: -520, y: -170, w: 1040, h: 780 };
@@ -2580,8 +2798,8 @@ class Component extends DCLogic {
   /* =================== body scenes: Pip handles things with its hands and feet =================== */
   /* Things that stand on the ground in body mode: left, top, width, height (in the body's own units, ground at 1082), in front (1) or behind (0), legs height. */
   static get GROUND() { return {
-    tv: [-560, 440, 760, 570, 1, 72], piano: [560, 860, 800, 160, 1, 62], drums: [510, 900, 900, 180, 1, 0], turntable: [600, 830, 720, 150, 1, 102],
-    sink: [640, 860, 640, 180, 1, 42], puddle: [720, 1050, 480, 72, 1, 0], wheel: [770, 690, 380, 380, 1, 0], ball: [1150, 972, 110, 110, 1, 0]
+    tv: [40, 617, 620, 465, 1, 0], piano: [560, 860, 800, 160, 1, 62], drums: [510, 900, 900, 180, 1, 0], turntable: [600, 830, 720, 150, 1, 102],
+    sink: [700, 642, 520, 440, 1, 0], board: [1700, 380, 600, 430, 0, 272], puddle: [720, 1050, 480, 72, 1, 0], wheel: [770, 690, 380, 380, 1, 0], ball: [1150, 972, 110, 110, 1, 0]
   }; }
 
   world(front) { return this.$(front ? 'bd-worldF' : 'bd-worldB'); }
@@ -2598,19 +2816,40 @@ class Component extends DCLogic {
   rigPt(sx, sy) { const r = this.world(1).getBoundingClientRect(), k = r.width / 1920 || 1; return [(sx - r.left) / k, (sy - r.top) / k]; }
   rig2stage(x, y) { const r = this.world(1).getBoundingClientRect(), k = r.width / 1920 || 1; return this.stagePt(r.left + x * k, r.top + y * k); }
   handPt(side, stage) {
-    const a = this.$('bd-arm' + side), h = a && a.querySelector('.bd-hand'); if (!h) return stage ? [960, 520] : [960, 900];
+    const a = this.$('bd-arm' + side), h = a && (a.querySelector('.bd-fist') || a.querySelector('.bd-hand')); if (!h) return stage ? [960, 520] : [960, 900];
     const r = h.getBoundingClientRect(), sx = r.left + r.width / 2, sy = r.top + r.height / 2;
     return stage ? this.stagePt(sx, sy) : this.rigPt(sx, sy);
   }
   arm(side, deg, mv) {
     const el = this.$('bd-arm' + side); if (!el) return;
     el.classList.remove('bd-dancer'); el.style.transform = '';
-    el.style.setProperty('--a', deg + 'deg');
+    deg = this.armCap(side, deg); el.style.setProperty('--a', deg + 'deg'); this.armReach(el, side, deg);
     Array.from(el.classList).forEach((c) => { if (/^bd-arm-/.test(c)) el.classList.remove(c); });
     if (mv) el.classList.add('bd-arm-' + mv);
   }
+  /* Raises the left arm and returns where the clapperboard goes so it sits in that fist (the arm is still turning, so it is worked out, not measured). */
+  clapAt() {
+    this.arm('L', 128);
+    const w = this.$('bd-armWL'), r = w && w.getBoundingClientRect(), p0 = r ? this.rigPt(r.left, r.top) : [700, 560];
+    const k = +(getComputedStyle(this.$('bd-armL')).getPropertyValue('--k')) || 1, L = 318 * k, a = 128 * Math.PI / 180;
+    const fx = p0[0] - L * Math.sin(a), fy = p0[1] + L * Math.cos(a);
+    return [fx - 130, fy - 205, 260, 225];
+  }
+  /* The red robot's arm is long and straight: when it swings in across the body it points at the viewer,
+     so it is drawn shorter (foreshortened) and the fist lands in front of the chest or face, not past it. */
+  /* Arms raised up and out stop at a Y shape: any higher and the long arms would cover the visor. */
+  armCap(side, deg) { if (!this.bodyOn()) return deg; const t = side === 'R' ? deg : -deg; return t < -128 ? (side === 'R' ? -128 : 128) : deg; }
+  armReach(el, side, deg) {
+    const t = side === 'R' ? deg : -deg, k = t <= 12 ? 1 : t >= 164 ? .82 : 1 - .44 * Math.min(1, (t - 12) / 80); /* 164°+ is hands over the eyes: reach up to them */
+    el.style.setProperty('--k', k.toFixed(3)); el.dataset.t = t; this.armZ(el);
+  }
+  /* The far arm stays behind the body and in shade, unless it reaches across in front of it. */
+  armZ(el) {
+    const back = el.dataset.far === '1' && !(+el.dataset.t > 25), w = el.parentNode && el.parentNode.classList && el.parentNode.classList.contains('bd-armW') ? el.parentNode : el;
+    w.style.zIndex = back ? '1' : ''; w.style.filter = back ? 'brightness(.78)' : '';
+  }
   arms(l, rr, ml, mr) { if (l != null) this.arm('L', l, ml); if (rr != null) this.arm('R', rr, mr); }
-  feet(kind) { ['L', 'R'].forEach((sd) => { const f = this.$('bd-foot' + sd); if (f) f.className = 'bd-bp bd-foot' + (kind ? ' bd-foot-' + kind + sd : ''); }); }
+  feet(kind) { ['L', 'R'].forEach((sd) => { const f = this.$('bd-foot' + sd); if (f) f.className = 'bd-bp bd-foot' + (kind ? ' bd-foot-' + kind + sd : ''); }); const r = this.$('bd-root'); if (r) r.classList.toggle('bd-walk', kind === 'step'); }
   anim(el, kf, o) { if (!el || !el.animate) return null; try { const a = el.animate(kf, typeof o === 'number' ? { duration: o, easing: 'ease-in-out' } : o); (this.sceneAs = this.sceneAs || []).push(a); return a; } catch (e) { return null; } }
   bodyMove(kf, o) { return this.anim(this.$('bd-breath'), kf, o); }
   armSwing(side, degs, o) { const el = this.$('bd-arm' + side); if (!el) return null; el.classList.add('bd-dancer'); return this.anim(el, degs.map((d) => ({ transform: 'rotate(' + d + 'deg)' })), o); }
@@ -2714,10 +2953,10 @@ class Component extends DCLogic {
             const o = this.prop('<div style="position:absolute;left:-40px;top:-40px;width:80px;height:80px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFFFFF,' + c + ' 45%,' + c + ');box-shadow:0 0 24px ' + c + '88"></div>', mx, my, 0, 0, { css: 'z-index:4' });
             const inner = o.firstChild; balls.push(o);
             this.anim(o, [{ transform: 'translateX(' + (-d) + 'px)' }, { transform: 'translateX(' + d + 'px)' }], { duration: 1600, easing: 'ease-in-out', iterations: Infinity, direction: 'alternate', delay: -i * 533 });
-            this.anim(inner, [{ transform: 'translateY(0)' }, { transform: 'translateY(-300px)' }], { duration: 800, easing: 'cubic-bezier(.2,.65,.4,1)', iterations: Infinity, direction: 'alternate', delay: -i * 533 });
+            this.anim(inner, [{ transform: 'translateY(0)' }, { transform: 'translateY(-' + (this.bodyOn() ? 820 : 300) + 'px)' }], { duration: 800, easing: 'cubic-bezier(.2,.65,.4,1)', iterations: Infinity, direction: 'alternate', delay: -i * 533 });
           });
-          this.armSwing('L', [15, -8, 15], { duration: 1066, iterations: Infinity });
-          this.armSwing('R', [-15, 8, -15], { duration: 1066, iterations: Infinity, delay: -533 });
+          this.armSwing('L', [-14, -34, -14], { duration: 1066, iterations: Infinity });
+          this.armSwing('R', [14, 34, 14], { duration: 1066, iterations: Infinity, delay: -533 });
           const t0 = performance.now(); this.sceneI = setInterval(() => { if (!this.showing) return; const ph = ((performance.now() - t0) / 1600) % 2; this.look = [Math.cos(ph * Math.PI) * -50, -40 + Math.abs(Math.sin(ph * Math.PI * 2)) * -20]; this.placeEyes(); this.sfx('tap'); }, 533);
         });
         this.later(7000, () => this.bubble(this.line('juggle.mid', ['Faster! Faster!', 'Ooh, wobbly!', 'Five balls next time!'])));
@@ -2950,7 +3189,7 @@ class Component extends DCLogic {
     toothbrush: ['R', 180, 70, -30, -20], wand: ['R', 150, 150, 40, -60], blaster: ['R', 210, 140, 90, -20], book: ['R', 240, 110, -90, -30], cards: ['L', 180, 140, 40, -50],
     controller: ['R', 190, 120, -80, -20], popcorn: ['L', 120, 150, 10, -50], card: ['L', 100, 140, 0, -70], can: ['L', 170, 130, -40, -30], magnifier: ['R', 140, 140, 30, -60],
     pointer: ['R', 240, 70, 110, -10], mirror: ['L', 110, 110, 0, -60], hose: ['R', 260, 120, 100, -20], knife: ['R', 200, 52, -90, -10], player: ['L', 90, 140, 20, -50],
-    bwand: ['R', 120, 220, 0, -100], brush: ['L', 44, 200, 0, -90], palette: ['R', 200, 150, -40, -40], remote: ['R', 60, 140, 0, -60], umbrella: ['R', 900, 900, 0, -410],
+    bwand: ['R', 120, 220, 0, -100], brush: ['L', 44, 200, 0, -90], palette: ['R', 200, 150, -40, -40], remote: ['R', 60, 140, 0, -60], umbrella: ['R', 640, 640, -90, -190],
     bow: ['R', 300, 40, -120, -10], fan: ['R', 160, 140, 0, -70], tissue: ['R', 120, 120, 0, -60], wrapper: ['R', 70, 70, 0, -40],
     trowel: ['R', 150, 90, 60, -20], saw: ['R', 260, 110, 110, -20], hammer: ['R', 120, 150, 0, -60], wrench: ['R', 200, 72, 70, -10], roller: ['R', 120, 220, 0, -100],
     rose: ['R', 60, 130, 0, -60], saber: ['R', 50, 280, 0, -150], staff: ['R', 60, 320, 0, -150],
@@ -3052,22 +3291,30 @@ class Component extends DCLogic {
 
   /* =================== Pip's body: arms, hands and feet =================== */
   bodyOn() { try { return localStorage.getItem('hu.pipBody') !== 'off'; } catch (e) { return true; } }
-  applyBody() { const r = this.$('bd-root'); if (r) r.classList.toggle('bd-nobody', !this.bodyOn()); if (!this.bodyOn()) { cancelAnimationFrame(this.turnRaf); this.view(0); } }
+  applyBody() { const r = this.$('bd-root'); if (r) r.classList.toggle('bd-nobody', !this.bodyOn()); this.pipView = null; if (!this.bodyOn()) { cancelAnimationFrame(this.turnRaf); this.view(0); } else this.view(this.theta || 0); }
   /* A point on the big face -> where it is now that the head is smaller (it has a body under it). */
-  mapPt(x, y) { return this.bodyOn() ? [960 + (x - 960) * .44, 150 + y * .44] : [x, y]; }
+  mapPt(x, y) {
+    if (!this.bodyOn()) return [x, y];
+    /* big-face point -> face layer -> visor (turn shift and squash) -> head anchor -> mirror -> body scale */
+    const t = this.faceT || [-1.7, -41.5, .54, 0, 0, 1, 1], d = (this.pipDir || 1) * (this.pipSq || 1);
+    const qx = 960 + (x - 960) / .88, qy = 640 + (y - 640) / .88;
+    const x1 = 960 + (qx - 960) * t[5] + t[3], y1 = 350 + (qy - 350) * t[6] + t[4];
+    const x2 = 960 + (x1 - 960) * t[2] + t[0], y2 = 350 + (y1 - 350) * t[2] + t[1];
+    return [960 + (x2 - 960) * d * .44, 150 + y2 * .44];
+  }
 
   /* Arm angles at the shoulder (0 = hanging down; left arm + = outwards, right arm - = outwards, 180 = up),
      and a movement for each hand: w wave, s swing, f fast, p pump, b brush, t talk. */
   static get POSES() { return {
     rest: [18, -18], droop: [5, -5], up: [150, -150, { L: 'w', R: 'w' }], surprise: [118, -118], stretch: [165, -165], wave: [18, -140, { R: 'w' }],
     hug: [-42, 42], cover: [-165, 165], think: [18, 152], mouth: [18, 150, { R: 'p' }], hips: [42, -42], point: [18, -95], steer: [-55, 55, { L: 'f', R: 'f' }],
-    hold: [-32, 32], open: [75, -75, { L: 't', R: 't' }], shrug: [72, -72], swing: [40, -40, { L: 's', R: 's' }], lift: [150, -150, { L: 'p', R: 'p' }],
+    hold: [-62, 62], open: [75, -75, { L: 't', R: 't' }], shrug: [72, -72], swing: [40, -40, { L: 's', R: 's' }], lift: [150, -150, { L: 'p', R: 'p' }],
     guard: [-150, 150, { L: 'p', R: 'p' }], pump: [18, -125, { R: 'p' }], mash: [-32, 32, { L: 'f', R: 'f' }], brush: [18, 158, { R: 'b' }], paint: [105, -18, { L: 'w' }],
     can: [78, -18], wand: [18, -130, { R: 'w' }], fan: [18, 162, { R: 'f' }], belly: [-26, 26], scrub: [150, -150, { L: 'f', R: 'f' }], juggle: [-62, 62, { L: 'p', R: 'p' }],
     drum: [-45, 45, { L: 'p', R: 'p' }], strum: [70, 40, { R: 'f' }], highfive: [18, -150], chop: [-30, 38, { R: 'c' }], stir: [-30, 30, { R: 'r' }],
     groove: [-34, -30, { R: 't' }], rub: [18, 168, { R: 'b' }], snack: [18, 40], keys: [-8, 8, { L: 'f', R: 'f' }], drum2: [8, -8, { L: 'p', R: 'p' }],
-    dj: [150, 25, { R: 'f' }], blow: [-20, 125], fiddle: [-125, -50, { R: 'w' }], sing: [75, 132, { L: 't' }], brolly: [18, -150], tvsnack: [-25, -18], bubble: [42, -60],
-    clap: [-30, 30, { L: 'p', R: 'p' }], juggle2: [15, -15]
+    dj: [150, 25, { R: 'f' }], blow: [-20, 125], fiddle: [-125, -50, { R: 'w' }], sing: [75, 132, { L: 't' }], brolly: [18, -128], tvsnack: [-25, -18], bubble: [42, -60],
+    clap: [-30, 30, { L: 'p', R: 'p' }], juggle2: [-22, 22]
   }; }
 
   static get MOODPOSE() { return {
@@ -3096,42 +3343,85 @@ class Component extends DCLogic {
     knife: 'chop', player: 'groove', stick: 'drum', hose: 'hold', blaster: 'point', pointer: 'point', magnifier: 'think', tissue: 'mouth', mirror: 'hold', stetho: 'hold', fan: 'fan'
   }; }
 
-  /* ---------- turning: front, three-quarter, side and back views (2.5D) ----------
-     th = 0 front, 90 = face turned to the screen's right, 180 = back. Parts sit on rounded shapes,
-     so they slide round and squash, and the far ones go behind. */
+  /* ---------- turning: front, three-quarter, side and back views ----------
+     th = 0 front, 90 = facing the screen's right, 180 = back. Each view uses the parts cut from the
+     owner's art sheets. Turning to the left mirrors the right-facing views. Near the switch between
+     two views Pip narrows a little, so the change reads as a turn. */
+  static get PIPV() {
+    /* In a 300-unit box with the ground at 297: [image, x, y, w, h, pivotX, pivotY, far]. face: [x, y, squashX, squashY] of the visor's middle. */
+    return {
+      front: { head: ['head', 62.5, 14, 175, 112.6], torso: ['torso', 81, 102, 138, 129], hc: 149.5,
+        L: ['forearm', 62, 134, 48, 113, 30, 6], R: ['forearm_f', 190, 134, 48, 113, 18, 6],
+        fL: ['leg_f', 84, 215, 53, 82, 30, 6], fR: ['leg', 163, 215, 53, 82, 23, 6], hips: [[103, 218], [173, 218]],
+        face: [149.5, 67.3, 1, 1], badge: [.7, .3] },
+      q: { head: ['head_q', 69.5, 14, 165, 112.8], torso: ['torso_q', 84, 97, 124, 136], hc: 152,
+        L: ['forearm', 75, 127, 48, 113, 30, 6], R: ['arm_side_f', 182, 117, 44, 113, 22, 7, 1],
+        fL: ['leg', 100, 215, 53, 82, 23, 6], fR: ['leg', 155, 215, 53, 82, 23, 6, 1], hips: [[113, 218], [166, 218, 1]],
+        face: [178, 74, .76, 1], badge: [.74, .32] },
+      side: { head: ['head_side_f', 80, 14, 140, 113], torso: ['torso_side', 97, 97, 106, 136], hc: 150,
+        L: ['arm_side_f', 124, 120, 44, 113, 22, 7], R: ['arm_side_f', 119, 120, 44, 113, 22, 7, 1],
+        fL: ['leg_side', 128, 203, 63, 94, 28, 9], fR: ['leg_side', 112, 203, 63, 94, 28, 9, 1], hips: [],
+        face: [210.5, 72.5, .17, .95], badge: null },
+      back: { head: ['head_back', 62.5, 14, 175, 111.6], torso: ['torso_back', 81, 102, 138, 129], hc: 150,
+        L: ['forearm', 62, 134, 48, 113, 30, 6], R: ['forearm_f', 190, 134, 48, 113, 18, 6],
+        fL: ['legb_L', 89, 214, 54, 83, 27, 6], fR: ['legb_R', 157, 214, 54, 83, 27, 6], hips: [],
+        face: null, badge: null }
+    };
+  }
+
   view(th) {
     this.theta = th;
-    if (!this.$('bd-shell')) return;
-    const a = th * Math.PI / 180, c = Math.cos(a), sn = Math.sin(a), $ = this.$;
-    const sw = Math.sqrt(c * c + .52 * sn * sn), tw = Math.sqrt(c * c + .8 * sn * sn);
-    const sh = $('bd-shell'); sh.style.transform = 'scaleX(' + sw.toFixed(3) + ')';
-    sh.style.background = 'linear-gradient(' + Math.round(145 - th * .5) + 'deg,#FFFFFF 0%,#E9EDF2 55%,#C9D0DA 100%)';
-    const fx = 317 * .8 * sn;
-    const scr = $('bd-screen'); scr.style.transform = 'translateX(' + (fx / sw).toFixed(1) + 'px) scaleX(' + Math.max(0, c / sw).toFixed(3) + ')'; scr.style.opacity = c > .02 ? '1' : '0';
-    const sb = $('bd-seamB'); sb.style.transform = 'translateX(' + (-fx / sw).toFixed(1) + 'px) scaleX(' + Math.max(0, -c / sw).toFixed(3) + ')'; sb.style.opacity = c < -.05 ? '1' : '0';
-    const tf = $('bd-turnF'); tf.style.transform = 'translateX(' + fx.toFixed(1) + 'px) scaleX(' + Math.max(.001, c).toFixed(3) + ')'; tf.style.opacity = c > .12 ? '1' : '0';
-    [['L', -1], ['R', 1]].forEach(([side, k]) => {
-      const e = $('bd-ear' + side); if (!e) return;
-      const x = k * 385 * c, z = -k * 385 * sn;
-      e.style.transform = 'translateX(' + x.toFixed(1) + 'px) scaleX(' + (.42 + .58 * Math.abs(sn)).toFixed(3) + ')';
-      e.style.zIndex = z > -60 ? 5 : 3;
+    const $ = this.$, sh = $('bd-shell'), fs = $('bd-faceScale'), tf = $('bd-turnF'), mi = $('bd-mirror'), tl = $('bd-tools'), root = $('bd-root');
+    if (!sh || !fs || !tf) return;
+    if (!this.bodyOn()) {
+      fs.style.transform = ''; tf.style.transform = ''; tf.style.opacity = ''; if (tl) tl.style.transform = ''; if (mi) mi.style.transform = '';
+      if (root) root.classList.remove('bd-vback'); this.pipView = null; this.faceT = null; return;
+    }
+    const a = ((th % 360) + 540) % 360 - 180, d = Math.abs(a);
+    const key = d < 22.5 ? 'front' : d < 67.5 ? 'q' : d < 125 ? 'side' : 'back', dir = a < 0 ? -1 : 1;
+    const gap = Math.min(Math.abs(d - 22.5), Math.abs(d - 67.5), Math.abs(d - 125)), sq = gap < 8 ? .86 + .14 * gap / 8 : 1;
+    if (mi) mi.style.transform = 'scaleX(' + (dir * sq).toFixed(3) + ')';
+    this.pipDir = dir; this.pipSq = sq;
+    if (key === this.pipView && dir === this.pipFlip) return;
+    this.pipView = key; this.pipFlip = dir; this.hairView();
+    const V = Component.PIPV[key], K = 3.4, X = (u) => 960 + (u - 150) * K, Y = (v) => 1082 - (297 - v) * K;
+    const img = (n) => 'url(img/pip/' + n + '.webp)', px = (n) => n.toFixed(1) + 'px';
+    const box = (el, q) => { if (!el) return; el.style.left = px(X(q[1])); el.style.top = px(Y(q[2])); el.style.width = px(q[3] * K); el.style.height = px(q[4] * K); el.style.backgroundImage = img(q[0]); };
+    box(sh, V.head); box($('bd-torso'), V.torso);
+    /* Facing left the body is mirrored, but each arm's wrapper flips back: the left arm stays on screen-left with the
+       same angles as before (so every old scene still reaches the right way), drawn with the mirrored picture. */
+    const flip = dir < 0;
+    [['L', flip ? V.R : V.L, V.fL, V.hips[0]], ['R', flip ? V.L : V.R, V.fR, V.hips[1]]].forEach(([sd, ap, fp, hp]) => {
+      const arm = $('bd-arm' + sd), hand = arm && arm.querySelector('.bd-hand'), wr = $('bd-armW' + sd);
+      if (arm && hand && wr) {
+        /* side-on, an arm swinging across the body should reach forward, not behind */
+        const W = flip !== (key === 'side' && sd === (flip ? 'L' : 'R'));
+        const pvx = W ? ap[3] - ap[5] : ap[5];
+        wr.style.left = px(X(ap[1] + ap[5])); wr.style.top = px(Y(ap[2] + ap[6])); wr.style.transform = W ? 'scaleX(-1)' : '';
+        hand.style.left = px(-pvx * K); hand.style.top = px(-ap[6] * K); hand.style.width = px(ap[3] * K); hand.style.height = px(ap[4] * K);
+        hand.style.backgroundImage = img(W ? (/_f$/.test(ap[0]) ? ap[0].slice(0, -2) : ap[0] + '_f') : ap[0]); hand.style.transformOrigin = px(pvx * K) + ' ' + px(ap[6] * K);
+        /* where the fist is, for props held in it */
+        arm.style.setProperty('--hx', px((ap[3] * .5 - pvx) * K)); arm.style.setProperty('--hy', px((ap[4] * .87 - ap[6]) * K));
+        /* inline, so pose changes (which rewrite the class) keep the far arm behind and in shade */
+        arm.dataset.far = ap[7] ? '1' : ''; this.armZ(arm);
+        if (!arm.querySelector('.bd-fist')) { const fi = document.createElement('i'); fi.className = 'bd-fist'; arm.appendChild(fi); }
+      }
+      const f = $('bd-foot' + sd);
+      if (f) { box(f, fp); f.style.transformOrigin = px(fp[5] * K) + ' ' + px(fp[6] * K); f.style.zIndex = fp[7] ? '0' : '1'; f.style.filter = fp[7] ? 'var(--bd-lit) brightness(.72)' : ''; }
+      const h = $('bd-hip' + sd);
+      if (h) { h.style.display = hp ? '' : 'none'; if (hp) { h.style.left = px(X(hp[0])); h.style.top = px(Y(hp[1])); h.style.zIndex = hp[2] ? '0' : '1'; h.style.filter = hp[2] ? 'var(--bd-lit) brightness(.72)' : ''; } }
     });
-    $('bd-antS').style.transform = 'scaleX(' + sw.toFixed(3) + ')';
-    $('bd-antB').style.transform = 'translateX(' + (fx * .25).toFixed(1) + 'px)';
-    const to = $('bd-torso'); to.style.transform = 'scaleX(' + tw.toFixed(3) + ')';
-    const co = $('bd-core'); co.style.transform = 'translateX(' + (200 * sn).toFixed(1) + 'px) scaleX(' + Math.max(.001, c).toFixed(3) + ')'; co.style.visibility = c > .1 ? '' : 'hidden';
-    const st = $('bd-seamT'); st.style.transform = 'translateX(' + (-200 * sn / tw).toFixed(1) + 'px)'; st.style.opacity = c < -.1 ? '1' : '0';
-    [['L', -1], ['R', 1]].forEach(([side, k]) => {
-      const arm = $('bd-arm' + side); if (!arm) return;
-      const x = k * 270 * c, z = -k * 270 * sn;
-      arm.style.left = (960 + x).toFixed(1) + 'px';
-      arm.classList.toggle('bd-behind', z < -40);
-      const f = $('bd-foot' + side); if (!f) return;
-      const w = 170 * (Math.abs(c) + 1.35 * Math.abs(sn)) / (Math.abs(c) + Math.abs(sn));
-      const fxp = k * 100 * c + 30 * sn + 22 * sn;
-      f.style.width = w.toFixed(0) + 'px'; f.style.left = (960 + fxp - w / 2).toFixed(1) + 'px';
-      f.style.zIndex = (-k * 100 * sn + 30 * c) > 0 ? 2 : 1;
-    });
+    const bd = $('bd-badge');
+    if (bd) { bd.style.display = V.badge ? '' : 'none'; if (V.badge) { const t = V.torso; bd.style.left = px(X(t[1] + t[3] * V.badge[0]) - 70); bd.style.top = px(Y(t[2] + t[4] * V.badge[1]) - 70); } }
+    /* The face sits in the visor: the whole face layer is anchored to the head, then shifted and squashed for the view. Hats stay square on the head. */
+    const S = .486, hx = X(V.hc) - 960, hy = Y(69.5) - 350;
+    fs.style.transform = 'translate(' + px(hx) + ',' + px(hy) + ') scale(' + S + ')';
+    if (root) { root.classList.toggle('bd-vback', !V.face); root.classList.toggle('bd-vside', key === 'side'); }
+    const F = V.face || [V.hc, 69.5, 1, 1];
+    const dx = (X(F[0]) - X(V.hc)) / S, dy = (Y(F[1]) - Y(69.5)) / S;
+    tf.style.transform = 'translate(' + px(dx) + ',' + px(dy) + ') scale(' + F[2] + ',' + F[3] + ')'; tf.style.opacity = '';
+    if (tl) tl.style.transform = 'translate(0,180px) scale(' + (1 / F[2]).toFixed(4) + ',' + (1 / F[3]).toFixed(4) + ') translate(' + px(-dx) + ',' + px(-180 - dy) + ')';
+    this.faceT = [hx, hy, S, dx, dy, F[2], F[3]];
   }
 
   /* Turns smoothly to an angle. Face-only mode never turns. */
@@ -3207,9 +3497,45 @@ class Component extends DCLogic {
     return h;
   }
 
+  /* The room behind Pip (room.js). Outside the windows: the real weather when the car has it, otherwise what suits the season. */
+  roomWeather() {
+    if (this.simOn() && this.simWet != null) return this.simWet ? 'rain' : 'sunny';
+    const L = this.live(), d = L && L.s && L.s.weather && L.s.weather.d; if (!d) return null;
+    let code = d.current ? d.current.weather_code : null;
+    try {
+      const h = d.hourly, n = new Date(), key = n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0') + 'T' + String(n.getHours()).padStart(2, '0') + ':00';
+      const i = h && h.time ? h.time.indexOf(key) : -1; if (i >= 0) code = (h.weather_code || h.weathercode)[i];
+    } catch (e) {}
+    if (code == null) return null;
+    const wind = d.current && d.current.wind_speed_10m;
+    return code >= 95 ? 'storm' : code >= 80 ? 'rain' : code >= 71 ? 'cloudy' : code >= 51 ? 'rain' : code >= 45 ? 'fog' : wind > 32 ? 'windy' : code >= 2 ? 'cloudy' : 'sunny';
+  }
+
   skyUpdate() {
+    const sky = this.$('bd-sky'), root = this.$('bd-root'); if (!sky || !root) return;
+    if (!this.skyOn() || !window.PipRoom) {
+      if (this.room) { this.room.stop(); this.room = null; }
+      root.classList.remove('bd-room'); root.style.setProperty('--bd-lit', 'brightness(1)');
+      if (!window.PipRoom && this.skyOn()) return this.skyOld();
+      sky.innerHTML = ''; this.skyKey = 'off'; return;
+    }
+    if (!this.room) { sky.innerHTML = ''; this.skyKey = 'room'; this.room = window.PipRoom(sky); root.classList.add('bd-room'); }
+    const w = this.live() && this.live().s && this.live().s.weather, sim = this.simOn() && this.simHour != null;
+    this.room.set({ hour: sim ? this.simHour : null, weather: this.roomWeather(), place: w && /melb/i.test(w.place || '') ? 'melbourne' : 'hometown' });
+    const lit = this.room.light().filter;
+    if (lit !== this.litNow) { this.litNow = lit; root.style.setProperty('--bd-lit', lit); }
+    /* Thunder makes Pip jump, unless it is busy or asleep. */
+    const b = this.room.bolts();
+    if (this.boltsSeen != null && b > this.boltsSeen && !this.showing && !this.lying && !this.chainName && !/sleep|nap|doze/.test(this.mood || '') && Date.now() - (this.boltT || 0) > 300000) {
+      this.boltT = Date.now(); this.play('scared', this.line('thunder', ['Eek! Thunder! ⛈️', 'Whoa, did you hear that?!', 'That was loud! My circuits jumped!']), 4000);
+    }
+    this.boltsSeen = b;
+  }
+
+  /* The old open-sky background, used only if room.js is missing. */
+  skyOld() {
     const sky = this.$('bd-sky'); if (!sky) return;
-    const wet = !!this.wet(), k = this.skyOn() ? this.skyPhase() : 'off', key = k + (wet ? '-wet' : '');
+    const wet = !!this.wet(), k = this.skyPhase(), key = k + (wet ? '-wet' : '');
     if (key === this.skyKey) return;
     this.skyKey = key;
     const G = { morning: '#FFB37A', noon: '#9FE3FF', afternoon: '#FFD27A', evening: '#FF7A5A', night: '#4A7BFF', off: '#3EE8FF' };
@@ -3226,10 +3552,11 @@ class Component extends DCLogic {
     this.poseName = Component.POSES[k] ? k : 'rest'; this.feetName = feet || null;
     ['L', 'R'].forEach((side, i) => {
       const el = this.$('bd-arm' + side); if (!el) return;
-      el.style.setProperty('--a', p[i] + 'deg');
+      const dg = this.armCap(side, p[i]); el.style.setProperty('--a', dg + 'deg'); this.armReach(el, side, dg);
       el.className = 'bd-arm' + (p[2] && p[2][side] ? ' bd-arm-' + p[2][side] : '');
     });
     ['L', 'R'].forEach((side) => { const f = this.$('bd-foot' + side); if (f) f.className = 'bd-bp bd-foot' + (feet ? ' bd-foot-' + feet + side : ''); });
+    const r = this.$('bd-root'); if (r) r.classList.toggle('bd-walk', feet === 'step');
   }
 
   bodyPose(name) {
@@ -3603,10 +3930,10 @@ class Component extends DCLogic {
       case 'cook': {
         this.say(this.line('cook.start', ['Chef Pip\'s kitchen! Pancakes and veggies today! 👨‍🍳', 'Cooking time! Let me chop chop chop! 🔪🥕', 'Kitchen\'s open! Today\'s special: Pip-cakes! 🥞']));
         const box = this.$('bd-bodyItems');
-        const board = () => { if (box) box.insertAdjacentHTML('beforeend', '<div class="bd-bodyItem" data-tool="board" style="left:700px;top:880px;width:520px;height:110px"><svg width="100%" height="100%" viewBox="0 0 260 55"><rect x="0" y="12" width="260" height="40" rx="10" fill="#C98A4B"/><rect x="0" y="12" width="260" height="10" rx="5" fill="#DDA466"/><g class="bd-veg"><rect x="40" y="2" width="120" height="18" rx="9" fill="#FF8A1F"/><path d="M160 11l26-10v20z" fill="#3FAE5A"/></g></svg></div>'); };
+        const board = () => { if (box) box.insertAdjacentHTML('beforeend', '<div class="bd-bodyItem" data-tool="board" style="left:620px;top:877px;width:680px;height:218px"><img src="img/props/table.webp" style="width:100%;height:100%;filter:var(--bd-lit)"></div><div class="bd-bodyItem" data-tool="board" style="left:700px;top:783px;width:520px;height:110px"><svg width="100%" height="100%" viewBox="0 0 260 55"><rect x="0" y="12" width="260" height="40" rx="10" fill="#C98A4B"/><rect x="0" y="12" width="260" height="10" rx="5" fill="#DDA466"/><g class="bd-veg"><rect x="40" y="2" width="120" height="18" rx="9" fill="#FF8A1F"/><path d="M160 11l26-10v20z" fill="#3FAE5A"/></g></svg></div>'); };
         board();
         let chops = 0;
-        const [bx, by] = this.mapPt(940, 860);
+        const [bx, by] = this.mapPt(940, 790);
         this.showI = setInterval(() => {
           if (!this.showing || this.mood !== 'cook') return;
           if (chops < 18) { chops++; this.sfx('chop'); const el = document.createElement('div'); el.innerHTML = '<div style="width:22px;height:22px;border-radius:50%;background:#FF8A1F;box-shadow:inset 0 0 0 4px #FFB060"></div>'; el.style.cssText = 'position:absolute;left:0;top:0'; this.$('bd-fxLayer').appendChild(el); this.physAdd(el, { kind: 'slice', x: bx + Math.random() * 60 - 30, y: by, vx: Math.random() * 300 - 150, vy: -350 - Math.random() * 200, vr: 500, life: 1.6 });
@@ -3786,7 +4113,13 @@ class Component extends DCLogic {
     if (kind === 'ghost') { x = 200 + Math.random() * 1500; y = 460 + Math.random() * 100; html = '<svg width="90" height="110" viewBox="0 0 30 36"><path d="M3 34V15a12 12 0 0 1 24 0v19l-4-3-4 3-4-3-4 3-4-3z" fill="#F4F8FF" opacity=".9"/><circle cx="11" cy="15" r="2.4" fill="#14161B"/><circle cx="19" cy="15" r="2.4" fill="#14161B"/><ellipse cx="15" cy="22" rx="2.5" ry="3" fill="#14161B"/></svg>'; anim = 'bdUp 3.4s ease-out forwards'; }
     if (kind === 'firework') { x = 260 + Math.random() * 1400; y = 30 + Math.random() * 260; const c = this.pick(['#FF5C9A', '#FFD23E', '#3EE8FF', '#5BF0A0', '#B98CFF', '#FF8A1F']); html = '<svg width="220" height="220" viewBox="-50 -50 100 100">' + Array.from({ length: 14 }, (_, i) => { const a = i / 14 * Math.PI * 2; return '<line x1="' + (Math.cos(a) * 10).toFixed(1) + '" y1="' + (Math.sin(a) * 10).toFixed(1) + '" x2="' + (Math.cos(a) * 44).toFixed(1) + '" y2="' + (Math.sin(a) * 44).toFixed(1) + '" stroke="' + c + '" stroke-width="4" stroke-linecap="round"/><circle cx="' + (Math.cos(a) * 48).toFixed(1) + '" cy="' + (Math.sin(a) * 48).toFixed(1) + '" r="3" fill="' + c + '"/>'; }).join('') + '</svg>'; anim = 'bdBurst 1.1s ease-out forwards'; }
     if (kind === 'rain') { x = Math.random() * 1920; y = -30; html = '<div style="width:3px;height:26px;border-radius:2px;background:rgba(127,190,255,.7);--dx:-30px;--dy:780px;animation:bdDrop ' + (.7 + Math.random() * .4) + 's linear forwards"></div>'; anim = 'none'; }
+    if (kind === 'note' && this.bodyOn()) { x = Math.random() < .5 ? 380 + Math.random() * 120 : 1420 + Math.random() * 120; y = 260 + Math.random() * 140; }
     if (['heart', 'z', 'tear', 'note', 'q', 'bang', 'crumb', 'foam', 'dropL', 'bubble', 'shower', 'drip', 'fizz', 'water', 'fuel', 'eating'].includes(kind)) [x, y] = this.mapPt(x, y);
+    /* With the body on: drips come from under the body, tears from under an eye. */
+    if (this.bodyOn() && (kind === 'drip' || kind === 'tear')) {
+      const el = this.$(kind === 'drip' ? 'bd-torso' : (Math.random() < .5 ? 'bd-eyeL' : 'bd-eyeR')), r = el && el.getBoundingClientRect();
+      if (r && r.width) [x, y] = this.stagePt(r.left + r.width / 2 + (Math.random() - .5) * (kind === 'drip' ? 14 : r.width * .4), r.bottom - (kind === 'drip' ? r.height * .05 : 0));
+    }
     if (kind === 'confetti' || kind === 'crumb') {
       d.style.cssText = 'position:absolute;left:0;top:0;will-change:transform';
       d.innerHTML = kind === 'confetti' ? '<div style="width:14px;height:20px;border-radius:3px;background:' + this.pick(['#FF5C9A', '#FFD23E', '#3EE8FF', '#5BF0A0', '#B98CFF', '#FF8A1F']) + '"></div>' : '<div style="width:12px;height:9px;border-radius:3px;background:#D9A15C"></div>';
@@ -3998,8 +4331,32 @@ class Component extends DCLogic {
   }
 
   /* ---------- sleeping: Pip lies on its back, face up, on a pillow, with a blanket over its whole body ---------- */
+  /* Walks along the floor (side view, legs swinging) to an offset from the middle, then calls done. */
+  walkPx(target, done) {
+    cancelAnimationFrame(this.walkRaf);
+    const from = this.px || 0; if (Math.abs(target - from) < 4) { this.px = target; this.placeBody(0, 0); if (done) done(); return; }
+    const dir = target > from ? 1 : -1, feet = this.feetName;
+    this.turnTo(dir > 0 ? 85 : -85, 450);
+    this.setPose(this.poseName || 'rest', 'step');
+    const go = () => {
+      if (this.airborne || this.grab) return;
+      const left = target - (this.px || 0);
+      if (Math.abs(left) <= 6) { this.px = target; this.placeBody(0, 0); this.setPose(this.poseName || 'rest', feet); if (done) done(); return; }
+      this.px = (this.px || 0) + dir * 6; this.placeBody(0, 0);
+      this.walkRaf = requestAnimationFrame(go);
+    };
+    this.walkRaf = requestAnimationFrame(go);
+  }
+
   lieDown(snore) {
     if (!this.bodyOn()) return;
+    /* In the room: walk to the bed first, then lie on it. */
+    if (this.room && !this.onBed && !this.airborne) {
+      const tok0 = (this.lieTok = (this.lieTok || 0) + 1), mood0 = this.mood;
+      this.lying = true; this.onBed = true;
+      this.walkPx(Component.BED.px, () => { if (tok0 === this.lieTok && this.mood === mood0) { this.lying = false; this.lieDown(snore); } });
+      return;
+    }
     const tok = (this.lieTok = (this.lieTok || 0) + 1), mood = this.mood;
     const alive = () => tok === this.lieTok && this.mood === mood;
     this.lying = true;
@@ -4008,7 +4365,9 @@ class Component extends DCLogic {
     setTimeout(() => {
       if (!alive()) return;
       const b = this.$('bd-breath'); if (b) b.style.transformOrigin = '960px 600px';
-      this.bodyMove([{ transform: 'translate(0,0) rotate(0)' }, { transform: 'translate(0,-30px) rotate(-35deg)', offset: .45 }, { transform: 'translate(10px,-150px) rotate(-90deg)' }], { duration: 1300, easing: 'ease-in-out', fill: 'forwards' });
+      /* On the bed Pip curls up a little smaller so he fits between the pillow and the foot of the bed. */
+      const up = this.onBed ? Component.BED.up : 0, sc = this.onBed ? ' scale(.8)' : '';
+      this.bodyMove([{ transform: 'translate(0,0) rotate(0)' + (sc ? ' scale(1)' : '') }, { transform: 'translate(0,' + (-30 + up * .6) + 'px) rotate(-35deg)' + (sc ? ' scale(.9)' : ''), offset: .45 }, { transform: 'translate(' + (this.onBed ? -20 : 10) + 'px,' + (-150 + up) + 'px) rotate(-90deg)' + sc }], { duration: 1300, easing: 'ease-in-out', fill: 'forwards' });
     }, 650);
     setTimeout(() => {
       if (!alive()) return;
@@ -4018,11 +4377,11 @@ class Component extends DCLogic {
       if (!head || !parts.length) return;
       const bx0 = Math.min(...parts.map((p) => p.x0)), bx1 = Math.max(...parts.map((p) => p.x1)), by0 = Math.min(...parts.map((p) => p.y0)), by1 = Math.max(...parts.map((p) => p.y1));
       const hw = head.x1 - head.x0, hh = head.y1 - head.y0;
-      /* Pillow under the head (behind Pip). */
-      this.prop('<svg width="100%" height="100%" viewBox="0 0 200 80" preserveAspectRatio="none"><path d="M8 44C8 14 40 6 100 6s92 8 92 38-32 30-92 30S8 74 8 44z" fill="#E4ECFF" stroke="#A8B8E8" stroke-width="4"/><path d="M40 44h120" stroke="#C3D0F2" stroke-width="4" stroke-dasharray="10 10"/></svg>',
+      /* Pillow under the head (behind Pip); the bed has its own. */
+      if (!this.onBed) this.prop('<svg width="100%" height="100%" viewBox="0 0 200 80" preserveAspectRatio="none"><path d="M8 44C8 14 40 6 100 6s92 8 92 38-32 30-92 30S8 74 8 44z" fill="#E4ECFF" stroke="#A8B8E8" stroke-width="4"/><path d="M40 44h120" stroke="#C3D0F2" stroke-width="4" stroke-dasharray="10 10"/></svg>',
         head.x0 - hw * .25, head.y1 - hh * .35, hw * 1.5, hh * .55, { back: 1 });
       /* Blanket from the neck to past the shoes, down to the floor. */
-      const x0 = Math.min(bx0, head.x0 + hw * .6), x1 = bx1 + 70, y0 = Math.min(by0, head.y0 + hh * .22) - 10, y1 = Math.max(by1, 1082) + 8;
+      const x0 = Math.min(bx0, head.x0 + hw * .6), x1 = bx1 + (this.onBed ? 40 : 70), y0 = Math.min(by0, head.y0 + hh * .22) - 10, y1 = this.onBed ? by1 + 12 : Math.max(by1, 1082) + 8;
       const stars = [[.22, .5], [.4, .38], [.58, .5], [.75, .62], [.32, .75], [.66, .82], [.86, .8]].map(([a, c]) => '<path transform="translate(' + a * 300 + ' ' + c * 120 + ')" d="M0-7 2-2 7-2 3 1 5 7 0 3-5 7-3 1-7-2-2-2z" fill="#FFD23E"/>').join('');
       const bl = this.prop('<svg width="100%" height="100%" viewBox="0 0 300 120" preserveAspectRatio="none" style="overflow:visible">'
         + '<path d="M0 120V40C0 14 22 4 46 6C110 10 170 4 220 18C268 30 296 70 300 120z" fill="#4E6FE0"/>'
@@ -4041,10 +4400,16 @@ class Component extends DCLogic {
   }
 
   getUp() {
-    if (!this.lying) return;
-    this.lying = false; this.lieTok = (this.lieTok || 0) + 1; clearInterval(this.lieI);
+    const bed = this.onBed;
+    if (!this.lying && !bed) return;
+    this.lying = false; this.onBed = false; this.lieTok = (this.lieTok || 0) + 1; clearInterval(this.lieI);
+    cancelAnimationFrame(this.walkRaf);
+    if (bed) { try { this.$('bd-breath').getAnimations().forEach((a) => { if (!(window.CSSAnimation && a instanceof CSSAnimation)) a.cancel(); }); } catch (e) {} this.$('bd-breath').style.transformOrigin = ''; document.querySelectorAll('.bd-sceneProp').forEach((e) => e.remove()); setTimeout(() => this.walkPx(0, () => this.turnTo(Component.MOODTURN[this.mood] || 0, 500)), 250); return; }
     this.turnTo(0, 500);
   }
+
+  /* Where the bed is: Pip's offset from the middle to stand by it, and how far up to lie on the mattress. */
+  static get BED() { return { px: -470, up: 66 }; }
 
   /* Speech bubble pops up next to Pip, and Pip says it out loud. */
   say(text) {
@@ -5194,14 +5559,14 @@ class Component extends DCLogic {
       needBars: ['energy', 'fun', 'social', 'hunger', 'comfort'].map((k) => ({ label: k[0].toUpperCase() + k.slice(1), val: String(Math.round(n[k] || 0)), bar: 'width: ' + Math.round(n[k] || 0) + '%; background: ' + col(n[k] || 0) })),
       needBtns: [['Tired', 'energy'], ['Bored', 'fun'], ['Lonely', 'social'], ['Hungry', 'hunger'], ['Uncomfortable', 'comfort'], ['All full', null]].map(([label, k]) => ({ label, tap: () => {
         if (!this.needs) return; if (k) this.needs[k] = 12; else Object.keys(this.needs).forEach((x) => { this.needs[x] = 90; }); this.needsSave(); this.setState({ t: Date.now() }); } })),
-      timeBtns: [['Real time', null], ['Morning 7am', 7], ['Lunch 1pm', 13], ['Afternoon 3pm', 15], ['Evening 8pm', 20], ['Night 11pm', 23]].map(([label, h]) => ({ label, on: hr === h || (h === null && hr == null) ? 'true' : 'false', tap: () => { this.simHour = h; this.setState({ t: Date.now() }); } })),
+      timeBtns: [['Real time', null], ['Dawn 5:45am', 5.75], ['Morning 7am', 7], ['Lunch 1pm', 13], ['Afternoon 3pm', 15], ['Sunset 6:30pm', 18.5], ['Evening 8pm', 20], ['Night 11pm', 23]].map(([label, h]) => ({ label, on: hr === h || (h === null && hr == null) ? 'true' : 'false', tap: () => { this.simHour = h; this.setState({ t: Date.now() }); } })),
       lifeBtns: Object.keys(Component.LIFE).map((k) => ({ label: LBL[k] || k, tap: go(() => { this.activity = k; this.startLife(k); }) })),
       routineBtns: [['Wake up slowly', () => this.wakeRoutine(false)], ['Morning routine (teeth, shower)', () => this.wakeRoutine(true)], ['Bedtime', () => this.bedRoutine()], ['Brush teeth', () => this.teethRoutine()],
         ['Shower', () => this.showerRoutine()], ['Meal (wash hands, bin)', () => this.mealRoutine('eating')], ['Drink (can in recycling)', () => this.mealRoutine('drinking')], ['Toilet (wash hands)', () => this.weeRoutine()],
         ['After sport', () => this.sportRoutine()], ['Setting off (seatbelt, mirrors)', () => this.driveRoutine()], ['Angry, then happy', trans('ranting', 'happy')], ['Asleep, then excited', trans('sleep', 'excited')], ['Wild, then sleepy', trans('energetic', 'sleepy')], ['Sad, then laughing', trans('sad', 'laugh')]].map(([label, fn]) => ({ label, tap: go(fn) })),
       momentBtns: [['Poke an eye', () => this.poke('L')], ['Boop the mouth', () => this.boopNose()], ['Head pat', () => this.pat()], ['Stroke (purr)', () => this.pet()], ['Sneeze', () => this.sneeze()], ['Chase a fly', () => this.flyChase()],
         ['Flip a coin', () => { this.activity = 'coin'; this.play('coin'); }], ['Roll a dice', () => { this.activity = 'dice'; this.play('dice'); }], ['New Year countdown', () => this.countdown()]].map(([label, fn]) => ({ label, tap: go(fn) })),
-      skyText: 'Sky background: ' + (this.skyOn() ? 'on' : 'off'), skyTap: () => { try { localStorage.setItem('hu.pipSky', this.skyOn() ? 'off' : 'on'); } catch (e) {} this.skyUpdate(); this.setState({ t: Date.now() }); },
+      skyText: 'Room background: ' + (this.skyOn() ? 'on' : 'off'), skyTap: () => { try { localStorage.setItem('hu.pipSky', this.skyOn() ? 'off' : 'on'); } catch (e) {} this.skyUpdate(); this.setState({ t: Date.now() }); },
       bodyText: 'Body: ' + (this.bodyOn() ? 'on' : 'off (face only)'), bodyTap: () => { try { localStorage.setItem('hu.pipBody', this.bodyOn() ? 'off' : 'on'); } catch (e) {} this.applyBody(); this.setFace(this.mood); this.setState({ t: Date.now() }); },
       poseBtns: [['Wave', 'wave'], ['Arms up', 'up'], ['Hug', 'hug'], ['Hands to face', 'cover'], ['Think', 'think'], ['Hands on hips', 'hips'], ['Shrug', 'shrug'], ['Boxing', 'guard'], ['Swing', 'swing'], ['Lift', 'lift'], ['Point', 'point'], ['Steer', 'steer']]
         .map(([label, k]) => ({ label, tap: still(() => this.setPose(k, this.feetName)) }))
@@ -5412,7 +5777,7 @@ class Component extends DCLogic {
     const to = (rx - 960) * .44, from = this.bx || 0;
     this.bx = to;
     if (Math.abs(to - from) < 2) return;
-    this.feet('step'); if (face !== false) this.turnTo(to > from ? 55 : -55, 300);
+    this.feet('step'); if (face !== false) this.turnTo(to > from ? 80 : -80, 300);
     this.bodyMove([{ transform: 'translateX(' + from + 'px)' }, { transform: 'translateX(' + to + 'px)' }], { duration: ms, fill: 'forwards', easing: 'ease-in-out' });
     clearTimeout(this.walkStopT);
     this.walkStopT = setTimeout(() => { if (!this.showing) return; this.feet(null); if (face !== false) this.turnTo(0, 300); }, ms);
@@ -5887,7 +6252,7 @@ class Component extends DCLogic {
 
   movieRole(r, take) {
     this.setPose('rest', null); this.showTools([]); this.setOutfit(null); this.bx = 0;
-    const clap = this.prop('<svg viewBox="0 0 300 260"><g class="top" style="transform-origin:10px 70px"><rect x="10" y="30" width="280" height="44" fill="#14161B"/><path d="M40 30l-24 44M100 30l-24 44M160 30l-24 44M220 30l-24 44M280 30l-24 44" stroke="#F4F8FF" stroke-width="14"/></g><rect x="10" y="74" width="280" height="180" rx="8" fill="#14161B"/><text x="150" y="140" text-anchor="middle" font-family="Rubik" font-size="28" fill="#F4F8FF" font-weight="700">' + r.title.replace(/&/g, '&amp;') + '</text><text x="150" y="200" text-anchor="middle" font-family="Rubik" font-size="30" fill="#FFD23E">TAKE ' + take + '</text></svg>', 300, 380, 300, 260, { css: 'z-index:6' });
+    const clap = this.prop('<svg viewBox="0 0 300 260"><g class="top" style="transform-origin:10px 70px"><rect x="10" y="30" width="280" height="44" fill="#14161B"/><path d="M40 30l-24 44M100 30l-24 44M160 30l-24 44M220 30l-24 44M280 30l-24 44" stroke="#F4F8FF" stroke-width="14"/></g><rect x="10" y="74" width="280" height="180" rx="8" fill="#14161B"/><text x="150" y="140" text-anchor="middle" font-family="Rubik" font-size="28" fill="#F4F8FF" font-weight="700">' + r.title.replace(/&/g, '&amp;') + '</text><text x="150" y="200" text-anchor="middle" font-family="Rubik" font-size="30" fill="#FFD23E">TAKE ' + take + '</text></svg>', ...(this.bodyOn() ? this.clapAt() : [300, 380, 300, 260]), { css: 'z-index:6' });
     this.anim(clap, [{ transform: 'scale(.3)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 300, fill: 'forwards' });
     this.bubble('🎬 "' + r.title + '"... Take ' + take + '... ACTION!');
     this.later(1300, () => { const tp = clap.querySelector('.top'); this.anim(tp, [{ transform: 'rotate(-24deg)' }, { transform: 'rotate(0)' }], { duration: 200 }); this.sfx('tap'); });
