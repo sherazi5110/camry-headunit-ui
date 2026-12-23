@@ -317,6 +317,15 @@ button{font-family:inherit;cursor:pointer}
 .bd-foot.bd-far,.bd-hip.bd-far{filter:var(--bd-lit) brightness(.72);z-index:0}
 .bd-hip{width:82px;height:75px;border-radius:27px;background:#4A101D;border:5px solid #1C070D;box-sizing:border-box;z-index:1;filter:var(--bd-lit)}
 .bd-headScale:not(#bd-faceScale){transform:none}
+/* Neck: a short jointed metal neck between head and shoulders. The head bobs on it a beat after the body breathes,
+   and the neck stretches with it, so the head never looks glued on. */
+#bd-neck{z-index:3;border-radius:34px/18px;background:linear-gradient(90deg,#2A0D11 0%,#6B2129 28%,#8E3039 46%,#5C1B22 70%,#24090D 100%);box-shadow:inset 0 -10px 14px rgba(0,0,0,.35)}
+#bd-neck i{position:absolute;left:-10%;right:-10%;top:30%;height:26%;border-radius:40%;background:linear-gradient(90deg,#1E080B,#4A161C 30%,#6E2730 50%,#43141A 75%,#18070A);box-shadow:0 18px 0 -6px rgba(0,0,0,.25)}
+#bd-root:not(.bd-nobody) .bd-headScale{animation:bdHeadBob 4.2s ease-in-out -.5s infinite}
+#bd-root:not(.bd-nobody) #bd-neck{animation:bdNeckStretch 4.2s ease-in-out -.5s infinite}
+@keyframes bdHeadBob{0%,100%{top:0}50%{top:-9px}}
+@keyframes bdNeckStretch{0%,100%{margin-top:0;padding-bottom:0}50%{margin-top:-9px;padding-bottom:9px}}
+#bd-root.bd-inbed .bd-headScale,#bd-root.bd-inbed #bd-neck{animation:none}
 #bd-faceScale{transform-origin:960px 350px}
 .bd-nobody #bd-faceScale{transform-origin:960px 640px}
 #bd-turnF{transform-origin:960px 350px}
@@ -445,6 +454,7 @@ button{font-family:inherit;cursor:pointer}
 <div id="bd-cape" class="bd-bp"></div>
 <div id="bd-hipL" class="bd-bp bd-hip"></div><div id="bd-hipR" class="bd-bp bd-hip"></div>
 <div id="bd-torso" class="bd-bp"><div id="bd-outfit"></div><div id="bd-seamT" class="bd-seam"></div></div><div id="bd-core" class="bd-bp"></div><div id="bd-badge" class="bd-bp"></div>
+<div id="bd-neck" class="bd-bp" aria-hidden="true"><i></i></div>
 <div class="bd-headScale" style="z-index: 4">
 <div id="bd-antS" class="bd-bp"></div><div id="bd-antB" class="bd-bp"></div>
 <div id="bd-earL" class="bd-bp bd-ear" style="left: 900px"></div><div id="bd-earR" class="bd-bp bd-ear" style="left: 900px"></div>
@@ -3389,6 +3399,9 @@ class Component extends DCLogic {
      th = 0 front, 90 = facing the screen's right, 180 = back. Each view uses the parts cut from the
      owner's art sheets. Turning to the left mirrors the right-facing views. Near the switch between
      two views Pip narrows a little, so the change reads as a turn. */
+  /* How far the head sits above the shoulders (300-unit box), leaving room for the neck. */
+  static get NECK() { return 9; }
+
   static get PIPV() {
     /* In a 300-unit box with the ground at 297: [image, x, y, w, h, pivotX, pivotY, far]. face: [x, y, squashX, squashY] of the visor's middle. */
     return {
@@ -3426,10 +3439,12 @@ class Component extends DCLogic {
     this.pipDir = dir; this.pipSq = sq;
     if (key === this.pipView && dir === this.pipFlip) return;
     this.pipView = key; this.pipFlip = dir; this.hairView();
-    const V = Component.PIPV[key], K = 3.4, X = (u) => 960 + (u - 150) * K, Y = (v) => 1082 - (297 - v) * K;
+    const V = Component.PIPV[key], K = 3.4, X = (u) => 960 + (u - 150) * K, Y = (v) => 1082 - (297 - v) * K, NK = Component.NECK;
     const img = (n) => 'url(img/pip/' + n + '.webp)', px = (n) => n.toFixed(1) + 'px';
     const box = (el, q) => { if (!el) return; el.style.left = px(X(q[1])); el.style.top = px(Y(q[2])); el.style.width = px(q[3] * K); el.style.height = px(q[4] * K); el.style.backgroundImage = img(q[0]); };
-    box(sh, V.head); box($('bd-torso'), V.torso);
+    box(sh, [V.head[0], V.head[1], V.head[2] - NK, V.head[3], V.head[4]]); box($('bd-torso'), V.torso);
+    const nk = $('bd-neck');
+    if (nk) { const nw = key === 'side' ? 34 : 40, ncx = key === 'q' ? (V.hc + V.torso[1] + V.torso[3] / 2) / 2 : V.hc; nk.style.left = px(X(ncx - nw / 2)); nk.style.width = px(nw * K); nk.style.top = px(Y(V.head[2] + V.head[4] - NK - 14)); nk.style.height = px((NK + 22) * K); }
     /* Facing left the body is mirrored, but each arm's wrapper flips back: the left arm stays on screen-left with the
        same angles as before (so every old scene still reaches the right way), drawn with the mirrored picture. */
     const flip = dir < 0;
@@ -3456,7 +3471,7 @@ class Component extends DCLogic {
     const bd = $('bd-badge');
     if (bd) { bd.style.setProperty('--bdf', this.pipFlip < 0 ? -1 : 1); bd.style.display = V.badge ? '' : 'none'; if (V.badge) { const t = V.torso; bd.style.left = px(X(t[1] + t[3] * V.badge[0]) - 70); bd.style.top = px(Y(t[2] + t[4] * V.badge[1]) - 70); } }
     /* The face sits in the visor: the whole face layer is anchored to the head, then shifted and squashed for the view. Hats stay square on the head. */
-    const S = .486, hx = X(V.hc) - 960, hy = Y(69.5) - 350;
+    const S = .486, hx = X(V.hc) - 960, hy = Y(69.5 - NK) - 350;
     fs.style.transform = 'translate(' + px(hx) + ',' + px(hy) + ') scale(' + S + ')';
     if (root) { root.classList.toggle('bd-vback', !V.face); root.classList.toggle('bd-vside', key === 'side'); }
     const F = V.face || [V.hc, 69.5, 1, 1];
@@ -4104,7 +4119,7 @@ class Component extends DCLogic {
       lid.style.transformOrigin = '50% 100%';
       this.$('bd-cheek' + side).style.top = (140 - e.cheek * 140) + '%';
     });
-    this.$('bd-head').style.transform = 'rotate(' + (f.tilt || 0) + 'deg)';
+    this.$('bd-head').style.transform = 'rotate(' + (f.tilt || 0) + 'deg)' + (this.bodyOn() ? ' translate(0,160px) scale(.8) translate(0,-160px)' : '');
     this.placeBrows();
   }
 
