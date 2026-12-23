@@ -9,6 +9,8 @@
 <link rel="stylesheet" href="app.css">
 
 <script src="room.js"></script>
+<script src="jokes.js"></script>
+<script src="stories.js"></script>
 
 <style>
 body{margin:0;background:#000}
@@ -900,7 +902,7 @@ class Component extends DCLogic {
     'Fun fact: your tyres are happiest at the pressure on the door sticker.'
   ]; }
 
-  static get JOKES() { return [
+  static get JOKES() { if (window.PIP_JOKES && window.PIP_JOKES.length) return window.PIP_JOKES; return [
     'Why did the car get a puncture? There was a fork in the road!',
     'What do you call a sleeping bull? A bulldozer!',
     'Why are robots never scared? They have nerves of steel!',
@@ -1254,6 +1256,25 @@ class Component extends DCLogic {
   }
 
   /* ---------- variety: nothing repeats until everything else has had a turn ---------- */
+  /* Like bag(), but the shuffled order is saved, so after a restart Pip carries on where it left off:
+     nothing in the list repeats until every item has been used once. */
+  deck(key, list) {
+    if (!Array.isArray(list) || !list.length) return list;
+    const K = 'pip.deck.' + key;
+    let d = null;
+    try { d = JSON.parse(localStorage.getItem(K) || 'null'); } catch (e) { d = null; }
+    if (!d || !Array.isArray(d.order) || d.n !== list.length || d.pos >= d.order.length) {
+      const order = list.map((_, i) => i);
+      for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = order[i]; order[i] = order[j]; order[j] = t; }
+      if (d && d.last === order[0] && order.length > 1) { const t = order[0]; order[0] = order[1]; order[1] = t; }
+      d = { n: list.length, order, pos: 0, round: d && d.n === list.length ? (d.round || 0) + 1 : 0 };
+    }
+    const idx = d.order[d.pos++];
+    d.last = idx;
+    try { localStorage.setItem(K, JSON.stringify(d)); } catch (e) { /* storage full: still works for this session */ }
+    return list[idx];
+  }
+
   bag(key, list) {
     if (!Array.isArray(list)) return list;
     if (list.length < 2) return list[0];
@@ -4746,7 +4767,7 @@ class Component extends DCLogic {
     if (has('how are you', 'how you doing', 'how s it going', 'feeling')) return this.play('happy', 'I\'m feeling ' + (this.mood === 'neutral' ? 'great' : this.mood) + '! Thanks for asking.');
     if (has('your name', 'who are you')) return this.play('wink', 'I\'m ' + Component.NAME + ', your car buddy!');
     if (has('love you', 'i love', 'cute', 'good boy', 'good girl', 'good robot')) return this.play('romantic', P(['Aww, I love you too!', 'You\'re the best driver!', 'My heart is glowing!']));
-    if (has('joke', 'funny', 'make me laugh')) return this.play('laugh', P(Component.JOKES), 8000);
+    if (has('joke', 'funny', 'make me laugh')) return this.jokeTime();
     if (has(' fact', 'smart', 'teach me', 'something interesting')) return this.play('smart', P(Component.FACTS), 9000);
     if (has('sing', 'song')) return this.play('singing');
     if (has('laugh', 'haha')) return this.play('laugh', 'Hahaha!');
@@ -5648,7 +5669,7 @@ class Component extends DCLogic {
 
   /* A joke in two parts: the set-up, a little pause, the punchline, then a laugh. */
   jokeTime() {
-    const j = this.bag('joke.list', Component.JOKES), m = j.match(/^(.+?[?!.])\s+(.+)$/);
+    const j = this.deck('jokes', Component.JOKES), m = j.match(/^(.+?[?!.])\s+(.+)$/);
     const setup = m ? m[1] : j, punch = m ? m[2] : '';
     this.play('cheeky', setup, 9000);
     if (!punch) return;
@@ -5662,7 +5683,8 @@ class Component extends DCLogic {
   }
 
   /* ---------- stories: short tales told in scenes, with faces and moves ---------- */
-  static get STORIES() { return [
+  static get STORIES() { return Component.MYSTORIES.concat(window.PIP_STORIES || []); }
+  static get MYSTORIES() { return [
     { t: 'The Little Car Who Was Scared of Puddles', s: [['curious', 'Once upon a time, there was a little red car called Ruby. 🚗'], ['scared', 'Ruby was scared of puddles. Splashy, muddy, deep puddles! 😨'], ['worried', 'One rainy day, a huge puddle sat right in the middle of the road...'], ['thinking', 'Ruby took a deep breath. "I can do this," she said.'], ['excited', 'SPLASH! Water flew everywhere! 💦'], ['laugh', 'And guess what? It was the most FUN Ruby ever had! 🤣'], ['happy', 'Now Ruby looks for puddles everywhere. The end! ✨']] },
     { t: 'Pip and the Missing Sock', s: [['curious', 'One morning, Pip woke up and... one sock was missing! 🧦'], ['detective', 'Detective Pip looked under the seat. Nothing. 🔍'], ['thinking', 'In the glovebox? Just old receipts and a lolly.'], ['surprised', 'Then Pip heard a tiny "squeak"... from the cup holder!'], ['love', 'It was a baby mouse, sleeping in the sock like a sleeping bag! 🐭'], ['happy', 'Pip let the mouse keep it. Who needs two socks anyway? The end! 💙']] },
     { t: 'The Kangaroo Who Wanted to Drive', s: [['happy', 'Out in the bush, lived a kangaroo named Kev. 🦘'], ['excited', 'Kev saw cars zoom by every day and thought: "I want to drive!"'], ['silly', 'But every time he sat in a car... boing! He bounced right out!'], ['sad', 'Kev was a bit sad. Kangaroos just aren\'t built for seats.'], ['smart', 'So his friend Pip had an idea: "Be our road-safety ranger instead!"'], ['proud', 'Now Kev hops beside the road reminding everyone to slow down. Hero! The end! 🏅']] },
@@ -5677,7 +5699,7 @@ class Component extends DCLogic {
 
   storyTime() {
     if (this.brainReady() && Math.random() < .35) return this.brainStory();
-    const st = this.bag('story.list', Component.STORIES);
+    const st = this.deck('stories', Component.STORIES);
     this.storyStop();
     const tok = this.storyTok = (this.storyTok || 0) + 1;
     this.play('excited', '📖 Story time! "' + st.t + '"', 6000);
