@@ -304,7 +304,7 @@ button{font-family:inherit;cursor:pointer}
 /* ===== red robot body: art cut from the owner's sheets, placed per view by view() ===== */
 #bd-root{--bd-lit:brightness(1);--bd-cloth:brightness(1)}
 #bd-mirror{position:absolute;inset:0;transform-origin:960px 0}
-#bd-shell,#bd-torso,.bd-foot,.bd-hand{background-color:transparent!important;background-repeat:no-repeat!important;background-size:100% 100%!important;background-position:0 0!important;border-radius:0!important;box-shadow:none!important;filter:var(--bd-lit);transition:background-image .16s}
+#bd-shell,#bd-torso,.bd-foot,.bd-hand{background-color:transparent!important;background-repeat:no-repeat!important;background-size:100% 100%!important;background-position:0 0!important;border-radius:0!important;box-shadow:none!important;filter:var(--bd-lit)}
 #bd-shell{overflow:visible;z-index:4}
 #bd-torso{overflow:visible;z-index:2;filter:var(--bd-cloth) var(--bd-lit)}
 #bd-shell::after,#bd-torso::before,#bd-torso::after,.bd-foot::after,.bd-hand::after{display:none!important}
@@ -322,13 +322,18 @@ button{font-family:inherit;cursor:pointer}
 .bd-vback #bd-head>:not(#bd-tools){visibility:hidden}
 .bd-held{left:var(--hx,0);top:calc(var(--hy,318px) * var(--k,1));transition:top .5s cubic-bezier(.3,1.4,.5,1)}
 .bd-armW{position:absolute;width:0;height:0;z-index:7}
+/* Part pictures switch instantly when Pip turns (a background transition would cross-fade two views into a double image). */
+#bd-shell,#bd-torso,.bd-foot,.bd-hip{transition-property:transform,opacity!important}
 .bd-fist{position:absolute;left:var(--hx,0);top:calc(var(--hy,318px) * var(--k,1));width:0;height:0;pointer-events:none}
 .bd-hand{transform:scaleY(var(--k,1));transition:transform .5s cubic-bezier(.3,1.4,.5,1)}
+#bd-root:not(.bd-nobody) .bd-gloved .bd-hand::before{display:none}
+#bd-root:not(.bd-nobody) .bd-gloved .bd-fist::after{content:"";position:absolute;left:-95px;top:-105px;width:190px;height:170px;border-radius:46% 46% 50% 50%;background:radial-gradient(circle at 38% 30%,#FF8A8A,#E0182D 55%,#8F0C1A);box-shadow:0 10px 18px rgba(0,0,0,.4)}
+#bd-root:not(.bd-nobody) .bd-gTool[data-tool=drums] .bd-stickL,#bd-root:not(.bd-nobody) .bd-gTool[data-tool=drums] .bd-stickR{display:none}
 .bd-gloved .bd-hand::before{content:"";position:absolute;left:-8%;bottom:-6%;width:116%;height:42%;border-radius:50%;background:radial-gradient(circle at 40% 30%,#FF7A7A,#E0182D 55%,#A50F1F);box-shadow:0 8px 16px rgba(0,0,0,.4)}
 #bd-cape{left:700px;top:480px;width:520px;height:560px;z-index:0}
 #bd-badge{z-index:3;width:140px;height:140px;pointer-events:none;opacity:0;transform:scale(.5);transition:opacity .4s,transform .4s cubic-bezier(.3,1.5,.5,1)}
 #bd-badge.bd-on{opacity:1;transform:scale(1)}
-#bd-badge svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#bd-badge svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;transform:scaleX(var(--bdf,1))}
 
 
 /* walking side-on: legs and arms swing from the hip and shoulder */
@@ -1857,7 +1862,7 @@ class Component extends DCLogic {
     this.clearHeld();
     (list || []).forEach((name) => {
       const t = Component.TOOLS[name]; if (!t) return;
-      if (this.bodyOn() && (Component.HELD[name] || name === 'guitar') && this.holdItem(name, t)) return;
+      if (this.bodyOn() && (Component.HELD[name] || name === 'guitar') && this.holdItem(name, t)) { if (name === 'violin') this.holdItem('bow', Component.TOOLS.bow); return; }
       if (this.bodyOn() && Component.GROUND[name]) {
         const g = Component.GROUND[name];
         this.prop(this.svgFill(t.svg) + this.legs(g[5]), g[0], g[1], g[2], g[3], { cls: 'bd-gTool', tool: name, back: !g[4], css: t.a && name === 'wheel' ? 'animation:' + t.a : '' });
@@ -2784,8 +2789,8 @@ class Component extends DCLogic {
     if (name === 'headband') return { x: -340, y: -96, w: 680, h: 76 };
     if (name === 'umbrella') return t;
     if (!['hardhat', 'beret', 'strawhat', 'santa', 'partyhat', 'wizard', 'nightcap', 'chefhat', 'fedora', 'pilotcap', 'helmet', 'pirate', 'crown', 'rockhair', 'teacherbun', 'police', 'deer'].includes(name)) return t;
-    const k = 1.55, w = t.w * k, h = t.h * k;
-    return { x: (t.x + t.w / 2) * 1.1 - w / 2, y: -108 + h * .24 - h, w, h };
+    const k = name === 'wizard' ? 2.1 : 1.55, w = t.w * k, h = t.h * k;
+    return { x: (name === 'wizard' ? 0 : (t.x + t.w / 2) * 1.1) - w / 2, y: -108 + h * .24 - h, w, h };
   }
 
 
@@ -2807,7 +2812,7 @@ class Component extends DCLogic {
   /* =================== body scenes: Pip handles things with its hands and feet =================== */
   /* Things that stand on the ground in body mode: left, top, width, height (in the body's own units, ground at 1082), in front (1) or behind (0), legs height. */
   static get GROUND() { return {
-    tv: [40, 617, 620, 465, 1, 0], piano: [560, 860, 800, 160, 1, 62], drums: [510, 900, 900, 180, 1, 0], turntable: [600, 830, 720, 150, 1, 102],
+    tv: [110, 617, 620, 465, 1, 0], piano: [560, 860, 800, 160, 1, 62], drums: [550, 770, 820, 200, 1, 112], turntable: [600, 830, 720, 150, 1, 102],
     sink: [700, 642, 520, 440, 1, 0], board: [1700, 380, 600, 430, 0, 272], puddle: [720, 1050, 480, 72, 1, 0], wheel: [770, 690, 380, 380, 1, 0], ball: [1150, 972, 110, 110, 1, 0]
   }; }
 
@@ -3199,10 +3204,10 @@ class Component extends DCLogic {
     controller: ['R', 190, 120, -80, -20], popcorn: ['L', 120, 150, 10, -50], card: ['L', 100, 140, 0, -70], can: ['L', 170, 130, -40, -30], magnifier: ['R', 140, 140, 30, -60],
     pointer: ['R', 240, 70, 110, -10], mirror: ['L', 110, 110, 0, -60], hose: ['R', 260, 120, 100, -20], knife: ['R', 200, 52, -90, -10], player: ['L', 90, 140, 20, -50],
     bwand: ['R', 120, 220, 0, -100], brush: ['L', 44, 200, 0, -90], palette: ['R', 200, 150, -40, -40], remote: ['R', 60, 140, 0, -60], umbrella: ['R', 640, 640, -90, -190],
-    bow: ['R', 300, 40, -120, -10], fan: ['R', 160, 140, 0, -70], tissue: ['R', 120, 120, 0, -60], wrapper: ['R', 70, 70, 0, -40],
+    bow: ['R', 340, 44, -150, -10, -14], fan: ['R', 160, 140, 0, -70], tissue: ['R', 120, 120, 0, -60], wrapper: ['R', 70, 70, 0, -40],
     trowel: ['R', 150, 90, 60, -20], saw: ['R', 260, 110, 110, -20], hammer: ['R', 120, 150, 0, -60], wrench: ['R', 200, 72, 70, -10], roller: ['R', 120, 220, 0, -100],
     rose: ['R', 60, 130, 0, -60], saber: ['R', 50, 280, 0, -150], staff: ['R', 60, 320, 0, -150],
-    stick: ['B', 36, 180, 0, -60], dumbbell: ['B', 200, 50, 0, -10], pan: ['R', 260, 190, 70, -40], sax: ['R', 160, 210, -60, -60], violin: ['L', 180, 230, 50, -80]
+    stick: ['B', 30, 200, -30, 60, 35], dumbbell: ['B', 200, 50, 0, -10], pan: ['R', 260, 190, 70, -40], sax: ['R', 300, 390, -40, 10], violin: ['L', 290, 380, 40, 30, -42]
   }; }
 
   /* Puts a prop in Pip's hand (or against its body for a guitar), using the same drawing as before. */
@@ -3220,7 +3225,7 @@ class Component extends DCLogic {
       const w = document.createElement('div'); w.className = 'bd-held';
       const k = side === 'L' && h[0] !== 'L' ? -1 : 1;
       const inner = document.createElement('div'); inner.dataset.tool = name;
-      inner.style.cssText = 'left:' + (k * h[3] - h[1] / 2) + 'px;top:' + (h[4] - h[2] / 2) + 'px;width:' + h[1] + 'px;height:' + h[2] + 'px;' + (t.a && !/bdLift|bdStrum|bdSway|bdMicBob/.test(t.a) ? 'animation:' + t.a : '');
+      inner.style.cssText = 'left:' + (k * h[3] - h[1] / 2) + 'px;top:' + (h[4] - h[2] / 2) + 'px;width:' + h[1] + 'px;height:' + h[2] + 'px;' + (t.a && !/bdLift|bdStrum|bdSway|bdMicBob/.test(t.a) ? 'animation:' + t.a : '') + (h[5] ? ';transform:rotate(' + (k * h[5]) + 'deg)' : '');
       inner.innerHTML = t.svg.replace('<svg ', '<svg width="100%" height="100%" style="overflow:visible" ');
       w.appendChild(inner); arm.appendChild(w);
     });
@@ -3318,7 +3323,7 @@ class Component extends DCLogic {
     rest: [18, -18], droop: [5, -5], up: [150, -150, { L: 'w', R: 'w' }], surprise: [118, -118], stretch: [165, -165], wave: [18, -140, { R: 'w' }],
     hug: [-42, 42], cover: [-165, 165], think: [18, 152], mouth: [18, 150, { R: 'p' }], hips: [42, -42], point: [18, -95], steer: [-55, 55, { L: 'f', R: 'f' }],
     hold: [-62, 62], open: [75, -75, { L: 't', R: 't' }], shrug: [72, -72], swing: [40, -40, { L: 's', R: 's' }], lift: [150, -150, { L: 'p', R: 'p' }],
-    guard: [-150, 150, { L: 'p', R: 'p' }], pump: [18, -125, { R: 'p' }], mash: [-32, 32, { L: 'f', R: 'f' }], brush: [18, 158, { R: 'b' }], paint: [105, -18, { L: 'w' }],
+    guard: [-98, 98, { L: 'p', R: 'p' }], pump: [18, -125, { R: 'p' }], mash: [-32, 32, { L: 'f', R: 'f' }], brush: [18, 158, { R: 'b' }], paint: [105, -18, { L: 'w' }],
     can: [78, -18], wand: [18, -130, { R: 'w' }], fan: [18, 162, { R: 'f' }], belly: [-26, 26], scrub: [150, -150, { L: 'f', R: 'f' }], juggle: [-62, 62, { L: 'p', R: 'p' }],
     drum: [-45, 45, { L: 'p', R: 'p' }], strum: [70, 40, { R: 'f' }], highfive: [18, -150], chop: [-30, 38, { R: 'c' }], stir: [-30, 30, { R: 'r' }],
     groove: [-34, -30, { R: 't' }], rub: [18, 168, { R: 'b' }], snack: [18, 40], keys: [-8, 8, { L: 'f', R: 'f' }], drum2: [8, -8, { L: 'p', R: 'p' }],
@@ -3421,7 +3426,7 @@ class Component extends DCLogic {
       if (h) { h.style.display = hp ? '' : 'none'; if (hp) { h.style.left = px(X(hp[0])); h.style.top = px(Y(hp[1])); h.style.zIndex = hp[2] ? '0' : '1'; h.style.filter = hp[2] ? 'var(--bd-lit) brightness(.72)' : ''; } }
     });
     const bd = $('bd-badge');
-    if (bd) { bd.style.display = V.badge ? '' : 'none'; if (V.badge) { const t = V.torso; bd.style.left = px(X(t[1] + t[3] * V.badge[0]) - 70); bd.style.top = px(Y(t[2] + t[4] * V.badge[1]) - 70); } }
+    if (bd) { bd.style.setProperty('--bdf', this.pipFlip < 0 ? -1 : 1); bd.style.display = V.badge ? '' : 'none'; if (V.badge) { const t = V.torso; bd.style.left = px(X(t[1] + t[3] * V.badge[0]) - 70); bd.style.top = px(Y(t[2] + t[4] * V.badge[1]) - 70); } }
     /* The face sits in the visor: the whole face layer is anchored to the head, then shifted and squashed for the view. Hats stay square on the head. */
     const S = .486, hx = X(V.hc) - 960, hy = Y(69.5) - 350;
     fs.style.transform = 'translate(' + px(hx) + ',' + px(hy) + ') scale(' + S + ')';
@@ -5280,7 +5285,7 @@ class Component extends DCLogic {
       case 'gaming': {
         this.say(this.line('game.start', ['Video game time! 🎮', 'Player one, ready!', 'Just one more level...']));
         this.playInstrumentStyle({ bpm: 150, beat: 'four', scale: 'major', wave: 'square', arp: 1 });
-        if (this.bodyOn()) { this.turnTo(-25, 500); this.prop('<div style="position:absolute;inset:0;border-radius:24px;background:rgba(20,40,80,.55);border:4px solid #3EE8FF;box-shadow:0 0 40px #3EE8FF66;overflow:hidden"><div style="position:absolute;left:0;right:0;bottom:0;height:40px;background:#3FAE5A"></div><div style="position:absolute;left:600px;bottom:40px;width:1200px;height:60px;animation:bdRunBlk 2s linear infinite"><div style="position:absolute;left:0;bottom:0;width:50px;height:60px;background:#E0182D;border-radius:6px"></div><div style="position:absolute;left:420px;bottom:0;width:50px;height:90px;background:#E0182D;border-radius:6px"></div></div><div style="position:absolute;left:120px;bottom:40px;width:60px;height:60px;background:#FFD23E;border-radius:12px;animation:bdHopP 1s ease-in-out infinite"></div><div style="position:absolute;right:20px;top:14px;font:800 34px Rubik,sans-serif;color:#F4F8FF">1UP</div></div>', -620, 380, 700, 420); }
+        if (this.bodyOn()) { this.turnTo(25, 500); this.prop('<div style="position:absolute;inset:0;border-radius:24px;background:rgba(20,40,80,.55);border:4px solid #3EE8FF;box-shadow:0 0 40px #3EE8FF66;overflow:hidden"><div style="position:absolute;left:0;right:0;bottom:0;height:40px;background:#3FAE5A"></div><div style="position:absolute;left:600px;bottom:40px;width:1200px;height:60px;animation:bdRunBlk 2s linear infinite"><div style="position:absolute;left:0;bottom:0;width:50px;height:60px;background:#E0182D;border-radius:6px"></div><div style="position:absolute;left:420px;bottom:0;width:50px;height:90px;background:#E0182D;border-radius:6px"></div></div><div style="position:absolute;left:120px;bottom:40px;width:60px;height:60px;background:#FFD23E;border-radius:12px;animation:bdHopP 1s ease-in-out infinite"></div><div style="position:absolute;right:20px;top:14px;font:800 34px Rubik,sans-serif;color:#F4F8FF">1UP</div></div>' + this.legs(102), 1300, 600, 620, 380); }
         for (let i = 1; i <= 4; i++) this.later(i * 5000, () => {
           if (this.bodyOn()) this.bodyMove([{ transform: 'rotate(0) translateY(0)' }, { transform: i % 2 ? 'rotate(-6deg) translateY(-30px)' : 'rotate(6deg)' }, { transform: 'rotate(0) translateY(0)' }], 700); this.sfx(this.pick(['beeps', 'pew', 'sparkle'])); this.bubble(this.line('game.mid', ['Jump! Jump!', 'Level ' + (i + 1) + '!', 'Power-up! ⭐', 'Boss fight! 😬', 'Combo!'])); });
         const won = Math.random() < .6;
@@ -5561,7 +5566,7 @@ class Component extends DCLogic {
       this.waiting = false; this.resume = null; this.nextRandom = Date.now() + 60000; this.lastTouch = Date.now();
       fn();
     };
-    const trans = (a, b) => go(() => { this.noVia = true; this.play(a, undefined, 9000); this.noVia = false; clearTimeout(this.demoT); this.demoT = setTimeout(() => this.play(b), 3500); });
+    const trans = (a, b) => go(() => { this.noVia = true; this.play(a, undefined, 9000); this.noVia = false; clearTimeout(this.demoT); this.demoT = setTimeout(() => this.play(b), /sleep|nap/.test(a) && this.room && this.bodyOn() ? 8000 : 3500); });
     const col = (v) => v < 25 ? '#FF5A3C' : v < 50 ? '#FFB547' : '#3EE8FF';
     const hr = this.simHour;
     return {
@@ -5789,7 +5794,8 @@ class Component extends DCLogic {
     this.feet('step'); if (face !== false) this.turnTo(to > from ? 80 : -80, 300);
     this.bodyMove([{ transform: 'translateX(' + from + 'px)' }, { transform: 'translateX(' + to + 'px)' }], { duration: ms, fill: 'forwards', easing: 'ease-in-out' });
     clearTimeout(this.walkStopT);
-    this.walkStopT = setTimeout(() => { if (!this.showing) return; this.feet(null); if (face !== false) this.turnTo(0, 300); }, ms);
+    /* Always stop stepping and face front again (or the mood's way when the walk was cut short), so Pip is never left side-on. */
+    this.walkStopT = setTimeout(() => { this.feet(null); if (face !== false) this.turnTo(this.showing ? 0 : (Component.MOODTURN[this.mood] || 0), 300); }, ms);
   }
   hop(h, ms, n) {
     const x = this.bx || 0;
@@ -6205,15 +6211,26 @@ class Component extends DCLogic {
     this.later(1200, () => { this.walkX(1250, 1500); this.lookAt(1300, 420); });
     [0, 1].forEach((k) => this.later(3200 + k * 1500, () => { this.setPose('up', null); this.hop(110 + k * 60, 600); this.sfx('boing'); this.bubble(k ? 'Almost! Jump higher! 💪' : 'Hup! 🙌'); }));
     this.later(6400, () => { this.setPose('up', null); this.hop(220, 700); this.sfx('boing'); this.bubble('Got it! 🎈'); });
+    /* At the top of the jump the string comes to Pip's raised fist, and stays there. */
+    let grip = null;
+    if (this.bodyOn()) this.later(6720, () => {
+      const h = this.handPt('R'); grip = 1; this.fly(b, [[b._x, b._y, b._r], [h[0] - 56, h[1] - 352, 0]], 200, 'ease-out');
+      const tick = () => {
+        if (!grip || !b.isConnected || !this.showing) return;
+        const q = this.handPt('R'); if (b._fa) { try { b._fa.cancel(); } catch (e) {} b._fa = null; }
+        b.style.transform = 'translate(' + (q[0] - 56) + 'px,' + (q[1] - 352) + 'px)'; requestAnimationFrame(tick);
+      };
+      this.later(220, tick);
+    });
     this.later(7100, () => {
       this.faceOnly('surprised'); this.bubble(this.line('chase.bal1', ['Uh oh... I\'m going UP! 😲🎈', 'Wheee! I\'m flying! 🎈', 'Help! I\'m a hot air robot!']));
       this.feet('shake');
       this.bodyMove([{ transform: 'translate(' + this.bx + 'px,0)' }, { transform: 'translate(' + (this.bx - 30) + 'px,-200px)' }], { duration: 3200, fill: 'forwards', easing: 'ease-out' });
-      this.fly(b, [[1250, 380, 4], [1190, -80, -4]], 3200, 'ease-out');
+      if (!grip) this.fly(b, [[1250, 380, 4], [1190, -80, -4]], 3200, 'ease-out');
     });
     this.later(10500, () => { this.faceOnly('excited'); this.bubble('I can see the whole car park from up here! 😆'); });
     this.later(12500, () => {
-      this.sfx('pop'); this.anim(b, [{ opacity: 1, scale: '1' }, { opacity: 0, scale: '1.6' }], { duration: 200, fill: 'forwards', composite: 'add' });
+      grip = null; this.sfx('pop'); this.anim(b, [{ opacity: 1, scale: '1' }, { opacity: 0, scale: '1.6' }], { duration: 200, fill: 'forwards', composite: 'add' });
       for (let k = 0; k < 6; k++) this.spawn('confetti');
       this.faceOnly('scared'); this.robo('gasp'); this.bubble('POP! Uh oh... 😱');
       this.bodyMove([{ transform: 'translate(' + (this.bx - 30) + 'px,-200px)' }, { transform: 'translate(' + (this.bx - 30) + 'px,0)' }], { duration: 450, fill: 'forwards', easing: 'ease-in' });
