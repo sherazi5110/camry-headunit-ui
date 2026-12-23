@@ -167,12 +167,19 @@ final class Buddy {
 
     static void stop() {
         Ears.stop();
+        CuteVoice.stop();
         duck(false);
         keep = false; active = false;
         try { if (rec != null) { rec.cancel(); rec.destroy(); } } catch (Exception ignored) { }
         rec = null;
         LiveState.put("buddyMic", "idle");
     }
+
+    /** Pip's sound settings (volume, balance) for the phone voice too. */
+    static volatile float volume = 1f, balance = 0f;
+
+    /** Says a line in the head unit's own text-to-speech voice. */
+    static void sayPhone(Context c, final String text) { say(c, text); }
 
     /** Says a line in the buddy's voice. */
     static void say(Context c, final String text) {
@@ -201,6 +208,9 @@ final class Buddy {
     private static void speak(String text) {
         if (text == null || text.isEmpty()) return;
         speaking = true;
-        tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "buddy");
+        android.os.Bundle p = new android.os.Bundle();
+        p.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, Math.min(1f, volume));
+        p.putFloat(TextToSpeech.Engine.KEY_PARAM_PAN, balance);
+        tts.speak(text, TextToSpeech.QUEUE_FLUSH, p, "buddy");
     }
 }

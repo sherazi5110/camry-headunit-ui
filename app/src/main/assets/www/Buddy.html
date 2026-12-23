@@ -432,7 +432,8 @@ button{font-family:inherit;cursor:pointer}
 <div style="position: absolute; right: 24px; top: 20px; display: flex; gap: 10px; z-index: 5">
 <button type="button" onClick="{{openName}}" aria-label="What Pip calls you" style="height: 56px; padding: 0 20px; border-radius: 28px; background: #0E0F12; border: 1px solid #23262D; color: #C9CED8; font: 500 16px Rubik, sans-serif">{{nameText}}</button>
 <button type="button" onClick="{{toggleAlways}}" aria-pressed="{{alwaysPressed}}" style="height: 56px; padding: 0 20px; border-radius: 28px; background: {{alwaysBg}}; border: 1px solid #23262D; color: {{alwaysFg}}; font: 500 16px Rubik, sans-serif">Keep listening</button>
-<button type="button" onClick="{{toggleSfx}}" aria-pressed="{{sfxPressed}}" aria-label="Cute sounds" style="height: 56px; padding: 0 20px; border-radius: 28px; background: {{sfxBg}}; border: 1px solid #23262D; color: {{sfxFg}}; font: 500 16px Rubik, sans-serif">Sounds</button>
+<button type="button" onClick="{{openSound}}" aria-label="Pip's volume, balance and tone" style="height: 56px; padding: 0 20px; border-radius: 28px; background: #0E0F12; border: 1px solid #23262D; color: #C9CED8; font: 500 16px Rubik, sans-serif">Sound</button>
+<button type="button" onClick="{{toggleSfx}}" aria-pressed="{{sfxPressed}}" aria-label="Sound effects" style="height: 56px; padding: 0 20px; border-radius: 28px; background: {{sfxBg}}; border: 1px solid #23262D; color: {{sfxFg}}; font: 500 16px Rubik, sans-serif">Effects</button>
 <button type="button" onClick="{{toggleEngine}}" aria-label="{{engineLabel}}" style="height: 56px; padding: 0 20px; border-radius: 28px; background: #0E0F12; border: 1px solid #23262D; color: #C9CED8; font: 500 16px Rubik, sans-serif">{{engineText}}</button>
 <button type="button" onClick="{{toggleVoice}}" aria-pressed="{{voicePressed}}" aria-label="Talk out loud" style="width: 56px; height: 56px; border-radius: 28px; background: #0E0F12; border: 1px solid #23262D; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="{{voiceCol}}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"></path><path d="{{voicePath}}"></path></svg></button>
 </div>
@@ -445,6 +446,31 @@ button{font-family:inherit;cursor:pointer}
 <button type="button" id="bd-nameClear" style="height: 56px; padding: 0 22px; border-radius: 28px; background: transparent; border: 1px solid #353A45; color: #C9CED8; font: 500 17px Rubik, sans-serif">Use "driver"</button>
 <button type="button" id="bd-nameCancel" style="height: 56px; padding: 0 22px; border-radius: 28px; background: transparent; border: 1px solid #353A45; color: #C9CED8; font: 500 17px Rubik, sans-serif">Cancel</button>
 <button type="button" id="bd-nameSave" style="height: 56px; padding: 0 28px; border-radius: 28px; background: #22D3EE; border: 0; color: #04222A; font: 600 17px Rubik, sans-serif">Save</button>
+</div>
+</div>
+
+<div id="bd-snd" role="dialog" aria-label="Pip's sound" style="display: {{sndDisp}}; position: absolute; left: 50%; top: 96px; transform: translateX(-50%); width: 980px; max-height: 600px; overflow-y: auto; padding: 24px 32px; border-radius: 28px; background: #121419; border: 1px solid #2A2E37; box-shadow: 0 30px 80px rgba(0,0,0,.7); z-index: 21; font-family: Rubik, sans-serif">
+<div style="font: 600 26px Rubik, sans-serif; color: #fff">Pip's sound</div>
+<div style="font-size: 15px; color: #8A93A3; margin-top: 4px">Pip plays through the car speakers, like music. These change only Pip; the car's own balance and fader are in the head unit's sound settings.</div>
+<div style="display: grid; grid-template-columns: 1fr 1fr; column-gap: 44px">
+<div style="margin-top: 14px"><div style="display: flex; justify-content: space-between; font-size: 17px; color: #C9CED8; margin-bottom: 6px"><span>Pip volume</span><span id="bd-sVolV" style="color: #3EE8FF"></span></div>
+<input id="bd-sVol" type="range" min="0" max="150" step="5" aria-label="Pip volume" style="width: 100%; height: 40px; margin: 0; accent-color: #22D3EE">
+<div style="display: flex; justify-content: space-between; font-size: 13px; color: #6E7685"><span>Quiet</span><span>Loud</span></div></div><div style="margin-top: 14px"><div style="display: flex; justify-content: space-between; font-size: 17px; color: #C9CED8; margin-bottom: 6px"><span>Balance</span><span id="bd-sBalV" style="color: #3EE8FF"></span></div>
+<input id="bd-sBal" type="range" min="-100" max="100" step="5" aria-label="Balance" style="width: 100%; height: 40px; margin: 0; accent-color: #22D3EE">
+<div style="display: flex; justify-content: space-between; font-size: 13px; color: #6E7685"><span>Left (passenger)</span><span>Right (driver)</span></div></div><div style="margin-top: 14px"><div style="display: flex; justify-content: space-between; font-size: 17px; color: #C9CED8; margin-bottom: 6px"><span>Bass</span><span id="bd-sBassV" style="color: #3EE8FF"></span></div>
+<input id="bd-sBass" type="range" min="-10" max="10" step="1" aria-label="Bass" style="width: 100%; height: 40px; margin: 0; accent-color: #22D3EE">
+<div style="display: flex; justify-content: space-between; font-size: 13px; color: #6E7685"><span>Less</span><span>More</span></div></div><div style="margin-top: 14px"><div style="display: flex; justify-content: space-between; font-size: 17px; color: #C9CED8; margin-bottom: 6px"><span>Treble (clearer voice)</span><span id="bd-sTrebV" style="color: #3EE8FF"></span></div>
+<input id="bd-sTreb" type="range" min="-10" max="10" step="1" aria-label="Treble (clearer voice)" style="width: 100%; height: 40px; margin: 0; accent-color: #22D3EE">
+<div style="display: flex; justify-content: space-between; font-size: 13px; color: #6E7685"><span>Softer</span><span>Brighter</span></div></div><div style="margin-top: 14px"><div style="display: flex; justify-content: space-between; font-size: 17px; color: #C9CED8; margin-bottom: 6px"><span>Car media volume</span><span id="bd-sCarV" style="color: #3EE8FF"></span></div>
+<input id="bd-sCar" type="range" min="0" max="100" step="1" aria-label="Car media volume" style="width: 100%; height: 40px; margin: 0; accent-color: #22D3EE">
+<div style="display: flex; justify-content: space-between; font-size: 13px; color: #6E7685"><span>0</span><span>Max</span></div></div>
+</div>
+<div style="display: flex; gap: 12px; margin-top: 20px; flex-wrap: wrap; justify-content: flex-end">
+<button type="button" id="bd-sDriver" style="height: 56px; padding: 0 20px; border-radius: 28px; background: transparent; border: 1px solid #353A45; color: #C9CED8; font: 500 16px Rubik, sans-serif">Towards me (driver)</button>
+<button type="button" id="bd-sReset" style="height: 56px; padding: 0 20px; border-radius: 28px; background: transparent; border: 1px solid #353A45; color: #C9CED8; font: 500 16px Rubik, sans-serif">Reset</button>
+<button type="button" id="bd-sCarSet" style="height: 56px; padding: 0 20px; border-radius: 28px; background: transparent; border: 1px solid #353A45; color: #C9CED8; font: 500 16px Rubik, sans-serif">Car sound settings</button>
+<button type="button" id="bd-sTest" style="height: 56px; padding: 0 20px; border-radius: 28px; background: transparent; border: 1px solid #353A45; color: #C9CED8; font: 500 16px Rubik, sans-serif">Test</button>
+<button type="button" id="bd-sDone" style="height: 56px; padding: 0 28px; border-radius: 28px; background: #22D3EE; border: 0; color: #04222A; font: 600 17px Rubik, sans-serif">Done</button>
 </div>
 </div>
 
@@ -698,6 +724,16 @@ class Component extends DCLogic {
       this.$('bd-nameCancel').onclick = close;
       i.onkeydown = (e) => { if (e.key === 'Enter') this.$('bd-nameSave').click(); if (e.key === 'Escape') close(); };
     }
+    {
+      const K = { 'bd-sVol': 'vol', 'bd-sBal': 'bal', 'bd-sBass': 'bass', 'bd-sTreb': 'treble' };
+      Object.keys(K).forEach((id) => { this.$(id).oninput = (e) => { const v = +e.target.value; this.setAudio({ [K[id]]: id === 'bd-sVol' || id === 'bd-sBal' ? v / 100 : v }); this.sndShow(); }; });
+      this.$('bd-sCar').oninput = (e) => { try { HU.setCarVolume(+e.target.value / 100); } catch (er) {} this.sndShow(); };
+      this.$('bd-sDriver').onclick = () => { this.setAudio({ bal: 0.35 }); this.sndFill(); this.sfx('happy'); };
+      this.$('bd-sReset').onclick = () => { this.setAudio({ vol: 1, bal: 0, bass: 0, treble: 0 }); this.sndFill(); this.sfx('happy'); };
+      this.$('bd-sCarSet').onclick = () => { try { HU.openCarSound(); } catch (er) {} };
+      this.$('bd-sTest').onclick = () => { this.robo('giggle', true); setTimeout(() => this.say(this.pick(['Can you hear me nicely?', 'Hello! How do I sound?', 'Testing, testing! Hehe!'])), 700); };
+      this.$('bd-sDone').onclick = () => this.setState({ sndOpen: false });
+    }
     this.mood = 'neutral';
     this.recent = []; this.diary = [];
     this.lastTouch = Date.now();
@@ -848,6 +884,8 @@ class Component extends DCLogic {
     const L = this.live(); if (!L) return;
     const heard = L.s.buddyHeard;
     if (heard && heard.at > (this.lastHeard || 0)) { this.lastHeard = heard.at; if (heard.text) this.hear(heard.text); }
+    const talk = L.s.buddyTalk;
+    if (talk && talk.at > (this.lastTalkAt || 0)) { this.lastTalkAt = talk.at; clearTimeout(this.cuteMouthT); this.talkMouth(this.lastSaid || 'hello', talk.ms); }
     this.wakeCheck();
     this.setState({ t: Date.now() });
   }
@@ -1709,7 +1747,7 @@ class Component extends DCLogic {
   robo(group, force) {
     const list = this.roboIdx && this.roboIdx[group];
     if (!list || !list.length || this.soundOff() || this.musicOn()) return false;
-    if (!force && this.engine() !== 'robot') return false;
+    if (!force && this.voiceOff()) return false;
     const a = this.ac(); if (!a) return false;
     const file = this.bag('robo.' + group, list);
     const go = (buf) => {
@@ -1758,6 +1796,49 @@ class Component extends DCLogic {
     this.prevBand = band;
   }
 
+  /* ---------- Pip's sound settings: volume, balance, bass and treble (saved) ---------- */
+  audioSet() {
+    let o = {}; try { o = JSON.parse(localStorage.getItem('hu.pipAudio') || '{}') || {}; } catch (e) {}
+    const n = (v, d, lo, hi) => (typeof v === 'number' && isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d);
+    return { vol: n(o.vol, 1, 0, 1.5), bal: n(o.bal, 0, -1, 1), bass: n(o.bass, 0, -10, 10), treble: n(o.treble, 0, -10, 10) };
+  }
+
+  setAudio(ch) {
+    const o = Object.assign(this.audioSet(), ch || {});
+    try { localStorage.setItem('hu.pipAudio', JSON.stringify(o)); } catch (e) {}
+    this.applyAudio(o);
+  }
+
+  applyAudio(o) {
+    o = o || this.audioSet();
+    const c = this._ac, t = c ? c.currentTime : 0;
+    if (this._vol) this._vol.gain.setTargetAtTime(o.vol, t, 0.03);
+    if (this._pan) this._pan.pan.setTargetAtTime(o.bal, t, 0.03);
+    if (this._bass) this._bass.gain.setTargetAtTime(o.bass * 1.2, t, 0.03);
+    if (this._treb) this._treb.gain.setTargetAtTime(o.treble * 1.0, t, 0.03);
+    if (this.live()) { try { HU.pipAudio(JSON.stringify({ vol: o.vol, bal: o.bal })); } catch (e) {} }
+  }
+
+  openSound() { this.setState({ sndOpen: true }); setTimeout(() => this.sndFill(), 30); }
+
+  sndFill() {
+    const o = this.audioSet();
+    this.$('bd-sVol').value = Math.round(o.vol * 100); this.$('bd-sBal').value = Math.round(o.bal * 100);
+    this.$('bd-sBass').value = o.bass; this.$('bd-sTreb').value = o.treble;
+    let car = -1; try { car = window.HU && HU.carVolume ? HU.carVolume() : -1; } catch (e) {}
+    this.$('bd-sCar').value = car >= 0 ? Math.round(car * 100) : 50; this.$('bd-sCar').disabled = car < 0;
+    this.sndShow();
+  }
+
+  sndShow() {
+    const v = (id) => +this.$(id).value, sg = (x) => (x > 0 ? '+' : '') + x;
+    const b = v('bd-sBal');
+    this.$('bd-sVolV').textContent = v('bd-sVol') + '%';
+    this.$('bd-sBalV').textContent = b === 0 ? 'Middle' : Math.abs(b) + '% ' + (b > 0 ? 'right' : 'left');
+    this.$('bd-sBassV').textContent = sg(v('bd-sBass')); this.$('bd-sTrebV').textContent = sg(v('bd-sTreb'));
+    this.$('bd-sCarV').textContent = this.$('bd-sCar').disabled ? 'only in the app' : v('bd-sCar') + '%';
+  }
+
   /* ---------- sounds, made with Web Audio (no files, works offline) ---------- */
   soundOff() { try { return localStorage.getItem('hu.buddySfx') === 'off'; } catch (e) { return false; } }
 
@@ -1766,10 +1847,17 @@ class Component extends DCLogic {
       try {
         const a = this._ac = new (window.AudioContext || window.webkitAudioContext)();
         // Everything goes through a soft filter and a gentle compressor, so no sound is harsh.
+        // Then bass, treble, Pip's volume and the left/right balance from the Sound panel.
         const lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 4200; lp.Q.value = 0.4;
-        const comp = a.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 4;
-        lp.connect(comp); comp.connect(a.destination);
-        this._out = lp;
+        const comp = a.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 4; comp.knee.value = 12;
+        const bass = this._bass = a.createBiquadFilter(); bass.type = 'lowshelf'; bass.frequency.value = 220;
+        const treb = this._treb = a.createBiquadFilter(); treb.type = 'highshelf'; treb.frequency.value = 2800;
+        const vol = this._vol = a.createGain();
+        const pan = this._pan = a.createStereoPanner ? a.createStereoPanner() : null;
+        lp.connect(comp); comp.connect(bass); bass.connect(treb); treb.connect(vol);
+        if (pan) { vol.connect(pan); pan.connect(a.destination); } else vol.connect(a.destination);
+        this._out = lp; this._voiceOut = comp;
+        this.applyAudio();
       } catch (e) { return null; }
     }
     if (this._ac.state === 'suspended') this._ac.resume();
@@ -1781,12 +1869,23 @@ class Component extends DCLogic {
     if (this.musicOn()) return;
     const a = this.ac(); if (!a || this.soundOff() || !f1) return;
     const o = a.createOscillator(), g = a.createGain(), t0 = a.currentTime + t;
-    o.type = type;
+    // Square and saw waves sound buzzy and cheap: use soft rounded waves with only a few overtones instead.
+    if (type === 'square' || type === 'sawtooth') {
+      const k = type === 'square' ? '_sqW' : '_swW';
+      if (!this[k]) {
+        const re = new Float32Array(8), im = new Float32Array(8);
+        for (let h = 1; h < 8; h++) im[h] = type === 'square' ? (h % 2 ? 1 / (h * h * 0.6 + 0.4) : 0) : 0.9 / Math.pow(h, 1.6);
+        this[k] = a.createPeriodicWave(re, im);
+      }
+      o.setPeriodicWave(this[k]);
+      vol *= 1.25;
+    } else o.type = type;
     o.frequency.setValueAtTime(f1, t0);
     o.frequency.exponentialRampToValueAtTime(Math.max(30, f2), t0 + dur * 0.9);
     if (vib) {
       const l = a.createOscillator(), lg = a.createGain();
-      l.frequency.value = 9; lg.gain.value = f1 * vib;
+      // A slow, gentle wobble, like a voice; fast deep warble sounds like a vibrating machine.
+      l.frequency.value = 5.5; lg.gain.value = f1 * Math.min(vib, 0.03) * 0.6;
       l.connect(lg); lg.connect(o.frequency); l.start(t0); l.stop(t0 + dur + 0.05);
     }
     g.gain.setValueAtTime(0.0001, t0);
@@ -3478,7 +3577,7 @@ class Component extends DCLogic {
     d.style.cssText = 'position:absolute;left:' + x + 'px;top:' + y + 'px;animation:' + anim;
     d.innerHTML = html;
     layer.appendChild(d);
-    if (kind === 'z') { if (this.engine() === 'robot' && this.roboIdx && this.roboIdx.snore) { if (Date.now() > (this.clipUntil || 0) + 500) this.robo('snore'); } else this.sfx('snore'); }
+    if (kind === 'z') { if (this.roboIdx && this.roboIdx.snore && !this.voiceOff()) { if (Date.now() > (this.clipUntil || 0) + 500) this.robo('snore'); } else this.sfx('snore'); }
     else if (['heart', 'tear', 'note'].includes(kind) && Math.random() < .5) this.sfx(kind);
     setTimeout(() => d.remove(), 4000);
   }
@@ -3688,12 +3787,21 @@ class Component extends DCLogic {
     b.classList.add('bd-pop');
     this.sfx('pop');
     this.bubbleT = setTimeout(() => b.classList.remove('bd-pop'), Math.max(3500, text.length * 85 + 1800));
-    setTimeout(() => this.sfx('babble'), 120);
+    if (this.engine() === 'robot' || this.voiceOff()) setTimeout(() => this.sfx('babble'), 120);
     text = text.replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '').replace(/\s+/g, ' ').trim();
     if (/^[z\s.…]+$/i.test(text)) return;
+    // Voices read "Hmmm" as a short "hm" or spell it out, so Pip hums it for real (a recorded hum) and says the rest.
+    const HUM = /(^|[\s,.!?…(])(h?m{2,}h?|hm+|mm+ ?hm+|uh+m+)(?=$|[\s,.!?…)])[.,!?…]*/gi;
+    if (HUM.test(text) && !this.voiceOff()) {
+      const rest = text.replace(HUM, '$1').replace(/^[\s,.!?…]+/, '').replace(/\s+/g, ' ').trim();
+      if (Date.now() > (this.clipUntil || 0)) this.robo('hmm');
+      if (!rest || /^[.!?…\s]*$/.test(rest)) { this.talkMouth('mmm', 900); return; }
+      text = rest;
+    }
     if (this.voiceOff() || (this.musicOn() && Date.now() - (this.heardAt || 0) > 15000)) { this.talkMouth(text); return; }
     if (this.live()) { try { HU.buddyBusy(Math.round(text.length * 85 + 1800)); } catch (e) {} }
     if (this.engine() === 'robot') { this.espeak(text); return; }
+    if (this.engine() === 'cute') { this.cuteVoice(text); return; }
     this.phoneVoice(text);
     this.talkMouth(text);
   }
@@ -3721,7 +3829,22 @@ class Component extends DCLogic {
     i.value = this.name(); this.setState({ nameOpen: true }); setTimeout(() => i.focus(), 50);
   }
 
-  engine() { try { return localStorage.getItem('hu.buddyEngine') === 'phone' ? 'phone' : 'robot'; } catch (e) { return 'robot'; } }
+  /* cute: Pip's own neural voice (offline, in the app). phone: the head unit's text to speech. robot: eSpeak, beepy. */
+  engine() { try { const e = localStorage.getItem('hu.buddyEngine'); return e === 'phone' ? 'phone' : e === 'robot2' ? 'robot' : 'cute'; } catch (e) { return 'cute'; } }
+
+  cuteVoice(text) {
+    const o = this.espeakOpts();
+    const pitch = Math.max(0.9, Math.min(1.1, 0.92 + (o.pitch - 50) / 49 * 0.16)), speed = Math.max(0.8, Math.min(1.2, o.speed / 185));
+    this.lastSaid = text;
+    const wait = Math.max(0, (this.clipUntil || 0) - Date.now() + 80);
+    if (this.live() && HU.pipSay) {
+      setTimeout(() => { try { HU.pipSay(text, speed, pitch); } catch (e) { this.phoneVoice(text); } }, wait);
+      // The mouth moves when the voice really starts (buddyTalk); this is the backup if it never does.
+      clearTimeout(this.cuteMouthT); this.cuteMouthT = setTimeout(() => { if (!this.talking) this.talkMouth(text); }, 2600);
+      return;
+    }
+    this.phoneVoice(text); this.talkMouth(text);
+  }
 
   phoneVoice(text) {
     const wait = Math.max(500, (this.clipUntil || 0) - Date.now() + 100);
@@ -3774,7 +3897,7 @@ class Component extends DCLogic {
         if (this.espSrc) { try { this.espSrc.stop(); } catch (e) {} }
         const src = a.createBufferSource(), g = a.createGain();
         g.gain.value = 0.9;
-        src.buffer = buf; src.connect(g); g.connect(a.destination);
+        src.buffer = buf; src.connect(g); g.connect(this._voiceOut || a.destination);
         src.start(a.currentTime + Math.max(0, 0.45 - (Date.now() - started) / 1000, ((this.clipUntil || 0) - Date.now()) / 1000 + .1));
         this.espSrc = src;
         this.talkMouth(text, buf.duration * 1000 + 450);
@@ -4650,11 +4773,18 @@ class Component extends DCLogic {
       sfxPressed: this.soundOff() ? 'false' : 'true', sfxBg: this.soundOff() ? '#0E0F12' : '#3EE8FF', sfxFg: this.soundOff() ? '#C9CED8' : '#000000',
       toggleSfx: () => { try { localStorage.setItem('hu.buddySfx', this.soundOff() ? 'on' : 'off'); } catch (e) {} if (!this.soundOff()) this.sfx('happy'); this.setState({ t: Date.now() }); },
       nameDisp: this.state.nameOpen ? 'block' : 'none',
+      sndDisp: this.state.sndOpen ? 'block' : 'none',
+      openSound: () => this.openSound(),
       nameText: this.name() ? 'Name: ' + this.name() : 'Your name',
       openName: () => this.openName(),
-      engineText: this.engine() === 'robot' ? 'Robot voice' : 'Phone voice',
-      engineLabel: 'Voice: ' + (this.engine() === 'robot' ? 'Pip\'s robot voice' : 'the head unit\'s voice') + '. Tap to switch',
-      toggleEngine: () => { try { localStorage.setItem('hu.buddyEngine', this.engine() === 'robot' ? 'phone' : 'robot'); } catch (e) {} this.setState({ t: Date.now() }); this.say(this.engine() === 'robot' ? 'Beep boop! This is my robot voice!' : 'This is the head unit voice.'); },
+      engineText: { cute: 'Cute voice', phone: 'Phone voice', robot: 'Robot voice' }[this.engine()],
+      engineLabel: 'Voice: ' + { cute: 'Pip\'s own cute voice', phone: 'the head unit\'s voice', robot: 'beepy robot voice' }[this.engine()] + '. Tap to switch',
+      toggleEngine: () => {
+        const next = { cute: 'phone', phone: 'robot2', robot: 'cute' }[this.engine()];
+        try { localStorage.setItem('hu.buddyEngine', next); } catch (e) {}
+        this.setState({ t: Date.now() });
+        this.say({ cute: 'Hi! This is my own voice. Do you like it?', phone: 'This is the head unit voice.', robot: 'Beep boop! This is my robot voice!' }[this.engine()]);
+      },
       voicePressed: voice ? 'true' : 'false', voiceCol: voice ? '#3EE8FF' : '#6E7685',
       voicePath: voice ? 'M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13' : 'M16 9l5 6M21 9l-5 6',
       toggleVoice: () => { try { localStorage.setItem('hu.buddyVoice', voice ? 'off' : 'on'); } catch (e) {} this.setState({ t: Date.now() }); }

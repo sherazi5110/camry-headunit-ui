@@ -23,6 +23,42 @@ if (!new File(voskDir, 'uuid').exists()) {
     new File(voskDir, 'uuid').text = voskName
 }
 
+// Pip's cute voice: sherpa-onnx (offline neural text to speech, from its GitHub release) and the
+// Piper "Amy" voice, built into the app as assets/voice-amy. Only the English pronunciation data is kept.
+def sherpaVersion = '1.12.40'
+def sherpaAar = file("libs/sherpa-onnx-${sherpaVersion}.aar")
+if (!sherpaAar.exists()) {
+    sherpaAar.parentFile.mkdirs()
+    def url = "https://github.com/k2-fsa/sherpa-onnx/releases/download/v${sherpaVersion}/sherpa-onnx-${sherpaVersion}.aar"
+    logger.lifecycle("Downloading ${url}")
+    def tmp = new File(sherpaAar.path + '.part')
+    new URL(url).withInputStream { input -> tmp.withOutputStream { it << input } }
+    tmp.renameTo(sherpaAar)
+}
+def amyName = 'vits-piper-en_US-amy-medium-int8'
+def amyDir = file('voice-assets/voice-amy')
+if (!new File(amyDir, 'tokens.txt').exists()) {
+    def tar = file("libs/${amyName}.tar.bz2")
+    if (!tar.exists()) {
+        tar.parentFile.mkdirs()
+        def url = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/${amyName}.tar.bz2"
+        logger.lifecycle("Downloading ${url}")
+        def tmp = new File(tar.path + '.part')
+        new URL(url).withInputStream { input -> tmp.withOutputStream { it << input } }
+        tmp.renameTo(tar)
+    }
+    def unpacked = file('libs/amy-unpacked')
+    project.delete(unpacked, amyDir)
+    project.copy { from tarTree(resources.bzip2(tar)); into unpacked }
+    project.copy {
+        from new File(unpacked, amyName)
+        into amyDir
+        // Other languages' word lists are not needed: keeps the app about 15 MB smaller.
+        exclude { d -> !d.isDirectory() && d.name.endsWith('_dict') && d.name != 'en_dict' }
+        exclude 'MODEL_CARD'
+    }
+}
+
 def runNumber = (System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
 
 android {
@@ -42,7 +78,7 @@ android {
     }
 
     sourceSets {
-        main { assets.srcDirs += ['vosk-assets'] }
+        main { assets.srcDirs += ['vosk-assets', 'voice-assets'] }
     }
 
     packaging {
@@ -90,4 +126,7 @@ dependencies {
     // Offline speech recognition (Vosk) and the JNA bridge it uses, as Android libraries.
     implementation 'com.alphacephei:vosk-android:0.3.47@aar'
     implementation 'net.java.dev.jna:jna:5.13.0@aar'
+    // Offline neural voice for Pip (its Java API is written in Kotlin, so it needs the Kotlin library).
+    implementation files("libs/sherpa-onnx-${sherpaVersion}.aar")
+    implementation 'org.jetbrains.kotlin:kotlin-stdlib:1.9.24'
 }

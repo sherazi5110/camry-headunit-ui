@@ -415,6 +415,55 @@ public class ScreenActivity extends Activity implements CarInfoClient.Listener, 
             runOnUiThread(new Runnable() { @Override public void run() { Buddy.say(ScreenActivity.this, text); } });
         }
 
+        /** Pip's cute voice (offline neural voice); speed and pitch follow the mood, 1 = normal. */
+        @JavascriptInterface
+        public void pipSay(final String text, final float speed, final float pitch) {
+            if (!CuteVoice.usable()) { runOnUiThread(() -> Buddy.say(ScreenActivity.this, text)); return; }
+            CuteVoice.say(ScreenActivity.this, text, speed, pitch);
+        }
+
+        /** Pip's sound settings: {"vol":0..1.5,"bal":-1..1}. */
+        @JavascriptInterface
+        public void pipAudio(final String json) {
+            CuteVoice.settings(json);
+            Buddy.volume = CuteVoice.volume; Buddy.balance = CuteVoice.balance;
+        }
+
+        /** The car's media volume, 0..1 (the same as the head unit's volume knob for music). */
+        @JavascriptInterface
+        public float carVolume() {
+            android.media.AudioManager am = (android.media.AudioManager) getSystemService(AUDIO_SERVICE);
+            return am == null ? -1 : am.getStreamVolume(android.media.AudioManager.STREAM_MUSIC) / (float) Math.max(1, am.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC));
+        }
+
+        @JavascriptInterface
+        public void setCarVolume(final float v) {
+            android.media.AudioManager am = (android.media.AudioManager) getSystemService(AUDIO_SERVICE);
+            if (am == null) return;
+            int max = am.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC);
+            try { am.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, Math.round(Math.max(0, Math.min(1, v)) * max), android.media.AudioManager.FLAG_SHOW_UI); } catch (Exception ignored) { }
+        }
+
+        /** Opens the head unit's own sound settings (balance, fader and equaliser for the whole car). */
+        @JavascriptInterface
+        public void openCarSound() {
+            runOnUiThread(() -> {
+                // The head unit's own sound / equaliser app if it has one (its balance and fader move every speaker), else Android's.
+                android.content.Intent q = new android.content.Intent(android.content.Intent.ACTION_MAIN).addCategory(android.content.Intent.CATEGORY_LAUNCHER);
+                for (android.content.pm.ResolveInfo r : getPackageManager().queryIntentActivities(q, 0)) {
+                    String label = String.valueOf(r.loadLabel(getPackageManager())).toLowerCase(java.util.Locale.ROOT);
+                    String pkg = r.activityInfo.packageName.toLowerCase(java.util.Locale.ROOT);
+                    if (pkg.equals(getPackageName())) continue;
+                    if (label.matches(".*(equali[sz]er|\\beq\\b|sound|audio|dsp|balance).*") || pkg.matches(".*(\\.eq|equalizer|sound|audio|dsp).*")) {
+                        try { startActivity(new android.content.Intent().setClassName(r.activityInfo.packageName, r.activityInfo.name).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)); return; }
+                        catch (Exception ignored) { }
+                    }
+                }
+                try { startActivity(new android.content.Intent(android.provider.Settings.ACTION_SOUND_SETTINGS).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)); }
+                catch (Exception ignored) { }
+            });
+        }
+
         /** Weather card: download now if there is internet. */
         @JavascriptInterface
         public void weatherRefresh() { Weather.refresh(); }
