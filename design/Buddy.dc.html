@@ -5819,10 +5819,10 @@ class Component extends DCLogic {
 
   /* Builder: lays a brick wall, a tower or a little house, row by row. Sometimes it falls down. */
   life_builder() {
-    const G = 1082, bw = 100, bh = 50, x0 = 1220, kind = this.bag('build.kind', ['wall', 'tower', 'house', 'wall']);
+    const G = 1082, bw = this.bodyOn() ? 140 : 100, bh = this.bodyOn() ? 70 : 50, x0 = 1220, kind = this.bag('build.kind', ['wall', 'tower', 'house', 'wall']);
     this.say(this.line('build.start', ['Builder Pip on site! 🧱 Hard hat: on!', 'Time to build something! 👷', 'Bricks, mortar and one tiny robot. Let\'s build! 🧱']));
     this.showTools(['hardhat', 'trowel']); this.setPose('hold', null); this.turnTo(35, 500);
-    this.prop('<svg viewBox="0 0 240 130"><g fill="#B8492C" stroke="#D8CDB8" stroke-width="4">' + [[0, 86], [80, 86], [160, 86], [40, 44], [120, 44], [80, 2]].map(([x, y]) => '<rect x="' + x + '" y="' + y + '" width="78" height="40" rx="5"/>').join('') + '</g></svg>', 2000, G - 130, 240, 130);
+    this.prop('<svg viewBox="0 0 240 130"><g fill="#B8492C" stroke="#D8CDB8" stroke-width="4">' + [[0, 86], [80, 86], [160, 86], [40, 44], [120, 44], [80, 2]].map(([x, y]) => '<rect x="' + x + '" y="' + y + '" width="78" height="40" rx="5"/>').join('') + '</g></svg>', 2110, G - 130, 240, 130);
     this.prop('<svg viewBox="0 0 160 110"><path d="M10 20h140l-14 86H24z" fill="#7A828F"/><ellipse cx="80" cy="22" rx="70" ry="14" fill="#C9C2B0"/></svg>', 560, G - 110, 160, 110);
     const slots = [];
     if (kind === 'tower') { for (let r = 0; r < 8; r++) for (let c = 0; c < 2; c++) slots.push([c + .5, r]); }
@@ -5834,10 +5834,10 @@ class Component extends DCLogic {
     let lastRow = 0;
     slots.forEach(([c, r], i) => this.later(1600 + i * step, () => {
       const x = x0 + c * bw, y = G - (r + 1) * bh;
-      this.arm('R', -105); this.lookAt(2100, G - 120);
+      this.arm('R', -70); this.lookAt(2100, G - 120);
       const b = this.prop(Component.BRICK, 0, 0, bw - 6, bh - 6, { css: 'z-index:2' }); bricks.push(b);
-      this.fly(b, this.arcPts(2060, G - 150, x, y, 170, -40, 0, 10), step * .6, 'ease-out');
-      setTimeout(() => { if (!this.showing) return; this.arm('R', -38); this.sfx('tap'); this.lookAt(x, y); this.puff(x + bw / 2, y + bh, 'rgba(216,205,184,.8)', 2, 26, 40); }, step * .62);
+      this.fly(b, this.arcPts(2200, G - 150, x, y, 170, -40, 0, 10), step * .6, 'ease-out');
+      setTimeout(() => { if (!this.showing) return; this.arm('R', -24); this.sfx('tap'); this.lookAt(x, y); this.puff(x + bw / 2, y + bh, 'rgba(216,205,184,.8)', 2, 26, 40); }, step * .62);
       if (r !== lastRow) { lastRow = r; if (r % 2 === 0) this.bubble(this.line('build.row', ['Row ' + r + ' done! 💪', 'Up we go!', 'Spread the mortar... nice and even...', 'Brick by brick!', 'Look at it grow! 🧱'])); }
     }));
     const T = 1600 + slots.length * step + 600, top = G - (Math.max(...slots.map((s) => s[1])) + 1) * bh;
