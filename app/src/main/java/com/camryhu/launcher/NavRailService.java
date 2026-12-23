@@ -285,6 +285,22 @@ public class NavRailService extends AccessibilityService
         CharSequence pkg = event.getPackageName();
         if (pkg == null) return;
         String p = pkg.toString();
+        String cls = event.getClassName() == null ? "" : event.getClassName().toString();
+        boolean mine = p.equals(getPackageName()) || p.equals("com.android.systemui") || p.equals("android") || cls.startsWith("android.widget") || cls.startsWith("android.app.Dialog");
+        // Learning the steering wheel button by the app it opens.
+        WindowLearner wl = windowLearn;
+        if (wl != null && !mine && !OLD_HOME.equals(p)) { windowLearn = null; wl.opened(p, cls); return; }
+        // The learnt button opened its app: show Pip instead.
+        SharedPreferences kp = PipKeys.prefs(this);
+        String trig = kp.getString("trigPkg", null);
+        if (trig != null && trig.equals(p) && !mine) {
+            String tc = kp.getString("trigCls", "");
+            if (tc.isEmpty() || tc.equals(cls) || !cls.contains(".")) {
+                long now = System.currentTimeMillis();
+                if (now - lastTrig > 1500) { lastTrig = now; performGlobalAction(GLOBAL_ACTION_BACK); PipKeys.open(this, "button"); }
+                return;
+            }
+        }
         if (!p.equals(getPackageName()) && !OLD_HOME.equals(p) && !p.equals("com.android.systemui") && event.getClassName() != null
                 && !event.getClassName().toString().startsWith("android.widget")) Setup.lastUserApp = System.currentTimeMillis();
         if (!OLD_HOME.equals(p)) return;
@@ -299,6 +315,9 @@ public class NavRailService extends AccessibilityService
     }
 
     static final String OLD_HOME = "com.spd.home";
+    interface WindowLearner { void opened(String pkg, String cls); }
+    static volatile WindowLearner windowLearn;
+    private static long lastTrig;
     private android.content.BroadcastReceiver wake;
     private static long lastWake;
 

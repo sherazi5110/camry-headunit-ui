@@ -247,7 +247,16 @@ public class RailSettingsActivity extends Activity {
         LinearLayout krow = new LinearLayout(this);
         krow.addView(button("Learn a button", new Runnable() { @Override public void run() { learnKey(); } }));
         krow.addView(button("Forget it", new Runnable() { @Override public void run() {
-            PipKeys.prefs(RailSettingsActivity.this).edit().remove("code").remove("scan").remove("rawDev").remove("rawKey").apply(); RawKeys.unwatch(); render();
+            PipKeys.prefs(RailSettingsActivity.this).edit().remove("code").remove("scan").remove("rawDev").remove("rawKey").remove("trigPkg").remove("trigCls").apply(); RawKeys.unwatch(); render();
+        } }));
+        krow.addView(button("Make Pip the voice assistant", new Runnable() { @Override public void run() {
+            new Thread(new Runnable() { @Override public void run() {
+                String c = getPackageName() + "/" + PipActivity.class.getName();
+                final boolean ok = Setup.su("settings put secure assistant " + c + "; settings put secure voice_interaction_service ''; settings put secure voice_recognition_service ''");
+                runOnUiThread(new Runnable() { @Override public void run() { result.setText(ok
+                        ? "Done: the voice button and holding Home now open Pip (if the head unit sends them to Android's assistant). If a list of apps appears, pick Pip and Always."
+                        : "Root was refused. In Android settings, Apps, Default apps, Assist app: choose Pip."); } });
+            } }).start();
         } }));
         krow.addView(button("Restart side buttons", new Runnable() { @Override public void run() {
             new Thread(new Runnable() { @Override public void run() {
@@ -300,15 +309,34 @@ public class RailSettingsActivity extends Activity {
     private void learnKey() {
         result.setText("Press the steering wheel button now...");
         keyWait.removeCallbacksAndMessages(null);
-        // Two ways to hear the button: as a normal key press, and (with root) as a raw signal.
+        // Three ways to catch the button: a normal key press, a raw signal (root), or the app it opens.
         final boolean[] done = {false};
+        NavRailService.windowLearn = new NavRailService.WindowLearner() {
+            @Override public void opened(final String pkg, final String cls) {
+                runOnUiThread(new Runnable() { @Override public void run() {
+                    if (done[0] || PipKeys.learning == null) return;
+                    done[0] = true;
+                    PipKeys.learning = null; NavRailService.windowLearn = null;
+                    RawKeys.stopLearning();
+                    keyWait.removeCallbacksAndMessages(null);
+                    PipKeys.prefs(RailSettingsActivity.this).edit().putInt("code", 0).putInt("scan", 0).remove("rawDev").remove("rawKey")
+                            .putString("trigPkg", pkg).putString("trigCls", cls).apply();
+                    RawKeys.unwatch();
+                    render();
+                    result.setText("Got it: the button opens " + pkg + ". From now on, when it opens, Pip comes instead. "
+                            + "(Tap Forget it to undo.) Try the button now.");
+                    startActivity(new android.content.Intent(RailSettingsActivity.this, RailSettingsActivity.class).addFlags(android.content.Intent.FLAG_ACTIVITY_REORDER_TO_FRONT));
+                } });
+            }
+        };
         RawKeys.learn(new RawKeys.Found() {
             @Override public void found(String dev, String key) {
                 if (done[0] || PipKeys.learning == null) return;
                 done[0] = true;
                 PipKeys.learning = null;
                 keyWait.removeCallbacksAndMessages(null);
-                PipKeys.prefs(RailSettingsActivity.this).edit().putInt("code", 0).putInt("scan", 0).putString("rawDev", dev).putString("rawKey", key).apply();
+                NavRailService.windowLearn = null;
+                PipKeys.prefs(RailSettingsActivity.this).edit().putInt("code", 0).putInt("scan", 0).putString("rawDev", dev).putString("rawKey", key).remove("trigPkg").remove("trigCls").apply();
                 RawKeys.unwatch();
                 RawKeys.watch(RailSettingsActivity.this);
                 render();
@@ -323,7 +351,8 @@ public class RailSettingsActivity extends Activity {
                     done[0] = true;
                     RawKeys.stopLearning();
                     keyWait.removeCallbacksAndMessages(null);
-                    PipKeys.prefs(RailSettingsActivity.this).edit().putInt("code", code).putInt("scan", scan).remove("rawDev").remove("rawKey").apply();
+                    NavRailService.windowLearn = null;
+                    PipKeys.prefs(RailSettingsActivity.this).edit().putInt("code", code).putInt("scan", scan).remove("rawDev").remove("rawKey").remove("trigPkg").remove("trigCls").apply();
                     RawKeys.unwatch();
                     render();
                     result.setText("Got it: " + PipKeys.describe(RailSettingsActivity.this) + ". Try holding it now.");
@@ -332,7 +361,7 @@ public class RailSettingsActivity extends Activity {
         };
         keyWait.postDelayed(new Runnable() { @Override public void run() {
             if (PipKeys.learning == null) return;
-            PipKeys.learning = null;
+            PipKeys.learning = null; NavRailService.windowLearn = null;
             result.setText("No button reached Android in 12 seconds, not even as a raw signal. This head unit's own key app "
                     + "probably keeps it. Instead, set the button to open the \"Pip\" app in the head unit's steering wheel / key learning settings.");
             // The raw learner gives up at the same time; show its clue from the system log if it found one.

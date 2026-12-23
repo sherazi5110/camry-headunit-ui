@@ -4203,6 +4203,30 @@ class Component extends DCLogic {
     if (has('gossip', 'tea', 'spill', 'rumour', 'rumor', 'secret', 'tell me something juicy', 'drama')) { this.gossipOn = true; this.gossipNext = Date.now() + 70000; return this.gossip(); }
     /* Simple commands that work any time. */
     this.memory().today.talks++;
+    /* Greetings, matched to the real time of day (and a friendly salaam). */
+    {
+      const hr = new Date().getHours(), part = hr < 5 ? 'night' : hr < 12 ? 'morning' : hr < 17 ? 'afternoon' : hr < 21 ? 'evening' : 'night';
+      const said = has('good morning', 'morning pip', ' morning ') ? 'morning' : has('good afternoon', 'afternoon pip') ? 'afternoon' : has('good evening', 'evening pip') ? 'evening' : has('good day', 'g day', 'gday') ? 'day' : null;
+      const salaam = has('salam', 'salaam', 'assalam', 'asalam', 'salaamu', 'slm', 'alaikum', 'alaykum', 'alikum');
+      const hello = salaam || said || /^ ?(hello|hi|hey|hiya|howdy|yo|hello pip|hi pip|hey pip|hey there|hi there)( pip| there| buddy| mate)? ?$/.test(t);
+      if (hello && !has('good night')) {
+        const asleep = ['sleep', 'nap', 'sleepy', 'groggy'].includes(this.mood);
+        if (asleep && (said === 'morning' || part === 'morning')) { this.waiting = false; return this.wakeRoutine(true); }
+        const nm = this.name() ? ', ' + this.name() : '';
+        const how = this.pick([' How are you?', ' How\'s your day going?', ' Did you sleep well?', ' Ready for a drive?', '']);
+        let line;
+        if (salaam) line = this.pick(['Wa alaikum assalam' + nm + '! 😊', 'Wa alaikum salaam' + nm + '! So nice to hear you!']) + how;
+        else if (said && said !== 'day' && said !== part) {
+          const O = { morning: 0, afternoon: 1, evening: 2, night: 3 };
+          line = 'Good ' + said + '? It\'s ' + (O[said] > O[part] ? 'still ' + part : part + ' already') + ', silly! Good ' + part + nm + '! 😄';
+        }
+        else if (said) line = 'Good ' + (said === 'day' ? part : said) + nm + '! ' + ({ morning: '☀️ Did you sleep well?', afternoon: '🌤️ How\'s your day going?', evening: '🌆 How was your day?', night: '🌙 Still up?' }[said === 'day' ? part : said]);
+        else line = this.pick(['Hello' + nm + '!', 'Hi there' + nm + '!', 'Hey' + nm + '! 👋', 'G\'day' + nm + '!', 'Good ' + part + nm + '!']) + how;
+        this.chatUntil = Date.now() + 45000;
+        this.robo(this.pick(['yay', 'ooh', 'giggle']));
+        return this.play(this.pick(['happy', 'excited']), line, 6000);
+      }
+    }
     if (has('your plan', 'the plan', 'schedule', 'doing today', 'routine')) return this.play('smart', this.planText(), 10000);
     if (has('remember', 'memory', 'what do you know') && false) {
       const M = this.memory(), f = this.favourite(), LB = { football: 'football', cook: 'cooking', tv: 'TV', cards: 'cards', juggle: 'juggling', paint: 'painting', magic: 'magic tricks', gaming: 'video games', bubbles: 'bubbles', rps: 'rock paper scissors', reading: 'stories' };
