@@ -264,7 +264,7 @@ class Component extends DCLogic {
     this.tick = setInterval(() => this.setState({ now: Date.now(), saved: this.readPlate() }), this.live() ? 1000 : 30000);
     this.onStore = () => this.setState({ saved: this.readPlate() });
     window.addEventListener('storage', this.onStore);
-    if (this.live()) this.offLive = window.Live.on(() => this.setState({ now: Date.now() }));
+    if (this.live()) this.offLive = window.Live.on((st, patch) => { if (patch && Object.keys(patch).length && Object.keys(patch).every((k) => ['steer', 'earsLevel', 'buddyHearing', 'brainPart', 'pipSong'].includes(k))) return; this.setState({ now: Date.now() }); });
     if (this.live() && window.HU && HU.widgetRect) {
       this.gwTick = setInterval(() => this.placeWidget(), 700);
       this.placeWidget();

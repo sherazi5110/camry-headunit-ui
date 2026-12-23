@@ -254,6 +254,7 @@ final class Setup {
                     su("pm grant " + pkg + " android.permission.ACCESS_FINE_LOCATION; pm grant " + pkg + " android.permission.ACCESS_COARSE_LOCATION");
                 if (c.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED)
                     su("pm grant " + pkg + " android.permission.RECORD_AUDIO");
+                    su("pm grant " + pkg + " android.permission.READ_EXTERNAL_STORAGE");
                 if (!locationOn(c)) {
                     try { if (canWrite(c)) Settings.Secure.putInt(c.getContentResolver(), Settings.Secure.LOCATION_MODE, Settings.Secure.LOCATION_MODE_HIGH_ACCURACY); }
                     catch (Exception ignored) { }

@@ -437,13 +437,12 @@ button{font-family:inherit;cursor:pointer}
 <div class="bd-sec">Pretend car data</div>
 <sc-for list="{{simCars}}" as="v" hint-placeholder-count="10"><button type="button" class="bd-chip" onClick="{{v.tap}}" aria-pressed="{{v.on}}">{{v.label}}</button></sc-for>
 <div style="width: 100%; font-size: 13px; color: #6E7685">In the car, pretend values only apply while this panel is open.</div>
-<div style="width: 100%; font-size: 13px; color: #6E7685; line-height: 1.5; margin-top: 6px">Say: hello · fight · how are you · tell me a joke · a fact · sing · dance · I love you · are you sick · good night · wake up · what time is it · weather · how fast · fuel · call me Sam · eat · drink · drive · drama · spy · police · teacher · chef · pirate · wizard · guitar · piano · drums · DJ · toilet · thank you · bye</div>
+<div style="width: 100%; font-size: 13px; color: #6E7685; line-height: 1.5; margin-top: 6px">Tap the buttons at the bottom right: Hello, Weather, Joke, Story, Car info, Song and Movie. The steering-wheel button you mapped to Pip goes through them one by one.</div>
 </div>
 </sc-if>
 
 <div style="position: absolute; right: 24px; top: 20px; display: flex; gap: 10px; z-index: 5">
 <button type="button" onClick="{{openName}}" aria-label="What Pip calls you" style="height: 56px; padding: 0 20px; border-radius: 28px; background: #0E0F12; border: 1px solid #23262D; color: #C9CED8; font: 500 16px Rubik, sans-serif">{{nameText}}</button>
-<button type="button" onClick="{{toggleAlways}}" aria-pressed="{{alwaysPressed}}" style="height: 56px; padding: 0 20px; border-radius: 28px; background: {{alwaysBg}}; border: 1px solid #23262D; color: {{alwaysFg}}; font: 500 16px Rubik, sans-serif">Keep listening</button>
 <button type="button" onClick="{{openLook}}" aria-label="Customise colours" style="height: 56px; padding: 0 20px; border-radius: 28px; background: #0E0F12; border: 1px solid #23262D; color: #C9CED8; font: 500 16px Rubik, sans-serif">Customise</button>
 <button type="button" onClick="{{openSound}}" aria-label="Pip's volume, balance and tone" style="height: 56px; padding: 0 20px; border-radius: 28px; background: #0E0F12; border: 1px solid #23262D; color: #C9CED8; font: 500 16px Rubik, sans-serif">Sound</button>
 <button type="button" onClick="{{toggleSfx}}" aria-pressed="{{sfxPressed}}" aria-label="Sound effects" style="height: 56px; padding: 0 20px; border-radius: 28px; background: {{sfxBg}}; border: 1px solid #23262D; color: {{sfxFg}}; font: 500 16px Rubik, sans-serif">Effects</button>
@@ -479,6 +478,16 @@ button{font-family:inherit;cursor:pointer}
 <sc-if value="{{brainCanGet}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{brainGet}}" style="height: 52px; padding: 0 22px; border-radius: 26px; background: var(--hu-acc, #22D3EE); border: 0; color: #fff; font: 600 16px Rubik, sans-serif">{{brainGetText}}</button></sc-if>
 <sc-if value="{{brainHas}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{brainToggle}}" style="height: 52px; padding: 0 22px; border-radius: 26px; background: transparent; border: 1px solid #353A45; color: #C9CED8; font: 500 16px Rubik, sans-serif">{{brainToggleText}}</button><button type="button" onClick="{{brainDel}}" style="height: 52px; padding: 0 22px; border-radius: 26px; background: transparent; border: 1px solid #353A45; color: #C9CED8; font: 500 16px Rubik, sans-serif">Delete (free 400 MB)</button></sc-if>
 </div>
+<div style="font-size: 17px; color: #C9CED8; margin-top: 20px">Break reminders on long drives</div>
+<div style="display: flex; gap: 12px; margin-top: 10px; flex-wrap: wrap">
+<sc-for list="{{breakSw}}" as="e" hint-placeholder-count="3"><button type="button" onClick="{{e.pick}}" aria-pressed="{{e.on}}" style="height: 56px; padding: 0 22px; border-radius: 28px; background: {{e.bg}}; border: 1px solid #353A45; color: {{e.fg}}; font: 500 16px Rubik, sans-serif">{{e.label}}</button></sc-for>
+</div>
+<div style="font-size: 13px; color: #6E7685; margin-top: 6px">Pip suggests a rest after this long of driving (Stop. Revive. Survive.), sooner late at night, then every 30 minutes.</div>
+<div style="font-size: 17px; color: #C9CED8; margin-top: 20px">Pip's steering wheel</div>
+<div style="display: flex; gap: 12px; margin-top: 10px; flex-wrap: wrap">
+<sc-for list="{{steerSw}}" as="e" hint-placeholder-count="2"><button type="button" onClick="{{e.pick}}" aria-pressed="{{e.on}}" style="height: 56px; padding: 0 22px; border-radius: 28px; background: {{e.bg}}; border: 1px solid #353A45; color: {{e.fg}}; font: 500 16px Rubik, sans-serif">{{e.label}}</button></sc-for>
+</div>
+<div style="font-size: 13px; color: #6E7685; margin-top: 6px">While driving, Pip holds a wheel that turns with yours. If it turns the wrong way, pick Flipped.</div>
 <div style="font-size: 17px; color: #C9CED8; margin-top: 20px">Background</div>
 <div style="display: flex; gap: 12px; margin-top: 10px; flex-wrap: wrap">
 <sc-for list="{{bgSw}}" as="e" hint-placeholder-count="4"><button type="button" onClick="{{e.pick}}" aria-pressed="{{e.on}}" style="height: 56px; padding: 0 22px; border-radius: 28px; background: {{e.bg}}; border: 1px solid #353A45; color: {{e.fg}}; font: 500 16px Rubik, sans-serif">{{e.name}}</button></sc-for>
@@ -511,10 +520,26 @@ button{font-family:inherit;cursor:pointer}
 </div>
 </div>
 
-<div id="bd-lvl" style="position: absolute; right: 30px; bottom: 30px; width: 108px; height: 108px; border-radius: 54px; z-index: 4; pointer-events: none; box-shadow: 0 0 0 0 var(--hu-acc, #22D3EE); transition: box-shadow .12s linear"></div>
-<div id="bd-live" style="position: absolute; right: 150px; bottom: 50px; max-width: 760px; text-align: right; font: 500 24px Rubik, sans-serif; color: #F4F8FF; z-index: 5; pointer-events: none; text-shadow: 0 2px 8px rgba(0,0,0,.6); opacity: 0; transition: opacity .25s"></div>
-<button type="button" onClick="{{listen}}" aria-label="{{micLabel}}" style="position: absolute; right: 36px; bottom: 36px; width: 96px; height: 96px; border-radius: 48px; border: 0; background: {{micBg}}; display: flex; align-items: center; justify-content: center; z-index: 5; {{micAnim}}"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="{{micFg}}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></button>
-<div style="position: absolute; right: 36px; bottom: 140px; width: 420px; text-align: right; font-size: 15px; color: #8B93A3; z-index: 5">{{micHint}}</div>
+<div style="position: absolute; right: 24px; bottom: 24px; display: flex; gap: 10px; z-index: 5; align-items: center">
+<sc-if value="{{songShown}}" hint-placeholder-val="{{ false }}"><div style="display: flex; gap: 8px; align-items: center; padding: 0 8px 0 18px; height: 64px; border-radius: 32px; background: #0E0F12; border: 1px solid #23262D; margin-right: 6px"><span style="max-width: 280px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 500 16px Rubik, sans-serif; color: #C9CED8">🎵 {{songText}}</span>
+<button type="button" onClick="{{songPause}}" aria-label="{{songPauseLabel}}" style="height: 50px; padding: 0 16px; border-radius: 25px; background: #1A1D24; border: 0; color: #F4F8FF; font: 600 16px Rubik, sans-serif">{{songPauseLabel}}</button>
+<button type="button" onClick="{{songNext}}" style="height: 50px; padding: 0 16px; border-radius: 25px; background: #1A1D24; border: 0; color: #F4F8FF; font: 600 16px Rubik, sans-serif">Next</button>
+<button type="button" onClick="{{songStop}}" style="height: 50px; padding: 0 16px; border-radius: 25px; background: #1A1D24; border: 0; color: #F4F8FF; font: 600 16px Rubik, sans-serif">Stop</button></div></sc-if>
+<sc-for list="{{quickBtns}}" as="q" hint-placeholder-count="7"><button type="button" onClick="{{q.tap}}" style="height: 64px; padding: 0 20px; border-radius: 32px; background: #12141A; border: 1px solid #23262D; color: #F4F8FF; font: 500 18px Rubik, sans-serif; display: flex; align-items: center; gap: 8px"><span style="font-size: 22px">{{q.icon}}</span>{{q.label}}</button></sc-for>
+</div>
+
+<sc-if value="{{carCardOn}}" hint-placeholder-val="{{ false }}"><div role="dialog" aria-label="Car info" style="position: absolute; left: 28px; top: 96px; width: 430px; padding: 20px 24px; border-radius: 26px; background: rgba(14,15,18,.94); border: 1px solid #2A2E37; z-index: 6; font-family: Rubik, sans-serif">
+<div style="display: flex; justify-content: space-between; align-items: center"><div style="font: 600 22px Rubik, sans-serif; color: #fff">🚗 Car info</div><button type="button" onClick="{{carCardClose}}" aria-label="Close" style="width: 48px; height: 48px; border-radius: 24px; background: #1A1D24; border: 0; color: #C9CED8; font: 600 20px Rubik, sans-serif">✕</button></div>
+<sc-for list="{{carRows}}" as="r" hint-placeholder-count="8"><div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #1E2128; font-size: 18px"><span style="color: #8B93A3">{{r.k}}</span><span style="color: #F4F8FF; font-weight: 500">{{r.v}}</span></div></sc-for>
+</div></sc-if>
+
+<sc-if value="{{breakOn}}" hint-placeholder-val="{{ false }}"><div role="dialog" aria-label="Break reminder" style="position: absolute; left: 50%; top: 110px; transform: translateX(-50%); width: 640px; padding: 26px 30px; border-radius: 28px; background: #121419; border: 2px solid #FFB547; box-shadow: 0 30px 80px rgba(0,0,0,.7); z-index: 21; font-family: Rubik, sans-serif">
+<div style="font: 600 28px Rubik, sans-serif; color: #fff">☕ Time for a break?</div>
+<div style="font-size: 19px; color: #C9CED8; margin-top: 10px; line-height: 1.45">{{breakText}}</div>
+<div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 22px">
+<button type="button" onClick="{{breakLater}}" style="height: 60px; padding: 0 24px; border-radius: 30px; background: transparent; border: 1px solid #353A45; color: #C9CED8; font: 500 18px Rubik, sans-serif">Remind me in 15 min</button>
+<button type="button" onClick="{{breakOk}}" style="height: 60px; padding: 0 30px; border-radius: 30px; background: #FFB547; border: 0; color: #2A1A00; font: 600 18px Rubik, sans-serif">OK</button>
+</div></div></sc-if>
 
 </div>
 </template>
@@ -690,6 +715,13 @@ class Component extends DCLogic {
     puffed:    { face: 'sweaty', anim: ['float', 'sink'], props: ['sweat'], sound: ['sigh2'], say: ['Phew... slowing down now...', 'Puff puff... that was a lot!', 'Okay, winding down...'] },
     perkup:    { face: 'curious', anim: ['perk', 'tilt'], sound: ['curious', 'curious2'], say: ['Hmm? Oh! Ooh!', 'Wait... something fun?', 'Huh? I\'m listening...'] },
     tv:        { face: 'watching', anim: ['float', 'bob'], tools: ['tv', 'popcorn', 'remote'], sound: 'tap', show: 'life' },
+    builder:   { face: 'proud', anim: ['bob'], tools: [], sound: 'tap', show: 'life' },
+    carpenter: { face: 'happy', anim: ['bob'], tools: [], sound: 'tap', show: 'life' },
+    mechanic:  { face: 'cool', anim: ['bob'], tools: [], sound: 'tap', show: 'life' },
+    housepaint:{ face: 'happy', anim: ['bob'], tools: [], sound: 'brush', show: 'life' },
+    scientist: { face: 'smart', anim: ['bob'], tools: [], sound: 'fizz', show: 'life' },
+    chase:     { face: 'excited', anim: ['bob'], tools: [], sound: 'boing', show: 'life' },
+    movie:     { face: 'excited', anim: ['bob'], tools: [], sound: 'fanfare', show: 'life' },
     football:  { face: 'sporty', anim: ['hop', 'bob'], tools: ['ball'], sound: 'whistle', show: 'life' },
     cards:     { face: 'thinking', anim: ['tilt', 'float'], tools: ['cards'], sound: 'shuffle', show: 'life' },
     hideseek:  { face: 'cheeky', anim: ['bob'], sound: 'sneaky2', show: 'life', wait: true, tapSay: ['Aww, you found me! 😆', 'Found! How did you know? 🙈', 'Hehe, you got me! Again?'], tapMood: 'laugh' },
@@ -848,6 +880,7 @@ class Component extends DCLogic {
       const stroked = stroke / (1920 * S()) > .18 && tk.rev < 2;
       this.touched();
       const m = Component.MOODS[this.mood] || {};
+      if (this.broken) { if (this.brkFix) this.brkFix(); return; }
       if (this.cheerPending) { this.cheerGo(); return; }
       if (this.answered()) return;
       if (stroked) return this.pet();
@@ -891,10 +924,10 @@ class Component extends DCLogic {
     if (!w || w <= (this.wokeBy || 0) || Date.now() - w > 15000) return false;
     this.wokeBy = w;
     this.touched(); this.waiting = false; this.chainStop();
-    this.sfx('mic');
-    this.play('perkup', this.line('key.wake', ['Yes? I\'m listening! 👂', 'You called? 👂', 'Pip here! What\'s up?', 'Beep! Ready when you are!']));
-    clearTimeout(this.keyListenT);
-    this.keyListenT = setTimeout(() => { try { HU.buddyListen(true, this.always()); } catch (e) {} }, 2600);
+    // The steering-wheel button: each press does the next thing (hello, weather, a joke, car info, a song).
+    const seq = ['hello', 'weather', 'joke', 'car', 'song', 'story'];
+    this.keyStep = Date.now() - (this.keyAt || 0) < 60000 ? ((this.keyStep || 0) + 1) % seq.length : 0; this.keyAt = Date.now();
+    this.quick(seq[this.keyStep]);
     return true;
   }
 
@@ -931,7 +964,9 @@ class Component extends DCLogic {
     // Ears: the sound level and the words so far go straight to the screen (no page redraw).
     if (patch && ('earsLevel' in patch || 'buddyHearing' in patch)) this.earsShow(L.s);
     if (patch && L.s.brainPart && 'brainPart' in patch) this.brainPart(L.s.brainPart);
-    if (patch && Object.keys(patch).length && Object.keys(patch).every((k) => k === 'earsLevel' || k === 'buddyHearing' || k === 'brainPart' || k === 'earsInfo')) return;
+    if (patch && 'steer' in patch) this.driveSteer(L.s.steer);
+    if (patch && 'pipSong' in patch) this.songLive(L.s.pipSong);
+    if (patch && Object.keys(patch).length && Object.keys(patch).every((k) => k === 'earsLevel' || k === 'buddyHearing' || k === 'brainPart' || k === 'earsInfo' || k === 'steer')) return;
     const heard = L.s.buddyHeard;
     if (heard && heard.at > (this.lastHeard || 0)) { this.lastHeard = heard.at; if (heard.text) this.hear(heard.text, heard.alt); }
     const bst = L.s.brain && L.s.brain.state;
@@ -1030,7 +1065,8 @@ class Component extends DCLogic {
     this.fuelAlarm(this.mood === 'fuel');
     if (this.mood === 'fuel' && Math.random() < .5) this.spawn('fuel');
     this.needsTick(now);
-    this.micWatch(now);
+    try { this.driveUpdate(now); } catch (e) {}
+    try { this.breakWatch(now); } catch (e) {}
     if (v != null && v > (this.topSpeed || 0)) this.topSpeed = v;
     this.lifeGuard(now, v != null && v > 5);
     if (this.state.more && now - (this.panelAt || 0) > 2000) { this.panelAt = now; this.setState({ t: now }); }
@@ -1595,6 +1631,18 @@ class Component extends DCLogic {
     blaster:  { x: 310, y: 210, w: 230, h: 150, a: 'bdRecoil 1.2s ease-out infinite', svg: '<svg viewBox="0 0 115 75"><rect x="20" y="10" width="80" height="26" rx="8" fill="#22D3EE"/><rect x="96" y="16" width="18" height="14" rx="4" fill="#0E7490"/><rect x="26" y="30" width="24" height="40" rx="6" fill="#0E7490" transform="rotate(10 38 30)"/><circle cx="60" cy="22" r="5" fill="#FFD23E"/><rect x="0" y="18" width="24" height="10" rx="3" fill="#0E7490"/></svg>' },
     police:   { x: -153, y: -80, w: 307, h: 140, svg: '<svg viewBox="0 0 230 105"><rect x="30" y="80" width="170" height="20" rx="6" fill="#0B1A3A"/><path d="M20 80c0-50 40-76 95-76s95 26 95 76z" fill="#16306E"/><rect x="0" y="92" width="120" height="10" rx="5" fill="#0B0D12"/><path d="M115 30l14 8v16c0 10-6 16-14 20-8-4-14-10-14-20V38z" fill="#FFD23E"/></svg>' },
     siren:    { x: 170, y: -70, w: 110, h: 55, svg: '<svg viewBox="0 0 70 35"><rect x="2" y="24" width="66" height="10" rx="3" fill="#2A2E37"/><path d="M6 24c0-16 6-22 14-22s14 6 14 22z" class="bd-sirR" fill="#FF2A3C"/><path d="M36 24c0-16 6-22 14-22s14 6 14 22z" class="bd-sirB" fill="#2A6BFF"/></svg>' },
+    hardhat:  { x: -150, y: -90, w: 300, h: 150, svg: '<svg viewBox="0 0 250 125"><path d="M24 100c0-58 40-94 101-94s101 36 101 94z" fill="#FFC21E"/><path d="M0 98h250v20H0z" fill="#E6A700"/><path d="M110 8h30v92h-30z" fill="#F0B000"/><path d="M60 40q20-26 50-30M140 10q30 4 50 30" stroke="#FFE07A" stroke-width="6" fill="none"/></svg>' },
+    beret:    { x: -150, y: -70, w: 300, h: 120, svg: '<svg viewBox="0 0 250 100"><ellipse cx="120" cy="60" rx="118" ry="36" fill="#E0182D"/><path d="M10 70c40 20 180 20 220 0" stroke="#A50F1F" stroke-width="10" fill="none"/><path d="M120 24v-18" stroke="#A50F1F" stroke-width="8" stroke-linecap="round"/></svg>' },
+    goggles:  { x: -380, y: 30, w: 760, h: 200, svg: '<svg viewBox="0 0 380 100"><path d="M0 50h40M340 50h40" stroke="#2A2E37" stroke-width="16"/><rect x="34" y="8" width="150" height="84" rx="38" fill="rgba(160,230,255,.28)" stroke="#5BF0A0" stroke-width="10"/><rect x="196" y="8" width="150" height="84" rx="38" fill="rgba(160,230,255,.28)" stroke="#5BF0A0" stroke-width="10"/><path d="M184 46h12" stroke="#5BF0A0" stroke-width="10"/><path d="M60 26l30 0M222 26l30 0" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".7"/></svg>' },
+    plaster:  { x: 150, y: -60, w: 170, h: 80, svg: '<svg viewBox="0 0 170 80"><g transform="rotate(-24 85 40)"><rect x="10" y="22" width="150" height="40" rx="18" fill="#F2C9A0"/><rect x="60" y="24" width="50" height="36" rx="6" fill="#E3B088"/><g fill="#D49A70"><circle cx="72" cy="34" r="3"/><circle cx="86" cy="34" r="3"/><circle cx="100" cy="34" r="3"/><circle cx="72" cy="50" r="3"/><circle cx="86" cy="50" r="3"/><circle cx="100" cy="50" r="3"/></g></g></svg>' },
+    trowel:   { x: 240, y: 220, w: 200, h: 120, svg: '<svg viewBox="0 0 150 90"><path d="M8 70L70 20l60 30-62 30z" fill="#C9CED8" stroke="#8A93A3" stroke-width="4"/><path d="M100 36l26-20" stroke="#6E7685" stroke-width="6"/><rect x="118" y="2" width="30" height="16" rx="6" fill="#B07A45" transform="rotate(-36 133 10)"/></svg>' },
+    saw:      { x: 240, y: 220, w: 300, h: 130, svg: '<svg viewBox="0 0 260 110"><path d="M60 30h196v30L70 96z" fill="#D3D9E2" stroke="#9AA3B2" stroke-width="4"/><path d="M70 96' + 'l12-10l12 8l12-10l12 8l12-10l12 8l12-10l12 8l12-10l12 8l12-10l12 8l12-10l12 8l10-8' + '" fill="none" stroke="#9AA3B2" stroke-width="3"/><path d="M4 20c0-12 8-18 20-18h30c10 0 14 8 14 18v50c0 10-6 14-14 14H22C10 84 4 78 4 66z" fill="#E0182D"/><rect x="18" y="24" width="34" height="34" rx="10" fill="#14161B"/></svg>' },
+    hammer:   { x: 240, y: 200, w: 160, h: 200, svg: '<svg viewBox="0 0 120 150"><rect x="50" y="40" width="20" height="108" rx="6" fill="#B07A45"/><path d="M14 10h70l24 14v20H84v-8H14z" fill="#6E7685"/><path d="M84 10h10c12 0 20 10 20 22" stroke="#6E7685" stroke-width="10" fill="none"/></svg>' },
+    wrench:   { x: 240, y: 220, w: 220, h: 90, svg: '<svg viewBox="0 0 220 80"><rect x="40" y="30" width="140" height="20" rx="8" fill="#C9CED8"/><path d="M40 40a30 30 0 1 1-6-26l-14 14 6 14 14 6 14-14a30 30 0 0 1-14 6z" fill="#C9CED8"/><circle cx="196" cy="40" r="22" fill="none" stroke="#C9CED8" stroke-width="14"/></svg>' },
+    roller:   { x: 240, y: 160, w: 160, h: 280, svg: '<svg viewBox="0 0 120 220"><rect x="4" y="4" width="112" height="44" rx="16" fill="#5BF0A0"/><path d="M60 48v30h-30v40" stroke="#9AA3B2" stroke-width="8" fill="none"/><rect x="20" y="114" width="20" height="104" rx="8" fill="#2A2E37"/></svg>' },
+    rose:     { x: 260, y: 160, w: 100, h: 220, svg: '<svg viewBox="0 0 60 130"><path d="M30 44v84" stroke="#2E8B57" stroke-width="5"/><path d="M30 80c-14-2-22-12-20-20 10 0 20 8 20 20z" fill="#3FAE5A"/><circle cx="30" cy="26" r="20" fill="#E0182D"/><path d="M18 22q12-12 24 0M22 32q8-8 16 0" stroke="#A50F1F" stroke-width="3" fill="none"/></svg>' },
+    saber:    { x: 260, y: 40, w: 80, h: 420, svg: '<svg viewBox="0 0 40 220" style="overflow:visible"><rect x="13" y="0" width="14" height="160" rx="7" fill="#7FF7FF" style="filter:drop-shadow(0 0 10px #3EE8FF) drop-shadow(0 0 20px #3EE8FF)"/><rect x="10" y="160" width="20" height="56" rx="4" fill="#B8C0CC"/><rect x="8" y="166" width="24" height="8" fill="#2A2E37"/><rect x="8" y="190" width="24" height="6" fill="#2A2E37"/></svg>' },
+    staff:    { x: 260, y: 0, w: 100, h: 520, svg: '<svg viewBox="0 0 50 260" style="overflow:visible"><path d="M25 40v220" stroke="#8B5A2B" stroke-width="9" stroke-linecap="round"/><path d="M25 44c-16-10-18-30-6-40M25 44c16-10 18-30 6-40" stroke="#8B5A2B" stroke-width="7" fill="none"/><circle cx="25" cy="22" r="11" fill="#F4F8FF" style="filter:drop-shadow(0 0 12px #FFFFFF)"/></svg>' },
     chefhat:  { x: -112, y: -85, w: 224, h: 140, svg: '<svg viewBox="0 0 160 100"><circle cx="45" cy="40" r="30" fill="#F4F8FF"/><circle cx="80" cy="30" r="34" fill="#F4F8FF"/><circle cx="115" cy="40" r="30" fill="#F4F8FF"/><rect x="30" y="50" width="100" height="44" rx="6" fill="#F4F8FF"/><path d="M30 80h100" stroke="#C9CED8" stroke-width="3"/></svg>' },
     pan:      { x: 200, y: 260, w: 300, h: 220, svg: '<svg viewBox="0 0 150 110"><g class="bd-flip"><ellipse cx="54" cy="60" rx="30" ry="8" fill="#E3A048"/></g><ellipse cx="54" cy="78" rx="48" ry="12" fill="#2A2E37"/><rect x="98" y="72" width="52" height="10" rx="5" fill="#14161B"/></svg>' },
     stetho:   { x: -150, y: 300, w: 300, h: 220, svg: '<svg viewBox="0 0 150 110"><path d="M20 4v40c0 30 40 30 40 0V4M60 44c0 40 30 50 50 40" fill="none" stroke="#2A2E37" stroke-width="6"/><circle cx="114" cy="80" r="14" fill="#9AA3B2" stroke="#2A2E37" stroke-width="4"/></svg>' },
@@ -1652,7 +1700,7 @@ class Component extends DCLogic {
   showTools(list) {
     const layer = this.$('bd-tools'), abs = this.$('bd-toolsAbs'); if (!layer || !abs) return;
     layer.innerHTML = ''; abs.innerHTML = '';
-    const HAT = { santa: 'L', wizard: 'L', nightcap: 'L', partyhat: 'R', chefhat: 'both', fedora: 'both', pilotcap: 'both', helmet: 'both', pirate: 'both', crown: 'both', rockhair: 'both', teacherbun: 'both', astro: 'both' };
+    const HAT = { hardhat: 'both', beret: 'both', santa: 'L', wizard: 'L', nightcap: 'L', partyhat: 'R', chefhat: 'both', fedora: 'both', pilotcap: 'both', helmet: 'both', pirate: 'both', crown: 'both', rockhair: 'both', teacherbun: 'both', astro: 'both' };
     const hats = (list || []).map((n) => HAT[n]).filter(Boolean);
     const ant = this.$('bd-antB'); if (ant) { ant.style.opacity = hats.length ? '0' : ''; this.$('bd-antS').style.opacity = hats.length ? '0' : ''; }
     if (this.bodyOn()) hats.length = 0;
@@ -1773,6 +1821,7 @@ class Component extends DCLogic {
 
   /* ---------- the car's music ---------- */
   musicOn() {
+    if (this.songOn) return true;
     const L = this.live();
     if (!L || (this.simOn() && this.simMusic != null)) return !!this.simMusic;
     const m = L.s.media, lm = L.s.localMedia;
@@ -2402,6 +2451,7 @@ class Component extends DCLogic {
     ['L', 'R'].forEach((s2) => { const a = this.$('bd-arm' + s2); if (a) { a.classList.remove('bd-free'); a.style.transform = ''; } });
     this.airborne = false;
     const thrown = (this.throws || []).filter((t) => Date.now() - t < 600000).length;
+    if (hard > 3000 || (hard > 2200 && (this.wallHits || Math.random() < .6))) { this.breakDown(); return; }
     if (this.shook > 10) { this.play('dizzy', this.line('land.shook', ['My circuits are scrambled... 😵‍💫', 'Everything is spinning... wheee... ugh. 😵', 'Who turned the world into a washing machine? 😵'])); for (let i = 0; i < 4; i++) setTimeout(() => this.spawn('star'), i * 300); this.after(5000, () => this.play('sulky', 'Please don\'t shake me like that... 🥺', 9000)); }
     else if (this.wallHits) { this.play('sad', this.line('land.wall', ['Ow... you threw me at the wall! 😣', 'That hurt my helmet... 🤕', 'Ouchie. Wall 1, Pip 0. 😖'])); this.setPose('rub', null); this.need('comfort', -10); this.after(4500, () => thrown >= 3 ? this.play('angry', this.line('land.mad', ['I\'m not a ball, you know! 😤', 'Hmph! No more throwing! 😠'])) : this.play('happy', 'I\'m OK! Tough little robot! 💪', 6000)); }
     else if (thrown >= 4) this.play('sulky', this.line('land.tired', ['Again?! I\'m getting dizzy... 😮‍💨', 'OK, that\'s enough flying for today. 😤']));
@@ -2466,12 +2516,22 @@ class Component extends DCLogic {
       jester: { bg: 'conic-gradient(from 45deg at 50% 50%,#E0182D 0 25%,#FFD23E 0 50%,#3A86FF 0 75%,#3FAE5A 0)', sleeve: '#FFD23E', shoe: '#E0182D', svg: '<path d="M140 0l45 60 40-60 45 60 45-60 40 60 45-60v30l-45 60-40-60-45 60-45-60-40 60-45-60z" fill="#F4F8FF"/>' + [[270, 170], [270, 250], [270, 330]].map(([x, y]) => '<circle cx="' + x + '" cy="' + y + '" r="20" fill="#F4F8FF" stroke="#2A2E37" stroke-width="4"/>').join('') },
       aussie: { bg: 'linear-gradient(160deg,#0E7A3E,#0A5A2E)', sleeve: '#FFD200', shoe: '#FFD200', svg: '<path d="M200 0 L270 70 L340 0" fill="none" stroke="#FFD200" stroke-width="18"/><path d="M0 230h540v50H0z" fill="#FFD200"/>' + [[160, 140], [380, 140]].map(([x, y]) => '<path d="M' + x + ' ' + (y - 26) + 'l8 18 20 2-15 13 5 20-18-11-18 11 5-20-15-13 20-2z" fill="#F4F8FF"/>').join('') },
       party: { bg: 'linear-gradient(160deg,#B98CFF,#7B4CE0)', sleeve: '#A67BF5', shoe: '#FF5C9A', svg: Array.from({ length: 18 }, (_, i) => '<rect x="' + (30 + (i * 97) % 480) + '" y="' + (40 + (i * 61) % 320) + '" width="18" height="34" rx="4" fill="' + ['#FFD23E', '#3EE8FF', '#FF5C9A', '#5BF0A0'][i % 4] + '" transform="rotate(' + (i * 37 % 90 - 45) + ' ' + (39 + (i * 97) % 480) + ' ' + (57 + (i * 61) % 320) + ')"/>').join('') + '<path d="M230 0l40 40 40-40" fill="#FFD23E"/>' },
+      hivis: { bg: 'linear-gradient(160deg,#FF8A1F,#E86A00)', sleeve: '#F57B10', shoe: '#5A3A22', svg: '<rect x="0" y="150" width="540" height="30" fill="#E6EAF0"/><rect x="0" y="250" width="540" height="30" fill="#E6EAF0"/><path d="M150 0v390M390 0v390" stroke="#E6EAF0" stroke-width="26"/><rect x="380" y="70" width="70" height="40" rx="6" fill="#2A2E37"/><text x="415" y="98" text-anchor="middle" font-family="Rubik" font-weight="700" font-size="22" fill="#FFD23E">PIP</text>' },
+      apron: { bg: 'linear-gradient(160deg,#3A6BC8,#24489A)', sleeve: '#3360B8', shoe: '#5A3A22', svg: '<path d="M140 30h260l20 360H120z" fill="#C99A5E"/><path d="M140 30l-60-30M400 30l60-30" stroke="#8B5A2B" stroke-width="14"/><rect x="190" y="200" width="160" height="90" rx="10" fill="#B07A45"/><path d="M230 200v-40M300 200v-60" stroke="#E0182D" stroke-width="10" stroke-linecap="round"/><rect x="296" y="120" width="12" height="40" fill="#FFD23E"/>' },
+      mechsuit: { bg: 'linear-gradient(160deg,#2F5DA8,#1C3C78)', sleeve: '#2A549A', shoe: '#14161B', nocore: 1, svg: '<path d="M270 0v390" stroke="#1A3366" stroke-width="8"/><rect x="330" y="80" width="120" height="50" rx="8" fill="#F4F8FF"/><text x="390" y="114" text-anchor="middle" font-family="Rubik" font-weight="700" font-size="28" fill="#E0182D">PIP</text>' + [[120, 220, 40], [400, 280, 30], [200, 320, 24], [90, 120, 20]].map(([x, y, r]) => '<ellipse cx="' + x + '" cy="' + y + '" rx="' + r + '" ry="' + (r * .6) + '" fill="#14161B" opacity=".55"/>').join('') + belt('#14161B', '#9AA3B2') },
+      labcoat: { bg: 'linear-gradient(160deg,#FFFFFF,#E1E7EF)', sleeve: '#F4F8FF', shoe: '#2A2E37', svg: '<path d="M200 0 L270 140 L340 0 Z" fill="#7FB8FF"/><path d="M200 0L270 140 L250 390M340 0L270 140 L290 390" fill="none" stroke="#C9D0D8" stroke-width="6"/><rect x="360" y="110" width="70" height="80" rx="6" fill="none" stroke="#C9D0D8" stroke-width="5"/><path d="M380 100v40M400 96v44" stroke="#3EA6FF" stroke-width="8" stroke-linecap="round"/><path d="M410 100v40" stroke="#E0182D" stroke-width="8" stroke-linecap="round"/>' + btn(255, [200, 260, 320], '#9AA3B2') },
+      robe: { bg: 'linear-gradient(160deg,#C9A878,#9C7C4E)', sleeve: '#B8966A', shoe: '#3A2416', svg: '<path d="M150 0L270 170L390 0" fill="none" stroke="#F0E2C4" stroke-width="40"/><path d="M0 0h130l140 200L410 0h130v390H0z" fill="#6B4A2E" opacity=".55"/>' + belt('#3A2416', '#C9A878') },
+      leather: { bg: 'linear-gradient(160deg,#2A2C30,#0E0F12)', sleeve: '#1C1E22', shoe: '#0B0B0B', nocore: 1, svg: '<path d="M190 0L240 160L200 390M350 0L300 160L340 390" fill="none" stroke="#4A4E56" stroke-width="10"/><path d="M200 0l40 80-30 30zM340 0l-40 80 30 30z" fill="#3A3D44"/><path d="M270 120v270" stroke="#9AA3B2" stroke-width="5" stroke-dasharray="10 8"/>' },
+      greyrobe: { bg: 'linear-gradient(160deg,#9AA0A8,#646A74)', sleeve: '#8A9099', shoe: '#3A3D44', svg: '<path d="M200 0c20 200 120 200 140 0" fill="#C9CED8"/><path d="M250 120c-30 120 10 220 20 270 10-50 50-150 20-270z" fill="#E6EAF0"/>' + belt('#3A3D44', '#9AA0A8') },
+      ruby: { bg: 'repeating-linear-gradient(0deg,#5A8FE0 0 26px,#FFFFFF 26px 52px),repeating-linear-gradient(90deg,#5A8FE0 0 26px,#FFFFFF 26px 52px)', sleeve: '#FFFFFF', shoe: '#E0182D', svg: '<path d="M110 0h320v150H110z" fill="#F4F8FF"/><path d="M150 0v160M390 0v160" stroke="#3A6BC8" stroke-width="30"/><path d="M260 60l10 14 10-14z" fill="#E0182D"/>' },
+      ranger: { bg: 'linear-gradient(160deg,#F4F8FF,#D3D9E2)', sleeve: '#5BD06A', shoe: '#7B4CE0', svg: '<path d="M0 0h140l40 390H0zM540 0H400l-40 390h180z" fill="#5BD06A"/><path d="M200 60h140v110H200z" fill="#7B4CE0"/><circle cx="235" cy="100" r="12" fill="#E0182D"/><circle cx="270" cy="100" r="12" fill="#3EE8FF"/><circle cx="305" cy="100" r="12" fill="#FFD23E"/><path d="M220 140h100" stroke="#F4F8FF" stroke-width="8"/>' + belt('#7B4CE0', '#F4F8FF') },
       explorer: { bg: 'linear-gradient(160deg,#B9A57A,#8C7A50)', sleeve: '#A8956A', shoe: '#5A3A22', svg: '<rect x="80" y="0" width="40" height="390" fill="#6E5A34"/><rect x="420" y="0" width="40" height="390" fill="#6E5A34"/><rect x="150" y="150" width="90" height="70" rx="8" fill="#9C8A5E" stroke="#6E5A34" stroke-width="4"/><rect x="300" y="150" width="90" height="70" rx="8" fill="#9C8A5E" stroke="#6E5A34" stroke-width="4"/><path d="M180 230h50l-25 40z" fill="#3FAE5A"/>' }
     };
   }
 
   static get MOODOUTFIT() { return {
     police: 'police', detective: 'detective', chef: 'chef', cook: 'chef', doctor: 'doctor', pilot: 'pilot', firefighter: 'firefighter', astronaut: 'astronaut', pirate: 'pirate',
+    builder: 'hivis', carpenter: 'apron', mechanic: 'mechsuit', housepaint: 'overalls', scientist: 'labcoat',
     wizard: 'wizard', magic: 'wizard', spy: 'spy', teacher: 'teacher', rockstar: 'rockstar', dj: 'dj', sporty: 'jersey', football: 'jersey', exercise: 'jersey',
     sleep: 'pajamas', nap: 'pajamas', garden: 'overalls', paint: 'smock', tv: 'hoodie', gaming: 'hoodie', listen: 'hoodie', reading: 'cardigan', cards: 'cardigan',
     juggle: 'jester', hot: 'summer', pet: 'overalls', bubbles: 'summer', rainwatch: 'raincoat', season: null, energetic: 'hero', romantic: 'tux', love: 'tux', proud: 'medal', celebrate: 'medal', roadtrip: 'explorer', rainwatch: 'raincoat'
@@ -2501,7 +2561,7 @@ class Component extends DCLogic {
     if (name === 'astro') return { x: -520, y: -170, w: 1040, h: 780 };
     if (name === 'headband') return { x: -340, y: -96, w: 680, h: 76 };
     if (name === 'umbrella') return t;
-    if (!['strawhat', 'santa', 'partyhat', 'wizard', 'nightcap', 'chefhat', 'fedora', 'pilotcap', 'helmet', 'pirate', 'crown', 'rockhair', 'teacherbun', 'police', 'deer'].includes(name)) return t;
+    if (!['hardhat', 'beret', 'strawhat', 'santa', 'partyhat', 'wizard', 'nightcap', 'chefhat', 'fedora', 'pilotcap', 'helmet', 'pirate', 'crown', 'rockhair', 'teacherbun', 'police', 'deer'].includes(name)) return t;
     const k = 1.55, w = t.w * k, h = t.h * k;
     return { x: (t.x + t.w / 2) * 1.1 - w / 2, y: -108 + h * .24 - h, w, h };
   }
@@ -2897,6 +2957,8 @@ class Component extends DCLogic {
     pointer: ['R', 240, 70, 110, -10], mirror: ['L', 110, 110, 0, -60], hose: ['R', 260, 120, 100, -20], knife: ['R', 200, 52, -90, -10], player: ['L', 90, 140, 20, -50],
     bwand: ['R', 120, 220, 0, -100], brush: ['L', 44, 200, 0, -90], palette: ['R', 200, 150, -40, -40], remote: ['R', 60, 140, 0, -60], umbrella: ['R', 900, 900, 0, -410],
     bow: ['R', 300, 40, -120, -10], fan: ['R', 160, 140, 0, -70], tissue: ['R', 120, 120, 0, -60], wrapper: ['R', 70, 70, 0, -40],
+    trowel: ['R', 150, 90, 60, -20], saw: ['R', 260, 110, 110, -20], hammer: ['R', 120, 150, 0, -60], wrench: ['R', 200, 72, 70, -10], roller: ['R', 120, 220, 0, -100],
+    rose: ['R', 60, 130, 0, -60], saber: ['R', 50, 280, 0, -150], staff: ['R', 60, 320, 0, -150],
     stick: ['B', 36, 180, 0, -60], dumbbell: ['B', 200, 50, 0, -10], pan: ['R', 260, 190, 70, -40], sax: ['R', 160, 210, -60, -60], violin: ['L', 180, 230, 50, -80]
   }; }
 
@@ -4147,11 +4209,13 @@ class Component extends DCLogic {
   }
 
   voiceOff() { try { return localStorage.getItem('hu.buddyVoice') === 'off'; } catch (e) { return false; } }
-  always() { try { return localStorage.getItem('hu.buddyAlways') !== 'off'; } catch (e) { return true; } }
+  /* Listening was removed: Pip doesn't use the microphone any more. */
+  always() { return false; }
 
   /* Keep listening: (re)start the microphone whenever it should be on and isn't. Covers opening the page,
      coming back from another app, and the recogniser giving up. Waits while music plays or after a tap to stop. */
   micWatch(now) {
+    return;
     const L = this.live(); if (!L) return;
     if (!this.always() || this.musicOn() || now < (this.micPauseUntil || 0) || document.hidden) { this.micIdleAt = 0; return; }
     const st = L.s.buddyMic || 'idle';
@@ -4595,6 +4659,13 @@ class Component extends DCLogic {
     nap:      { w: 1.5, still: 1, time: { slump: 3, night: 2, evening: 1.2, morning: .3 }, need: (n) => n.energy < 30 ? 5 : n.energy < 55 ? 1.6 : .15 },
     sleep:    { w: 1, still: 1, time: { night: 6, evening: .6, waking: .4 }, need: (n) => n.energy < 45 ? 3 : .4, only: (c) => c.phase === 'night' || c.phase === 'evening' },
     tv:       { w: 2, still: 1, time: { evening: 3, afternoon: 1.5, slump: 1.3, morning: .5, night: .4 }, need: (n) => n.fun < 50 ? 1.6 : 1 },
+    builder:  { w: 1.3, still: 1, time: { morning: 1.5, afternoon: 1.4, evening: .7, night: .1 }, need: (n) => n.energy > 45 ? 1.3 : .3 },
+    carpenter:{ w: 1.2, still: 1, time: { morning: 1.3, afternoon: 1.4, evening: .9, night: .1 }, need: (n) => n.fun < 60 ? 1.3 : .9 },
+    mechanic: { w: 1.2, still: 1, time: { morning: 1.4, afternoon: 1.3, evening: .8, night: .1 }, need: (n) => n.energy > 40 ? 1.2 : .4 },
+    housepaint:{ w: 1.1, still: 1, time: { morning: 1.2, afternoon: 1.5, evening: .8, night: .1 }, need: (n) => n.fun < 60 ? 1.4 : .9 },
+    scientist:{ w: 1.2, still: 1, time: { afternoon: 1.4, evening: 1.2, slump: 1.2, night: .2 }, need: (n) => n.fun < 60 ? 1.4 : 1 },
+    chase:    { w: 1.5, still: 1, time: { morning: 1.6, afternoon: 1.5, evening: .8, night: .1 }, need: (n) => n.energy > 50 ? 1.5 : .4 },
+    movie:    { w: 1.4, time: { evening: 2, afternoon: 1.2, slump: 1.3, night: .5 }, need: (n) => n.social < 60 ? 1.5 : 1, moving: .8 },
     football: { w: 1.8, still: 1, time: { morning: 1.6, afternoon: 1.6, evening: .7, night: .1 }, need: (n) => n.energy > 55 ? 1.5 : n.energy < 30 ? .1 : .6 },
     cards:    { w: 1.5, still: 1, time: { evening: 2.2, afternoon: 1, night: .5 }, need: (n) => n.social < 60 ? 1.4 : 1 },
     hideseek: { w: 1.2, still: 1, time: { morning: 1.2, afternoon: 1.4, night: .2 }, need: (n) => n.social < 55 ? 1.8 : .8 },
@@ -4773,6 +4844,7 @@ class Component extends DCLogic {
   /* ---------- the scenes ---------- */
   scene(name) {
     this.showing = true;
+    if (Component.NEWLIFE.includes(name)) return this.newLife(name);
     if (this.bodyOn()) { const len = this.bodyScene(name); if (len) return len; }
     if (name === 'pet') { this.say('A puppy! 🐶 Hello, little friend!'); for (let i = 0; i < 6; i++) this.later(i * 1500, () => this.spawn('heart')); this.lifeLen = 12000; return 12000; }
     if (['doze', 'juggle', 'bubbles', 'paint', 'garden', 'magic', 'rps', 'coin', 'dice', 'season', 'cook', 'listen'].includes(name)) return this.scene2(name);
@@ -5110,7 +5182,7 @@ class Component extends DCLogic {
   }
 
   showcaseVals() {
-    const n = this.needs || {}, LBL = { nap: 'Nap', sleep: 'Bedtime and sleep', tv: 'Watch TV', football: 'Football', cards: 'Cards', hideseek: 'Hide and seek', reading: 'Reading', gaming: 'Video game',
+    const n = this.needs || {}, LBL = { builder: 'Builder: brick wall', carpenter: 'Carpenter', mechanic: 'Mechanic', housepaint: 'House painter', scientist: 'Science lab', chase: 'Chase (butterfly, bee, mouse, balloon)', movie: 'Movie acting', nap: 'Nap', sleep: 'Bedtime and sleep', tv: 'Watch TV', football: 'Football', cards: 'Cards', hideseek: 'Hide and seek', reading: 'Reading', gaming: 'Video game',
       exercise: 'Workout', snack: 'Snack time', myday: 'Tell me about your day', weather: 'Weather chat', quiet: 'Quiet time', cheermusic: 'Cheer-up music', hot: 'Too hot', rainwatch: 'Watch the rain',
       roadtrip: 'Road trip games', wee: 'Toilet', doze: 'Dozing off', pet: 'Puppy: pat and fetch', cook: 'Cooking (chop, flip, serve)', listen: 'Music player and headphones', juggle: 'Juggling', bubbles: 'Bubbles (tap to pop)', paint: 'Painting', garden: 'Gardening', magic: 'Magic trick', rps: 'Rock paper scissors', season: 'Special day', mood: 'A mood', play: 'Pretend play', attention: 'Wants attention' };
     const go = (fn) => () => { this.touched(); this.waiting = false; this.chainStop(); this.resume = null; this.nextRandom = Date.now() + 60000; fn(); };
@@ -5173,6 +5245,840 @@ class Component extends DCLogic {
     this.webRecT = setTimeout(() => { if (this.webRec === r) { try { r.abort(); } catch (e) {} this.webRec = null; this.setState({ demoMic: got ? 'idle' : 'blocked' }); } }, 12000);
   }
 
+  /* =================== quick buttons (Pip doesn't listen any more: you tap) =================== */
+  quick(kind) {
+    this.touched(); this.waiting = false; this.chainStop(); this.resume = null;
+    if (this.showing || this.activity) { this.stopShow(); clearTimeout(this.moodT); this.activity = null; this.showTools([]); }
+    this.storyStop();
+    this.nextRandom = Date.now() + 70000;
+    if (kind === 'hello') return this.hear('hello');
+    if (kind === 'weather') return this.hear('what is the weather');
+    if (kind === 'joke') return this.jokeTime();
+    if (kind === 'story') return this.storyTime();
+    if (kind === 'car') return this.carInfo();
+    if (kind === 'song') return this.songTime();
+    if (kind === 'movie') { this.activity = 'movie'; return this.play('movie'); }
+  }
+
+  /* A joke in two parts: the set-up, a little pause, the punchline, then a laugh. */
+  jokeTime() {
+    const j = this.bag('joke.list', Component.JOKES), m = j.match(/^(.+?[?!.])\s+(.+)$/);
+    const setup = m ? m[1] : j, punch = m ? m[2] : '';
+    this.play('cheeky', setup, 9000);
+    if (!punch) return;
+    clearTimeout(this.jokeT); clearTimeout(this.jokeT2);
+    this.jokeT = setTimeout(() => {
+      this.faceOnly('laugh'); this.sfx('drumroll');
+      this.bubble(punch); this.say(punch);
+      if (this.bodyOn()) { this.setPose('belly', null); this.bodyMove([{ transform: 'translateY(0)' }, { transform: 'translateY(-14px)' }, { transform: 'translateY(0)' }], { duration: 300, iterations: 5 }); }
+    }, 3600);
+    this.jokeT2 = setTimeout(() => { if (!this.robo('laugh')) this.sfx('laugh2'); this.bubble(this.pick(['Hahaha! 😂', 'Ba dum tss! 🥁', 'Get it? GET IT? 🤣', 'I\'m hilarious. 😎', 'Hehe, that one never gets old!'])); }, 6200);
+  }
+
+  /* ---------- stories: short tales told in scenes, with faces and moves ---------- */
+  static get STORIES() { return [
+    { t: 'The Little Car Who Was Scared of Puddles', s: [['curious', 'Once upon a time, there was a little red car called Ruby. 🚗'], ['scared', 'Ruby was scared of puddles. Splashy, muddy, deep puddles! 😨'], ['worried', 'One rainy day, a huge puddle sat right in the middle of the road...'], ['thinking', 'Ruby took a deep breath. "I can do this," she said.'], ['excited', 'SPLASH! Water flew everywhere! 💦'], ['laugh', 'And guess what? It was the most FUN Ruby ever had! 🤣'], ['happy', 'Now Ruby looks for puddles everywhere. The end! ✨']] },
+    { t: 'Pip and the Missing Sock', s: [['curious', 'One morning, Pip woke up and... one sock was missing! 🧦'], ['detective', 'Detective Pip looked under the seat. Nothing. 🔍'], ['thinking', 'In the glovebox? Just old receipts and a lolly.'], ['surprised', 'Then Pip heard a tiny "squeak"... from the cup holder!'], ['love', 'It was a baby mouse, sleeping in the sock like a sleeping bag! 🐭'], ['happy', 'Pip let the mouse keep it. Who needs two socks anyway? The end! 💙']] },
+    { t: 'The Kangaroo Who Wanted to Drive', s: [['happy', 'Out in the bush, lived a kangaroo named Kev. 🦘'], ['excited', 'Kev saw cars zoom by every day and thought: "I want to drive!"'], ['silly', 'But every time he sat in a car... boing! He bounced right out!'], ['sad', 'Kev was a bit sad. Kangaroos just aren\'t built for seats.'], ['smart', 'So his friend Pip had an idea: "Be our road-safety ranger instead!"'], ['proud', 'Now Kev hops beside the road reminding everyone to slow down. Hero! The end! 🏅']] },
+    { t: 'The Star Who Fell Into the Boot', s: [['chill', 'One quiet night, a little star got sleepy and fell from the sky... ⭐'], ['surprised', '...right into our car\'s boot! Thump!'], ['worried', '"I need to get home," the star cried. "But I can\'t fly by myself!"'], ['thinking', 'So we drove up the tallest hill we could find. 🏔️'], ['excited', 'Pip counted: three, two, one... and the star leapt up into the sky!'], ['love', 'Now it twinkles extra bright whenever we drive past. The end! ✨']] },
+    { t: 'Grandpa Robot\'s Big Race', s: [['happy', 'Pip\'s grandpa was an old, rusty robot called Bolt. 🤖'], ['sad', 'Everyone said he was too old and too slow to race.'], ['proud', 'But Bolt entered the Great Robot Race anyway!'], ['speedy', 'The young robots zoomed off. Zoom zoom! Bolt went... squeak, squeak.'], ['surprised', 'Then the young robots ran out of battery! One by one, they stopped!'], ['celebrate', 'Slow and steady Bolt rolled past them all and WON! 🏆 The end!']] },
+    { t: 'The Cloud Who Couldn\'t Rain', s: [['curious', 'High above the outback, lived a fluffy little cloud named Puff. ☁️'], ['sad', 'All the other clouds could rain, but Puff only made... tiny sneezes.'], ['worried', 'The farmers below were so thirsty, and their crops were dry.'], ['thinking', 'So Puff thought of the saddest movie ever... and started to cry.'], ['surprised', 'Drip... drop... SPLASH! It rained and rained! 🌧️'], ['celebrate', 'The farmers danced, the frogs sang, and Puff smiled a rainbow. The end! 🌈']] },
+    { t: 'The Pie That Ran Away', s: [['hungry', 'At the bakery, there was a pie. A very proud meat pie. 🥧'], ['silly', 'One day the pie said, "Nobody\'s eating ME!" and rolled out the door!'], ['speedy', 'It rolled down the hill, past the servo, round the roundabout! Wheee!'], ['surprised', 'Then it rolled straight into a picnic... full of hungry kids!'], ['laugh', 'The pie gulped. The kids grinned. "Tomato sauce, anyone?"'], ['wink', 'Just kidding. The pie became the picnic\'s mascot instead. The end! 😄']] },
+    { t: 'The Lighthouse Robot', s: [['chill', 'On a windy cliff, a robot called Beacon looked after a lighthouse. 🗼'], ['lonely', 'Every night, Beacon shone his light. But nobody ever said thank you.'], ['scared', 'One stormy night, a small boat was lost in the waves! ⛈️'], ['energetic', 'Beacon shone brighter than ever. Brighter! BRIGHTER!'], ['happy', 'The boat followed the light and got home safe.'], ['love', 'The next morning, the whole town brought Beacon flowers and cake. The end! 💛']] },
+    { t: 'The Wombat Who Built a Bridge', s: [['happy', 'Wally the wombat lived on one side of a creek. 🐾'], ['sad', 'His best friend lived on the other side, and wombats can\'t swim very well.'], ['thinking', 'So Wally collected sticks. One stick. Two sticks. A THOUSAND sticks!'], ['builder', 'He built and built, day and night. 🪵'], ['celebrate', 'And one morning: a bridge! His friend came running across!'], ['love', 'Now they have picnics in the middle, every single day. The end! 💚']] },
+    { t: 'The Car That Learned to Whistle', s: [['curious', 'There once was a car with a squeaky little horn. Meep! 📯'], ['sad', 'The big trucks laughed: "HONK HONK! That\'s a real horn!"'], ['thinking', 'So the little car practised. Meep. Meeep. Meeeeeep...'], ['surprised', 'Until one day it went: Fweeeet! A beautiful whistle! 🎶'], ['happy', 'Now the birds fly beside it every morning to sing along.'], ['proud', 'Be proud of your own sound! The end! 🐦']] }
+  ]; }
+
+  storyTime() {
+    if (this.brainReady() && Math.random() < .35) return this.brainStory();
+    const st = this.bag('story.list', Component.STORIES);
+    this.storyStop();
+    const tok = this.storyTok = (this.storyTok || 0) + 1;
+    this.play('excited', '📖 Story time! "' + st.t + '"', 6000);
+    this.sfx('page');
+    let t = 4500;
+    st.s.forEach(([mood, line], i) => {
+      const ms = Math.max(5200, line.length * 75 + 1800);
+      this.storyTs.push(setTimeout(() => {
+        if (tok !== this.storyTok) return;
+        const m = Component.MOODS[mood] ? mood : 'happy';
+        this.noVia = true;
+        if (Component.MOODS[m].show) { this.faceOnly(Component.MOODS[m].face || 'happy'); this.say(line); } else this.play(m, line, ms + 800);
+        this.noVia = false;
+        if (i === st.s.length - 1) { this.sfx('fanfare2'); setTimeout(() => { if (tok === this.storyTok) this.spawn('star'); }, 600); }
+      }, t));
+      t += ms;
+    });
+    this.storyTs.push(setTimeout(() => { if (tok === this.storyTok) this.play('happy', this.pick(['Did you like it? 😊', 'Another one next time? 📚', 'I love stories! Do you?']), 5000); }, t + 500));
+    this.nextRandom = Date.now() + t + 30000;
+    this.log('did', 'told the story "' + st.t + '"');
+  }
+
+  storyStop() { (this.storyTs || []).forEach(clearTimeout); this.storyTs = []; this.storyTok = (this.storyTok || 0) + 1; clearTimeout(this.jokeT); clearTimeout(this.jokeT2); }
+
+  /* A brand new story from the chat brain (when it's downloaded). */
+  brainStory() {
+    const topics = ['a kangaroo', 'a brave little car', 'a robot', 'a wombat', 'the moon', 'a lost puppy', 'a dragon who is afraid of the dark', 'a magic petrol station', 'a cloud', 'a crocodile who loves dancing'];
+    const id = (this.brainId = (this.brainId || 0) + 1);
+    this.chatHist = [];
+    this.brainGot = false; this.brainSaid = '';
+    this.play('thinking', 'Ooh, let me make up a brand new story... 🤔', 8000);
+    const b = this.brainBase();
+    try { HU.brainChat(JSON.stringify({ id, sys: b.sys, turns: b.ex.concat([['user', 'Tell me a short, happy story for kids about ' + this.pick(topics) + '. Five short sentences.']]), max: 6, len: 600 })); } catch (e) { return this.storyTime(); }
+    clearTimeout(this.brainT); this.brainT = setTimeout(() => { if (this.brainId === id && !this.brainGot && !this.brainSaid) { this.brainId++; this.storyTime(); } }, 30000);
+  }
+
+  /* ---------- car info: everything Pip knows about the car, on a card and out loud ---------- */
+  carInfo() {
+    const s = this.car(), L = this.live(), v = this.speed(), rg = this.range();
+    const rows = [];
+    rows.push(['Speed', v == null ? '—' : Math.round(v) + ' km/h']);
+    rows.push(['Gear', s.gearName || '—']);
+    rows.push(['Drive mode', s.modeName || '—']);
+    rows.push(['Range', rg == null ? '—' : Math.round(rg) + ' km']);
+    rows.push(['Hybrid battery', s.battLevel == null ? '—' : Math.round(s.battLevel / 8 * 100) + '%' + (s.evMode === 1 ? ' (EV mode)' : '')]);
+    const fl = { regen: 'Charging the battery', hybrid: 'Engine and motor', engine: 'Engine', electric: 'Electric only' }[this.flow(s)];
+    if (fl) rows.push(['Power', fl]);
+    rows.push(['Outside', s.outTemp == null ? '—' : Math.round(s.outTemp) + '°']);
+    rows.push(['Aircon', s.acPower == null ? '—' : s.acPower ? 'On' : 'Off']);
+    const odo = L && L.s.odo && L.s.odo.km; if (odo) rows.push(['Odometer', Math.round(odo).toLocaleString() + ' km']);
+    const open = ['fl', 'fr', 'rl', 'rr', 'trunk', 'hood'].filter((k) => (s.doors || {})[k]);
+    rows.push(['Doors', open.length ? open.map((k) => ({ fl: 'driver', fr: 'passenger', rl: 'back left', rr: 'back right', trunk: 'boot', hood: 'bonnet' }[k])).join(', ') + ' open' : 'All closed']);
+    const dm = this.driveMins(); if (dm >= 1) rows.push(['Driving for', dm >= 60 ? Math.floor(dm / 60) + ' h ' + (dm % 60) + ' min' : dm + ' min']);
+    if (s.lights) rows.push(['Lights', 'On']);
+    this.setState({ carCard: rows, carCardAt: Date.now() });
+    clearTimeout(this.carCardT); this.carCardT = setTimeout(() => this.setState({ carCard: null }), 20000);
+    const say = [];
+    if (v != null && v > 3) say.push('We\'re doing ' + Math.round(v) + ' km/h' + (s.gearName ? ' in ' + s.gearName : '') + '.');
+    else say.push('We\'re ' + (s.gearName === 'P' ? 'parked' : 'stopped') + '.');
+    if (rg != null) say.push('Fuel range is ' + Math.round(rg) + ' km' + (rg < 100 ? ', so let\'s fill up soon! ⛽' : '.'));
+    if (s.battLevel != null) say.push('Hybrid battery ' + Math.round(s.battLevel / 8 * 100) + '%.');
+    if (s.outTemp != null) say.push('It\'s ' + Math.round(s.outTemp) + '° outside.');
+    if (open.length) say.push('Careful: ' + rows.find((r) => r[0] === 'Doors')[1] + '!');
+    else say.push('All doors closed. 👍');
+    if (say.length === 1 && v == null && rg == null) say.push('I can\'t read the car right now. Is the car data service connected?');
+    this.play('smart', '🚗 ' + say.join(' '), 12000);
+    if (this.bodyOn()) this.setPose('point', null);
+  }
+
+  /* ---------- songs: a random song from the head unit's music, and Pip dances ---------- */
+  songTime() {
+    let ok = false;
+    if (this.live()) { try { ok = !!HU.pipSongRandom(); } catch (e) {} }
+    if (ok) { this.play('excited', this.pick(['🎵 Picking a random song... DJ Pip shuffle!', '🎶 Shuffle time! Let\'s see what we get!', '🎵 Random song, coming up!']), 4000); return; }
+    // No music on the head unit (or the preview): Pip sings one of its own songs.
+    this.bubble(this.live() ? 'I couldn\'t find songs on the head unit (USB or SD card), so I\'ll sing my own! 🎤' : '🎤 One of my own songs!');
+    setTimeout(() => this.showStyle(Math.random() < .5 ? 'sing' : 'dance', Math.floor(Math.random() * (Math.random() < .5 ? Component.SONGS.length : Component.DANCES.length))), 2500);
+  }
+
+  songLive(sg) {
+    if (!sg || sg.at === this.songAt) return;
+    this.songAt = sg.at;
+    const was = this.songState; this.songState = sg.state;
+    if (sg.state === 'playing') {
+      this.songOn = true;
+      if (was !== 'paused') { this.songTitle = sg.title || 'Song'; this.trackLine = '🎵 ' + this.songTitle + (sg.artist ? ' by ' + sg.artist : '') + '! ' + this.pick(['Let\'s dance! 💃', 'Tune! 🎶', 'Ooh, I love this one!']); this.jamNext = 0; this.log('did', 'played "' + this.songTitle + '"'); this.need('fun', 10); }
+    } else if (sg.state === 'paused') this.songOn = false;
+    else {
+      this.songOn = false;
+      if (sg.state === 'none') { this.bubble('No songs found on the head unit. Put some music on a USB stick or SD card! 🎵'); setTimeout(() => this.showStyle('sing', Math.floor(Math.random() * Component.SONGS.length)), 2500); }
+      if (sg.state === 'error') this.play('confused', 'Hmm, that song wouldn\'t play. Try Next! 🎵');
+    }
+    this.setState({ t: Date.now() });
+  }
+
+  /* =================== more of Pip's life: jobs, chases and movie acting =================== */
+  static get NEWLIFE() { return ['builder', 'carpenter', 'mechanic', 'housepaint', 'scientist', 'chase', 'movie']; }
+
+  newLife(name) {
+    this.bx = 0;
+    const len = this.bodyOn() ? this['life_' + name]() : this.faceLife(name);
+    this.lifeLen = len;
+    return len;
+  }
+
+  /* Face only (body switched off): the same activities as a little story in speech bubbles. */
+  faceLife(name) {
+    const L = {
+      builder: [['proud', 'Builder Pip on site! 👷🧱'], ['energetic', 'One brick... two bricks... three bricks...'], ['sweaty', 'Phew! Mortar is heavy!'], ['proud', 'A whole wall! Solid as a rock! 🧱']],
+      carpenter: [['happy', 'Carpenter Pip! Measure twice, cut once. 📏'], ['energetic', 'Saw saw saw! 🪚'], ['worried', 'Bang bang... OW! My thumb! 👍'], ['proud', 'Ta-da! A birdhouse! 🐦']],
+      mechanic: [['cool', 'Mechanic Pip reporting! 🔧'], ['thinking', 'Hmm, this tyre needs some air...'], ['energetic', 'Pssshhh! Pump pump pump!'], ['proud', 'All fixed! Good as new! 🚗']],
+      housepaint: [['happy', 'Painter Pip! Let\'s add some colour! 🎨'], ['energetic', 'Roll, roll, roll...'], ['surprised', 'Oops! Paint on my head! 🙈'], ['proud', 'Masterpiece! 🖼️']],
+      scientist: [['smart', 'Professor Pip\'s lab! 🧪'], ['thinking', 'A drop of blue... a pinch of green...'], ['surprised', 'It\'s bubbling! 😮'], ['laugh', 'KABOOM! Note to self: less blue. 💥']],
+      chase: [['excited', 'A butterfly! 🦋'], ['energetic', 'Come back! I just want to say hi!'], ['love', 'It landed on my head! Shh... 🥰']],
+      movie: [['excited', '🎬 Pip Pictures presents...'], ['cool', '"I\'ll be back." 😎'], ['drama', '"I\'m the king of the world!" 🚢'], ['proud', 'Thank you, thank you! 🏆']]
+    }[name] || [['happy', 'La la la!']];
+    L.forEach(([m, line], i) => this.later(i * 6500, () => { this.faceOnly(Component.MOODS[m] ? (Component.MOODS[m].face || m) : 'happy'); this.bubble(line); this.say(line); }));
+    return L.length * 6500 + 2000;
+  }
+
+  /* Helpers for the body scenes. Pip walks in screen pixels; the world is in body units (x 0.44). */
+  walkX(rx, ms, face) {
+    const to = (rx - 960) * .44, from = this.bx || 0;
+    this.bx = to;
+    if (Math.abs(to - from) < 2) return;
+    this.feet('step'); if (face !== false) this.turnTo(to > from ? 55 : -55, 300);
+    this.bodyMove([{ transform: 'translateX(' + from + 'px)' }, { transform: 'translateX(' + to + 'px)' }], { duration: ms, fill: 'forwards', easing: 'ease-in-out' });
+    clearTimeout(this.walkStopT);
+    this.walkStopT = setTimeout(() => { if (!this.showing) return; this.feet(null); if (face !== false) this.turnTo(0, 300); }, ms);
+  }
+  hop(h, ms, n) {
+    const x = this.bx || 0;
+    this.bodyMove([{ transform: 'translate(' + x + 'px,0)' }, { transform: 'translate(' + x + 'px,' + (-h) + 'px)', easing: 'ease-in' }, { transform: 'translate(' + x + 'px,0)' }], { duration: ms || 500, iterations: n || 1, fill: 'forwards', easing: 'ease-out' });
+  }
+  bodyRx() { return 960 + (this.bx || 0) / .44; }
+  lookAt(rx, ry) { this.look = [Math.max(-120, Math.min(120, (rx - this.bodyRx()) / 7)), Math.max(-90, Math.min(90, (ry - 420) / 5))]; this.placeEyes(); }
+  puff(x, y, col, n, size, up) {
+    for (let i = 0; i < (n || 5); i++) {
+      const s = (size || 40) * (.6 + Math.random() * .8), d = this.prop('<div style="width:100%;height:100%;border-radius:50%;background:' + (col || 'rgba(200,190,170,.7)') + '"></div>', x - s / 2 + (Math.random() - .5) * 60, y - s / 2, s, s, { css: 'z-index:5' });
+      this.anim(d, [{ transform: 'translate(0,0) scale(.4)', opacity: .9 }, { transform: 'translate(' + ((Math.random() - .5) * 120) + 'px,' + (-(up || 80) - Math.random() * 60) + 'px) scale(1.8)', opacity: 0 }], { duration: 900 + Math.random() * 700, fill: 'forwards', easing: 'ease-out' });
+    }
+  }
+  done2(what, gains) { this.log('did', what); Object.keys(gains || {}).forEach((k) => this.need(k, gains[k])); }
+
+  static get BRICK() { return '<div style="width:100%;height:100%;border-radius:5px;background:linear-gradient(180deg,#D9603F,#A83A22);box-shadow:inset 0 -6px 0 rgba(0,0,0,.2),inset 0 4px 0 rgba(255,255,255,.12),0 0 0 4px #D8CDB8"></div>'; }
+
+  /* Builder: lays a brick wall, a tower or a little house, row by row. Sometimes it falls down. */
+  life_builder() {
+    const G = 1082, bw = 100, bh = 50, x0 = 1220, kind = this.bag('build.kind', ['wall', 'tower', 'house', 'wall']);
+    this.say(this.line('build.start', ['Builder Pip on site! 🧱 Hard hat: on!', 'Time to build something! 👷', 'Bricks, mortar and one tiny robot. Let\'s build! 🧱']));
+    this.showTools(['hardhat', 'trowel']); this.setPose('hold', null); this.turnTo(35, 500);
+    this.prop('<svg viewBox="0 0 240 130"><g fill="#B8492C" stroke="#D8CDB8" stroke-width="4">' + [[0, 86], [80, 86], [160, 86], [40, 44], [120, 44], [80, 2]].map(([x, y]) => '<rect x="' + x + '" y="' + y + '" width="78" height="40" rx="5"/>').join('') + '</g></svg>', 2000, G - 130, 240, 130);
+    this.prop('<svg viewBox="0 0 160 110"><path d="M10 20h140l-14 86H24z" fill="#7A828F"/><ellipse cx="80" cy="22" rx="70" ry="14" fill="#C9C2B0"/></svg>', 560, G - 110, 160, 110);
+    const slots = [];
+    if (kind === 'tower') { for (let r = 0; r < 8; r++) for (let c = 0; c < 2; c++) slots.push([c + .5, r]); }
+    else {
+      const rows = kind === 'house' ? 5 : 4;
+      for (let r = 0; r < rows; r++) { const off = r % 2 ? .5 : 0, cols = r % 2 ? 5 : 6; for (let c = 0; c < cols; c++) { const mid = c + off + .5; if (kind === 'house' && r < 3 && mid > 2.2 && mid < 3.8) continue; slots.push([c + off, r]); } }
+    }
+    const bricks = [], step = Math.max(700, Math.min(1000, 24000 / slots.length));
+    let lastRow = 0;
+    slots.forEach(([c, r], i) => this.later(1600 + i * step, () => {
+      const x = x0 + c * bw, y = G - (r + 1) * bh;
+      this.arm('R', -105); this.lookAt(2100, G - 120);
+      const b = this.prop(Component.BRICK, 0, 0, bw - 6, bh - 6, { css: 'z-index:2' }); bricks.push(b);
+      this.fly(b, this.arcPts(2060, G - 150, x, y, 170, -40, 0, 10), step * .6, 'ease-out');
+      setTimeout(() => { if (!this.showing) return; this.arm('R', -38); this.sfx('tap'); this.lookAt(x, y); this.puff(x + bw / 2, y + bh, 'rgba(216,205,184,.8)', 2, 26, 40); }, step * .62);
+      if (r !== lastRow) { lastRow = r; if (r % 2 === 0) this.bubble(this.line('build.row', ['Row ' + r + ' done! 💪', 'Up we go!', 'Spread the mortar... nice and even...', 'Brick by brick!', 'Look at it grow! 🧱'])); }
+    }));
+    const T = 1600 + slots.length * step + 600, top = G - (Math.max(...slots.map((s) => s[1])) + 1) * bh;
+    this.later(T, () => {
+      const lv = this.prop('<svg viewBox="0 0 300 40"><rect x="2" y="6" width="296" height="28" rx="6" fill="#FFD23E" stroke="#C9A21E" stroke-width="4"/><rect x="128" y="12" width="44" height="16" rx="8" fill="#A8F0C0"/><circle cx="150" cy="20" r="6" fill="#5BD08A"/></svg>', x0 + 60, top - 46, 300, 40, { css: 'z-index:3' });
+      this.lookAt(x0 + 200, top); this.faceOnly('thinking');
+      this.bubble(this.line('build.level', ['Spirit level says... 📏', 'Checking it\'s straight... 📏', 'Hmm, let me check the level...']));
+      this.later(1600, () => lv.remove());
+    });
+    const fail = Math.random() < .3;
+    if (fail) {
+      this.later(T + 2200, () => { this.faceOnly('worried'); this.sfx('worried'); this.bubble('Uh oh... is it wobbling? 😬'); bricks.slice(-8).forEach((b) => this.anim(b, [{ rotate: '0deg' }, { rotate: '4deg' }, { rotate: '-4deg' }, { rotate: '0deg' }], { duration: 300, iterations: 4, composite: 'add' })); });
+      this.later(T + 3600, () => {
+        this.faceOnly('surprised'); this.robo('gasp'); this.setPose('cover', null);
+        bricks.slice().reverse().forEach((b, k) => setTimeout(() => {
+          if (!this.showing) return;
+          const tx = b._x + (Math.random() - .3) * 500, ty = G - bh + 6 - Math.random() * 20;
+          this.fly(b, this.arcPts(b._x, b._y, tx, ty, 60 + Math.random() * 80, 0, (Math.random() - .5) * 400, 8), 600 + Math.random() * 400, 'ease-in');
+          if (k % 3 === 0) { this.sfx('thud'); this.puff(tx + 40, G, 'rgba(190,170,140,.7)', 2, 50, 60); }
+        }, k * 60));
+      });
+      this.later(T + 5800, () => { this.faceOnly('laugh'); if (!this.robo('laugh')) this.sfx('laugh'); this.setPose('belly', null); this.bubble(this.line('build.fail', ['Oops! The building inspector is NOT going to like that. 😅', 'Hmm. Maybe more mortar next time. 🙈', 'That was... a modern art sculpture. Yes. On purpose! 😆'])); });
+      this.later(T + 9000, () => { this.faceOnly('proud'); this.setPose('hips', null); this.bubble('Tomorrow I build it again. Stronger! 💪'); });
+    } else {
+      this.later(T + 2200, () => {
+        if (kind === 'house') {
+          const roof = this.prop('<svg viewBox="0 0 640 220"><path d="M20 210L320 10l300 200z" fill="#5A3A22" stroke="#3E2715" stroke-width="10"/><path d="M80 200L320 40l240 160" fill="none" stroke="#7A5032" stroke-width="8"/></svg>', 0, 0, 640, 220, { css: 'z-index:3' });
+          this.fly(roof, [[x0 - 20, -300], [x0 - 20, top - 205]], 700, 'ease-in');
+          this.prop('<svg viewBox="0 0 120 150"><rect x="6" y="6" width="108" height="144" rx="6" fill="#2F6EB5" stroke="#1C4A80" stroke-width="8"/><circle cx="94" cy="80" r="7" fill="#FFD23E"/></svg>', x0 + 240, G - 150, 120, 150, { css: 'z-index:1' });
+          setTimeout(() => { if (this.showing) { this.sfx('thud'); this.puff(x0 + 300, top, 'rgba(190,170,140,.7)', 4, 50, 50); } }, 700);
+        } else {
+          const flag = this.prop('<svg viewBox="0 0 120 200"><rect x="8" y="0" width="8" height="200" fill="#C9CED8"/><path d="M16 6h96l-24 30 24 30H16z" fill="#E0182D"/><text x="56" y="44" font-size="26" font-family="Rubik" font-weight="700" fill="#fff" text-anchor="middle">PIP</text></svg>', x0 + (kind === 'tower' ? 80 : 260), top - 200, 120, 200, { css: 'z-index:3' });
+          this.anim(flag, [{ transform: 'scaleY(0)', transformOrigin: '50% 100%' }, { transform: 'scaleY(1)', transformOrigin: '50% 100%' }], { duration: 500, fill: 'forwards' });
+        }
+        this.faceOnly('proud'); this.arms(150, -150, 'w', 'w'); this.robo('yay') || this.sfx('fanfare'); for (let k = 0; k < 4; k++) this.spawn('star');
+        this.bubble(this.line('build.done', ['Done! Solid as a rock! 🧱💪', 'Ta-da! Built by Pip! 🏠', 'Not bad for a robot with no thumbs! 👷']));
+      });
+      this.later(T + 5600, () => { this.faceOnly('happy'); this.arm('R', 160, 'b'); this.arm('L', 18); this.bubble(this.line('build.phew', ['Phew! Hard work. Time for a cuppa? ☕', 'My arms are tired... and I don\'t even have muscles!', 'Builders deserve a smoko break. 🥧'])); this.spawn('drip'); });
+    }
+    this.done2('built a ' + kind, { fun: 20, energy: -15 });
+    return T + 11000;
+  }
+
+  /* Carpenter: measures, saws, hammers (sometimes a thumb) and makes something. */
+  life_carpenter() {
+    const G = 1082, bx = 1160, by = G - 310, make = this.bag('carp.make', ['birdhouse', 'stool', 'toycar']);
+    this.say(this.line('carp.start', ['Carpenter Pip! 🪚 Measure twice, cut once!', 'Woodwork time! What shall I make? 🪵', 'Sawdust and fresh pine. I love this smell! 🌲']));
+    this.turnTo(35, 500); this.setPose('hold', null);
+    this.prop('<svg viewBox="0 0 640 60"><rect x="0" y="0" width="640" height="44" rx="8" fill="#B07A45"/><rect x="0" y="34" width="640" height="14" fill="#8B5A2B"/></svg>' + this.legs(262), bx, by, 640, 50);
+    const plank = this.prop('<svg viewBox="0 0 520 40"><rect width="520" height="40" rx="4" fill="#E8C08A"/><path d="M20 12h200M260 26h220M60 30h120" stroke="#C99A5E" stroke-width="3"/></svg>', bx + 40, by - 40, 520, 40, { css: 'z-index:1' });
+    const end = this.prop('<svg viewBox="0 0 120 40"><rect width="120" height="40" rx="4" fill="#E8C08A"/><path d="M10 14h90" stroke="#C99A5E" stroke-width="3"/></svg>', 0, 0, 120, 40, { css: 'z-index:1' });
+    this.fly(end, [[bx + 560, by - 40, 0]], 10);
+    /* tape measure */
+    this.later(1500, () => {
+      this.arm('R', -80); this.lookAt(bx + 300, by);
+      const tape = this.prop('<div style="width:100%;height:100%;background:repeating-linear-gradient(90deg,#FFD23E 0 18px,#2A2E37 18px 20px);border-radius:3px"></div>', bx + 40, by - 58, 520, 16, { css: 'z-index:2;transform-origin:0 50%' });
+      this.anim(tape, [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 900, fill: 'forwards', easing: 'ease-out' }); this.sfx('flip');
+      this.bubble(this.line('carp.measure', ['Fifty-two centimetres... and a smidge. 📏', 'One, two... carry the robot... 📏', 'Measure twice... measure three times... 📏']));
+      this.later(2600, () => { this.anim(tape, [{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: 300, fill: 'forwards' }); this.sfx('flip'); this.prop('<div style="width:100%;height:100%;background:#2A2E37;border-radius:2px"></div>', bx + 556, by - 46, 6, 50, { css: 'z-index:2' }); this.sfx('chalk'); });
+    });
+    /* saw */
+    this.later(5000, () => {
+      this.showTools(['saw']); this.arm('R', -70); this.lookAt(bx + 560, by);
+      this.bubble(this.line('carp.saw', ['Saw, saw, saw! 🪚', 'Back and forth, back and forth...', 'Nice and steady...']));
+      this.armSwing('R', [-60, -88, -60], { duration: 380, iterations: 11 });
+      for (let k = 0; k < 11; k++) this.later(k * 380, () => { this.sfx('brush'); this.puff(bx + 560, by + 10, 'rgba(232,192,138,.9)', 2, 14, -60); });
+    });
+    this.later(9400, () => {
+      this.fly(end, this.arcPts(bx + 560, by - 40, bx + 700, G - 40, 60, 0, 70, 8), 600, 'ease-in'); setTimeout(() => this.showing && this.sfx('thud'), 600);
+      this.bubble('Timber! 🌲');
+    });
+    /* hammer, and maybe a thumb */
+    const ouch = Math.random() < .35;
+    this.later(11000, () => {
+      this.showTools(['hammer']); this.arm('L', -40); this.lookAt(bx + 300, by);
+      for (let k = 0; k < 3; k++) this.prop('<svg viewBox="0 0 16 50"><rect x="5" y="0" width="6" height="50" fill="#9AA3B2"/><rect x="0" y="0" width="16" height="6" rx="2" fill="#C9CED8"/></svg>', bx + 160 + k * 120, by - 84, 16, 50, { css: 'z-index:2' });
+      this.bubble(this.line('carp.nail', ['Nails in! Bang bang! 🔨', 'Hammer time! 🔨', 'Tap tap... BANG!']));
+    });
+    for (let k = 0; k < 7; k++) this.later(11600 + k * 560, () => {
+      if (ouch && k === 4) return;
+      this.armSwing('R', [-150, -40, -150], { duration: 520 }); setTimeout(() => this.showing && (this.sfx(k % 2 ? 'tap' : 'thud')), 260);
+    });
+    if (ouch) {
+      this.later(11600 + 4 * 560 + 260, () => {
+        this.sfx('thud'); this.faceOnly('angry'); this.robo('hmph') || this.sfx('angry');
+        this.bubble(this.line('carp.ouch', ['OWWW! My thumb! 👍😣', 'Yowch! That was my finger!', 'OUCH! Hammer 1, Pip 0! 😖']));
+        this.hop(120, 380, 3); this.armSwing('L', [40, 120, 40], { duration: 260, iterations: 5 });
+      });
+      this.later(16000, () => { this.faceOnly('sad'); this.setPose('mouth', null); this.bubble('Blow on it... phoo phoo... 🌬️'); });
+      this.later(18000, () => { this.faceOnly('happy'); this.bubble('Okay! A plaster and I\'m back to work. 🩹'); });
+    }
+    const T = ouch ? 20000 : 16500;
+    this.later(T, () => {
+      this.showTools([]); this.setPose('open', null);
+      this.puff(bx + 320, by - 80, 'rgba(255,255,255,.8)', 8, 70, 80); this.sfx('poof');
+      plank.remove();
+      const svg = {
+        birdhouse: '<svg viewBox="0 0 220 260"><path d="M20 100L110 20l90 80z" fill="#C0392B"/><rect x="40" y="96" width="140" height="140" fill="#E8C08A" stroke="#B07A45" stroke-width="6"/><circle cx="110" cy="150" r="24" fill="#3E2715"/><rect x="104" y="184" width="12" height="40" fill="#8B5A2B"/></svg>',
+        stool: '<svg viewBox="0 0 220 260"><ellipse cx="110" cy="60" rx="100" ry="26" fill="#C99A5E"/><rect x="10" y="50" width="200" height="26" fill="#B07A45"/><path d="M40 76l-20 180M180 76l20 180M110 80v176" stroke="#8B5A2B" stroke-width="16"/></svg>',
+        toycar: '<svg viewBox="0 0 260 160"><path d="M20 100l30-50h120l40 50h30v30H10v-30z" fill="#E0182D"/><rect x="70" y="58" width="44" height="36" fill="#BFE8FF"/><rect x="124" y="58" width="44" height="36" fill="#BFE8FF"/><circle cx="70" cy="132" r="22" fill="#2A2E37"/><circle cx="196" cy="132" r="22" fill="#2A2E37"/></svg>'
+      }[make];
+      const it = this.prop(svg, bx + 220, by - 250, 220, 250, { css: 'z-index:2' });
+      this.anim(it, [{ transform: 'scale(.2)', opacity: 0 }, { transform: 'scale(1.15)', opacity: 1 }, { transform: 'scale(1)' }], { duration: 600, fill: 'forwards' });
+      this.faceOnly('proud'); this.robo('yay') || this.sfx('fanfare2');
+      this.bubble({ birdhouse: 'Ta-da! A birdhouse! 🏠🐦', stool: 'Ta-da! A stool. Perfect for tiny robots! 🪑', toycar: 'Ta-da! A little wooden car! 🚗' }[make]);
+      if (make === 'birdhouse') this.later(2600, () => {
+        const bird = this.prop('<svg viewBox="0 0 80 60"><ellipse cx="40" cy="34" rx="26" ry="18" fill="#3A86FF"/><circle cx="60" cy="22" r="13" fill="#3A86FF"/><circle cx="64" cy="19" r="3" fill="#fff"/><path d="M73 22l10 4-10 4z" fill="#FFB547"/><path class="bd-wing" d="M30 30q-10-26 14-20" fill="#2A6FD6"/></svg>', 0, 0, 80, 60, { css: 'z-index:3' });
+        this.fly(bird, this.arcPts(3400, 100, bx + 300, by - 300, -120, 0, 0, 14), 2200, 'ease-out'); this.sfx('whistle2');
+        this.later(2400, () => { this.faceOnly('love'); this.bubble('A bird moved in already! Tweet tweet! 🐦💙'); this.sfx('whistle2'); });
+      });
+      if (make === 'toycar') this.later(2400, () => {
+        this.anim(it, [{ transform: 'translate(0,0)' }, { transform: 'translate(500px,0)', offset: .3 }, { transform: 'translate(560px,250px)', offset: .45 }, { transform: 'translate(1700px,250px)' }], { duration: 3000, fill: 'forwards', easing: 'ease-in' });
+        this.faceOnly('surprised'); this.bubble('Hey! Come back, little car! 😆'); this.walkX(1500, 1600);
+        this.later(2400, () => { this.faceOnly('laugh'); this.robo('laugh'); this.bubble('It drives better than me! Hehe.'); this.walkX(960, 1400); });
+      });
+    });
+    this.done2('made a ' + make, { fun: 22, energy: -10 });
+    return T + 8000;
+  }
+
+  /* Mechanic: takes a wheel off, checks the tyre, pumps it up, and sometimes gets an oil facial. */
+  life_mechanic() {
+    const G = 1082, tx = 1300, ty = G - 320;
+    this.say(this.line('mech.start', ['Mechanic Pip reporting for duty! 🔧', 'Time for a service! Pass me the spanner! 🔧', 'Pit stop! Pit crew Pip! 🏁']));
+    this.turnTo(35, 500); this.setPose('hold', null);
+    const tyre = this.prop('<svg viewBox="0 0 320 320"><circle cx="160" cy="160" r="156" fill="#1C1E22"/><circle cx="160" cy="160" r="150" fill="none" stroke="#2E3138" stroke-width="18" stroke-dasharray="14 10"/><circle cx="160" cy="160" r="92" fill="#B8C0CC" stroke="#8A93A3" stroke-width="8"/><circle cx="160" cy="160" r="26" fill="#6E7685"/></svg>', 0, 0, 320, 320, { css: 'z-index:2' });
+    this.fly(tyre, [[3400, ty, 0], [tx, ty, -1080]], 1800, 'ease-out'); this.sfx('vroom');
+    const nuts = [];
+    this.later(1900, () => { this.sfx('thud'); this.bubble(this.line('mech.tyre', ['Here\'s our patient. 🛞', 'Let\'s have a look at this wheel...', 'Wheel off, let\'s check it!'])); });
+    this.later(2200, () => { for (let k = 0; k < 5; k++) { const a = k / 5 * Math.PI * 2 - Math.PI / 2, n = this.prop('<svg viewBox="0 0 30 30"><polygon points="15,1 28,8 28,22 15,29 2,22 2,8" fill="#E6EAF0" stroke="#6E7685" stroke-width="3"/></svg>', tx + 160 + Math.cos(a) * 58 - 15, ty + 160 + Math.sin(a) * 58 - 15, 30, 30, { css: 'z-index:3' }); n._top = ty + 160 + Math.sin(a) * 58 - 15; nuts.push(n); } });
+    this.later(3000, () => { this.showTools(['wrench']); this.arm('R', -80); });
+    for (let k = 0; k < 5; k++) this.later(3400 + k * 1100, () => {
+      const n = nuts[k]; if (!n) return;
+      this.lookAt(tx + 160, ty + 160);
+      this.armSwing('R', [-70, -110, -70], { duration: 450, iterations: 2 }); this.sfx('tap');
+      this.anim(n, [{ transform: 'rotate(0)' }, { transform: 'rotate(-360deg)' }], { duration: 800 });
+      setTimeout(() => { if (!this.showing) return; this.fly(n, this.arcPts(0, 0, -200 - k * 40, G - 30 - n._top, 100, 0, 200, 8), 600, 'ease-in'); this.sfx('ding'); }, 850);
+    });
+    this.later(9200, () => { this.showTools([]); this.setPose('think', null); this.faceOnly('thinking'); this.lookAt(tx + 160, ty + 40); this.bubble(this.line('mech.tread', ['Tread depth... 3 millimetres. Hmm, fine for now! 🔍', 'No nails, no cracks. Good tyre! 🔍', 'Pressure is low. Needs some air! 🎈'])); });
+    this.later(12000, () => {
+      this.showTools(['hose']); this.faceOnly('energetic'); this.bubble('Pump pump pump! Pssshhh! 💨');
+      this.anim(tyre, [{ scale: '.92' }, { scale: '1.06' }, { scale: '1' }], { duration: 2400, composite: 'add' });
+      for (let k = 0; k < 5; k++) this.later(k * 450, () => this.sfx('whoosh'));
+    });
+    const oily = Math.random() < .35;
+    this.later(15200, () => {
+      this.showTools(['wrench']);
+      if (oily) {
+        this.faceOnly('surprised'); this.sfx('spray'); this.bubble('Now the oil... wait, WHOA! 💦');
+        for (let k = 0; k < 12; k++) this.later(k * 60, () => { const d = this.prop('<div style="width:100%;height:100%;border-radius:50%;background:#1C1408"></div>', 0, 0, 22, 22, { css: 'z-index:6' }); this.fly(d, this.arcPts(tx, ty + 120, this.bodyRx() - 60 + Math.random() * 120, 200 + Math.random() * 180, 120, 0, 0, 6), 400, 'ease-in'); });
+        this.later(800, () => { const sp = this.prop('<svg viewBox="0 0 300 200"><path d="M60 100c-40-60 40-90 70-50 20-50 110-40 90 20 60-10 70 70 10 80 10 60-80 60-90 20-40 40-110 10-80-70z" fill="#1C1408" opacity=".85"/></svg>', this.bodyRx() - 180, 140, 360, 240, { css: 'z-index:7' }); this.anim(sp, [{ opacity: 1 }, { opacity: 1, offset: .8 }, { opacity: 0 }], { duration: 5200, fill: 'forwards' }); });
+        this.later(1800, () => { this.faceOnly('laugh'); this.robo('laugh'); this.bubble(this.line('mech.oil', ['Ha! An oil facial. Very fancy. 😂', 'I wanted to be a black-and-white robot anyway! 🖤', 'Note to self: point the oil AWAY from my face. 🙈'])); });
+      } else {
+        this.faceOnly('happy'); this.bubble('A little oil on the bolts... drip drip. 🛢️');
+        for (let k = 0; k < 6; k++) this.later(k * 250, () => { const d = this.prop('<div style="width:100%;height:100%;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:#E3A048"></div>', tx + 140, ty + 40, 12, 18, { css: 'z-index:4' }); this.fly(d, [[0, 0], [0, 80]], 400, 'ease-in'); });
+      }
+    });
+    this.later(19500, () => {
+      this.showTools([]); this.faceOnly('proud'); this.arms(18, -150, null, 'w');
+      this.bubble(this.line('mech.done', ['All fixed! Good as new! 🚗✨', 'Service complete. That\'ll be... one hug, please! 🤗', 'Pit stop done in record time! 🏁']));
+      this.fly(tyre, [[tx, ty, 0], [3400, ty, 1080]], 1600, 'ease-in'); this.sfx('vroom');
+    });
+    this.done2('serviced a wheel', { fun: 18, energy: -10 });
+    return 23500;
+  }
+
+  /* House painter: rolls stripes of colour on a wall, paints a picture, and sometimes wears the paint. */
+  life_housepaint() {
+    const G = 1082, wx = 1320, wy = G - 600, ww = 780, wh = 600, col = this.bag('paint.col', ['#5BF0A0', '#3EE8FF', '#FFB547', '#FF5C9A', '#B98CFF', '#7FB8FF']);
+    const col2 = this.pick(['#E0182D', '#2A2E37', '#FFFFFF', '#FFD23E'].filter((c) => c !== col));
+    this.say(this.line('hp.start', ['Painter Pip! 🎨 This wall needs some colour!', 'Paint day! Roller ready! 🖌️', 'Let\'s make this wall beautiful! 🎨']));
+    this.turnTo(35, 500); this.showTools(['beret', 'roller']); this.arm('R', -90);
+    const wall = this.prop('<div style="position:relative;width:100%;height:100%;background:#E9E4DA;box-shadow:inset 0 0 0 6px #D3CCBE;overflow:hidden"></div>', wx, wy, ww, wh, { back: true });
+    this.prop('<svg viewBox="0 0 150 120"><path d="M10 20h130l-10 96H20z" fill="#C9CED8"/><ellipse cx="75" cy="22" rx="65" ry="12" fill="' + col + '"/></svg>', 980, G - 120, 150, 120, { css: 'z-index:2' });
+    const N = 8, sw = ww / N;
+    for (let k = 0; k < N; k++) this.later(1600 + k * 2100, () => {
+      const x = k * sw;
+      const s = document.createElement('div'); s.style.cssText = 'position:absolute;left:' + x + 'px;bottom:0;width:' + (sw + 2) + 'px;height:0;background:' + col + ';transition:height 1.6s ease-in-out';
+      wall.firstChild.appendChild(s); requestAnimationFrame(() => { s.style.height = '100%'; });
+      this.armSwing('R', [-60, -150, -60], { duration: 1600 }); this.sfx('brush'); setTimeout(() => this.showing && this.sfx('brush'), 800);
+      this.lookAt(wx + x + sw / 2, wy + 300);
+      if (k === 3) this.bubble(this.line('hp.mid', ['Roll, roll, roll... 🎶', 'Halfway there! Ooh, pretty colour!', 'Smooth strokes. Up and down...']));
+      if (k > 3 && k < 7 && this.bx > -40) this.walkX(this.bodyRx() + 60, 600);
+    });
+    const T = 1600 + N * 2100;
+    const oops = Math.random() < .35;
+    this.later(T, () => {
+      this.showTools(['beret']); this.setPose('paint', null); this.faceOnly('thinking'); this.bubble('Now a little picture... ✏️');
+      const art = this.pick([
+        '<circle cx="150" cy="150" r="120" fill="none" stroke="C" stroke-width="16"/><circle cx="110" cy="120" r="14" fill="C"/><circle cx="190" cy="120" r="14" fill="C"/><path d="M90 180q60 60 120 0" fill="none" stroke="C" stroke-width="16" stroke-linecap="round"/>',
+        '<path d="M150 260s-120-70-120-150a65 65 0 0 1 120-36 65 65 0 0 1 120 36c0 80-120 150-120 150z" fill="none" stroke="C" stroke-width="16"/>',
+        '<path d="M150 30l34 80 86 6-66 56 22 84-76-46-76 46 22-84-66-56 86-6z" fill="none" stroke="C" stroke-width="16" stroke-linejoin="round"/>',
+        '<path d="M40 200h220M70 200l30-80h100l30 80M110 120V70h80v50" fill="none" stroke="C" stroke-width="16" stroke-linejoin="round"/><circle cx="90" cy="220" r="26" fill="C"/><circle cx="210" cy="220" r="26" fill="C"/>'
+      ]).replace(/C/g, col2);
+      const p = this.prop('<svg viewBox="0 0 300 300" style="overflow:visible"><g stroke-dasharray="1400" stroke-dashoffset="1400">' + art + '</g></svg>', wx + 240, wy + 120, 300, 300, { css: 'z-index:1' });
+      const g = p.querySelector('g'); this.anim(g, [{ strokeDashoffset: 1400 }, { strokeDashoffset: 0 }], { duration: 2600, fill: 'forwards' });
+      this.armSwing('R', [-90, -130, -100, -140, -90], { duration: 2600 });
+    });
+    if (oops) {
+      this.later(T + 3400, () => {
+        const b = this.prop('<svg viewBox="0 0 150 120"><path d="M10 20h130l-10 96H20z" fill="#C9CED8"/><ellipse cx="75" cy="22" rx="65" ry="12" fill="' + col + '"/></svg>', 0, 0, 150, 120, { css: 'z-index:6' });
+        const hx = this.bodyRx() - 75;
+        this.fly(b, [[hx + 300, -260, 0], [hx, -40, 170]], 500, 'ease-in');
+        this.later(500, () => {
+          this.sfx('thud'); this.faceOnly('surprised'); this.robo('gasp');
+          const splat = this.prop('<svg viewBox="0 0 400 300"><path d="M40 60c40-60 300-60 320 0 30 60-10 90-30 160-10 30-40 10-40-20-10 50-40 70-50 20-20 40-60 40-60 0-20 30-60 20-60-20-30 30-60-10-40-60-30 0-60-30-40-80z" fill="' + col + '"/></svg>', hx - 125, 40, 400, 300, { css: 'z-index:7' });
+          this.anim(splat, [{ opacity: 1 }, { opacity: 1, offset: .85 }, { opacity: 0 }], { duration: 6000, fill: 'forwards' });
+          for (let k = 0; k < 6; k++) setTimeout(() => this.showing && this.spawn('drip'), k * 200);
+        });
+        this.later(2000, () => { this.faceOnly('laugh'); this.robo('laugh'); this.bubble(this.line('hp.oops', ['I wanted a new look anyway! 😂', 'Is it my colour? Be honest. 🎨', 'Paint on my head! Now I\'m art too! 🖼️'])); });
+      });
+    }
+    const E = T + (oops ? 6500 : 3600);
+    this.later(E, () => { this.walkX(760, 900, false); this.faceOnly('proud'); this.setPose('think', null); this.lookAt(wx + 390, wy + 260); this.bubble(this.line('hp.done', ['Masterpiece! 🖼️ I\'ll call it "Pip, Tuesday".', 'Ahh, beautiful. Gallery-ready! 🎨', 'Stand back and admire... perfect! ✨'])); this.sfx('sparkle'); });
+    this.done2('painted a wall', { fun: 22, energy: -10 });
+    return E + 5500;
+  }
+
+  /* Scientist: pours, mixes, bubbles, and then... something happens. */
+  life_scientist() {
+    const G = 1082, bx = 1160, by = G - 300, end = this.bag('sci.end', ['boom', 'rainbow', 'slime', 'grow']);
+    this.say(this.line('sci.start', ['Professor Pip\'s lab! 🧪 Goggles on!', 'Science time! Stand back! 🔬', 'Today\'s experiment: what happens if... 🧪']));
+    this.turnTo(35, 500); this.showTools(['goggles']); this.setPose('hold', null);
+    this.prop('<svg viewBox="0 0 600 50"><rect width="600" height="40" rx="8" fill="#DDE3EA"/><rect y="30" width="600" height="14" fill="#AEB7C4"/></svg>' + this.legs(252), bx, by, 600, 50);
+    const flask = (c, x) => this.prop('<svg viewBox="0 0 120 160"><path d="M44 4h32v50l40 90a10 10 0 0 1-9 14H13a10 10 0 0 1-9-14l40-90z" fill="rgba(220,240,255,.35)" stroke="#E6F2FF" stroke-width="5"/><path class="liq" d="M22 100h76l14 40a8 8 0 0 1-8 12H16a8 8 0 0 1-8-12z" fill="' + c + '" style="transition:fill 1s"/></svg>', x, by - 160, 120, 160, { css: 'z-index:2' });
+    const A = flask('#3EA6FF', bx + 40), B = flask('#FFD23E', bx + 240), C = flask('#5BF0A0', bx + 440);
+    const bubbleUp = (el, n, col) => { for (let k = 0; k < n; k++) setTimeout(() => { if (!this.showing) return; const d = this.prop('<div style="width:100%;height:100%;border-radius:50%;border:3px solid ' + (col || '#E6F2FF') + '"></div>', el._bx + 40 + Math.random() * 40, by - 120, 18, 18, { css: 'z-index:3' }); this.anim(d, [{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(-160px)', opacity: 0 }], { duration: 1200, fill: 'forwards' }); }, k * 160); };
+    A._bx = bx + 40; B._bx = bx + 240; C._bx = bx + 440;
+    this.later(1600, () => { this.lookAt(bx + 100, by - 100); this.arm('R', -110); this.fly(A, [[0, 0, 0], [120, -170, 0], [140, -190, -100]], 900, 'ease-out'); this.bubble('A drop of blue... 💧'); });
+    this.later(2700, () => { for (let k = 0; k < 8; k++) setTimeout(() => { if (!this.showing) return; const d = this.prop('<div style="width:100%;height:100%;border-radius:50%;background:#3EA6FF"></div>', bx + 270, by - 200, 14, 14, { css: 'z-index:3' }); this.fly(d, [[0, 0], [0, 90]], 300, 'ease-in'); }, k * 90); this.sfx('water'); });
+    this.later(3700, () => { B.querySelector('.liq').style.fill = '#5BD06A'; this.fly(A, [[140, -190, -100], [0, 0, 0]], 700); this.faceOnly('curious'); this.bubble('Ooh, it turned green! 💚'); bubbleUp(B, 6); });
+    this.later(6000, () => { this.arm('L', 110); this.fly(C, [[0, 0, 0], [-120, -170, 0], [-140, -190, 100]], 900, 'ease-out'); this.bubble(this.line('sci.more', ['And a pinch of... this! ✨', 'What does THIS button do? 🤔', 'Just a tiny bit more...'])); });
+    this.later(7200, () => { this.sfx('fizz'); B.querySelector('.liq').style.fill = '#B98CFF'; this.fly(C, [[-140, -190, 100], [0, 0, 0]], 700); bubbleUp(B, 14, '#E8D4FF'); this.anim(B, [{ translate: '0 0' }, { translate: '-6px 0' }, { translate: '6px 0' }, { translate: '0 0' }], { duration: 160, iterations: 12, composite: 'add' }); this.faceOnly('surprised'); this.bubble('It\'s... it\'s bubbling! 😮'); this.sfx('drumroll'); });
+    this.later(10000, () => {
+      const cx = bx + 300, cy = by - 120;
+      if (end === 'boom') {
+        this.sfx('thud'); this.sfx('firework'); this.robo('gasp');
+        const fl = this.prop('<div style="width:100%;height:100%;border-radius:50%;background:radial-gradient(circle,#FFFFFF,#FFE14D 40%,rgba(255,138,31,0) 70%)"></div>', cx - 400, cy - 400, 800, 800, { css: 'z-index:8' });
+        this.anim(fl, [{ transform: 'scale(.2)', opacity: 1 }, { transform: 'scale(1.4)', opacity: 0 }], { duration: 700, fill: 'forwards' });
+        this.puff(cx, cy, 'rgba(70,70,76,.85)', 14, 120, 200); this.puff(this.bodyRx(), 200, 'rgba(60,60,66,.8)', 6, 90, 120);
+        B.remove(); this.faceOnly('dizzy');
+        const soot = this.prop('<div style="width:100%;height:100%;border-radius:40%;background:radial-gradient(circle,rgba(20,20,24,.85),rgba(20,20,24,.6) 60%,rgba(20,20,24,0))"></div>', this.bodyRx() - 300, 40, 600, 380, { css: 'z-index:7' });
+        this.anim(soot, [{ opacity: 1 }, { opacity: 1, offset: .8 }, { opacity: 0 }], { duration: 7000, fill: 'forwards' });
+        this.later(800, () => { this.sfx('cough'); this.bubble('*cough* *cough* 😵‍💫'); });
+        this.later(3000, () => { this.faceOnly('laugh'); this.robo('laugh'); this.bubble(this.line('sci.boom', ['Note to self: less of the purple stuff. 💥', 'KABOOM! I meant to do that. For science! 🧪', 'Well... that experiment was a BLAST. 😅'])); });
+      } else if (end === 'rainbow') {
+        const rb = this.prop('<svg viewBox="0 0 800 400"><g fill="none" stroke-width="34" stroke-linecap="round">' + ['#FF5C5C', '#FFB547', '#FFE14D', '#5BF0A0', '#3EA6FF', '#B98CFF'].map((c, i) => '<path d="M' + (40 + i * 34) + ' 400A' + (360 - i * 34) + ' ' + (360 - i * 34) + ' 0 0 1 ' + (760 - i * 34) + ' 400" stroke="' + c + '"/>').join('') + '</g></svg>', cx - 400, cy - 420, 800, 400, { css: 'z-index:1' });
+        this.anim(rb, [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 1400, fill: 'forwards' });
+        this.sfx('magic'); for (let k = 0; k < 6; k++) this.spawn('star'); this.faceOnly('love');
+        this.bubble(this.line('sci.rainbow', ['A RAINBOW! Science is beautiful! 🌈', 'I made a rainbow in a jar! 🌈✨', 'Nobel Prize, here I come! 🏅']));
+      } else if (end === 'slime') {
+        this.sfx('slurp'); this.faceOnly('surprised');
+        const goo = this.prop('<svg viewBox="0 0 400 400"><path d="M150 0h100v120c0 60 60 70 60 140v140H90V260c0-70 60-80 60-140z" fill="#7BE36B" opacity=".9"/></svg>', cx - 200, by - 60, 400, 400, { css: 'z-index:3;transform-origin:50% 0' });
+        this.anim(goo, [{ transform: 'scaleY(0)' }, { transform: 'scaleY(1)' }], { duration: 2200, fill: 'forwards', easing: 'ease-in' });
+        this.later(2200, () => { const pd = this.prop('<svg viewBox="0 0 600 60"><ellipse cx="300" cy="30" rx="296" ry="26" fill="#7BE36B"/></svg>', cx - 300, G - 40, 600, 60, { css: 'z-index:3' }); this.anim(pd, [{ transform: 'scaleX(.1)' }, { transform: 'scaleX(1)' }], { duration: 1200, fill: 'forwards' }); this.faceOnly('laugh'); this.robo('laugh'); this.bubble(this.line('sci.slime', ['Eww, SLIME! 🟢 ...Can I keep it?', 'It\'s alive! It\'s... squishy! 🤢😂', 'Slime time! Don\'t step in it!'])); });
+      } else {
+        const pot = this.prop('<svg viewBox="0 0 300 500"><path class="stem" d="M150 440V120" stroke="#3E9B4F" stroke-width="14" stroke-linecap="round" stroke-dasharray="330" stroke-dashoffset="330"/><g class="fl" opacity="0"><circle cx="150" cy="110" r="70" fill="#FF5C9A"/><circle cx="150" cy="110" r="30" fill="#FFD23E"/><path d="M150 300c-60-10-80-60-70-80 40 0 70 30 70 80zM150 260c60-10 80-60 70-80-40 0-70 30-70 80z" fill="#5BD06A"/></g><path d="M90 420h120l-14 80h-92z" fill="#C0602A"/></svg>', cx - 150, by - 500, 300, 500, { css: 'z-index:3' });
+        B.remove();
+        this.anim(pot.querySelector('.stem'), [{ strokeDashoffset: 330 }, { strokeDashoffset: 0 }], { duration: 1800, fill: 'forwards' });
+        this.anim(pot.querySelector('.fl'), [{ opacity: 0, transform: 'scale(.2)', transformOrigin: '150px 110px' }, { opacity: 1, transform: 'scale(1)', transformOrigin: '150px 110px' }], { duration: 900, delay: 1600, fill: 'forwards' });
+        this.sfx('magic'); this.faceOnly('surprised');
+        this.later(2600, () => { this.faceOnly('excited'); this.bubble(this.line('sci.grow', ['IT\'S ALIVE! IT\'S ALIIIVE! 🌸', 'A flower! From science juice! 🌼', 'Instant garden! Just add Pip! 🌱'])); this.sfx('fanfare2'); });
+      }
+    });
+    this.done2('did a science experiment', { fun: 25, energy: -8 });
+    return 18000;
+  }
+
+  /* ---------- chases ---------- */
+  static get BUTTERFLY() { return '<svg viewBox="0 0 120 100" style="overflow:visible"><g class="bd-wl" style="transform-origin:60px 50px"><path d="M58 50C40 10 6 4 8 30s30 30 50 20z" fill="#FF8AC6"/><path d="M58 52C36 60 18 90 34 94s24-20 24-42z" fill="#B98CFF"/></g><g class="bd-wr" style="transform-origin:60px 50px"><path d="M62 50c18-40 52-46 50-20s-30 30-50 20z" fill="#FF8AC6"/><path d="M62 52c22 8 40 38 24 42s-24-20-24-42z" fill="#B98CFF"/></g><rect x="57" y="34" width="6" height="40" rx="3" fill="#2A2E37"/><path d="M58 36q-8-16-16-18M62 36q8-16 16-18" stroke="#2A2E37" stroke-width="2.5" fill="none"/></svg>'; }
+  static get BEE() { return '<svg viewBox="0 0 120 90" style="overflow:visible"><g class="bd-wl" style="transform-origin:50px 30px"><ellipse cx="44" cy="20" rx="22" ry="14" fill="rgba(220,240,255,.8)"/></g><g class="bd-wr" style="transform-origin:70px 30px"><ellipse cx="74" cy="18" rx="22" ry="14" fill="rgba(220,240,255,.8)"/></g><ellipse cx="60" cy="54" rx="42" ry="28" fill="#FFD23E"/><path d="M42 30v48M62 28v52M82 32v44" stroke="#2A2E37" stroke-width="10"/><circle cx="100" cy="48" r="14" fill="#2A2E37"/><circle cx="105" cy="44" r="4" fill="#fff"/><path d="M18 54l-16 4 16 4z" fill="#2A2E37"/></svg>'; }
+  static get MOUSE() { return '<svg viewBox="0 0 140 80" style="overflow:visible"><path d="M10 50C-6 40 0 20 14 26" stroke="#9AA3B2" stroke-width="4" fill="none"/><path d="M14 60c0-34 30-48 66-44 34 4 52 24 56 44z" fill="#B8C0CC"/><circle cx="96" cy="22" r="14" fill="#B8C0CC" stroke="#9AA3B2" stroke-width="3"/><circle cx="114" cy="40" r="4" fill="#2A2E37"/><circle cx="136" cy="54" r="5" fill="#FF6F9C"/><circle cx="40" cy="66" r="10" fill="#2A2E37"/><circle cx="100" cy="66" r="10" fill="#2A2E37"/><rect x="50" y="28" width="30" height="8" rx="4" fill="#3EE8FF"/></svg>'; }
+  flap(el, ms) { ['.bd-wl', '.bd-wr'].forEach((s) => { const w = el.querySelector(s); if (w) this.anim(w, [{ transform: 'scaleX(1)' }, { transform: 'scaleX(.25)' }], { duration: ms || 160, iterations: Infinity, direction: 'alternate' }); }); }
+
+  life_chase() {
+    const kind = this.bag('chase.kind', ['butterfly', 'bee', 'mouse', 'balloon']);
+    return this['chase_' + kind]();
+  }
+
+  chase_butterfly() {
+    const b = this.prop(Component.BUTTERFLY, 0, 0, 120, 100, { css: 'z-index:5' }); this.flap(b, 140);
+    this.fly(b, [[3400, 200, 0]], 10);
+    this.say(this.line('chase.bf', ['Ooh! A butterfly! 🦋', 'Look, look! A butterfly! Come here! 🦋', 'A butterfly! Wait for me! 🦋']));
+    this.faceOnly('excited');
+    const pts = [[1500, 380], [500, 300], [1300, 620], [300, 560], [1600, 260], [800, 420]];
+    let at = [2900, 200];
+    pts.forEach((p, i) => this.later(1000 + i * 2600, () => {
+      this.fly(b, this.arcPts(at[0], at[1], p[0], p[1], 120 + Math.random() * 120, 0, (p[0] - at[0]) / 40, 12), 2300, 'ease-in-out'); at = p;
+      this.walkX(Math.max(500, Math.min(1500, p[0])), 1800); this.lookAt(p[0], p[1]);
+      if (i % 2 === 1) this.later(1700, () => { this.setPose('up', null); this.hop(160, 600); this.sfx('boing'); this.bubble(this.line('chase.miss', ['Missed! 😆', 'So close!', 'Hey! Come back! Hehe.', 'Gotcha! ...Nope.'])); this.later(700, () => this.setPose('rest', null)); });
+    }));
+    const T = 1000 + pts.length * 2600;
+    this.later(T, () => {
+      this.walkX(960, 1000); this.faceOnly('surprised'); this.setPose('rest', null);
+      this.fly(b, this.arcPts(at[0], at[1], 900, -40, 140, 0, 0, 12), 2200, 'ease-in-out'); this.look = [0, -100]; this.placeEyes();
+    });
+    this.later(T + 2400, () => { this.faceOnly('love'); this.sfx('love'); this.bubble(this.line('chase.land', ['Shh... it landed on my head! 🥰', 'Don\'t move... it likes me! 🦋💕', 'I\'m a flower now. Shh! 🌸'])); });
+    this.later(T + 7000, () => { this.fly(b, this.arcPts(900, -40, 3400, -200, 200, 0, 30, 12), 2600, 'ease-in'); this.faceOnly('happy'); this.setPose('wave', null); this.bubble('Bye bye, butterfly! 👋🦋'); });
+    this.done2('chased a butterfly', { fun: 22, energy: -12 });
+    return T + 10500;
+  }
+
+  chase_bee() {
+    const b = this.prop(Component.BEE, 0, 0, 120, 90, { css: 'z-index:5' }); this.flap(b, 60);
+    this.fly(b, [[-1400, 300, 0]], 10);
+    this.say(this.line('chase.bee0', ['Bzzz? What\'s that noise? 🐝', 'Hmm? Do you hear buzzing? 🐝']));
+    this.faceOnly('curious');
+    const buzz = () => this.sfx('buzz');
+    for (let k = 0; k < 14; k++) this.later(k * 1300, buzz);
+    this.later(1200, () => { this.fly(b, this.arcPts(-1400, 300, 1200, 250, -60, 0, 0, 10), 1400); this.lookAt(1200, 250); });
+    this.later(2800, () => { this.faceOnly('scared'); this.robo('gasp'); this.bubble(this.line('chase.bee1', ['A BEE! Aaaah! 🐝😱', 'Eek! Bee! Run! 🏃', 'Nooo, not the bee! 😱'])); this.setPose('up', 'shake'); });
+    const run = [[300, 1200], [1600, 1300], [500, 1100], [1400, 1100]];
+    run.forEach(([x, ms], i) => this.later(3600 + i * 1700, () => {
+      this.walkX(x, ms); this.armSwing('L', [150, 100, 150], { duration: 240, iterations: 6 }); this.armSwing('R', [-150, -100, -150], { duration: 240, iterations: 6 });
+      setTimeout(() => { if (this.showing) this.fly(b, this.arcPts(b._x, b._y, x - 960 + 960 + (i % 2 ? -160 : 160), 260 + Math.random() * 200, 80, 0, 0, 8), ms); }, 250);
+      if (i === 1) this.bubble('Go away, bee! I\'m not a flower! 🌼🙅');
+    }));
+    const T = 3600 + run.length * 1700, end = this.bag('chase.beeEnd', ['hide', 'sting', 'flower']);
+    if (end === 'hide') {
+      this.later(T, () => { this.walkX(960, 900); this.setPose('cover', null); this.faceOnly('scared'); this.bodyMove([{ transform: 'translate(0,0) scaleY(1)' }, { transform: 'translate(0,40px) scaleY(.88)' }], { duration: 400, fill: 'forwards' }); this.bubble('Shh... if I stay still, it can\'t see me... 🫣'); });
+      this.later(T + 1200, () => this.fly(b, this.arcPts(b._x, b._y, 960, 100, 80, 0, 0, 8).concat(this.arcPts(960, 100, 3400, -200, 100, 0, 0, 8).slice(1)), 3800));
+      this.later(T + 5200, () => { this.bodyMove([{ transform: 'translate(0,40px) scaleY(.88)' }, { transform: 'translate(0,0) scaleY(1)' }], { duration: 400, fill: 'forwards' }); this.faceOnly('happy'); this.setPose('hips', null); this.bubble(this.line('chase.beeGone', ['Phew! It\'s gone! Ninja robot skills. 🥷', 'Ha! Too sneaky for a bee! 😎'])); });
+    } else if (end === 'sting') {
+      this.later(T, () => { this.fly(b, [[b._x, b._y], [this.bodyRx() - 120, 820]], 500, 'ease-in'); });
+      this.later(T + 500, () => { this.sfx('screech'); this.faceOnly('angry'); this.hop(260, 700); this.bubble('OUCH! It stung my bottom! 🐝💢'); this.fly(b, [[b._x, b._y], [3400, 0]], 2400, 'ease-in'); });
+      this.later(T + 1600, () => { this.setPose('rub', 'tap'); this.faceOnly('sad'); this.bubble('Ow ow ow... rub rub... 😣'); });
+      this.later(T + 4200, () => { this.faceOnly('laugh'); this.robo('laugh'); this.setPose('belly', null); this.bubble('Wait... I\'m made of metal! That didn\'t even hurt! 😂'); });
+    } else {
+      this.later(T, () => { this.walkX(960, 900); this.faceOnly('thinking'); this.bubble('Wait! I have an idea... 💡'); this.showTools(['rose']); this.arm('R', -120); });
+      this.later(T + 1500, () => this.fly(b, this.arcPts(b._x, b._y, this.bodyRx() + 140, 520, 60, 0, 0, 8), 1400));
+      this.later(T + 3000, () => { this.faceOnly('love'); this.sfx('love'); this.bubble(this.line('chase.beeFriend', ['It just wanted the flower! Hello, little bee! 🐝💛', 'Aww, we\'re friends now! Buzz buzz! 🌹'])); });
+      this.later(T + 6500, () => { this.fly(b, this.arcPts(b._x, b._y, 3400, -100, 200, 0, 0, 10), 2600); this.showTools([]); this.setPose('wave', null); this.bubble('Bye, buzzy friend! 👋'); });
+    }
+    this.done2('ran from a bee', { fun: 18, energy: -14 });
+    return T + 9000;
+  }
+
+  chase_mouse() {
+    const G = 1082, m = this.prop(Component.MOUSE, 0, 0, 140, 80, { css: 'z-index:5' });
+    const hole = this.prop('<svg viewBox="0 0 200 140"><path d="M10 140V80a90 70 0 0 1 180 0v60z" fill="#14161B" stroke="#3A3F4A" stroke-width="8"/></svg>', -560, G - 140, 200, 140, { css: 'z-index:1' });
+    const mv = (x, ms, flip) => { this.fly(m, [[m._x, G - 80, 0, flip ? 'scaleX(-1)' : ''], [x, G - 80, 0, flip ? 'scaleX(-1)' : '']], ms, 'ease-in-out'); this.sfx('tinkle'); };
+    this.fly(m, [[3400, G - 80, 0, 'scaleX(-1)']], 10);
+    this.say(this.line('chase.m0', ['Squeak? What was that? 🐭', 'Ooh, a robot mouse! 🐭', 'Psst... a mouse! Shh... 🐭']));
+    this.faceOnly('curious');
+    this.later(800, () => mv(1600, 1400, true));
+    this.later(2400, () => { this.faceOnly('cheeky'); this.sfx('sneaky'); this.bubble('Tiptoe... tiptoe... 🤫'); this.walkX(1250, 2400); });
+    this.later(5000, () => { this.setPose('up', null); this.bodyMove([{ transform: 'translate(' + this.bx + 'px,0)' }, { transform: 'translate(' + (this.bx + 60) + 'px,-140px)' }, { transform: 'translate(' + (this.bx + 120) + 'px,0)' }], { duration: 600, fill: 'forwards' }); this.bx += 120; this.bubble('POUNCE! 🐾'); this.sfx('boing'); });
+    this.later(5150, () => mv(200, 900, false));
+    this.later(5800, () => { this.faceOnly('dizzy'); this.turnTo(360, 900); this.bubble(this.line('chase.m1', ['Where did it go?! 😵', 'It went between my feet! 🌀', 'Too fast! Whoa, I\'m dizzy...'])); });
+    this.later(7500, () => { this.faceOnly('energetic'); this.walkX(520, 1500); this.bubble('Come back here, you little rascal! 😆'); this.later(400, () => mv(1700, 1200, true)); });
+    this.later(9600, () => { this.walkX(1500, 1600); this.lookAt(1700, G); });
+    this.later(11000, () => mv(-500, 2200, false));
+    const friend = Math.random() < .6;
+    if (friend) {
+      this.later(13600, () => { this.walkX(960, 900); this.faceOnly('thinking'); this.bubble('I know! Cheese! 🧀'); const ch = this.prop('<svg viewBox="0 0 100 70"><path d="M4 60L80 6l16 54z" fill="#FFD23E"/><circle cx="60" cy="44" r="7" fill="#E8B92A"/><circle cx="80" cy="30" r="5" fill="#E8B92A"/></svg>', 700, G - 70, 100, 70, { css: 'z-index:4' }); this.setPose('point', null); });
+      this.later(15600, () => { mv(590, 1600, true); this.lookAt(600, G); });
+      this.later(17400, () => { this.sfx('munch'); this.faceOnly('love'); this.bubble(this.line('chase.m2', ['Nom nom! We\'re friends now! 🐭💕', 'Aww, it likes the cheese! Good mouse! 🧀', 'Hello, little buddy! You can stay. 🐭'])); });
+      this.later(19800, () => { this.setPose('hug', null); this.sfx('purr'); });
+    } else {
+      this.later(13600, () => { this.walkX(700, 1200); this.faceOnly('sad'); this.lookAt(-460, G); this.bubble('It went into its hole... 🕳️ Next time, mouse! Next time!'); });
+      this.later(16000, () => { const e = this.prop('<svg viewBox="0 0 60 30"><circle cx="15" cy="15" r="9" fill="#FFD23E"/><circle cx="45" cy="15" r="9" fill="#FFD23E"/></svg>', -490, G - 110, 60, 30, { css: 'z-index:2' }); this.anim(e, [{ opacity: 0 }, { opacity: 1 }, { opacity: 0 }], { duration: 600, iterations: 3 }); this.faceOnly('laugh'); this.bubble('Hehe, I can see your eyes! 👀'); });
+    }
+    this.done2('chased a mouse', { fun: 20, energy: -12 });
+    void hole;
+    return friend ? 22500 : 19000;
+  }
+
+  chase_balloon() {
+    const b = this.prop('<svg viewBox="0 0 120 360" style="overflow:visible"><path d="M60 150c-4 60 12 120-4 210" stroke="#C9CED8" stroke-width="3" fill="none"/><ellipse cx="60" cy="70" rx="56" ry="70" fill="#E0182D"/><ellipse cx="40" cy="44" rx="12" ry="20" fill="rgba(255,255,255,.35)"/><path d="M54 138h12l-6 12z" fill="#B0101F"/></svg>', 0, 0, 120, 360, { css: 'z-index:5' });
+    this.fly(b, [[1500, 1200, 0]], 10);
+    this.say(this.line('chase.bal0', ['A balloon! 🎈 I want it!', 'Ooh, a red balloon! 🎈']));
+    this.faceOnly('excited');
+    this.later(600, () => this.fly(b, [[1500, 1200, 0], [1350, 420, -6], [1250, 380, 4]], 3000, 'ease-out'));
+    this.later(1200, () => { this.walkX(1250, 1500); this.lookAt(1300, 420); });
+    [0, 1].forEach((k) => this.later(3200 + k * 1500, () => { this.setPose('up', null); this.hop(110 + k * 60, 600); this.sfx('boing'); this.bubble(k ? 'Almost! Jump higher! 💪' : 'Hup! 🙌'); }));
+    this.later(6400, () => { this.setPose('up', null); this.hop(220, 700); this.sfx('boing'); this.bubble('Got it! 🎈'); });
+    this.later(7100, () => {
+      this.faceOnly('surprised'); this.bubble(this.line('chase.bal1', ['Uh oh... I\'m going UP! 😲🎈', 'Wheee! I\'m flying! 🎈', 'Help! I\'m a hot air robot!']));
+      this.feet('shake');
+      this.bodyMove([{ transform: 'translate(' + this.bx + 'px,0)' }, { transform: 'translate(' + (this.bx - 30) + 'px,-200px)' }], { duration: 3200, fill: 'forwards', easing: 'ease-out' });
+      this.fly(b, [[1250, 380, 4], [1190, -80, -4]], 3200, 'ease-out');
+    });
+    this.later(10500, () => { this.faceOnly('excited'); this.bubble('I can see the whole car park from up here! 😆'); });
+    this.later(12500, () => {
+      this.sfx('pop'); this.anim(b, [{ opacity: 1, scale: '1' }, { opacity: 0, scale: '1.6' }], { duration: 200, fill: 'forwards', composite: 'add' });
+      for (let k = 0; k < 6; k++) this.spawn('confetti');
+      this.faceOnly('scared'); this.robo('gasp'); this.bubble('POP! Uh oh... 😱');
+      this.bodyMove([{ transform: 'translate(' + (this.bx - 30) + 'px,-200px)' }, { transform: 'translate(' + (this.bx - 30) + 'px,0)' }], { duration: 450, fill: 'forwards', easing: 'ease-in' });
+    });
+    this.later(12950, () => { this.sfx('thud'); this.feet(null); this.anim(this.$('bd-lift'), [{ transform: 'scale(1.12,.84)' }, { transform: 'scale(1,1)' }], { duration: 400, easing: 'cubic-bezier(.3,1.6,.5,1)' }); });
+    this.later(13600, () => { this.faceOnly('dizzy'); this.bubble('Ooof. Soft landing... sort of. 😵‍💫'); });
+    this.later(16000, () => { this.faceOnly('laugh'); this.robo('laugh'); this.setPose('belly', null); this.bubble('Again! Again! 🎈😂'); });
+    this.done2('flew with a balloon', { fun: 25, energy: -10 });
+    return 19500;
+  }
+
+  /* ---------- acting: famous movie lines with parody costumes ---------- */
+  static get MOVIES() { return [
+    { id: 'knight', title: 'Star Wheels', outfit: 'robe', tools: ['saber'], pose: 'point', q: 'May the Force be with you.', tag: '...and with your car battery! ⚡', fx: 'saber' },
+    { id: 'cyborg', title: 'The Terminatoaster', outfit: 'leather', tools: ['shades'], pose: 'hips', q: 'I\'ll be back.', tag: '...right after this toilet stop. 🚽', fx: 'walkback' },
+    { id: 'ship', title: 'Titanicar', outfit: null, tools: [], pose: 'stretch', q: 'I\'m the king of the world!', tag: '...wait, why is the car sinking? 🚢', fx: 'ship' },
+    { id: 'wizard', title: 'The Lord of the Rings Roads', outfit: 'greyrobe', tools: ['wizard', 'staff'], pose: 'wand', q: 'You shall not pass!', tag: '...unless you use your indicator. 🧙', fx: 'slam' },
+    { id: 'mob', title: 'The Robofather', outfit: 'tux', tools: ['fedora'], pose: 'hug', q: 'I\'m gonna make him an offer he can\'t refuse.', tag: '...a free car wash! 🧽', fx: 'rose' },
+    { id: 'home', title: 'The Wizard of Oz-tralia', outfit: 'ruby', tools: [], pose: 'rest', q: 'There\'s no place like home.', tag: '...except maybe the servo with good pies. 🥧', fx: 'click' },
+    { id: 'alien', title: 'P.I.P. the Extra-Terrestrial', outfit: null, tools: [], pose: 'point', q: 'Pip... phone... home.', tag: '...my battery\'s at 2%! 📱', fx: 'glow' },
+    { id: 'apollo', title: 'Apollo 13 and a Half', outfit: 'astronaut', tools: ['astro'], pose: 'wave', q: 'Houston, we have a problem.', tag: '...we\'re out of snacks! 🍪', fx: 'float' },
+    { id: 'shark', title: 'Jawsome', outfit: null, tools: [], pose: 'cover', q: 'You\'re gonna need a bigger boat.', tag: '...or at least a bigger car. 🦈', fx: 'shark' },
+    { id: 'choc', title: 'Forrest Pip', outfit: 'cardigan', tools: [], pose: 'hold', q: 'Life is like a box of chocolates.', tag: '...I ate them all. Sorry! 🍫', fx: 'choc' },
+    { id: 'ranger', title: 'Toy Garage', outfit: 'ranger', tools: [], pose: 'up', q: 'To infinity and beyond!', tag: '...or at least to the next roundabout! 🚀', fx: 'fly' },
+    { id: 'kid', title: 'Casablanca Camry', outfit: 'tux', tools: ['fedora'], pose: 'point', q: 'Here\'s looking at you, kid.', tag: '...*wink* 😉', fx: 'wink' },
+    { id: 'hasta', title: 'Judgement Pip', outfit: 'leather', tools: ['shades'], pose: 'point', q: 'Hasta la vista, baby.', tag: '...see you at the shops! 🛒', fx: 'shades' },
+    { id: 'swim', title: 'Finding Pip-o', outfit: null, tools: [], pose: 'swing', q: 'Just keep swimming, just keep swimming!', tag: '...wait, robots can\'t swim! 🐠', fx: 'swim' }
+  ]; }
+
+  life_movie() {
+    const n = 3, roles = [];
+    for (let i = 0; i < n; i++) roles.push(this.bag('movie.role', Component.MOVIES));
+    this.say(this.line('movie.start', ['🎬 Pip Pictures presents: Movie Night! 🍿', 'Lights! Camera! ACTION! 🎬', 'Time for Pip\'s famous movie impressions! 🎭']));
+    this.faceOnly('excited');
+    let t = 2600;
+    roles.forEach((r, i) => { this.later(t, () => this.movieRole(r, i + 1)); t += 15000; });
+    this.later(t, () => {
+      this.setOutfit(null); this.showTools([]); this.setPose('hug', null); this.faceOnly('proud');
+      this.sfx('crowd'); for (let k = 0; k < 20; k++) this.spawn('confetti');
+      this.bubble(this.line('movie.end', ['Thank you, thank you! I\'d like to thank my mum, the toaster. 🏆', 'And the award for Best Robot goes to... ME! 🏆', '*bows* No autographs, please. Okay, maybe one. ✍️']));
+      this.bodyMove([{ transform: 'rotate(0)' }, { transform: 'translateY(30px) rotate(0) scaleY(.92)' }, { transform: 'rotate(0)' }], { duration: 900, iterations: 2 });
+    });
+    this.done2('acted in movies', { fun: 28, social: 10 });
+    return t + 6000;
+  }
+
+  movieRole(r, take) {
+    this.setPose('rest', null); this.showTools([]); this.setOutfit(null); this.bx = 0;
+    const clap = this.prop('<svg viewBox="0 0 300 260"><g class="top" style="transform-origin:10px 70px"><rect x="10" y="30" width="280" height="44" fill="#14161B"/><path d="M40 30l-24 44M100 30l-24 44M160 30l-24 44M220 30l-24 44M280 30l-24 44" stroke="#F4F8FF" stroke-width="14"/></g><rect x="10" y="74" width="280" height="180" rx="8" fill="#14161B"/><text x="150" y="140" text-anchor="middle" font-family="Rubik" font-size="28" fill="#F4F8FF" font-weight="700">' + r.title.replace(/&/g, '&amp;') + '</text><text x="150" y="200" text-anchor="middle" font-family="Rubik" font-size="30" fill="#FFD23E">TAKE ' + take + '</text></svg>', 300, 380, 300, 260, { css: 'z-index:6' });
+    this.anim(clap, [{ transform: 'scale(.3)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 300, fill: 'forwards' });
+    this.bubble('🎬 "' + r.title + '"... Take ' + take + '... ACTION!');
+    this.later(1300, () => { const tp = clap.querySelector('.top'); this.anim(tp, [{ transform: 'rotate(-24deg)' }, { transform: 'rotate(0)' }], { duration: 200 }); this.sfx('tap'); });
+    this.later(1800, () => { this.anim(clap, [{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' }); });
+    this.later(2200, () => {
+      if (r.outfit) this.setOutfit(r.outfit);
+      this.showTools(r.tools); this.setPose(r.pose, null);
+      this.puff(960, 700, 'rgba(255,255,255,.7)', 8, 90, 60); this.sfx('poof');
+    });
+    this.later(3400, () => {
+      this.faceOnly(r.id === 'cyborg' || r.id === 'hasta' ? 'cool' : r.id === 'ship' ? 'excited' : r.id === 'wizard' ? 'angry' : r.id === 'shark' ? 'scared' : r.id === 'alien' ? 'sad' : r.id === 'choc' ? 'happy' : 'proud');
+      this.bubble('"' + r.q + '"'); this.say(r.q);
+      const fx = r.fx;
+      if (fx === 'saber') { this.armSwing('R', [-40, -160, -60, -150, -40], { duration: 1800 }); this.sfx('hum'); this.later(600, () => this.sfx('whoosh')); this.later(1200, () => this.sfx('whoosh')); }
+      if (fx === 'walkback') { this.later(1200, () => this.walkX(3000, 1500)); this.later(4600, () => { this.walkX(960, 1300); this.sfx('vroom'); }); }
+      if (fx === 'ship') { const ship = this.prop('<svg viewBox="0 0 900 260"><path d="M0 60h760l140 60-120 140H60z" fill="#14161B"/><path d="M0 60h760l140 60H0z" fill="#E6EAF0"/><path d="M0 120h900" stroke="#E0182D" stroke-width="16"/></svg>', 400, 900, 1100, 300, { css: 'z-index:6' }); this.anim(ship, [{ transform: 'translateY(0) rotate(0)' }, { transform: 'translateY(-14px) rotate(-1deg)' }, { transform: 'translateY(0) rotate(0)' }], { duration: 1600, iterations: 4 }); for (let k = 0; k < 8; k++) this.later(k * 400, () => this.spawn('wind')); this.later(4800, () => { this.anim(ship, [{ transform: 'translateY(0) rotate(0)' }, { transform: 'translateY(260px) rotate(-10deg)' }], { duration: 2400, fill: 'forwards' }); this.sfx('water'); }); }
+      if (fx === 'slam') { this.later(900, () => { this.hop(80, 400); this.later(400, () => { this.sfx('thud'); this.puff(this.bodyRx() - 150, 1080, 'rgba(255,255,255,.8)', 8, 90, 50); this.anim(this.$('bd-root'), [{ transform: 'translateX(0)' }, { transform: 'translateX(-10px)' }, { transform: 'translateX(10px)' }, { transform: 'translateX(0)' }], { duration: 120, iterations: 4 }); }); }); }
+      if (fx === 'rose') { this.showTools(['fedora', 'rose']); this.sfx('drama'); }
+      if (fx === 'click') { for (let k = 0; k < 3; k++) this.later(400 + k * 500, () => { this.kickFoot(k % 2 ? 'L' : 'R', 40, 0, 300); this.sfx('ding'); this.spawn('star'); }); }
+      if (fx === 'glow') { this.arm('R', -170); const g = this.prop('<div style="width:100%;height:100%;border-radius:50%;background:radial-gradient(circle,#FFFFFF,#FF8A4C 40%,rgba(255,138,76,0) 70%)"></div>', 0, 0, 120, 120, { css: 'z-index:7' }); const hp = this.handPt('R'); this.fly(g, [[hp[0] - 60, hp[1] - 160]], 10); this.anim(g, [{ opacity: .4, transform: 'scale(.8)' }, { opacity: 1, transform: 'scale(1.2)' }], { duration: 600, iterations: 6, direction: 'alternate' }); this.sfx('magic'); }
+      if (fx === 'float') { this.bodyMove([{ transform: 'translateY(0) rotate(0)' }, { transform: 'translateY(-40px) rotate(-6deg)' }, { transform: 'translateY(0) rotate(4deg)' }, { transform: 'translateY(0) rotate(0)' }], { duration: 3000, iterations: 2 }); this.sfx('beeps'); }
+      if (fx === 'shark') { const fin = this.prop('<svg viewBox="0 0 200 160"><path d="M10 150C60 140 110 60 120 0c30 60 50 110 70 150z" fill="#6E7685"/></svg>', 0, 0, 200, 160, { css: 'z-index:6' }); this.fly(fin, [[-1400, 960], [3400, 960]], 4500, 'ease-in-out'); this.sfx('heartbeat'); this.later(1200, () => this.sfx('heartbeat')); }
+      if (fx === 'choc') { const box = this.prop('<svg viewBox="0 0 260 120"><rect x="4" y="20" width="252" height="96" rx="12" fill="#7A2E2E"/><g fill="#4A2A1A">' + [0, 1, 2, 3, 4].map((i) => '<circle cx="' + (36 + i * 47) + '" cy="68" r="18"/>').join('') + '</g></svg>', 0, 0, 260, 120, { css: 'z-index:6' }); const hp = this.handPt('R'); this.fly(box, [[hp[0] - 200, hp[1] - 80]], 10); this.later(2200, () => { this.sfx('munch'); this.setPose('mouth', null); }); this.later(3200, () => this.sfx('munch')); }
+      if (fx === 'fly') { this.hop(260, 1200); this.sfx('whoosh'); for (let k = 0; k < 5; k++) this.spawn('star'); }
+      if (fx === 'wink') { this.later(1500, () => { this.faceOnly('wink'); this.sfx('wink'); }); }
+      if (fx === 'shades') { this.later(1600, () => { this.sfx('cool'); this.walkX(3000, 1800); }); this.later(5200, () => this.walkX(960, 1000)); }
+      if (fx === 'swim') { this.armSwing('L', [150, 30, 150], { duration: 700, iterations: 5 }); this.armSwing('R', [-30, -150, -30], { duration: 700, iterations: 5 }); this.bodyMove([{ transform: 'translateY(0)' }, { transform: 'translateY(-16px)' }, { transform: 'translateY(0)' }], { duration: 700, iterations: 5 }); for (let k = 0; k < 6; k++) this.later(k * 500, () => this.spawn('bubble')); }
+    });
+    this.later(9200, () => { this.faceOnly('laugh'); this.bubble(r.tag); this.say(r.tag.replace(/^\.\.\./, '')); });
+    this.later(13400, () => { this.bubble('✂️ CUT! That\'s a wrap!'); this.sfx('tap'); this.setPose('rest', null); });
+  }
+
+  /* =================== thrown too hard: Pip breaks, smokes, leaks, then fixes itself =================== */
+  breakDown() {
+    const tok = this.brkTok = (this.brkTok || 0) + 1;
+    this.broken = true; this.brokeAt = Date.now(); this.brkFixing = false; this.bx = 0;
+    this.chainStop(); this.stopShow(); clearTimeout(this.moodT);
+    this.showing = true; this.waiting = false;
+    const ts = (this.brkTs = []), at = (ms, fn) => ts.push(setTimeout(() => { if (tok === this.brkTok) fn(); }, ms));
+    const G = 1082, rx = 960;
+    this.faceOnly('dizzy'); this.sfx('thud'); this.sfx('screech');
+    this.bubble(this.pick(['💥 CRASH!', 'KRZZZT! 💥', 'BONK! 💥']));
+    const scr = this.$('bd-screen'), hd = this.$('bd-head'), aL = this.$('bd-armL'), aR = this.$('bd-armR'), ant = this.$('bd-antB');
+    const keep = [];
+    const A = (el, kf, o) => { if (!el || !el.animate) return null; const a = el.animate(kf, o); keep.push(a); return a; };
+    this.brkAnims = keep;
+    /* screen glitch */
+    A(scr, [{ filter: 'none' }, { filter: 'hue-rotate(90deg) brightness(1.6)' }, { filter: 'none' }, { filter: 'invert(1)' }, { filter: 'none' }], { duration: 400, iterations: 12 });
+    A(hd, [{ transform: 'rotate(0) translateY(0)' }, { transform: 'rotate(16deg) translateY(40px)' }], { duration: 500, fill: 'forwards', easing: 'cubic-bezier(.3,1.6,.5,1)' });
+    /* an arm falls off, the antenna bends */
+    if (this.bodyOn()) {
+      A(aL, [{ transform: 'translate(0,0) rotate(0)' }, { transform: 'translate(-120px,330px) rotate(-130deg)' }], { duration: 650, fill: 'forwards', easing: 'cubic-bezier(.5,0,.8,.6)' });
+      at(650, () => this.sfx('tap'));
+      A(aR, [{ transform: 'rotate(0)' }, { transform: 'rotate(40deg)' }, { transform: 'rotate(10deg)' }], { duration: 900, fill: 'forwards' });
+      this.feet('shake');
+    }
+    A(ant, [{ transform: 'rotate(0)' }, { transform: 'rotate(-55deg)' }], { duration: 400, fill: 'forwards', easing: 'cubic-bezier(.3,1.6,.5,1)' });
+    /* smoke and sparks */
+    for (let k = 0; k < 26; k++) at(200 + k * 260, () => { this.brkPuff(rx + (Math.random() - .5) * 200, 60, 'rgba(90,92,100,.75)'); if (k % 4 === 0) this.spawn('spark'); if (k % 5 === 0) this.sfx('buzz'); });
+    /* leaking: coolant drips and a puddle */
+    const pud = this.prop('<svg viewBox="0 0 600 70"><ellipse cx="300" cy="35" rx="296" ry="30" fill="#3EA6FF" opacity=".75"/><ellipse cx="240" cy="26" rx="120" ry="8" fill="rgba(255,255,255,.35)"/></svg>', rx - 300, G - 50, 600, 70, { cls: 'bd-brkProp', css: 'z-index:1;transform:scaleX(.05)' });
+    A(pud, [{ transform: 'scaleX(.05)' }, { transform: 'scaleX(1)' }], { duration: 6000, fill: 'forwards', easing: 'ease-out' });
+    for (let k = 0; k < 22; k++) at(300 + k * 280, () => { const d = this.prop('<div style="width:100%;height:100%;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:#3EA6FF"></div>', rx - 60 + Math.random() * 120, 860, 16, 24, { cls: 'bd-brkProp', css: 'z-index:5' }); const a = d.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(210px)', opacity: .6 }], { duration: 420, easing: 'ease-in', fill: 'forwards' }); a.onfinish = () => d.remove(); if (k % 4 === 0) this.sfx('water'); });
+    at(1200, () => { this.bubble(this.pick(['ERR0R 404: Pip.exe has stopped working 🤖💥', 'Sys...tem... fail...ure... bzzzt...', 'Oil... leak... smoke... not... good...'])); this.sfx('alarm2'); });
+    at(4200, () => { this.faceOnly('sad'); this.bubble(this.pick(['Ow... I think something fell off... 😢 (tap me to help!)', 'My arm! Where\'s my arm?! 😭 Tap to help me fix it!', 'I\'m leaking... that\'s my coolant! 💧😣 Tap me!'])); });
+    /* repair: after a while on its own, or straight away when you tap Pip */
+    const repair = () => {
+      if (this.brkFixing) return; this.brkFixing = true;
+      const r = (ms, fn) => ts.push(setTimeout(() => { if (tok === this.brkTok) fn(); }, ms));
+      r(0, () => { this.faceOnly('thinking'); this.bubble('🔧 Self-repair mode... activating...'); this.sfx('beeps'); });
+      r(1000, () => { keep.forEach((a) => { try { a.reverse(); } catch (e) {} }); this.sfx('power'); for (let k = 0; k < 5; k++) this.spawn('spark'); });
+      r(2200, () => {
+        keep.forEach((a) => { try { a.cancel(); } catch (e) {} });
+        document.querySelectorAll('.bd-brkProp').forEach((e) => e.remove());
+        this.feet(null); this.setPose('rest', null);
+        this.showTools(['plaster']);
+        const mop = this.prop('<svg viewBox="0 0 100 300"><rect x="44" y="0" width="12" height="230" fill="#B07A45"/><path d="M10 230h80l10 70H0z" fill="#E6EAF0"/></svg>', rx + 160, G - 300, 100, 300, { cls: 'bd-brkProp', css: 'z-index:5' });
+        mop.animate([{ transform: 'rotate(-14deg)' }, { transform: 'rotate(14deg)' }], { duration: 400, iterations: 4, direction: 'alternate' });
+        this.sfx('towel'); this.faceOnly('happy');
+        this.bubble(this.pick(['Fixed! Mostly. A plaster makes everything better. 🩹', 'All patched up! Tough little robot! 💪🩹', 'Good as new! ...ish. 🩹']));
+      });
+      r(4000, () => { document.querySelectorAll('.bd-brkProp').forEach((e) => e.remove()); });
+      r(4900, () => {
+        this.broken = false; this.showing = false; this.brkFix = null;
+        this.play('sad', this.pick(['Please be gentle next time... I\'m fragile! 🥺', 'Let\'s not do THAT again, okay? 😣', 'Being thrown is fun... crashing is NOT. 🙏', 'Thanks for helping me fix up! 💙']), 6000);
+        this.need('comfort', -20); this.walkHome();
+      });
+    };
+    this.brkFix = () => { if (this.brkFixing) return; ts.forEach(clearTimeout); ts.length = 0; this.sfx('tap'); this.bubble(this.pick(['Thanks! Hold still, fixing... 🔧', 'Ooh, a helping hand! 🔧'])); repair(); };
+    at(7600, repair);
+  }
+
+  brkPuff(x, y, col) {
+    const s = 60 + Math.random() * 60;
+    const d = this.prop('<div style="width:100%;height:100%;border-radius:50%;background:' + col + ';filter:blur(4px)"></div>', x - s / 2, y, s, s, { cls: 'bd-brkProp', css: 'z-index:7' });
+    const a = d.animate([{ transform: 'translate(0,0) scale(.5)', opacity: .9 }, { transform: 'translate(' + ((Math.random() - .5) * 160) + 'px,-300px) scale(2.4)', opacity: 0 }], { duration: 1800, easing: 'ease-out', fill: 'forwards' });
+    a.onfinish = () => d.remove();
+  }
+
+  /* =================== driving: Pip steers with the car =================== */
+  driveUpdate(now) {
+    const v = this.speed(), s = this.car(), L = this.live();
+    const moving = v != null && v > 3 && this.bodyOn() && !this.airborne && !this.broken;
+    const w = this.$('bd-drvWheel');
+    // Speed changes: lean back when speeding up, forward when braking.
+    if (v != null && this.lastV != null && now - (this.lastVAt || 0) < 3000) {
+      const dv = (v - this.lastV) / Math.max(.3, (now - this.lastVAt) / 1000);
+      if (moving && !this.showing && now - (this.leanAt || 0) > 2500) {
+        if (dv < -9) { this.leanAt = now; this.bodyMove([{ transform: 'rotate(0)' }, { transform: 'translateY(10px) rotate(4deg)', offset: .3 }, { transform: 'rotate(0)' }], { duration: 900 }); if (dv < -16 && now - (this.brakeSaid || 0) > 60000) { this.brakeSaid = now; this.bubble(this.pick(['Whoa! Big brake! 😲', 'Easy does it! 🛑', 'Ooh, that was a quick stop!'])); } }
+        else if (dv > 7) { this.leanAt = now; this.bodyMove([{ transform: 'rotate(0)' }, { transform: 'translateY(-6px) rotate(-3deg)', offset: .3 }, { transform: 'rotate(0)' }], { duration: 1000 }); }
+      }
+    }
+    if (v != null) { this.lastV = v; this.lastVAt = now; }
+    const want = moving && !this.showing && !(Component.MOODS[this.mood] || {}).show;
+    if (want && !w) {
+      const d = this.prop('<svg viewBox="0 0 100 100" width="100%" height="100%"><circle cx="50" cy="50" r="44" fill="none" stroke="#2A2E37" stroke-width="10"/><circle cx="50" cy="50" r="44" fill="none" stroke="#3A3F4A" stroke-width="3"/><circle cx="50" cy="50" r="13" fill="#1C2028" stroke="#3A3F4A" stroke-width="2"/><path d="M8 52h29M63 52h29M50 63v30" stroke="#2A2E37" stroke-width="8"/><rect x="45" y="4" width="10" height="5" rx="2" fill="#E0182D"/></svg>', 770, 690, 380, 380, { cls: 'bd-drvItem', css: 'z-index:4;transition:transform .12s linear' });
+      d.id = 'bd-drvWheel';
+      this.setPose('steer', null); this.driveSteer(L && L.s.steer);
+    } else if (!want && w) { w.remove(); if (this.poseName === 'steer' && !this.showing) this.setPose('rest', null); }
+    else if (want && this.poseName !== 'steer') this.setPose('steer', null);
+    // Blinkers: an arrow flashes on that side, and Pip glances.
+    const turn = moving || (v != null && v > 0) ? s.turn || 0 : 0, bl = this.$('bd-blink');
+    if ((turn === 1 || turn === 2) && this.bodyOn()) {
+      if (!bl || bl.dataset.side !== String(turn)) {
+        if (bl) bl.remove();
+        const left = turn === 1;
+        const a = this.prop('<svg viewBox="0 0 120 100"><path d="' + (left ? 'M10 50L60 6v26h52v36H60v26z' : 'M110 50L60 6v26H8v36h52v26z') + '" fill="#5BF0A0"/></svg>', left ? 320 : 1480, 420, 120, 100, { cls: 'bd-drvItem', css: 'z-index:4' });
+        a.id = 'bd-blink'; a.dataset.side = String(turn);
+        a.animate([{ opacity: 1 }, { opacity: 1, offset: .5 }, { opacity: .1, offset: .51 }, { opacity: .1 }], { duration: 760, iterations: Infinity });
+      }
+    } else if (bl) bl.remove();
+    // Reverse: Pip looks behind.
+    const rev = s.gearName === 'R' && this.bodyOn() && !this.showing && !this.airborne;
+    if (rev && !this.revLook) { this.revLook = true; this.turnTo(150, 700); }
+    else if (!rev && this.revLook) { this.revLook = false; this.turnTo(0, 700); }
+  }
+
+  driveSteer(raw) {
+    const w = this.$('bd-drvWheel');
+    if (raw == null || !isFinite(raw)) return;
+    this.steerMax = Math.max(this.steerMax || 90, Math.abs(raw));
+    const flip = (() => { try { return localStorage.getItem('hu.pipSteerFlip') === '1'; } catch (e) { return false; } })() ? -1 : 1;
+    const k = Math.max(-1, Math.min(1, raw / this.steerMax)) * flip;
+    if (w) w.style.transform = 'rotate(' + (k * 270).toFixed(1) + 'deg)';
+    if (w && this.poseName === 'steer') { this.arm('L', -55 + k * 40, 'f'); this.arm('R', 55 + k * 40, 'f'); }
+    if (w) { this.look = [k * 110, -10]; this.placeEyes(); }
+  }
+
+  /* =================== break reminders on long drives =================== */
+  breakPrefs() { try { const v = localStorage.getItem('hu.pipBreak'); return v === 'off' ? 0 : v === '90' ? 90 : 120; } catch (e) { return 120; } }
+  driveState() { if (!this.drv) { try { this.drv = JSON.parse(localStorage.getItem('hu.pipDrive') || 'null'); } catch (e) {} this.drv = this.drv || { start: 0, last: 0, next: 0 }; } return this.drv; }
+  driveSave() { try { localStorage.setItem('hu.pipDrive', JSON.stringify(this.drv)); } catch (e) {} }
+  driveMins() { const d = this.driveState(); return d.start ? Math.round((Math.min(Date.now(), d.last + 60000) - d.start) / 60000) : 0; }
+
+  breakWatch(now) {
+    const v = this.speed(), d = this.driveState();
+    if (v != null && v > 5) {
+      if (!d.start || now - d.last > 15 * 60000) {
+        if (d.start && d.reminded) d.praise = true;
+        d.start = now; d.next = 0; d.reminded = false;
+      }
+      d.last = now;
+      if (d.praise && now - d.start > 60000) { d.praise = false; this.play('proud', this.pick(['Good break! Feeling fresh? Let\'s go! 💪', 'Rested and ready! Great job taking a break. 😊']), 6000); }
+      const every = this.breakPrefs();
+      if (every) {
+        const hr = new Date().getHours(), night = hr >= 22 || hr < 5;
+        const first = (night ? Math.min(60, every) : every) * 60000;
+        const due = d.next || d.start + first;
+        if (now >= due) { d.next = now + 30 * 60000; d.reminded = true; this.breakRemind(Math.round((now - d.start) / 60000), night); }
+      }
+      if (now - (d.savedAt || 0) > 30000) { d.savedAt = now; this.driveSave(); }
+    }
+  }
+
+  breakRemind(mins, night) {
+    const h = Math.floor(mins / 60), m = mins % 60, dur = h ? h + (h === 1 ? ' hour' : ' hours') + (m >= 10 ? ' and ' + m + ' minutes' : '') : mins + ' minutes';
+    this.chainStop(); this.stopShow(); clearTimeout(this.moodT);
+    this.play(night ? 'sleepy' : 'worried', this.pick([
+      'We\'ve been driving for ' + dur + '. Time for a break? Stretch your legs, have a drink. ☕🛑',
+      'Break time! ' + dur + ' on the road. Stop, revive, survive! 🛑',
+      dur + ' of driving! How about a rest stop? I\'ll guard the car. 😊☕'
+    ]) + (night ? ' It\'s late, too. Tired eyes need rest. 🌙' : ''), 12000);
+    this.sfx('bell');
+    this.setState({ breakCard: { mins, at: Date.now() } });
+  }
+
   renderVals() {
     const L = this.live();
     const mic = L ? L.s.buddyMic || 'idle' : this.state.demoMic || 'idle';
@@ -5225,26 +6131,20 @@ class Component extends DCLogic {
         if (this.state.simSpeed == null) this.setState({ simSpeed: 0 });
         this.simTarget = s;
       } })),
-      micBg: listening ? (this.accent() || '#3EE8FF') : '#12141A', micFg: listening ? (this.accent() ? '#FFFFFF' : '#000000') : (this.accent() || '#3EE8FF'),
-      micAnim: listening ? 'animation: bdMic 1.2s ease-out infinite' : 'box-shadow: 0 0 0 1px #23262D',
-      micLabel: listening ? 'Listening' : 'Talk to ' + Component.NAME,
-      micHint: listening ? (always ? 'Always listening. Say hello! (tap to pause)' : 'Listening... (tap to stop)') : always && Date.now() < (this.micPauseUntil || 0) ? 'Paused for 2 minutes. Tap to listen.' : MICTXT[mic] ? MICTXT[mic] : this.musicOn() && always ? 'Keep listening waits while music plays. Tap the mic to talk.' : 'Tap and say hello',
-      listen: () => {
-        this.touched();
-        this.sfx('mic');
-        if (this.mood === 'sleep') { this.waiting = false; this.setFace('yawn'); }
-        if (L) { if (listening && always) this.micPauseUntil = Date.now() + 120000; else this.micPauseUntil = 0; try { HU.buddyListen(!listening, always); } catch (e) {} }
-        else this.webListen();
-        this.look = [0, -30]; this.placeEyes();
-      },
-      alwaysPressed: always ? 'true' : 'false', alwaysBg: always ? (this.accent() || '#3EE8FF') : '#0E0F12', alwaysFg: always ? (this.accent() ? '#FFFFFF' : '#000000') : '#C9CED8',
-      toggleAlways: () => {
-        const on = !always;
-        try { localStorage.setItem('hu.buddyAlways', on ? 'on' : 'off'); } catch (e) {}
-        this.micPauseUntil = 0; this.micIdleAt = 0;
-        if (L) { try { HU.buddyListen(on, on); } catch (e) {} }
-        this.setState({ t: Date.now() });
-      },
+      quickBtns: [['👋', 'Hello', 'hello'], ['🌤️', 'Weather', 'weather'], ['😂', 'Joke', 'joke'], ['📖', 'Story', 'story'], ['🚗', 'Car info', 'car'], ['🎵', 'Song', 'song'], ['🎬', 'Movie', 'movie']]
+        .map(([icon, label, k]) => ({ icon, label, tap: () => this.quick(k) })),
+      songShown: !!(this.songState === 'playing' || this.songState === 'paused'), songText: this.songTitle || 'Song',
+      songPauseLabel: this.songState === 'paused' ? 'Play' : 'Pause',
+      songPause: () => { try { HU.pipSongPause(); } catch (e) {} },
+      songNext: () => { try { HU.pipSongRandom(); } catch (e) {} },
+      songStop: () => { try { HU.pipSongStop(); } catch (e) {} this.songOn = false; this.songState = 'stopped'; this.setState({ t: Date.now() }); },
+      carCardOn: !!this.state.carCard, carRows: (this.state.carCard || []).map(([k, v]) => ({ k, v })), carCardClose: () => this.setState({ carCard: null }),
+      breakOn: !!this.state.breakCard,
+      breakText: this.state.breakCard ? 'We\'ve been driving for ' + (this.state.breakCard.mins >= 60 ? Math.floor(this.state.breakCard.mins / 60) + ' h ' + (this.state.breakCard.mins % 60) + ' min' : this.state.breakCard.mins + ' min') + '. A short stop every 2 hours helps you stay alert: stretch, have a drink, get some fresh air.' : '',
+      breakOk: () => { this.setState({ breakCard: null }); this.play('happy', this.pick(['Good plan! I\'ll keep an eye out for a rest stop. 🛑', 'Thanks! Safe driver, happy Pip. 😊']), 5000); },
+      breakLater: () => { const d = this.driveState(); d.next = Date.now() + 15 * 60000; this.driveSave(); this.setState({ breakCard: null }); this.bubble('Okay! I\'ll remind you in 15 minutes. ⏰'); },
+      breakSw: [['Every 1½ hours', '90'], ['Every 2 hours', '120'], ['Off', 'off']].map(([label, k]) => { const on = String(this.breakPrefs() || 'off') === k; return { label, on: on ? 'true' : 'false', bg: on ? (this.accent() || '#3EE8FF') : '#0A0B0E', fg: on ? (this.accent() ? '#FFFFFF' : '#000000') : '#C9CED8', pick: () => { try { localStorage.setItem('hu.pipBreak', k); } catch (e) {} this.setState({ t: Date.now() }); } }; }),
+      steerSw: [['Normal', '0'], ['Flipped', '1']].map(([label, k]) => { let cur = '0'; try { cur = localStorage.getItem('hu.pipSteerFlip') === '1' ? '1' : '0'; } catch (e) {} const on = cur === k; return { label, on: on ? 'true' : 'false', bg: on ? (this.accent() || '#3EE8FF') : '#0A0B0E', fg: on ? (this.accent() ? '#FFFFFF' : '#000000') : '#C9CED8', pick: () => { try { localStorage.setItem('hu.pipSteerFlip', k); } catch (e) {} this.setState({ t: Date.now() }); } }; }),
       sfxPressed: this.soundOff() ? 'false' : 'true', sfxBg: this.soundOff() ? '#0E0F12' : (this.accent() || '#3EE8FF'), sfxFg: this.soundOff() ? '#C9CED8' : (this.accent() ? '#FFFFFF' : '#000000'),
       toggleSfx: () => { try { localStorage.setItem('hu.buddySfx', this.soundOff() ? 'on' : 'off'); } catch (e) {} if (!this.soundOff()) this.sfx('happy'); this.setState({ t: Date.now() }); },
       nameDisp: this.state.nameOpen ? 'block' : 'none',

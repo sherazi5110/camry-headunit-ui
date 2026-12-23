@@ -428,6 +428,11 @@ public class ScreenActivity extends Activity implements CarInfoClient.Listener, 
         @JavascriptInterface public void brainDelete() { Brain.delete(ScreenActivity.this); }
         @JavascriptInterface public void brainChat(final String json) { Brain.chat(ScreenActivity.this, json); }
         @JavascriptInterface public void brainWarm(final String json) { Brain.warm(ScreenActivity.this, json); }
+        /** Pip's music player: a random song from the head unit's music, pause/play, stop, and how many songs there are. */
+        @JavascriptInterface public boolean pipSongRandom() { return PipSongs.random(ScreenActivity.this); }
+        @JavascriptInterface public void pipSongPause() { runOnUiThread(PipSongs::pauseToggle); }
+        @JavascriptInterface public void pipSongStop() { runOnUiThread(() -> PipSongs.stop(ScreenActivity.this)); }
+        @JavascriptInterface public int pipSongCount() { return PipSongs.count(ScreenActivity.this); }
         /** Pip's voice: say this after what it's saying now (no cut-off). */
         @JavascriptInterface public void pipSayMore(final String text, final double speed, final double pitch) { CuteVoice.sayMore(ScreenActivity.this, text, (float) speed, (float) pitch); }
 

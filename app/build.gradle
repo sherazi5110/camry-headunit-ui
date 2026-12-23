@@ -2,31 +2,6 @@ plugins {
     id 'com.android.application'
 }
 
-// Pip's offline ears: Moonshine Base (English speech to text, about 140 MB) and the Silero voice
-// detector, both run by sherpa-onnx (already in the app for Pip's voice). Fetched once, built in as assets/asr.
-def asrName = 'sherpa-onnx-moonshine-base-en-quantized-2026-02-27'
-def asrDir = file('asr-assets/asr')
-if (!new File(asrDir, 'silero_vad.onnx').exists()) {
-    def tar = file("libs/${asrName}.tar.bz2")
-    def fetch = { String url, File to ->
-        to.parentFile.mkdirs()
-        logger.lifecycle("Downloading ${url}")
-        def tmp = new File(to.path + '.part')
-        new URL(url).withInputStream { input -> tmp.withOutputStream { it << input } }
-        tmp.renameTo(to)
-    }
-    if (!tar.exists()) fetch("https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/${asrName}.tar.bz2", tar)
-    def unpacked = file('libs/asr-unpacked')
-    project.delete(unpacked, asrDir)
-    project.copy { from tarTree(resources.bzip2(tar)); into unpacked }
-    project.copy {
-        from new File(unpacked, asrName)
-        into asrDir
-        include 'encoder_model.ort', 'decoder_model_merged.ort', 'tokens.txt'
-    }
-    fetch('https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad.onnx', new File(asrDir, 'silero_vad.onnx'))
-}
-
 // Pip's cute voice: sherpa-onnx (offline neural text to speech, from its GitHub release) and the
 // Piper "Amy" voice, built into the app as assets/voice-amy. Only the English pronunciation data is kept.
 def sherpaVersion = '1.12.40'
@@ -96,7 +71,7 @@ android {
     }
 
     sourceSets {
-        main { assets.srcDirs += ['asr-assets', 'voice-assets'] }
+        main { assets.srcDirs += ['voice-assets'] }
     }
 
     androidResources {

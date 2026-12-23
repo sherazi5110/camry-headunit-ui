@@ -174,11 +174,11 @@ final class Brain {
             try {
                 JSONObject o = new JSONObject(json);
                 id = o.optInt("id");
-                final int fid = id, max = Math.max(1, o.optInt("max", 2));
+                final int fid = id, max = Math.max(1, o.optInt("max", 2)), len = Math.max(80, o.optInt("len", 140));
                 if (my != ask) return;
                 open(c);
                 final int[] sent = {0};
-                byte[] b = LlamaNative.nativeGenerateStream(handle, prompt(o, true), 64, 0.6f, 1.1f, 0.08f, 40,
+                byte[] b = LlamaNative.nativeGenerateStream(handle, prompt(o, true), len > 200 ? 200 : 64, 0.6f, 1.1f, 0.08f, 40,
                         (int) (System.nanoTime() & 0x7fffffff), so -> {
                             if (my != ask) return false;
                             String t = new String(so, StandardCharsets.UTF_8);
@@ -188,7 +188,7 @@ final class Brain {
                                 try { LiveState.put("brainPart", new JSONObject().put("id", fid).put("text", t.trim()).put("at", System.currentTimeMillis())); } catch (Exception ignored) { }
                             }
                             // Up to "max" sentences, but stop after two once it's getting long.
-                            return n < max && !(n >= 2 && t.length() > 140);
+                            return n < max && !(n >= 2 && t.length() > len);
                         });
                 text = b == null ? "" : new String(b, StandardCharsets.UTF_8).trim();
             } catch (Throwable e) {

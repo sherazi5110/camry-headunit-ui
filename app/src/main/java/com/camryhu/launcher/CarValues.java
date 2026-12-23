@@ -13,9 +13,12 @@ import java.util.Set;
  * handlers inside that service (Hiworld / Simple Soft / Raise / Binary).
  */
 final class CarValues {
+    private static double lastSteer = 1e9;
+    private static long lastSteerAt;
     static final int CURRENT_SPEED = 140062;   // float, km/h
     static final int GEAR = 140080;            // int, raw byte from the CAN box (meaning not confirmed yet)
     static final int TURN_SIGNAL = 140058;     // int: 0 off, 1 left, 2 right, 3 hazard
+    static final int STEER_ANGLE = 140057;     // steering angle from the CAN box (for the reverse camera lines); sign and scale vary by box
     static final int POSITION_LIGHT = 140059;  // int
     static final int DOORS = 50001;            // bundle: frontLeft, frontRight, rearLeft, rearRight, trunk, hood
     static final int OUT_TEMP = 30023;         // bundle: value, unit
@@ -74,6 +77,13 @@ final class CarValues {
                 case GEAR:
                     LiveState.put("gearRaw", ((Number) v).intValue());
                     break;
+                case STEER_ANGLE: {
+                    // Pip turns its wheel with the car's. Sent at most ~12 times a second, and only when it moves.
+                    double a2 = v instanceof Number ? ((Number) v).doubleValue() : v instanceof JSONObject ? ((JSONObject) v).optDouble("value", Double.NaN) : Double.NaN;
+                    long t2 = System.currentTimeMillis();
+                    if (!Double.isNaN(a2) && Math.abs(a2 - lastSteer) >= 1 && t2 - lastSteerAt > 80) { lastSteer = a2; lastSteerAt = t2; LiveState.put("steer", a2); }
+                    break;
+                }
                 case TURN_SIGNAL:
                     LiveState.put("turn", ((Number) v).intValue());
                     break;
