@@ -13,7 +13,7 @@
 <script src="stories.js"></script>
 <script src="acts.js"></script>
 <script src="health.js"></script>
-<script src="brain.js"></script>
+<script src="brain.js"></script><script src="mind.js"></script>
 <script src="cloth.js"></script>
 
 <style>
@@ -546,6 +546,11 @@ button{font-family:inherit;cursor:pointer}
 <div class="bd-sec">Needs (Pip's routine follows these)</div>
 <sc-for list="{{needBars}}" as="n" hint-placeholder-count="5"><div style="width: 100%; display: flex; align-items: center; gap: 10px; font-size: 14px; color: #C9CED8"><span style="width: 80px">{{n.label}}</span><span style="flex: 1; height: 10px; border-radius: 5px; background: #1A1D24; overflow: hidden"><span style="display: block; height: 100%; {{n.bar}}"></span></span><span style="width: 34px; text-align: right">{{n.val}}</span></div></sc-for>
 <sc-for list="{{needBtns}}" as="v" hint-placeholder-count="6"><button type="button" class="bd-chip" onClick="{{v.tap}}">{{v.label}}</button></sc-for>
+<div class="bd-sec">Body (changes with everything Pip does; it decides what to do next from these)</div>
+<sc-for list="{{bodyBars}}" as="n" hint-placeholder-count="8"><div style="width: 100%; display: flex; align-items: center; gap: 10px; font-size: 14px; color: #C9CED8"><span style="width: 80px">{{n.label}}</span><span style="flex: 1; height: 10px; border-radius: 5px; background: #1A1D24; overflow: hidden"><span style="display: block; height: 100%; {{n.bar}}"></span></span><span style="width: 34px; text-align: right">{{n.val}}</span></div></sc-for>
+<div class="bd-sec">Pip's last decisions and plans</div>
+<sc-for list="{{mindLines}}" as="n" hint-placeholder-count="4"><div style="width: 100%; font-size: 13px; color: #C9CED8; line-height: 1.35">{{n.text}}</div></sc-for>
+<button type="button" class="bd-chip" onClick="{{thinkTap}}" style="background: #3EE8FF; color: #000; border-color: #3EE8FF">💭 What are you thinking?</button>
 <div class="bd-sec">Pretend time of day</div>
 <sc-for list="{{timeBtns}}" as="v" hint-placeholder-count="6"><button type="button" class="bd-chip" onClick="{{v.tap}}" aria-pressed="{{v.on}}">{{v.label}}</button></sc-for>
 <div class="bd-sec">Life: things Pip does by itself</div>
@@ -1234,7 +1239,7 @@ class Component extends DCLogic {
       if (k === 'fly') this.flyChase(); else this.sneeze();
     }
     /* the daily timetable (brain.js): meals, drinks, workout, cleaning, medicine, water reminders */
-    if (this.brainDue) { let due = null; try { due = this.brainDue(now, moving); } catch (e) { due = null; } if (due) { this.lastPlan = { pick: due, top: 'on the timetable', why: '' }; this.startLife(due, now); return; } }
+    if (this.brainDue) { let due = null; try { due = this.brainDue(now, moving); } catch (e) { due = null; } if (due === true) return; if (due) { this.lastPlan = { pick: due, top: 'on the timetable', why: '' }; this.startLife(due, now); return; } }
     if (now > this.nextRandom) { this.planNext(now); return; }
     if (this.mood === 'neutral' && !moving && now > (this.nextQuirk || 0)) { this.nextQuirk = now + 9000 + Math.random() * 16000; if (this.nextQuirk && this.quirked) this.quirk(); this.quirked = true; return; }
     if (this.mood === 'neutral' && Math.random() < 0.4) {
@@ -5473,7 +5478,7 @@ class Component extends DCLogic {
   runChain(name, steps, then) {
     this.chainStop();
     this.chainName = name;
-    if (name !== 'drive') this.log('did', { wake: 'woke up slowly', bedtime: 'got ready for bed', meal: 'had a snack (and washed my hands!)', sport: 'cooled down after sport', wee: 'went to the toilet' }[name] || name);
+    if (name !== 'drive') this.log('did', { wake: 'woke up slowly', bedtime: 'got ready for bed', meal: 'had a snack (and washed my hands!)', sport: 'cooled down after sport', wee: 'went to the toilet', shower: 'had a shower after sport' }[name] || name);
     let i = 0;
     const step = () => {
       clearInterval(this.chainFx);
@@ -5638,6 +5643,9 @@ class Component extends DCLogic {
     const col = (v) => v < 25 ? '#FF5A3C' : v < 50 ? '#FFB547' : '#3EE8FF';
     const hr = this.simHour;
     return {
+      bodyBars: this.mindBars ? this.mindBars() : [],
+      mindLines: this.mindLines ? this.mindLines() : [],
+      thinkTap: go(() => { if (this.mindAnswer) this.mindAnswer(); }),
       needBars: ['energy', 'fun', 'social', 'hunger', 'comfort'].map((k) => ({ label: k[0].toUpperCase() + k.slice(1), val: String(Math.round(n[k] || 0)), bar: 'width: ' + Math.round(n[k] || 0) + '%; background: ' + col(n[k] || 0) })),
       needBtns: [['Tired', 'energy'], ['Bored', 'fun'], ['Lonely', 'social'], ['Hungry', 'hunger'], ['Uncomfortable', 'comfort'], ['All full', null]].map(([label, k]) => ({ label, tap: () => {
         if (!this.needs) return; if (k) this.needs[k] = 12; else Object.keys(this.needs).forEach((x) => { this.needs[x] = 90; }); this.needsSave(); this.setState({ t: Date.now() }); } })),
