@@ -372,7 +372,10 @@ public class ScreenActivity extends Activity implements CarInfoClient.Listener, 
         /** Robot buddy: start or stop listening; keep = listen again after each phrase. */
         @JavascriptInterface
         public void buddyListen(final boolean on, final boolean keep) {
-            runOnUiThread(new Runnable() { @Override public void run() { Buddy.listen(ScreenActivity.this, on, keep); } });
+            runOnUiThread(new Runnable() { @Override public void run() {
+                if (on && !resumed) return; // never open the microphone while another app is on screen
+                Buddy.listen(ScreenActivity.this, on, keep);
+            } });
         }
 
         /** Robot buddy: Pip's own voice talks for about ms; the microphone waits so it doesn't hear Pip. */

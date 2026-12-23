@@ -137,18 +137,12 @@ final class Buddy {
             if (speaking) { again(800); return; }
             long mute = muteUntil - System.currentTimeMillis();
             if (mute > 0) { again(mute + 300); return; }
-            // Keep listening waits while music plays (a tap on the mic still works).
-            if (musicPlaying()) { LiveState.put("buddyMic", "music"); again(3000); return; }
             start();
         } }, delay);
     }
 
-    private static boolean musicPlaying() {
-        try {
-            android.media.AudioManager am = (android.media.AudioManager) act.getSystemService(Context.AUDIO_SERVICE);
-            return am != null && am.isMusicActive();
-        } catch (Exception e) { return false; }
-    }
+    // No "is music active" check here: Pip's own page sounds count as music to Android, so it was
+    // always true and keep listening never started. The page stops keep listening while real music plays.
 
     /** Turn other audio down while the microphone is open, and back up afterwards. */
     private static android.media.AudioFocusRequest focus;

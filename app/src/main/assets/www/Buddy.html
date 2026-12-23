@@ -916,6 +916,7 @@ class Component extends DCLogic {
     this.fuelAlarm(this.mood === 'fuel');
     if (this.mood === 'fuel' && Math.random() < .5) this.spawn('fuel');
     this.needsTick(now);
+    this.micWatch(now);
     if (v != null && v > (this.topSpeed || 0)) this.topSpeed = v;
     this.lifeGuard(now, v != null && v > 5);
     if (this.state.more && now - (this.panelAt || 0) > 2000) { this.panelAt = now; this.setState({ t: now }); }
@@ -3807,6 +3808,17 @@ class Component extends DCLogic {
   voiceOff() { try { return localStorage.getItem('hu.buddyVoice') === 'off'; } catch (e) { return false; } }
   always() { try { return localStorage.getItem('hu.buddyAlways') !== 'off'; } catch (e) { return true; } }
 
+  /* Keep listening: (re)start the microphone whenever it should be on and isn't. Covers opening the page,
+     coming back from another app, and the recogniser giving up. Waits while music plays or after a tap to stop. */
+  micWatch(now) {
+    const L = this.live(); if (!L) return;
+    if (!this.always() || this.musicOn() || now < (this.micPauseUntil || 0) || document.hidden) { this.micIdleAt = 0; return; }
+    const st = L.s.buddyMic || 'idle';
+    if (st === 'listening' || st === 'no-permission' || st === 'unavailable') { this.micIdleAt = 0; return; }
+    if (!this.micIdleAt) { this.micIdleAt = now; return; }
+    if (now - this.micIdleAt > (st === 'network' ? 30000 : 4000)) { this.micIdleAt = 0; try { HU.buddyListen(true, true); } catch (e) {} }
+  }
+
   /* ---------- spoken commands ---------- */
   hear(raw) {
     this.touched(); this.heardAt = Date.now();
@@ -4618,12 +4630,12 @@ class Component extends DCLogic {
       micBg: listening ? '#3EE8FF' : '#12141A', micFg: listening ? '#000000' : '#3EE8FF',
       micAnim: listening ? 'animation: bdMic 1.2s ease-out infinite' : 'box-shadow: 0 0 0 1px #23262D',
       micLabel: listening ? 'Listening' : 'Talk to ' + Component.NAME,
-      micHint: listening ? 'Listening... (tap to stop)' : MICTXT[mic] ? MICTXT[mic] : this.musicOn() && always ? 'Keep listening waits while music plays. Tap the mic to talk.' : 'Tap and say hello',
+      micHint: listening ? (always ? 'Always listening. Say hello! (tap to pause)' : 'Listening... (tap to stop)') : always && Date.now() < (this.micPauseUntil || 0) ? 'Paused for 2 minutes. Tap to listen.' : MICTXT[mic] ? MICTXT[mic] : this.musicOn() && always ? 'Keep listening waits while music plays. Tap the mic to talk.' : 'Tap and say hello',
       listen: () => {
         this.touched();
         this.sfx('mic');
         if (this.mood === 'sleep') { this.waiting = false; this.setFace('yawn'); }
-        if (L) { try { HU.buddyListen(!listening, always); } catch (e) {} }
+        if (L) { if (listening && always) this.micPauseUntil = Date.now() + 120000; else this.micPauseUntil = 0; try { HU.buddyListen(!listening, always); } catch (e) {} }
         else this.webListen();
         this.look = [0, -30]; this.placeEyes();
       },
@@ -4631,6 +4643,7 @@ class Component extends DCLogic {
       toggleAlways: () => {
         const on = !always;
         try { localStorage.setItem('hu.buddyAlways', on ? 'on' : 'off'); } catch (e) {}
+        this.micPauseUntil = 0; this.micIdleAt = 0;
         if (L) { try { HU.buddyListen(on, on); } catch (e) {} }
         this.setState({ t: Date.now() });
       },
