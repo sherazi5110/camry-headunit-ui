@@ -450,7 +450,7 @@ button{font-family:inherit;cursor:pointer}
 
 <button type="button" onClick="{{listen}}" aria-label="{{micLabel}}" style="position: absolute; right: 36px; bottom: 36px; width: 96px; height: 96px; border-radius: 48px; border: 0; background: {{micBg}}; display: flex; align-items: center; justify-content: center; z-index: 5; {{micAnim}}"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="{{micFg}}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></button>
 <div style="position: absolute; right: 36px; bottom: 140px; width: 420px; text-align: right; font-size: 15px; color: #8B93A3; z-index: 5">{{micHint}}</div>
-<div style="position: absolute; right: 152px; bottom: 54px; width: 400px; height: 60px; display: {{typeDisp}}; gap: 8px; z-index: 5"><input id="bd-say" type="text" maxlength="80" autocomplete="off" enterkeyhint="send" aria-label="Type a command for Pip" placeholder="Type to Pip: hello, play, cook..." style="flex: 1; min-width: 0; height: 60px; box-sizing: border-box; border-radius: 30px; border: 1px solid #353A45; background: #0A0B0E; color: #fff; padding: 0 22px; font: 500 19px Rubik, sans-serif; outline-color: #3EE8FF"><button type="button" id="bd-sayGo" aria-label="Send to Pip" style="width: 60px; height: 60px; border-radius: 30px; border: 0; background: #12141A; color: #3EE8FF; font: 600 22px Rubik, sans-serif; box-shadow: 0 0 0 1px #23262D">&#10148;</button></div>
+
 </div>
 </template>
 <script type="text/x-dc" data-dc-script="__main" data-props="{&quot;$preview&quot;: {&quot;width&quot;: 1920, &quot;height&quot;: 720}}">
@@ -696,8 +696,6 @@ class Component extends DCLogic {
       this.$('bd-nameSave').onclick = () => { const v = i.value.trim(); close(); if (v) this.setName(v); };
       this.$('bd-nameClear').onclick = () => { close(); this.setName(''); };
       this.$('bd-nameCancel').onclick = close;
-      const say = this.$('bd-say'), sayGo = () => { const v = say.value.trim(); if (!v) return; say.value = ''; say.blur(); this.hear(v); };
-      if (say) { say.onkeydown = (e) => { e.stopPropagation(); if (e.key === 'Enter') sayGo(); }; this.$('bd-sayGo').onclick = sayGo; }
       i.onkeydown = (e) => { if (e.key === 'Enter') this.$('bd-nameSave').click(); if (e.key === 'Escape') close(); };
     }
     this.mood = 'neutral';
@@ -3692,7 +3690,7 @@ class Component extends DCLogic {
     setTimeout(() => this.sfx('babble'), 120);
     text = text.replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '').replace(/\s+/g, ' ').trim();
     if (/^[z\s.…]+$/i.test(text)) return;
-    if (this.voiceOff() || this.musicOn()) { this.talkMouth(text); return; }
+    if (this.voiceOff() || (this.musicOn() && Date.now() - (this.heardAt || 0) > 15000)) { this.talkMouth(text); return; }
     if (this.live()) { try { HU.buddyBusy(Math.round(text.length * 85 + 1800)); } catch (e) {} }
     if (this.engine() === 'robot') { this.espeak(text); return; }
     this.phoneVoice(text);
@@ -3811,7 +3809,7 @@ class Component extends DCLogic {
 
   /* ---------- spoken commands ---------- */
   hear(raw) {
-    this.touched();
+    this.touched(); this.heardAt = Date.now();
     const t = ' ' + String(raw).toLowerCase().replace(/[^a-z0-9' ]/g, ' ') + ' ';
     if (this.waiting) {
       const greet = /\b(hello|hi|hey|pip|g day|sorry|here|okay|ok)\b/.test(t);
@@ -4568,10 +4566,10 @@ class Component extends DCLogic {
   renderVals() {
     const L = this.live();
     const mic = L ? L.s.buddyMic || 'idle' : this.state.demoMic || 'idle';
-    const MICTXT = { 'no-permission': 'Allow the microphone to talk to ' + Component.NAME, unavailable: 'No speech recognition on this head unit. Install the Google app (voice typing), or type below.',
+    const MICTXT = { 'no-permission': 'Allow the microphone to talk to ' + Component.NAME, unavailable: 'No speech recognition on this head unit. Install the Google app (voice typing).',
       error: 'Didn\'t hear anything. Tap to try again.', nospeech: 'Didn\'t hear anything. Tap and speak up close.', nomatch: 'Couldn\'t make that out. Tap and try again.',
-      network: 'Speech needs internet here (no offline English installed). Type below instead.', busy: 'Speech is busy. Tap again in a second.',
-      blocked: 'The microphone is blocked on this page. Type below instead.', nosupport: 'This browser has no speech recognition. Type below instead.', music: 'Music is playing, so Pip just listens to the music 🎵' };
+      network: 'Speech needs internet here (no offline English installed).', busy: 'Speech is busy. Tap again in a second.',
+      blocked: 'The microphone is blocked. Allow it, then tap again.', nosupport: 'This browser has no speech recognition.', music: 'Keep listening waits while music plays. Tap the mic to talk.' };
     const listening = mic === 'listening';
     const always = this.always();
     const voice = !this.voiceOff();
@@ -4620,8 +4618,7 @@ class Component extends DCLogic {
       micBg: listening ? '#3EE8FF' : '#12141A', micFg: listening ? '#000000' : '#3EE8FF',
       micAnim: listening ? 'animation: bdMic 1.2s ease-out infinite' : 'box-shadow: 0 0 0 1px #23262D',
       micLabel: listening ? 'Listening' : 'Talk to ' + Component.NAME,
-      typeDisp: !L || v == null || v < 5 ? 'flex' : 'none',
-      micHint: this.musicOn() ? 'Music is playing, so Pip just listens to the music 🎵' : mic === 'listening' ? 'Listening... (tap to stop)' : MICTXT[mic] ? MICTXT[mic] : 'Tap and say hello',
+      micHint: listening ? 'Listening... (tap to stop)' : MICTXT[mic] ? MICTXT[mic] : this.musicOn() && always ? 'Keep listening waits while music plays. Tap the mic to talk.' : 'Tap and say hello',
       listen: () => {
         this.touched();
         this.sfx('mic');

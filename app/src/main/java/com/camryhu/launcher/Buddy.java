@@ -44,7 +44,7 @@ final class Buddy {
             return;
         }
         if (!SpeechRecognizer.isRecognitionAvailable(a)) { LiveState.put("buddyMic", "unavailable"); return; }
-        if (musicPlaying()) { LiveState.put("buddyMic", "music"); again(3000); return; }
+        // A tap always listens, even with music on: the music is turned down while Pip listens.
         fails = 0;
         long wait = muteUntil - System.currentTimeMillis();
         if (wait > 0) { again(wait + 300); return; }
@@ -56,7 +56,7 @@ final class Buddy {
         muteUntil = Math.max(muteUntil, System.currentTimeMillis() + Math.min(ms, 20000));
         if (active && rec != null) {
             try { rec.cancel(); } catch (Exception ignored) { }
-            active = false;
+            active = false; duck(false);
             again(muteUntil - System.currentTimeMillis() + 300);
         }
     }
@@ -80,7 +80,7 @@ final class Buddy {
                     @Override public void onPartialResults(Bundle b) { }
                     @Override public void onEvent(int t, Bundle b) { }
                     @Override public void onError(int e) {
-                        active = false;
+                        active = false; duck(false);
                         String st; long wait = 700;
                         switch (e) {
                             case SpeechRecognizer.ERROR_NO_MATCH: st = "nomatch"; break;
@@ -103,7 +103,7 @@ final class Buddy {
                         again(wait);
                     }
                     @Override public void onResults(Bundle b) {
-                        active = false; fails = 0;
+                        active = false; fails = 0; duck(false);
                         ArrayList<String> r = b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
                         boolean ownVoice = System.currentTimeMillis() < muteUntil;
                         if (r != null && !r.isEmpty() && !ownVoice) {
@@ -122,6 +122,7 @@ final class Buddy {
             i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3);
             i.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, act.getPackageName());
             rec.cancel();
+            duck(true);
             rec.startListening(i);
             LiveState.put("buddyMic", "listening");
         } catch (Exception e) {
@@ -136,7 +137,7 @@ final class Buddy {
             if (speaking) { again(800); return; }
             long mute = muteUntil - System.currentTimeMillis();
             if (mute > 0) { again(mute + 300); return; }
-            // Never take the microphone while music plays: speech recognition can pause it.
+            // Keep listening waits while music plays (a tap on the mic still works).
             if (musicPlaying()) { LiveState.put("buddyMic", "music"); again(3000); return; }
             start();
         } }, delay);
@@ -149,7 +150,26 @@ final class Buddy {
         } catch (Exception e) { return false; }
     }
 
+    /** Turn other audio down while the microphone is open, and back up afterwards. */
+    private static android.media.AudioFocusRequest focus;
+    private static boolean ducked;
+    private static void duck(boolean on) {
+        if (act == null || on == ducked) return;
+        try {
+            android.media.AudioManager am = (android.media.AudioManager) act.getSystemService(Context.AUDIO_SERVICE);
+            if (am == null) return;
+            if (focus == null) focus = new android.media.AudioFocusRequest.Builder(android.media.AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
+                    .setAudioAttributes(new android.media.AudioAttributes.Builder()
+                            .setUsage(android.media.AudioAttributes.USAGE_ASSISTANT)
+                            .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH).build())
+                    .build();
+            if (on) am.requestAudioFocus(focus); else am.abandonAudioFocusRequest(focus);
+            ducked = on;
+        } catch (Exception ignored) { }
+    }
+
     static void stop() {
+        duck(false);
         keep = false; active = false;
         try { if (rec != null) { rec.cancel(); rec.destroy(); } } catch (Exception ignored) { }
         rec = null;
