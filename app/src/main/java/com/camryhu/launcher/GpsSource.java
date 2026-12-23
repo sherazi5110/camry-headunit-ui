@@ -28,11 +28,13 @@ final class GpsSource implements LocationListener {
         if (running) return;
         if (!hasPermission(ctx)) {
             LiveState.put("gpsStatus", "Location permission needed");
+            retry();
             return;
         }
         lm = (LocationManager) ctx.getSystemService(Context.LOCATION_SERVICE);
         if (lm == null || !lm.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
             LiveState.put("gpsStatus", "GPS is off");
+            retry();
             return;
         }
         lm.requestLocationUpdates(LocationManager.GPS_PROVIDER, 500, 0, this, Looper.getMainLooper());
@@ -47,8 +49,19 @@ final class GpsSource implements LocationListener {
     }
 
     void stop() {
+        stopped = true;
+        retryUi.removeCallbacksAndMessages(null);
         if (lm != null && running) lm.removeUpdates(this);
         running = false;
+    }
+
+    /** Location may be switched on or allowed later: try again every 30 s until it works. */
+    private final android.os.Handler retryUi = new android.os.Handler(Looper.getMainLooper());
+    private boolean stopped;
+    private void retry() {
+        if (stopped) return;
+        retryUi.removeCallbacksAndMessages(null);
+        retryUi.postDelayed(new Runnable() { @Override public void run() { if (!stopped) start(); } }, 30000);
     }
 
     private long lastGpsFix;

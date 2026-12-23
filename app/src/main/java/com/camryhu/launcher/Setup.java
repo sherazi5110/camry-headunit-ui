@@ -216,6 +216,35 @@ final class Setup {
         }, "wallpaper").start();
     }
 
+    /**
+     * With root: give the launcher location and microphone access, and switch location on if it is off,
+     * so the weather, speed and Pip's ears work without digging through settings. Runs off the main thread.
+     */
+    static void grantAccess(final Context ctx, final Runnable after) {
+        final Context c = ctx.getApplicationContext();
+        new Thread(new Runnable() {
+            @Override public void run() {
+                String pkg = c.getPackageName();
+                if (c.checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED)
+                    su("pm grant " + pkg + " android.permission.ACCESS_FINE_LOCATION; pm grant " + pkg + " android.permission.ACCESS_COARSE_LOCATION");
+                if (c.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED)
+                    su("pm grant " + pkg + " android.permission.RECORD_AUDIO");
+                if (!locationOn(c)) {
+                    try { if (canWrite(c)) Settings.Secure.putInt(c.getContentResolver(), Settings.Secure.LOCATION_MODE, Settings.Secure.LOCATION_MODE_HIGH_ACCURACY); }
+                    catch (Exception ignored) { }
+                    if (!locationOn(c)) su("settings put secure location_mode 3");
+                }
+                LiveState.put("locationOn", locationOn(c));
+                if (after != null) new android.os.Handler(android.os.Looper.getMainLooper()).post(after);
+            }
+        }, "grant-access").start();
+    }
+
+    static boolean locationOn(Context c) {
+        try { return Settings.Secure.getInt(c.getContentResolver(), Settings.Secure.LOCATION_MODE, 0) != 0; }
+        catch (Exception e) { return false; }
+    }
+
     /** Runs a command as root; false if root is missing or refused. Blocks briefly. */
     static boolean su(String cmd) {
         try {

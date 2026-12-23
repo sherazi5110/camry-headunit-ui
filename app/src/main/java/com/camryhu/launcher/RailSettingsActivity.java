@@ -242,7 +242,7 @@ public class RailSettingsActivity extends Activity {
         LinearLayout krow = new LinearLayout(this);
         krow.addView(button("Learn a button", new Runnable() { @Override public void run() { learnKey(); } }));
         krow.addView(button("Forget it", new Runnable() { @Override public void run() {
-            PipKeys.prefs(RailSettingsActivity.this).edit().remove("code").remove("scan").apply(); render();
+            PipKeys.prefs(RailSettingsActivity.this).edit().remove("code").remove("scan").remove("rawDev").remove("rawKey").apply(); RawKeys.unwatch(); render();
         } }));
         krow.addView(button("Restart side buttons", new Runnable() { @Override public void run() {
             new Thread(new Runnable() { @Override public void run() {
@@ -290,15 +290,36 @@ public class RailSettingsActivity extends Activity {
 
 
     private final Handler keyWait = new Handler();
+    private String lastHint;
 
     private void learnKey() {
         result.setText("Press the steering wheel button now...");
         keyWait.removeCallbacksAndMessages(null);
+        // Two ways to hear the button: as a normal key press, and (with root) as a raw signal.
+        final boolean[] done = {false};
+        RawKeys.learn(new RawKeys.Found() {
+            @Override public void found(String dev, String key) {
+                if (done[0] || PipKeys.learning == null) return;
+                done[0] = true;
+                PipKeys.learning = null;
+                keyWait.removeCallbacksAndMessages(null);
+                PipKeys.prefs(RailSettingsActivity.this).edit().putInt("code", 0).putInt("scan", 0).putString("rawDev", dev).putString("rawKey", key).apply();
+                RawKeys.unwatch();
+                RawKeys.watch(RailSettingsActivity.this);
+                render();
+                result.setText("Got it: " + PipKeys.describe(RailSettingsActivity.this) + ". Try holding it now.");
+            }
+            @Override public void nothing(String hint) { lastHint = hint; }
+        });
         PipKeys.learning = new PipKeys.Learner() {
             @Override public void learnt(final int code, final int scan) {
                 runOnUiThread(new Runnable() { @Override public void run() {
+                    if (done[0]) return;
+                    done[0] = true;
+                    RawKeys.stopLearning();
                     keyWait.removeCallbacksAndMessages(null);
-                    PipKeys.prefs(RailSettingsActivity.this).edit().putInt("code", code).putInt("scan", scan).apply();
+                    PipKeys.prefs(RailSettingsActivity.this).edit().putInt("code", code).putInt("scan", scan).remove("rawDev").remove("rawKey").apply();
+                    RawKeys.unwatch();
                     render();
                     result.setText("Got it: " + PipKeys.describe(RailSettingsActivity.this) + ". Try holding it now.");
                 } });
@@ -307,8 +328,12 @@ public class RailSettingsActivity extends Activity {
         keyWait.postDelayed(new Runnable() { @Override public void run() {
             if (PipKeys.learning == null) return;
             PipKeys.learning = null;
-            result.setText("No button reached Android in 12 seconds. Check the side buttons are on (try Restart side buttons), "
-                    + "or use the \"Pip\" app choice described above.");
+            result.setText("No button reached Android in 12 seconds, not even as a raw signal. This head unit's own key app "
+                    + "probably keeps it. Instead, set the button to open the \"Pip\" app in the head unit's steering wheel / key learning settings.");
+            // The raw learner gives up at the same time; show its clue from the system log if it found one.
+            keyWait.postDelayed(new Runnable() { @Override public void run() {
+                if (lastHint != null && !lastHint.isEmpty()) result.append("\n\nLast key message in the system log:\n" + lastHint);
+            } }, 2500);
         } }, 12000);
     }
 
@@ -323,6 +348,7 @@ public class RailSettingsActivity extends Activity {
     protected void onPause() {
         super.onPause();
         PipKeys.learning = null;
+        RawKeys.stopLearning();
         keyWait.removeCallbacksAndMessages(null);
     }
 

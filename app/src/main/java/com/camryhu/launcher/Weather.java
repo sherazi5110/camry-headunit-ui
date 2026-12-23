@@ -118,7 +118,12 @@ final class Weather {
                     + "&hourly=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,precipitation_probability,is_day"
                     + "&daily=weather_code,temperature_2m_max,temperature_2m_min,uv_index_max,precipitation_probability_max"
                     + "&timezone=auto&forecast_days=16";
-            JSONObject d = new JSONObject(get(url));
+            JSONObject d;
+            try { d = new JSONObject(get(url)); }
+            catch (javax.net.ssl.SSLException | java.security.cert.CertificateException e) {
+                // Secure connection failed (often a wrong clock on the head unit): the forecast isn't private, try plain http.
+                d = new JSONObject(get(url.replace("https://", "http://")));
+            }
             if (!d.has("hourly")) return;
             String place = "";
             try {
@@ -142,8 +147,22 @@ final class Weather {
             LiveState.put("weather", w);
             LiveState.put("weatherError", null);
         } catch (Exception e) {
-            LiveState.put("weatherError", System.currentTimeMillis());
+            try { LiveState.put("weatherError", new JSONObject().put("at", System.currentTimeMillis()).put("why", why(e))); }
+            catch (Exception ignored) { LiveState.put("weatherError", System.currentTimeMillis()); }
         }
+    }
+
+    /** A short reason the driver can act on. */
+    private static String why(Exception e) {
+        Throwable t = e;
+        while (t.getCause() != null && t.getCause() != t) t = t.getCause();
+        String m = (e.getClass().getSimpleName() + " " + t.getClass().getSimpleName() + " " + String.valueOf(t.getMessage())).toLowerCase(Locale.ROOT);
+        if (m.contains("unknownhost") || m.contains("unable to resolve")) return "dns";
+        if (m.contains("ssl") || m.contains("certificate") || m.contains("trust anchor") || m.contains("not yet valid") || m.contains("expired")) return "clock";
+        if (m.contains("timeout") || m.contains("timed out")) return "slow";
+        if (m.contains("connect") || m.contains("unreachable") || m.contains("network")) return "offline";
+        if (m.contains("http ")) return "server";
+        return "other: " + t.getClass().getSimpleName();
     }
 
     private static String get(String url) throws Exception {

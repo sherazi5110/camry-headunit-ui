@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Plain http is allowed only for the weather forecast, as a fallback when a secure connection
+     fails (for example when the head unit's clock is wrong). Everything else stays https only. -->
+<network-security-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">api.open-meteo.com</domain>
+    </domain-config>
+</network-security-config>

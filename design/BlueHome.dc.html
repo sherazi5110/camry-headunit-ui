@@ -265,6 +265,31 @@ class Component extends DCLogic {
       this.placeWidget();
     }
     this.setState({ saved: this.readPlate() });
+    /* Swipe right anywhere on the home screen: open Pip. A quick, mostly sideways swipe of at least
+       a sixth of the screen, so taps and the dock's drag-to-reorder still work as before. */
+    let sw = null;
+    const begin = (x, y, target) => { sw = this.state.dockEdit || (target && target.closest && target.closest('input,textarea,select')) ? null : { x, y, t: Date.now() }; };
+    const end = (x, y) => {
+      const s0 = sw; sw = null;
+      if (!s0 || this.state.dockEdit) return;
+      const dx = x - s0.x, dy = y - s0.y;
+      if (dx > window.innerWidth / 6 && Math.abs(dy) < dx * 0.6 && Date.now() - s0.t < 900) {
+        document.documentElement.style.transition = 'transform .22s ease-in, opacity .22s';
+        document.documentElement.style.transform = 'translateX(8%)'; document.documentElement.style.opacity = '0';
+        setTimeout(() => { location.href = 'Buddy' + (location.pathname.endsWith('.dc.html') ? '.dc.html' : '.html'); }, 200);
+      }
+    };
+    // Touch events still end even if the WebView treats the swipe as a scroll; the mouse is for the browser preview.
+    this.onSwDown = (e) => { const t = e.touches[0]; if (e.touches.length === 1) begin(t.clientX, t.clientY, e.target); else sw = null; };
+    this.onSwUp = (e) => { const t = e.changedTouches[0]; if (t) end(t.clientX, t.clientY); };
+    this.onSwCancel = () => { sw = null; };
+    this.onMsDown = (e) => { if (e.pointerType === 'mouse') begin(e.clientX, e.clientY, e.target); };
+    this.onMsUp = (e) => { if (e.pointerType === 'mouse') end(e.clientX, e.clientY); };
+    window.addEventListener('touchstart', this.onSwDown, { capture: true, passive: true });
+    window.addEventListener('touchend', this.onSwUp, { capture: true, passive: true });
+    window.addEventListener('touchcancel', this.onSwCancel, { capture: true, passive: true });
+    window.addEventListener('pointerdown', this.onMsDown, true);
+    window.addEventListener('pointerup', this.onMsUp, true);
   }
   live() { return window.Live && window.Live.isApp ? window.Live : null; }
   readPlate() { try { const p = JSON.parse(localStorage.getItem('hu.plate') || 'null'); return p && typeof p.text === 'string' ? p : null; } catch (e) { return null; } }
@@ -280,7 +305,7 @@ class Component extends DCLogic {
     this.gwKey = key;
     try { HU.widgetRect(r.left, r.top, r.width, r.height, show); } catch (e) {}
   }
-  componentWillUnmount() { clearInterval(this.gwTick); clearInterval(this.tick); window.removeEventListener('storage', this.onStore); if (this.offLive) this.offLive(); }
+  componentWillUnmount() { window.removeEventListener('touchstart', this.onSwDown, true); window.removeEventListener('touchend', this.onSwUp, true); window.removeEventListener('touchcancel', this.onSwCancel, true); window.removeEventListener('pointerdown', this.onMsDown, true); window.removeEventListener('pointerup', this.onMsUp, true); clearInterval(this.gwTick); clearInterval(this.tick); window.removeEventListener('storage', this.onStore); if (this.offLive) this.offLive(); }
   themeVals() {
     let pick = this.state.themeMode || (() => { try { return localStorage.getItem('hu.theme'); } catch (e) { return null; } })() || this.props.theme || 'gr';
     if (!['gr', 'auto', 'day', 'night'].includes(pick)) pick = 'gr';
@@ -481,8 +506,17 @@ class Component extends DCLogic {
         weather_code: [2, 95, 80, 1, 3, 0], temperature_2m_max: [33, 32, 31, 33, 34, 33], temperature_2m_min: [25, 25, 24, 24, 25, 26], uv_index_max: [11.2], precipitation_probability_max: [40] } } };
     const ranOut = wx && wx.d && wx.d.hourly && wx.d.hourly.time && new Date(wx.d.hourly.time[wx.d.hourly.time.length - 1]).getTime() < Date.now();
     if (!wx || !wx.d || !wx.d.current || ranOut) {
-      return { wMode: true, ...this.wxScene('cloudy', false), wPlace: 'Weather', wWhen: '', wTemp: '--', wCond: L && L.s.weatherError ? 'No internet' : 'Loading',
-        wRange: '', wFacts: [], wHours: [], wNote: L && L.s.weatherError ? 'Connect the head unit to Wi-Fi or a phone hotspot once. The forecast is saved for the next 16 days.' : null };
+      const err = L && L.s.weatherError, why = err && typeof err === 'object' ? err.why : 'offline';
+      const WHY = {
+        offline: ['No internet', 'Connect the head unit to Wi-Fi or a phone hotspot once. The forecast is saved for the next 16 days.'],
+        dns: ['Can\'t find the weather server', 'The internet connection has no working DNS. Try turning Wi-Fi or the hotspot off and on.'],
+        clock: ['Clock is wrong', 'Secure connections fail when the head unit\'s date and time are wrong. Check Settings, Date & time. (Trying plain http too.)'],
+        slow: ['Internet is very slow', 'The weather server didn\'t answer in time. It will try again by itself.'],
+        server: ['Weather server busy', 'The weather service didn\'t answer properly. It will try again in a few minutes.']
+      };
+      const w = WHY[why] || ['Weather unavailable', 'Couldn\'t get the forecast (' + why + '). It will try again by itself.'];
+      return { wMode: true, ...this.wxScene('cloudy', false), wPlace: 'Weather', wWhen: '', wTemp: '--', wCond: err ? w[0] : 'Loading',
+        wRange: '', wFacts: [], wHours: [], wNote: err ? w[1] : null };
     }
     const d = wx.d, h = d.hourly || {}, times = h.time || [];
     const nowMs = Date.now();
@@ -559,7 +593,7 @@ class Component extends DCLogic {
     energy: ['Hybrid energy', 'M13 2L4 14h7l-1 8 9-12h-7z'],
     car: ['Car settings', 'M5 16l1.5-5A2 2 0 0 1 8.4 9.6h7.2a2 2 0 0 1 1.9 1.4L19 16M3 16h18v3H3zM8.5 19a1.5 1.5 0 1 1-3 0a1.5 1.5 0 1 1 3 0zM18.5 19a1.5 1.5 0 1 1-3 0a1.5 1.5 0 1 1 3 0z'],
     lights: ['Ambient lights', 'M3 15c3-4 6-6 9-6s6 2 9 6M6 19h12M12 3v2M5.6 5.6l1.4 1.4M18.4 5.6L17 7'],
-    buddy: ['AI buddy', 'M7 7h10a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-6a3 3 0 0 1 3-3zM12 3v4M9 12v1.5M15 12v1.5M9.5 16h5'],
+    buddy: ['Pip', 'M7 7h10a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-6a3 3 0 0 1 3-3zM12 3v4M9 12v1.5M15 12v1.5M9.5 16h5'],
     nav: ['Navigation', 'M12 2l8 19-8-4-8 4z'],
     apps: ['All apps', 'M5 4h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM15 4h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM5 14h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1zM15 14h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1z'],
     mem: ['Free memory', 'M8 6h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM10.5 9.5h3a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1zM9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4']

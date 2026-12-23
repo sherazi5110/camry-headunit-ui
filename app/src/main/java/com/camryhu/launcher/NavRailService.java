@@ -50,6 +50,7 @@ public class NavRailService extends AccessibilityService
     protected void onServiceConnected() {
         super.onServiceConnected();
         Setup.allowInternalApis();
+        RawKeys.watch(this); // a steering wheel button learnt as a raw signal
         prefs = prefs(this);
         prefs.registerOnSharedPreferenceChangeListener(this);
         build();

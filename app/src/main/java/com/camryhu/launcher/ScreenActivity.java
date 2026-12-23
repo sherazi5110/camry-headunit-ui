@@ -132,6 +132,7 @@ public class ScreenActivity extends Activity implements CarInfoClient.Listener, 
         Setup.selfEnable(this);
         Setup.keepRailOn(this);
         removeOldBuddyFiles();
+        RawKeys.watch(this);
         // First start: switch the whole head unit to the red-and-black wallpaper too.
         if (!NavRailService.prefs(this).getBoolean("wallApplied", false)) Setup.applyWallpaper(this, null);
         Odometer.init(this);
@@ -139,8 +140,13 @@ public class ScreenActivity extends Activity implements CarInfoClient.Listener, 
         AmbientLight.get(this).start();
         LiveState.put("memFreeMb", Cleaner.availMb(this));
         gps = new GpsSource(this);
-        if (GpsSource.hasPermission(this)) gps.start();
-        else requestPermissions(new String[]{android.Manifest.permission.ACCESS_FINE_LOCATION}, 1);
+        // Location and microphone: granted with root where possible, otherwise Android asks once.
+        Setup.grantAccess(this, () -> {
+            if (isFinishing()) return;
+            if (GpsSource.hasPermission(this)) gps.start();
+            else requestPermissions(new String[]{android.Manifest.permission.ACCESS_FINE_LOCATION}, 1);
+            Weather.refresh();
+        });
         if (!MediaListener.isEnabled(this)) LiveState.put("mediaStatus", "no-access");
         LiveState.put("storage", MusicLibrary.hasPermission(this));
     }
