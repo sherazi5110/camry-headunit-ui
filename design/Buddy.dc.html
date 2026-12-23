@@ -2807,7 +2807,7 @@ class Component extends DCLogic {
   /* =================== body scenes: Pip handles things with its hands and feet =================== */
   /* Things that stand on the ground in body mode: left, top, width, height (in the body's own units, ground at 1082), in front (1) or behind (0), legs height. */
   static get GROUND() { return {
-    tv: [110, 617, 620, 465, 1, 0], piano: [560, 860, 800, 160, 1, 62], drums: [550, 770, 820, 200, 1, 112], turntable: [600, 830, 720, 150, 1, 102],
+    tv: [110, 617, 620, 465, 1, 0], piano: [560, 845, 800, 160, 1, 77], drums: [550, 770, 820, 200, 1, 112], turntable: [600, 830, 720, 150, 1, 102],
     sink: [700, 642, 520, 440, 1, 0], board: [1700, 380, 600, 430, 0, 272], puddle: [720, 1050, 480, 72, 1, 0], wheel: [770, 690, 380, 380, 1, 0], ball: [1150, 972, 110, 110, 1, 0]
   }; }
 
@@ -3097,7 +3097,7 @@ class Component extends DCLogic {
       case 'cards': {
         const game = this.bag('cards.game', ['Go Fish', 'Snap', 'Uno... I mean Pip-o', 'Solitaire']);
         this.say('Card game! Let\'s play ' + game + '! 🃏');
-        this.prop('<svg width="100%" height="100%" viewBox="0 0 260 80"><rect x="0" y="0" width="260" height="22" rx="8" fill="#2E8B57"/><rect x="6" y="4" width="248" height="12" rx="6" fill="#3FAE5A"/><rect x="24" y="22" width="14" height="58" fill="#6B4422"/><rect x="222" y="22" width="14" height="58" fill="#6B4422"/></svg>', 1120, 920, 520, 162);
+        this.prop('<svg width="100%" height="100%" viewBox="0 0 260 80"><rect x="0" y="0" width="260" height="22" rx="8" fill="#2E8B57"/><rect x="6" y="4" width="248" height="12" rx="6" fill="#3FAE5A"/><rect x="24" y="22" width="14" height="58" fill="#6B4422"/><rect x="222" y="22" width="14" height="58" fill="#6B4422"/></svg>' + this.legs(120), 1120, 800, 520, 162);
         this.turnTo(25, 600);
         this.later(1500, () => this.sfx('shuffle'));
         const lines = { 'Go Fish': ['Got any sevens?', 'Go fish! 🐟', 'Hmm... got any kings?'], 'Snap': ['Snap! ...No wait.', 'SNAP! 🖐️', 'So close!'], 'Uno... I mean Pip-o': ['Draw two! Hehe.', 'Reverse!', 'One card left!'], 'Solitaire': ['Red on black...', 'Where does this go?', 'Ooh, an ace!'] }[game];
@@ -3105,7 +3105,7 @@ class Component extends DCLogic {
           this.arm('R', 40); this.later(500, () => {
             this.arm('R', -60); this.sfx('flip');
             const [hx, hy] = this.handPt('R'), cd = this.prop('<svg width="100%" height="100%" viewBox="0 0 50 70"><rect x="1" y="1" width="48" height="68" rx="6" fill="#F4F8FF" stroke="#9AA3B2" stroke-width="2"/><text x="25" y="44" text-anchor="middle" font-size="26" fill="' + (i % 2 ? '#E0182D' : '#14161B') + '">' + ['♥', '♠', '♦', '♣', '★'][i] + '</text></svg>', 0, 0, 70, 98, { css: 'z-index:5' });
-            cd._x = hx; cd._y = hy; this.hop(cd, 1220 + i * 60, 860, 120, 450, 360 + i * 12);
+            cd._x = hx; cd._y = hy; this.hop(cd, 1220 + i * 60, 740, 120, 450, 360 + i * 12);
             this.look = [50, 50]; this.placeEyes(); this.bubble(this.line('cards.' + game, lines));
           });
         });
@@ -3321,7 +3321,7 @@ class Component extends DCLogic {
     guard: [-98, 98, { L: 'p', R: 'p' }], pump: [18, -125, { R: 'p' }], mash: [-32, 32, { L: 'f', R: 'f' }], brush: [18, 158, { R: 'b' }], paint: [105, -18, { L: 'w' }],
     can: [78, -18], wand: [18, -130, { R: 'w' }], fan: [18, 162, { R: 'f' }], belly: [-26, 26], scrub: [150, -150, { L: 'f', R: 'f' }], juggle: [-62, 62, { L: 'p', R: 'p' }],
     drum: [-45, 45, { L: 'p', R: 'p' }], strum: [70, 40, { R: 'f' }], highfive: [18, -150], chop: [-30, 38, { R: 'c' }], stir: [-30, 30, { R: 'r' }],
-    groove: [-34, -30, { R: 't' }], rub: [18, 168, { R: 'b' }], snack: [18, 40], keys: [-8, 8, { L: 'f', R: 'f' }], drum2: [8, -8, { L: 'p', R: 'p' }],
+    groove: [-34, -30, { R: 't' }], rub: [18, 168, { R: 'b' }], snack: [18, 40], keys: [-30, 30, { L: 'f', R: 'f' }], drum2: [8, -8, { L: 'p', R: 'p' }],
     dj: [150, 25, { R: 'f' }], blow: [-20, 125], fiddle: [-125, -50, { R: 'w' }], sing: [75, 132, { L: 't' }], brolly: [18, -128], tvsnack: [-25, -18], bubble: [42, -60],
     clap: [-30, 30, { L: 'p', R: 'p' }], juggle2: [-22, 22]
   }; }
