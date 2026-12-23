@@ -61,6 +61,9 @@ class LineStore(context: Context) {
 
     @Synchronized fun peek(kinds: Collection<LineKind>): Line? = queue.firstOrNull { it.kind in kinds }
 
+    /** Removes exactly this line, if it is still queued. */
+    @Synchronized fun remove(line: Line): Boolean = queue.remove(line).also { if (it) save() }
+
     /** Call when a line was actually spoken. */
     @Synchronized fun markSpoken(text: String) {
         recent.addLast(text)

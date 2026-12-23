@@ -186,7 +186,7 @@ class CompanionView @JvmOverloads constructor(context: Context, attrs: Attribute
         p.color = Color.rgb(18, 24, 44)
         r.set(-165f, -430f, 165f, -220f); c.drawRoundRect(r, 100f, 100f, p)
 
-        drawFace(c, now, t, since)
+        drawFace(c, now, t)
         c.restore()
 
         drawParticles(c, now, cx + dx * s, ground + (dy - 560) * s, s)
@@ -196,7 +196,7 @@ class CompanionView @JvmOverloads constructor(context: Context, attrs: Attribute
         postInvalidateOnAnimation()
     }
 
-    private fun drawFace(c: Canvas, now: Long, t: Float, since: Float) {
+    private fun drawFace(c: Canvas, now: Long, t: Float) {
         val eye = Color.rgb(110, 225, 255)
         p.color = eye
         stroke.color = eye; stroke.strokeWidth = 16f

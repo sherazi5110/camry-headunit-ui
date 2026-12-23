@@ -1,5 +1,7 @@
 # companion.py: a tiny talking companion for 512 MB devices
 
+> For the head unit itself, use the native Android version instead: **Car Buddy**, built into CamryHU.apk. See [ANDROID.md](ANDROID.md). This Python version is for a separate Linux board such as a Raspberry Pi.
+
 One file, `companion.py`. A small local LLM writes gossip, jokes, micro-stories and attention calls in batches. Piper speaks them in a natural voice. A mood engine decides on its own when to chat, sing, dance, make cute noises or nap. It also streams `EVENT:` lines your 2D renderer can animate to.
 
 ## How the memory budget works

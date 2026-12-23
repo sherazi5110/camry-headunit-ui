@@ -233,7 +233,7 @@ class CompanionBrain(
         if (prepared != null || busy || batchRunning || !models.voiceReady()) return
         val line = store.peek(LineKind.values().toList()) ?: return
         val pcm = synthNow(line.text) ?: return
-        if (store.take(listOf(line.kind))?.text == line.text) prepared = line to pcm
+        if (store.remove(line)) prepared = line to pcm
     }
 
     private fun fallback(kinds: List<LineKind>): Line {
