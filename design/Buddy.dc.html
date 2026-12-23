@@ -5964,7 +5964,7 @@ class Component extends DCLogic {
     this.prop('<svg viewBox="0 0 160 100"><path d="M20 100L60 10h40l40 90" fill="none" stroke="#5E6675" stroke-width="14" stroke-linejoin="round"/><rect x="40" y="0" width="80" height="20" rx="6" fill="#8A93A3"/></svg>', tx + 80, G - 100, 160, 100, { back: 1 });
     this.say(this.line('mech.start', ['Mechanic Pip reporting for duty! 🔧', 'Time for a service! Pass me the spanner! 🔧', 'Pit stop! Pit crew Pip! 🏁']));
     this.turnTo(35, 500); this.setPose('hold', null);
-    const tyre = this.prop('<svg viewBox="0 0 320 320"><circle cx="160" cy="160" r="156" fill="#1C1E22"/><circle cx="160" cy="160" r="150" fill="none" stroke="#2E3138" stroke-width="18" stroke-dasharray="14 10"/><circle cx="160" cy="160" r="92" fill="#B8C0CC" stroke="#8A93A3" stroke-width="8"/><circle cx="160" cy="160" r="26" fill="#6E7685"/></svg>', 0, 0, 320, 320, { css: 'z-index:2' });
+    const tyre = this.prop('<svg viewBox="0 0 320 320"><circle cx="160" cy="160" r="156" fill="#1C1E22"/><circle cx="160" cy="160" r="150" fill="none" stroke="#2E3138" stroke-width="18" stroke-dasharray="14 10"/><circle cx="160" cy="160" r="92" fill="#B8C0CC" stroke="#8A93A3" stroke-width="8"/><circle cx="160" cy="160" r="26" fill="#6E7685"/></svg>', 0, 0, 320, 320, { back: 1 });
     this.fly(tyre, [[3400, G - 320, 0], [tx + 260, G - 320, -900], [tx, ty, -1080]], 1800, 'ease-out'); this.sfx('vroom');
     const nuts = [];
     this.later(1900, () => { this.sfx('thud'); this.bubble(this.line('mech.tyre', ['Here\'s our patient. 🛞', 'Let\'s have a look at this wheel...', 'Wheel off, let\'s check it!'])); });
@@ -6007,7 +6007,7 @@ class Component extends DCLogic {
 
   /* House painter: rolls stripes of colour on a wall, paints a picture, and sometimes wears the paint. */
   life_housepaint() {
-    const G = 1082, wx = 1320, wy = G - 600, ww = 780, wh = 600, col = this.bag('paint.col', ['#5BF0A0', '#3EE8FF', '#FFB547', '#FF5C9A', '#B98CFF', '#7FB8FF']);
+    const G = 1082, wx = 1320, wy = G - 470, ww = 780, wh = 470, col = this.bag('paint.col', ['#5BF0A0', '#3EE8FF', '#FFB547', '#FF5C9A', '#B98CFF', '#7FB8FF']);
     const col2 = this.pick(['#E0182D', '#2A2E37', '#FFFFFF', '#FFD23E'].filter((c) => c !== col));
     this.say(this.line('hp.start', ['Painter Pip! 🎨 This wall needs some colour!', 'Paint day! Roller ready! 🖌️', 'Let\'s make this wall beautiful! 🎨']));
     this.turnTo(35, 500); this.showTools(['beret', 'roller']); this.arm('R', -50);
@@ -6305,7 +6305,7 @@ class Component extends DCLogic {
       if (fx === 'click') { for (let k = 0; k < 3; k++) this.later(400 + k * 500, () => { this.kickFoot(k % 2 ? 'L' : 'R', 40, 0, 300); this.sfx('ding'); this.spawn('star'); }); }
       if (fx === 'glow') { this.arm('R', -170); const g = this.prop('<div style="width:100%;height:100%;border-radius:50%;background:radial-gradient(circle,#FFFFFF,#FF8A4C 40%,rgba(255,138,76,0) 70%)"></div>', 0, 0, 120, 120, { css: 'z-index:7' }); const hp = this.handPt('R'); this.fly(g, [[hp[0] - 60, hp[1] - 160]], 10); this.anim(g, [{ opacity: .4, transform: 'scale(.8)' }, { opacity: 1, transform: 'scale(1.2)' }], { duration: 600, iterations: 6, direction: 'alternate' }); this.sfx('magic'); }
       if (fx === 'float') { this.bodyMove([{ transform: 'translateY(0) rotate(0)' }, { transform: 'translateY(-40px) rotate(-6deg)' }, { transform: 'translateY(0) rotate(4deg)' }, { transform: 'translateY(0) rotate(0)' }], { duration: 3000, iterations: 2 }); this.sfx('beeps'); }
-      if (fx === 'shark') { const fin = this.prop('<svg viewBox="0 0 200 160"><path d="M10 150C60 140 110 60 120 0c30 60 50 110 70 150z" fill="#6E7685"/></svg>', 0, 0, 200, 160, { css: 'z-index:6' }); this.fly(fin, [[-1400, 960], [3400, 960]], 4500, 'ease-in-out'); this.sfx('heartbeat'); this.later(1200, () => this.sfx('heartbeat')); }
+      if (fx === 'shark') { const fin = this.prop('<svg viewBox="0 0 200 160"><path d="M10 150C60 140 110 60 120 0c30 60 50 110 70 150z" fill="#6E7685"/></svg>', 0, 0, 200, 160, { css: 'z-index:6' }); this.fly(fin, [[this.room ? 120 : -1400, 960], [3400, 960]], this.room ? 3600 : 4500, 'ease-in-out'); if (this.room) this.anim(fin, [{ opacity: 0 }, { opacity: 1, offset: .12 }, { opacity: 1 }], { duration: 3600 }); this.sfx('heartbeat'); this.later(1200, () => this.sfx('heartbeat')); }
       if (fx === 'choc') { const box = this.prop('<svg viewBox="0 0 260 120"><rect x="4" y="20" width="252" height="96" rx="12" fill="#7A2E2E"/><g fill="#4A2A1A">' + [0, 1, 2, 3, 4].map((i) => '<circle cx="' + (36 + i * 47) + '" cy="68" r="18"/>').join('') + '</g></svg>', 0, 0, 260, 120, { css: 'z-index:6' }); const hp = this.handPt('R'); this.fly(box, [[hp[0] - 200, hp[1] - 80]], 10); this.later(2200, () => { this.sfx('munch'); this.setPose('mouth', null); }); this.later(3200, () => this.sfx('munch')); }
       if (fx === 'fly') { this.hop(260, 1200); this.sfx('whoosh'); for (let k = 0; k < 5; k++) this.spawn('star'); }
       if (fx === 'wink') { this.later(1500, () => { this.faceOnly('wink'); this.sfx('wink'); }); }
