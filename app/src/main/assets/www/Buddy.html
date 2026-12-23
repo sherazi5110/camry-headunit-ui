@@ -909,6 +909,8 @@ class Component extends DCLogic {
 
   componentDidMount() {
     window.__pip = this;
+    /* Remember when the user last touched the screen, so a thunder jump never interrupts something they asked for. */
+    document.addEventListener('pointerdown', () => { this.userT = Date.now(); }, true);
     /* Load every body-part picture now, so turning never shows a part from the previous view while the new one loads. */
     try { this.pipImgs = []; const seen = {}; const V = Component.PIPV; Object.keys(V).forEach((k) => ['head', 'torso', 'L', 'R', 'fL', 'fR'].forEach((q) => { const n = V[k][q] && V[k][q][0]; if (!n) return; [n, /_f$/.test(n) ? n.slice(0, -2) : n + '_f'].forEach((m) => { if (seen[m]) return; seen[m] = 1; const im = new Image(); im.src = 'img/pip/' + m + '.webp'; this.pipImgs.push(im); }); })); } catch (e) {} /* handle for testing in a browser */
     this.soundsLoad();
@@ -2814,7 +2816,7 @@ class Component extends DCLogic {
   /* =================== body scenes: Pip handles things with its hands and feet =================== */
   /* Things that stand on the ground in body mode: left, top, width, height (in the body's own units, ground at 1082), in front (1) or behind (0), legs height. */
   static get GROUND() { return {
-    tv: [110, 617, 620, 465, 1, 0], piano: [560, 845, 800, 160, 1, 77], drums: [550, 770, 820, 200, 1, 112], turntable: [600, 830, 720, 150, 1, 102],
+    tv: [110, 617, 620, 465, 1, 0], bbq: [1640, 608, 560, 474, 0, 0], piano: [560, 845, 800, 160, 1, 77], drums: [550, 770, 820, 200, 1, 112], turntable: [600, 830, 720, 150, 1, 102],
     sink: [700, 642, 520, 440, 1, 0], board: [1700, 380, 600, 430, 0, 272], puddle: [720, 1050, 480, 72, 1, 0], wheel: [770, 690, 380, 380, 1, 0], ball: [1150, 972, 110, 110, 1, 0]
   }; }
 
@@ -3542,7 +3544,7 @@ class Component extends DCLogic {
     if (lit !== this.litNow) { this.litNow = lit; root.style.setProperty('--bd-lit', lit); }
     /* Thunder makes Pip jump, unless it is busy or asleep. */
     const b = this.room.bolts();
-    if (this.boltsSeen != null && b > this.boltsSeen && !this.showing && !this.lying && !this.chainName && !/sleep|nap|doze/.test(this.mood || '') && Date.now() - (this.boltT || 0) > 300000) {
+    if (this.boltsSeen != null && b > this.boltsSeen && !this.showing && !this.lying && !this.chainName && !/sleep|nap|doze/.test(this.mood || '') && Date.now() - (this.boltT || 0) > 300000 && Date.now() - (this.userT || 0) > 30000) {
       this.boltT = Date.now(); this.play('scared', this.line('thunder', ['Eek! Thunder! ⛈️', 'Whoa, did you hear that?!', 'That was loud! My circuits jumped!']), 4000);
     }
     this.boltsSeen = b;
