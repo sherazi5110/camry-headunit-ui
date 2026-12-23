@@ -120,10 +120,12 @@ They live in `/sdcard/Android/data/com.camryhu.launcher/files/models/`.
 | Model | File | Size | Source |
 |---|---|---|---|
 | LLM | `SmolLM2-135M-Instruct-Q4_K_M.gguf` | 105,454,432 bytes (SHA-256 `2e8040ce…68c2d`) | `https://huggingface.co/bartowski/SmolLM2-135M-Instruct-GGUF/resolve/main/SmolLM2-135M-Instruct-Q4_K_M.gguf` |
-| Voice (default) | `vits-piper-en_US-amy-medium-int8/` (`en_US-amy-medium.onnx`, `tokens.txt`, `espeak-ng-data/`) | 21 MB download, 19 MB model | `https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-amy-medium-int8.tar.bz2` |
-| Other voices | `vits-piper-en_GB-southern_english_female-medium-int8`, `vits-piper-en_GB-alba-medium-int8`, `vits-piper-en_US-hfc_female-medium-int8` | about 21 MB each | same release page |
+| Voice (default) | `vits-piper-en_GB-southern_english_female-medium-int8/` (`en_GB-southern_english_female-medium.onnx`, `tokens.txt`, `espeak-ng-data/`), speaker 4 | 24 MB download | `https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_GB-southern_english_female-medium-int8.tar.bz2` |
+| Other voices | `vits-piper-en_US-amy-medium-int8`, `vits-piper-en_GB-alba-medium-int8`, `vits-piper-en_US-hfc_female-medium-int8` | about 21 MB each | same release page |
 
 Samples of all four voices are in `companion/voice-samples/`.
+
+**Child-like voice.** Piper has no child voices, so `CompanionConfig.voicePitch` (default 1.3) synthesises each line 1.3× slower and plays it back 1.3× faster. Pitch and voice size go up and the pace stays the same, at no extra cost. With speaker 4 that gives about 315 Hz, which is in the range of a child's voice (roughly 250–400 Hz). Samples at ×1.0, ×1.2, ×1.3 and ×1.4 are in `companion/voice-samples/younger/`.
 
 Why these choices:
 
@@ -144,11 +146,11 @@ adb push SmolLM2-135M-Instruct-Q4_K_M.gguf /sdcard/Android/data/com.camryhu.laun
 ```
 
 ```bash
-tar xjf vits-piper-en_US-amy-medium-int8.tar.bz2
+tar xjf vits-piper-en_GB-southern_english_female-medium-int8.tar.bz2
 ```
 
 ```bash
-adb push vits-piper-en_US-amy-medium-int8 /sdcard/Android/data/com.camryhu.launcher/files/models/
+adb push vits-piper-en_GB-southern_english_female-medium-int8 /sdcard/Android/data/com.camryhu.launcher/files/models/
 ```
 
 Until the voice is present, Pip falls back to Android's built-in TTS. Until the LLM is present, Pip uses its built-in lines.

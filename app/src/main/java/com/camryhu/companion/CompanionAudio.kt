@@ -90,8 +90,11 @@ class NeuralVoice(private val models: ModelManager, private val cfg: CompanionCo
         val t = tts ?: if (load()) tts else null
         t ?: return null
         return runCatching {
-            val a = t.generate(text = text, sid = 0, speed = cfg.voiceSpeed)
-            if (a.samples.isEmpty()) null else Pcm.fromFloat(a.samples, a.sampleRate, cfg.volume)
+            val pitch = cfg.voicePitch.coerceIn(0.8f, 1.6f)
+            val sid = cfg.voiceSpeaker.coerceIn(0, maxOf(0, t.numSpeakers() - 1))
+            // Slower synthesis played back faster: higher, younger voice at the normal pace.
+            val a = t.generate(text = text, sid = sid, speed = cfg.voiceSpeed / pitch)
+            if (a.samples.isEmpty()) null else Pcm.fromFloat(a.samples, Math.round(a.sampleRate * pitch), cfg.volume)
         }.getOrNull()
     }
 
@@ -148,7 +151,7 @@ class SystemVoice(context: Context, private val focus: AudioFocusHelper) {
         if (withTimeoutOrNull(3_000) { ready.await() } != true) return false
         val done = CompletableDeferred<Boolean>()
         tts.setAudioAttributes(focus.attributes)
-        tts.setPitch(1.25f)
+        tts.setPitch(1.5f)   // fallback voice: as young-sounding as Android allows
         tts.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
             override fun onStart(id: String?) {}
             override fun onDone(id: String?) { done.complete(true) }
