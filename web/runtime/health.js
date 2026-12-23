@@ -130,7 +130,7 @@
   /* Medicine times on a sick day. */
   M.medDue = function (now) {
     if (!this.sickToday()) return false;
-    var h = this.H(), d = new Date(now), mins = d.getHours() * 60 + d.getMinutes();
+    var h = this.H(), d = new Date(now), mins = this.simHour != null && this.simOn && this.simOn() ? Math.round(this.simHour * 60) : d.getHours() * 60 + d.getMinutes();
     var taken = (h.meds || {})[d.toDateString()] || 0;
     var slots = [8 * 60 + 30, 13 * 60, 18 * 60 + 30];
     var due = slots.filter(function (m) { return mins >= m; }).length;

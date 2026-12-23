@@ -2863,7 +2863,7 @@ class Component extends DCLogic {
   /* Things that stand on the ground in body mode: left, top, width, height (in the body's own units, ground at 1082), in front (1) or behind (0), legs height. */
   static get GROUND() { return {
     tv: [110, 617, 620, 465, 1, 0], bbq: [1640, 608, 560, 474, 0, 0], piano: [560, 845, 800, 160, 1, 77], drums: [550, 770, 820, 200, 1, 112], turntable: [600, 830, 720, 150, 1, 102],
-    sink: [700, 642, 520, 440, 1, 0], board: [1700, 600, 560, 300, 0, 182], puddle: [720, 1050, 480, 72, 1, 0], wheel: [770, 690, 380, 380, 1, 0], ball: [1150, 972, 110, 110, 1, 0]
+    sink: [700, 642, 520, 440, 1, 0], board: [1700, 600, 560, 300, 0, 182], puddle: [720, 1050, 480, 72, 1, 0], wheel: [770, 600, 380, 380, 1, 0], ball: [1150, 972, 110, 110, 1, 0]
   }; }
 
   world(front) { return this.$(front ? 'bd-worldF' : 'bd-worldB'); }
@@ -3258,7 +3258,7 @@ class Component extends DCLogic {
     bow: ['R', 340, 44, -150, -10, -14], fan: ['R', 160, 140, 110, -40, 20], tissue: ['R', 120, 120, 0, -60], wrapper: ['R', 70, 70, 0, -40],
     trowel: ['R', 150, 90, 60, -20], saw: ['R', 260, 110, 110, -20], hammer: ['R', 120, 150, 0, -60], wrench: ['R', 200, 72, 70, -10], roller: ['R', 120, 220, 0, -100],
     rose: ['R', 60, 130, 0, -60], saber: ['R', 50, 280, 0, -150], staff: ['R', 60, 320, 0, -150],
-    stick: ['B', 30, 200, -30, 60, 35], dumbbell: ['B', 200, 50, 0, -10], pan: ['R', 260, 190, 70, -40], sax: ['R', 300, 390, -40, 10], violin: ['L', 290, 380, 40, 30, -42]
+    stick: ['B', 30, 200, -30, 60, 35], dumbbell: ['B', 270, 80, 0, -10], pan: ['R', 260, 190, 70, -40], sax: ['R', 300, 390, -40, 10], violin: ['L', 290, 380, 40, 30, -42]
   }, window.PIP_HELD2 || {}); }
 
   /* Puts a prop in Pip's hand (or against its body for a guitar), using the same drawing as before. */
@@ -3372,7 +3372,7 @@ class Component extends DCLogic {
      and a movement for each hand: w wave, s swing, f fast, p pump, b brush, t talk. */
   static get POSES() { return Object.assign({
     rest: [18, -18], droop: [5, -5], up: [150, -150, { L: 'w', R: 'w' }], surprise: [118, -118], stretch: [165, -165], wave: [18, -140, { R: 'w' }],
-    hug: [-42, 42], cover: [-165, 165], think: [18, 138], mouth: [18, 150, { R: 'p' }], hips: [24, -24], point: [18, -95], steer: [-55, 55, { L: 'f', R: 'f' }],
+    hug: [-42, 42], cover: [-165, 165], think: [18, 138], mouth: [18, 150, { R: 'p' }], hips: [24, -24], point: [18, -95], steer: [-40, 40, { L: 'f', R: 'f' }],
     hold: [-62, 62], open: [75, -75, { L: 't', R: 't' }], shrug: [72, -72], swing: [40, -40, { L: 's', R: 's' }], lift: [150, -150, { L: 'p', R: 'p' }],
     guard: [-98, 98, { L: 'p', R: 'p' }], pump: [18, -125, { R: 'p' }], mash: [-32, 32, { L: 'f', R: 'f' }], brush: [18, 158, { R: 'b' }], paint: [70, 40],
     can: [78, -18], wand: [18, -130, { R: 'w' }], fan: [18, 162, { R: 'f' }], belly: [-26, 26], scrub: [150, -150, { L: 'f', R: 'f' }], juggle: [-62, 62, { L: 'p', R: 'p' }],

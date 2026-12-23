@@ -32,6 +32,8 @@
 
   /* Called every tick, just before the planner. Returns a life id to start now, or null. */
   M.brainDue = function (now, moving) {
+    var said = this.brainCar(now);
+    if (said) return null;
     if (this.airborne || this.grab || this.showing || this.waiting || this.chainName || this.state.more) return null;
     if (['sleep', 'nap', 'doze'].indexOf(this.mood) >= 0) return null;
     if (now - (this.userT || 0) < 45000) return null;
@@ -81,6 +83,34 @@
     if (mins >= 7 * 60 && mins <= 21 * 60 && now - (T.drankAt || 0) > 100 * MIN) { T.drankAt = now; return this.brainDo('drink:' + (hot ? 'hot' : 'any'), 'drink'); }
     if (mins >= 8 * 60 && now - (T.weeAt || now - 60 * MIN) > 190 * MIN) { T.weeAt = now; var t = (window.PIP_ACTFAMS.needs || []).filter(function (x) { return /need-the-toilet/.test(x); }); if (t.length) { this.actQueue = [this.pick(t)]; return 'x_needs_q'; } }
     return null;
+  };
+  /* ---------- the car: speed records, distance today, range comparisons, rest breaks ---------- */
+  var PLACES = [[25, 'to the next suburb and back'], [45, 'to the springs and back'], [110, 'to the national park'], [130, 'to the small town and back'], [250, 'to the big park'], [320, 'to the river town'], [640, 'to the river town and back'], [1000, 'to the next town']];
+  M.brainCar = function (now) {
+    var v = this.speed(), T = this.bToday(), dt = Math.min(5, (now - (this.carT || now)) / 1000); this.carT = now;
+    if (v == null) return false;
+    /* distance and time on the road today */
+    T.km = (T.km || 0) + v * dt / 3600;
+    if (v > 5) { this.driveFrom = this.driveFrom || now; this.stillFrom = 0; } else { this.stillFrom = this.stillFrom || now; if (now - this.stillFrom > 10 * MIN) this.driveFrom = 0; }
+    if (this.showing || this.airborne || this.waiting || this.chainName) return false;
+    var self = this, go = function (key, gap, face, text) { if (now - ((T.cc || (T.cc = {}))[key] || 0) < gap) return false; T.cc[key] = now; self.memSave(); self.play(face, text, 7000); self.nextRandom = now + 40000; return true; };
+    /* a new top speed today, on the open road */
+    var best = T.best || 0;
+    if (v >= 80 && v > best + 4) { T.best = Math.round(v); if (best >= 60 && go('best', 20 * MIN, 'excited', this.pick(['New top speed today: ' + T.best + ' km/h! 🏁 Wheee!', T.best + ' km/h! My antenna is flapping in the wind! 💨', 'Whoa, ' + T.best + '! Open road, NT style! 🛣️']))) return true; }
+    /* very fast: a gentle word (the NT open-road limit is usually 130, many roads are 100 or 110) */
+    if (v >= 135 && go('fast', 10 * MIN, 'scared', this.pick(['Eek! ' + Math.round(v) + ' km/h! Can we slow down a bit? 😰', 'Too fast for me! My bolts are rattling! 🔩😬']))) return true;
+    /* a rest break every two hours (driver fatigue) */
+    if (this.driveFrom && now - this.driveFrom > 120 * MIN && go('rest', 30 * MIN, 'worried', this.pick(['We\'ve been driving for two hours! Time for a rest stop? ☕ Stop, revive, survive!', 'Two hours on the road! Let\'s stretch our legs soon. 🦵☕']))) return true;
+    /* distance milestones */
+    var km = Math.floor(T.km || 0), mile = [50, 100, 200, 300, 500].filter(function (k) { return km >= k && !(T.miles || []).includes(k); })[0];
+    if (mile) { T.miles = (T.miles || []).concat([mile]); this.log('did', 'went ' + mile + ' km in the car with you'); if (go('mile' + mile, 0, 'celebrate', this.pick(['We\'ve driven ' + mile + ' km today! 🎉 Road trip!', mile + ' km today! My wheels... I mean your wheels... are happy! 🚗💨']))) return true; }
+    /* range: how far we could go, now and then while stopped or cruising */
+    var r = this.range();
+    if (r != null && r > 120 && v < 90 && Math.random() < .002) {
+      var pl = PLACES.filter(function (x) { return x[0] <= r; }).pop();
+      if (pl && go('range', 90 * MIN, 'smart', this.pick([Math.round(r) + ' km in the tank! That\'s enough to get ' + pl[1] + '! ⛽', 'We could drive ' + pl[1] + ' with ' + Math.round(r) + ' km of fuel! 🗺️']))) return true;
+    }
+    return false;
   };
   /* Turns a timetable entry into something to start. */
   M.brainDo = function (what, id) {
@@ -178,9 +208,9 @@
     if (lay) {
       lay.innerHTML = '';
       picks.forEach(function (p, i) {
-        var b = document.createElement('button'); b.type = 'button'; b.className = 'bd-rps'; b.style.cssText = 'left:' + (1290 + (i % 3) * 205) + 'px;top:' + (200 + Math.floor(i / 3) * 150) + 'px;width:190px;font-size:30px;line-height:1.1;padding:6px';
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'bd-rps'; b.style.cssText = 'left:' + (1300 + (i % 3) * 200) + 'px;top:' + (290 + Math.floor(i / 3) * 135) + 'px;width:186px;height:120px;font-size:28px;line-height:1.15;padding:6px;color:#fff;background:rgba(14,22,34,.92);white-space:normal';
         b.textContent = p;
-        b.addEventListener('click', function () { if (got[i]) return; got[i] = 1; b.style.background = 'var(--bd-c)'; b.style.color = '#000'; self.sfx('ding'); self.faceOnly('excited'); self.bubble(self.pick(['Spotted! ✅', 'Nice eyes! 👀', 'Tick! ✅'])); if (Object.keys(got).length === picks.length) { self.faceOnly('celebrate'); self.bubble('BINGO! 🎉 You win!'); self.say('Bingo! You win!'); self.spawn('confetti'); setTimeout(function () { self.rideStop(); }, 4000); } });
+        b.addEventListener('click', function () { if (got[i]) return; got[i] = 1; b.style.background = '#2FD27A'; b.style.color = '#04210F'; b.textContent = '✅ ' + p.replace(/^\S+\s/, ''); self.sfx('ding'); self.faceOnly('excited'); self.bubble(self.pick(['Spotted! ✅', 'Nice eyes! 👀', 'Tick! ✅'])); if (Object.keys(got).length === picks.length) { self.faceOnly('celebrate'); self.bubble('BINGO! 🎉 You win!'); self.say('Bingo! You win!'); self.spawn('confetti'); setTimeout(function () { self.rideStop(); }, 4000); } });
         lay.appendChild(b);
       });
     }
