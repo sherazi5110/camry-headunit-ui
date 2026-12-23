@@ -51,6 +51,20 @@ public class NavRailService extends AccessibilityService
         super.onServiceConnected();
         Setup.allowInternalApis();
         RawKeys.watch(this); // a steering wheel button learnt as a raw signal
+        // Head unit woke up (car started after sleeping): show this home screen.
+        wake = new android.content.BroadcastReceiver() {
+            @Override public void onReceive(Context c, Intent i) {
+                long now = System.currentTimeMillis();
+                if (now - lastWake < 60000) return;
+                lastWake = now;
+                Setup.showHomeAtStart(c);
+            }
+        };
+        android.content.IntentFilter wf = new android.content.IntentFilter(Intent.ACTION_SCREEN_ON);
+        wf.addAction(Intent.ACTION_USER_PRESENT);
+        registerReceiver(wake, wf);
+        // Connected soon after the head unit started: the boot message may have come before this app was ready.
+        if (android.os.SystemClock.elapsedRealtime() < 180000) Setup.showHomeAtStart(this);
         prefs = prefs(this);
         prefs.registerOnSharedPreferenceChangeListener(this);
         build();
@@ -269,7 +283,11 @@ public class NavRailService extends AccessibilityService
     public void onAccessibilityEvent(AccessibilityEvent event) {
         if (event == null || event.getEventType() != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return;
         CharSequence pkg = event.getPackageName();
-        if (pkg == null || !OLD_HOME.equals(pkg.toString())) return;
+        if (pkg == null) return;
+        String p = pkg.toString();
+        if (!p.equals(getPackageName()) && !OLD_HOME.equals(p) && !p.equals("com.android.systemui") && event.getClassName() != null
+                && !event.getClassName().toString().startsWith("android.widget")) Setup.lastUserApp = System.currentTimeMillis();
+        if (!OLD_HOME.equals(p)) return;
         if (!prefs(this).getBoolean("ownHome", true)) return;
         long now = System.currentTimeMillis();
         if (now - lastBounce < 1500) return;
@@ -281,12 +299,15 @@ public class NavRailService extends AccessibilityService
     }
 
     static final String OLD_HOME = "com.spd.home";
+    private android.content.BroadcastReceiver wake;
+    private static long lastWake;
 
     @Override public void onInterrupt() { }
 
     @Override
     public void onDestroy() {
         if (prefs != null) prefs.unregisterOnSharedPreferenceChangeListener(this);
+        if (wake != null) { try { unregisterReceiver(wake); } catch (Exception ignored) { } wake = null; }
         if (doors != null) doors.stop();
         reserve(this, false);
         if (rail != null) ((WindowManager) getSystemService(WINDOW_SERVICE)).removeView(rail);

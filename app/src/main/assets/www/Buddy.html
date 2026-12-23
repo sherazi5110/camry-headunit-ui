@@ -173,8 +173,8 @@ button{font-family:inherit;cursor:pointer}
 #bd-floorS{left:740px;top:1090px;width:440px;height:46px;border-radius:50%;background:radial-gradient(closest-side,rgba(120,140,170,.35),transparent);animation:bdShadowF 2.8s ease-in-out infinite}
 @keyframes bdShadowF{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.88);opacity:.7}}
 /* Style from the owner's character sheet: white helmet, navy screen, ear pods, egg body, stubby floating hands. */
-#bd-shell{border-radius:160px}
-#bd-shell::after{left:40px;top:40px;right:40px;bottom:40px;border-radius:125px;background:radial-gradient(120% 100% at 50% 30%,#0E1A2C,#060A12 70%);box-shadow:inset 0 0 50px var(--bd-g),inset 0 0 0 4px #1B2433}
+#bd-shell{left:575px;width:770px;border-radius:96px}
+#bd-shell::after{left:40px;top:40px;right:40px;bottom:40px;border-radius:64px;background:radial-gradient(120% 100% at 50% 30%,#0E1A2C,#060A12 70%);box-shadow:inset 0 0 50px var(--bd-g),inset 0 0 0 4px #1B2433}
 #bd-antS{left:850px;top:24px;width:220px;height:70px;border-radius:35px;background:linear-gradient(160deg,#FFFFFF,#D3D9E2);box-shadow:0 6px 12px rgba(0,0,0,.3)}
 #bd-antB{left:945px;top:38px;width:30px;height:30px}
 .bd-ear{top:255px;width:120px;height:170px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#FFFFFF,#D9DFE7 60%,#B7C0CC)}
@@ -187,7 +187,7 @@ button{font-family:inherit;cursor:pointer}
 #bd-floorS{top:1096px;left:700px;width:520px}
 #bd-shell{overflow:hidden;z-index:4}
 #bd-shell::after{display:none}
-#bd-screen{position:absolute;left:40px;top:40px;right:40px;bottom:40px;border-radius:125px;background:radial-gradient(120% 100% at 50% 30%,#0E1A2C,#060A12 70%);box-shadow:inset 0 0 50px var(--bd-g),inset 0 0 0 4px #1B2433}
+#bd-screen{position:absolute;left:40px;top:40px;right:40px;bottom:40px;border-radius:64px;background:radial-gradient(120% 100% at 50% 30%,#0E1A2C,#060A12 70%);box-shadow:inset 0 0 50px var(--bd-g),inset 0 0 0 4px #1B2433}
 .bd-seam{position:absolute;opacity:0}
 #bd-seamB{left:50%;top:70px;bottom:70px;width:6px;margin-left:-3px;border-radius:3px;background:#C3CAD4;box-shadow:-150px 120px 0 -1px #D3D9E1,150px 120px 0 -1px #D3D9E1}
 #bd-seamB::after{content:"";position:absolute;left:-180px;top:200px;width:366px;height:5px;border-radius:3px;background:#CDD3DB}
@@ -197,6 +197,9 @@ button{font-family:inherit;cursor:pointer}
 .bd-ear{z-index:5}
 #bd-antS{z-index:5}#bd-antB{z-index:6}
 #bd-turnF{position:absolute;inset:0;z-index:6;transform-origin:960px 300px}
+/* The head is drawn a little smaller than its design size, so it suits the body (scaled about the neck). */
+.bd-headScale{position:absolute;inset:0;transform:scale(.88);transform-origin:960px 640px;pointer-events:none}
+.bd-headScale>*{pointer-events:auto}
 .bd-foot{z-index:1}
 #bd-floorS{z-index:0}
 .bd-arm{z-index:7}
@@ -312,15 +315,17 @@ button{font-family:inherit;cursor:pointer}
 <div id="bd-worldB" class="bd-world" aria-hidden="true"></div>
 <div id="bd-lift" style="position: absolute; inset: 0; transform-origin: 960px 630px; transition: transform .28s cubic-bezier(.3,1.4,.5,1)"><div id="bd-breath"><div id="bd-rig">
 <div class="bd-bp" aria-hidden="true" style="inset: 0">
-<div id="bd-antS" class="bd-bp"></div><div id="bd-antB" class="bd-bp"></div>
-<div id="bd-earL" class="bd-bp bd-ear" style="left: 900px"></div><div id="bd-earR" class="bd-bp bd-ear" style="left: 900px"></div>
 <div id="bd-floorS" class="bd-bp"></div>
 <div id="bd-footL" class="bd-bp bd-foot" style="left: 775px"></div><div id="bd-footR" class="bd-bp bd-foot" style="left: 975px"></div>
 <div id="bd-cape" class="bd-bp"></div>
 <div id="bd-torso" class="bd-bp"><div id="bd-outfit"></div><div id="bd-seamT" class="bd-seam"></div></div><div id="bd-core" class="bd-bp"></div>
+<div class="bd-headScale" style="z-index: 4">
+<div id="bd-antS" class="bd-bp"></div><div id="bd-antB" class="bd-bp"></div>
+<div id="bd-earL" class="bd-bp bd-ear" style="left: 900px"></div><div id="bd-earR" class="bd-bp bd-ear" style="left: 900px"></div>
 <div id="bd-shell" class="bd-bp"><div id="bd-screen"></div><div id="bd-seamB" class="bd-seam"></div></div>
 </div>
-<div id="bd-turnF"><div id="bd-head" style="position: absolute; left: 960px; top: 170px; width: 0; height: 0; transition: transform .35s cubic-bezier(.3,1.3,.5,1)">
+</div>
+<div class="bd-headScale" style="z-index: 6"><div id="bd-turnF"><div id="bd-head" style="position: absolute; left: 960px; top: 170px; width: 0; height: 0; transition: transform .35s cubic-bezier(.3,1.3,.5,1)">
 <div id="bd-eyeL" class="bd-eye" style="left: -330px; width: 260px; height: 260px; border-radius: 70px"><div class="bd-shine"></div><div class="bd-lid" id="bd-lidL"></div><div class="bd-cheek" id="bd-cheekL" style="top: 140%"></div></div>
 <div id="bd-browL" class="bd-brow" aria-hidden="true"></div><div id="bd-browR" class="bd-brow" aria-hidden="true"></div>
 <div id="bd-eyeR" class="bd-eye" style="left: 70px; width: 260px; height: 260px; border-radius: 70px"><div class="bd-shine"></div><div class="bd-lid" id="bd-lidR"></div><div class="bd-cheek" id="bd-cheekR" style="top: 140%"></div></div>
@@ -344,7 +349,7 @@ button{font-family:inherit;cursor:pointer}
 <div id="bd-dots" class="bd-fx" style="left: 280px; top: -150px; width: 220px; height: 120px"><svg width="220" height="120" viewBox="0 0 220 120" aria-hidden="true"><circle cx="20" cy="104" r="10" fill="#F4F8FF"></circle><circle cx="50" cy="78" r="15" fill="#F4F8FF"></circle><ellipse cx="140" cy="44" rx="78" ry="42" fill="#F4F8FF"></ellipse><circle cx="108" cy="44" r="9" fill="#0B0D12" style="animation: bdDots 1.2s infinite"></circle><circle cx="140" cy="44" r="9" fill="#0B0D12" style="animation: bdDots 1.2s .2s infinite"></circle><circle cx="172" cy="44" r="9" fill="#0B0D12" style="animation: bdDots 1.2s .4s infinite"></circle></svg></div>
 <div id="bd-dizzyL" class="bd-fx" style="left: -270px; top: 60px; width: 140px; height: 140px"><svg width="140" height="140" viewBox="-20 -20 40 40" aria-hidden="true" style="animation: bdSpin 1s linear infinite"><path d="M0 0c2 0 3 2 2 4s-5 2-6-1 2-8 7-8 9 5 8 10-6 9-12 8" fill="none" stroke="#000" stroke-width="3.4" stroke-linecap="round"></path></svg></div>
 <div id="bd-dizzyR" class="bd-fx" style="left: 130px; top: 60px; width: 140px; height: 140px"><svg width="140" height="140" viewBox="-20 -20 40 40" aria-hidden="true" style="animation: bdSpin 1s linear infinite"><path d="M0 0c2 0 3 2 2 4s-5 2-6-1 2-8 7-8 9 5 8 10-6 9-12 8" fill="none" stroke="#000" stroke-width="3.4" stroke-linecap="round"></path></svg></div>
-</div></div>
+</div></div></div>
 <div id="bd-bodyItems" class="bd-bp" aria-hidden="true" style="inset: 0; pointer-events: none"></div>
 <div class="bd-bp" aria-hidden="true" style="inset: 0; pointer-events: none">
 <div id="bd-armL" class="bd-arm" style="left: 690px; top: 700px"><div class="bd-limb"></div><div class="bd-hand"></div></div>
@@ -365,6 +370,13 @@ button{font-family:inherit;cursor:pointer}
 
 <div id="bd-fuelAlarm" aria-hidden="true"><div class="ring"></div><div class="word left">FUEL!</div><div class="word right">FUEL!</div></div>
 <div id="bd-bubble" role="status" aria-live="polite"></div>
+<button type="button" onClick="{{openDay}}" aria-label="Pip's plan for today" style="position: absolute; left: {{dayLeft}}; bottom: 24px; height: 52px; padding: 0 20px; border-radius: 26px; background: rgba(14,15,18,.88); border: 1px solid #23262D; color: #C9CED8; font: 500 16px Rubik, sans-serif; z-index: 5; display: flex; align-items: center; gap: 10px"><span style="color: var(--hu-acc, #3EE8FF); font-weight: 600">Today</span>{{dayNext}}</button>
+<div id="bd-day" role="dialog" aria-label="Pip's day" style="display: {{dayDisp}}; position: absolute; left: 50%; top: 84px; transform: translateX(-50%); width: 980px; max-height: 620px; overflow-y: auto; padding: 24px 32px; border-radius: 28px; background: #121419; border: 1px solid #2A2E37; box-shadow: 0 30px 80px rgba(0,0,0,.7); z-index: 21; font-family: Rubik, sans-serif">
+<div style="font: 600 26px Rubik, sans-serif; color: #fff">Pip's day</div>
+<div style="font-size: 15px; color: #8A93A3; margin: 4px 0 12px">Planned this morning from Pip's body clock, the weekday, today's weather, when you usually drive and your favourites. Pip follows it when you're not playing together, and goes back to it after you stop.</div>
+<sc-for list="{{dayItems}}" as="x" hint-placeholder-count="12"><div style="display: flex; align-items: center; gap: 16px; padding: 4px 12px; border-radius: 12px; background: {{x.bg}}; opacity: {{x.op}}"><span style="width: 74px; font: 600 16px Rubik, sans-serif; color: #fff">{{x.time}}</span><span style="width: 28px; font-size: 18px">{{x.mark}}</span><span style="width: 260px; font-size: 16px; color: #E6EAF2">{{x.label}}</span><span style="flex: 1; font-size: 14px; color: #8A93A3">{{x.why}}</span></div></sc-for>
+<div style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 10px"><button type="button" onClick="{{dayAsk}}" style="height: 56px; padding: 0 22px; border-radius: 28px; background: transparent; border: 1px solid #353A45; color: #C9CED8; font: 500 16px Rubik, sans-serif">What's next, Pip?</button><button type="button" onClick="{{closeDay}}" style="height: 56px; padding: 0 28px; border-radius: 28px; background: var(--hu-acc, #22D3EE); border: 0; color: #fff; font: 600 17px Rubik, sans-serif">Done</button></div>
+</div>
 <sc-if value="{{carShow}}" hint-placeholder-val="{{ true }}"><div role="status" aria-label="{{carLabel}}" style="position: absolute; left: 24px; bottom: 24px; height: 52px; display: flex; align-items: center; gap: 14px; padding: 0 20px; border-radius: 26px; background: #0E0F12; border: 1px solid #23262D; z-index: 5; font: 500 16px Rubik, sans-serif; color: #8B93A3">
 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6E7685" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11l2-5h10l2 5M4 11h16v5H4zM6 16v2M18 16v2"></path><circle cx="7.5" cy="13.5" r=".6"></circle><circle cx="16.5" cy="13.5" r=".6"></circle></svg>
 <span style="font: 700 22px Rubik, sans-serif; color: {{carGearCol}}">{{carGear}}</span>
@@ -416,7 +428,7 @@ button{font-family:inherit;cursor:pointer}
 <sc-for list="{{songBtns}}" as="v" hint-placeholder-count="11"><button type="button" class="bd-chip" onClick="{{v.tap}}">{{v.label}}</button></sc-for>
 <div class="bd-sec">Sounds</div>
 <sc-for list="{{soundBtns}}" as="v" hint-placeholder-count="30"><button type="button" class="bd-chip" onClick="{{v.tap}}">{{v.label}}</button></sc-for>
-<div class="bd-sec">Robot voice sounds (played with the Robot voice)</div>
+<div class="bd-sec">Pip's voice sounds (laughs, gasps, hums...)</div>
 <sc-for list="{{roboBtns}}" as="v" hint-placeholder-count="18"><button type="button" class="bd-chip" onClick="{{v.tap}}">{{v.label}}</button></sc-for>
 <div class="bd-sec">Pretend car speed</div>
 <sc-for list="{{simSpeeds}}" as="v" hint-placeholder-count="6"><button type="button" class="bd-chip" onClick="{{v.tap}}">{{v.label}}</button></sc-for>
@@ -432,6 +444,7 @@ button{font-family:inherit;cursor:pointer}
 <div style="position: absolute; right: 24px; top: 20px; display: flex; gap: 10px; z-index: 5">
 <button type="button" onClick="{{openName}}" aria-label="What Pip calls you" style="height: 56px; padding: 0 20px; border-radius: 28px; background: #0E0F12; border: 1px solid #23262D; color: #C9CED8; font: 500 16px Rubik, sans-serif">{{nameText}}</button>
 <button type="button" onClick="{{toggleAlways}}" aria-pressed="{{alwaysPressed}}" style="height: 56px; padding: 0 20px; border-radius: 28px; background: {{alwaysBg}}; border: 1px solid #23262D; color: {{alwaysFg}}; font: 500 16px Rubik, sans-serif">Keep listening</button>
+<button type="button" onClick="{{openLook}}" aria-label="Customise colours" style="height: 56px; padding: 0 20px; border-radius: 28px; background: #0E0F12; border: 1px solid #23262D; color: #C9CED8; font: 500 16px Rubik, sans-serif">Customise</button>
 <button type="button" onClick="{{openSound}}" aria-label="Pip's volume, balance and tone" style="height: 56px; padding: 0 20px; border-radius: 28px; background: #0E0F12; border: 1px solid #23262D; color: #C9CED8; font: 500 16px Rubik, sans-serif">Sound</button>
 <button type="button" onClick="{{toggleSfx}}" aria-pressed="{{sfxPressed}}" aria-label="Sound effects" style="height: 56px; padding: 0 20px; border-radius: 28px; background: {{sfxBg}}; border: 1px solid #23262D; color: {{sfxFg}}; font: 500 16px Rubik, sans-serif">Effects</button>
 <button type="button" onClick="{{toggleEngine}}" aria-label="{{engineLabel}}" style="height: 56px; padding: 0 20px; border-radius: 28px; background: #0E0F12; border: 1px solid #23262D; color: #C9CED8; font: 500 16px Rubik, sans-serif">{{engineText}}</button>
@@ -445,8 +458,27 @@ button{font-family:inherit;cursor:pointer}
 <div style="display: flex; gap: 12px; margin-top: 18px; justify-content: flex-end">
 <button type="button" id="bd-nameClear" style="height: 56px; padding: 0 22px; border-radius: 28px; background: transparent; border: 1px solid #353A45; color: #C9CED8; font: 500 17px Rubik, sans-serif">Use "driver"</button>
 <button type="button" id="bd-nameCancel" style="height: 56px; padding: 0 22px; border-radius: 28px; background: transparent; border: 1px solid #353A45; color: #C9CED8; font: 500 17px Rubik, sans-serif">Cancel</button>
-<button type="button" id="bd-nameSave" style="height: 56px; padding: 0 28px; border-radius: 28px; background: #22D3EE; border: 0; color: #04222A; font: 600 17px Rubik, sans-serif">Save</button>
+<button type="button" id="bd-nameSave" style="height: 56px; padding: 0 28px; border-radius: 28px; background: var(--hu-acc, #22D3EE); border: 0; color: #04222A; font: 600 17px Rubik, sans-serif">Save</button>
 </div>
+</div>
+
+<div id="bd-look" role="dialog" aria-label="Customise" style="display: {{lookDisp}}; position: absolute; left: 50%; top: 96px; transform: translateX(-50%); width: 1060px; max-height: 600px; overflow-y: auto; padding: 24px 32px; border-radius: 28px; background: #121419; border: 1px solid #2A2E37; box-shadow: 0 30px 80px rgba(0,0,0,.7); z-index: 21; font-family: Rubik, sans-serif">
+<div style="display: flex; align-items: center; justify-content: space-between"><div style="font: 600 26px Rubik, sans-serif; color: #fff">Customise</div>
+<button type="button" onClick="{{lookRed}}" style="height: 48px; padding: 0 20px; border-radius: 24px; background: #E0182D; border: 0; color: #fff; font: 600 16px Rubik, sans-serif">Match my red interior</button></div>
+<div style="font-size: 17px; color: #C9CED8; margin-top: 16px">Pip's eye colour</div>
+<div style="display: flex; gap: 12px; margin-top: 10px; flex-wrap: wrap">
+<sc-for list="{{eyeSw}}" as="e" hint-placeholder-count="9"><button type="button" onClick="{{e.pick}}" aria-label="{{e.name}} eyes" aria-pressed="{{e.on}}" style="width: 92px; height: 72px; border-radius: 18px; background: #0A0B0E; border: 3px solid {{e.ring}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: #C9CED8; font: 500 13px Rubik, sans-serif"><span style="width: 40px; height: 22px; border-radius: 8px; background: {{e.c}}; box-shadow: 0 0 14px {{e.c}}"></span>{{e.name}}</button></sc-for>
+</div>
+<label style="display: flex; align-items: center; gap: 12px; margin-top: 12px; font-size: 16px; color: #C9CED8"><input type="checkbox" onChange="{{toggleMoodEyes}}" checked="{{moodEyesOn}}" style="width: 26px; height: 26px; accent-color: #22D3EE"> Eyes still change colour with strong moods (angry, sleepy, in love...)</label>
+<div style="font-size: 17px; color: #C9CED8; margin-top: 20px">Theme colour (buttons, highlights and progress bars on every page)</div>
+<div style="display: flex; gap: 12px; margin-top: 10px; flex-wrap: wrap">
+<sc-for list="{{accSw}}" as="e" hint-placeholder-count="10"><button type="button" onClick="{{e.pick}}" aria-label="{{e.name}} theme" aria-pressed="{{e.on}}" style="width: 92px; height: 72px; border-radius: 18px; background: #0A0B0E; border: 3px solid {{e.ring}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: #C9CED8; font: 500 13px Rubik, sans-serif"><span style="width: 40px; height: 22px; border-radius: 11px; background: {{e.c}}"></span>{{e.name}}</button></sc-for>
+</div>
+<div style="font-size: 17px; color: #C9CED8; margin-top: 20px">Background</div>
+<div style="display: flex; gap: 12px; margin-top: 10px; flex-wrap: wrap">
+<sc-for list="{{bgSw}}" as="e" hint-placeholder-count="4"><button type="button" onClick="{{e.pick}}" aria-pressed="{{e.on}}" style="height: 56px; padding: 0 22px; border-radius: 28px; background: {{e.bg}}; border: 1px solid #353A45; color: {{e.fg}}; font: 500 16px Rubik, sans-serif">{{e.name}}</button></sc-for>
+</div>
+<div style="display: flex; justify-content: flex-end; margin-top: 18px"><button type="button" onClick="{{closeLook}}" style="height: 56px; padding: 0 28px; border-radius: 28px; background: var(--hu-acc, #22D3EE); border: 0; color: #fff; font: 600 17px Rubik, sans-serif">Done</button></div>
 </div>
 
 <div id="bd-snd" role="dialog" aria-label="Pip's sound" style="display: {{sndDisp}}; position: absolute; left: 50%; top: 96px; transform: translateX(-50%); width: 980px; max-height: 600px; overflow-y: auto; padding: 24px 32px; border-radius: 28px; background: #121419; border: 1px solid #2A2E37; box-shadow: 0 30px 80px rgba(0,0,0,.7); z-index: 21; font-family: Rubik, sans-serif">
@@ -470,7 +502,7 @@ button{font-family:inherit;cursor:pointer}
 <button type="button" id="bd-sReset" style="height: 56px; padding: 0 20px; border-radius: 28px; background: transparent; border: 1px solid #353A45; color: #C9CED8; font: 500 16px Rubik, sans-serif">Reset</button>
 <button type="button" id="bd-sCarSet" style="height: 56px; padding: 0 20px; border-radius: 28px; background: transparent; border: 1px solid #353A45; color: #C9CED8; font: 500 16px Rubik, sans-serif">Car sound settings</button>
 <button type="button" id="bd-sTest" style="height: 56px; padding: 0 20px; border-radius: 28px; background: transparent; border: 1px solid #353A45; color: #C9CED8; font: 500 16px Rubik, sans-serif">Test</button>
-<button type="button" id="bd-sDone" style="height: 56px; padding: 0 28px; border-radius: 28px; background: #22D3EE; border: 0; color: #04222A; font: 600 17px Rubik, sans-serif">Done</button>
+<button type="button" id="bd-sDone" style="height: 56px; padding: 0 28px; border-radius: 28px; background: var(--hu-acc, #22D3EE); border: 0; color: #04222A; font: 600 17px Rubik, sans-serif">Done</button>
 </div>
 </div>
 
@@ -734,6 +766,11 @@ class Component extends DCLogic {
       this.$('bd-sTest').onclick = () => { this.robo('giggle', true); setTimeout(() => this.say(this.pick(['Can you hear me nicely?', 'Hello! How do I sound?', 'Testing, testing! Hehe!'])), 700); };
       this.$('bd-sDone').onclick = () => this.setState({ sndOpen: false });
     }
+    if (this.live()) {
+      try { HU.buddyWords(JSON.stringify(this.vocab())); } catch (e) {}
+      if (this.engine() === 'cute') { try { HU.pipWarm(); } catch (e) {} }
+      this.applyAudio();
+    }
     this.mood = 'neutral';
     this.recent = []; this.diary = [];
     this.lastTouch = Date.now();
@@ -883,11 +920,14 @@ class Component extends DCLogic {
   onLive() {
     const L = this.live(); if (!L) return;
     const heard = L.s.buddyHeard;
-    if (heard && heard.at > (this.lastHeard || 0)) { this.lastHeard = heard.at; if (heard.text) this.hear(heard.text); }
+    if (heard && heard.at > (this.lastHeard || 0)) { this.lastHeard = heard.at; if (heard.text) this.hear(heard.text, heard.alt); }
     const talk = L.s.buddyTalk;
     if (talk && talk.at > (this.lastTalkAt || 0)) { this.lastTalkAt = talk.at; clearTimeout(this.cuteMouthT); this.talkMouth(this.lastSaid || 'hello', talk.ms); }
     this.wakeCheck();
-    this.setState({ t: Date.now() });
+    // The car sends many small updates; redrawing the page for each one made touches and animation stutter.
+    const now = Date.now();
+    if (now - (this.liveDrawn || 0) > 350) { this.liveDrawn = now; this.setState({ t: now }); }
+    else if (!this.liveDrawT) this.liveDrawT = setTimeout(() => { this.liveDrawT = 0; this.liveDrawn = Date.now(); this.setState({ t: Date.now() }); }, 360);
   }
 
   speed() {
@@ -933,6 +973,9 @@ class Component extends DCLogic {
   tick() {
     try { this.skyUpdate(); } catch (e) {}
     const now = Date.now();
+    if (this.gossipOn && now > (this.gossipNext || 0) && !this.waiting && !this.chainName && !this.showing && now - (this.lastTouch || 0) > 20000 && this.mood !== 'sleep') {
+      this.gossipNext = now + 90000 + Math.random() * 60000; this.gossip();
+    }
     if (this.simTarget != null && this.state.simSpeed !== this.simTarget) {
       const cur = this.state.simSpeed || 0, d = this.simTarget - cur;
       this.setState({ simSpeed: Math.abs(d) <= 7 ? this.simTarget : cur + Math.sign(d) * 7 });
@@ -1778,6 +1821,7 @@ class Component extends DCLogic {
     if (v2 != null && v2 - v > 18) { if (talk(this.persona() === 'wild' ? 'surprised' : 'scared', this.line('brake', ['Whoa! Easy on the brakes!', 'Eek! That was a big stop!', 'Hold on tight!', '{Woah|Yikes|Oof}! {My eyes nearly fell off|I nearly flew off the screen}!', 'Emergency stop! Is everyone okay?']), 3000)) this.sfx('screech'); }
     else if (v2 != null && v - v2 > 15) { if (talk(this.persona() === 'timid' ? 'surprised' : this.pick(['excited', 'speedy', 'sporty']), this.line('accel', ['Wheee! Feel that power!', 'Zoom! Hybrid boost!', 'Vroom vroom!', '{Whoosh|Zoom}! {Pinned to my seat|G-force}!', 'Rocket launch! 🚀']), 6000)) this.sfx('vroom'); }
     else if (this.prevBand != null && band !== this.prevBand) {
+      if (this.prevBand === 0 && band >= 1 && now - (this.parkedAt || 0) > 180000) this.noteDrive();
       if (this.prevBand === 0 && band >= 1 && now - (this.parkedAt || 0) > 180000 && !this.chainName && !this.musicOn()) { this.lastSpeedTalk = now; this.waiting = false; this.driveRoutine(); }
       else if (this.prevBand === 0 && band >= 1) { if (talk(this.pick(['energetic', 'excited', 'happy']), this.line('pullaway', ['Let\'s go! Vroom vroom!', 'Off we go! Buckle up!', 'Adventure time!', '{Wheels|Engine|Pip} ready! {Let\'s roll|Here we go}!', 'And we\'re off!']), 8000)) this.sfx('vroom'); }
       else if (band === 0 && v20 > 20) talk(this.pick(['chill', 'happy']), this.line('stop', ['Ahh, nice smooth stop.', 'Taking a little break.', 'Stopped. Time to stretch my eyes.', '{Red light|Stop sign|Pause}? I\'ll wait.', 'Phew, a breather.']), 10000);
@@ -1795,6 +1839,34 @@ class Component extends DCLogic {
     } else if (v < 80) this.lastOver = 0;
     this.prevBand = band;
   }
+
+  /* ---------- Customise: Pip's eye colour and the theme colour of the whole launcher ---------- */
+  static get EYES() { return [['#3EE8FF', 'Cyan'], ['#FF2A3D', 'Red'], ['#FF6A2A', 'Orange'], ['#FFC23E', 'Amber'], ['#5BF0A0', 'Green'], ['#3E8BFF', 'Blue'], ['#B98CFF', 'Purple'], ['#FF6FB5', 'Pink'], ['#F4F8FF', 'White']]; }
+  static get ACCENTS() { return [['', 'Standard'], ['#E0182D', 'Red'], ['#B3122A', 'Deep red'], ['#FF5A1F', 'Orange'], ['#F5B700', 'Gold'], ['#22C55E', 'Green'], ['#1F7BEA', 'Blue'], ['#14B8A6', 'Teal'], ['#8B5CF6', 'Purple'], ['#D4D8E0', 'Silver']]; }
+  custom() {
+    let o = {}; try { o = JSON.parse(localStorage.getItem('hu.pipLook') || '{}') || {}; } catch (e) {}
+    return { eye: /^#[0-9a-f]{6}$/i.test(o.eye || '') ? o.eye : '', moodEyes: o.moodEyes !== false };
+  }
+  accent() { try { const a = localStorage.getItem('hu.accent') || ''; return /^#[0-9a-f]{6}$/i.test(a) ? a : ''; } catch (e) { return ''; } }
+  /* The face's own colour unless you picked one: then the calm faces use yours, and with "mood colours" off every face does. */
+  eyeColor(c) {
+    const o = this.custom(); if (!o.eye) return c;
+    if (!o.moodEyes) return o.eye;
+    return /^#(3EE8FF|7FE3FF|3EA6FF|B6C3FF)$/i.test(c) ? o.eye : c;
+  }
+  setLook(ch) {
+    const o = Object.assign(this.custom(), ch);
+    try { localStorage.setItem('hu.pipLook', JSON.stringify(o)); } catch (e) {}
+    this.faceOnly(this.faceName || 'neutral');
+    this.setState({ t: Date.now() });
+  }
+  setAccent(c) {
+    try { if (c) localStorage.setItem('hu.accent', c); else localStorage.removeItem('hu.accent'); } catch (e) {}
+    if (window.huApplyAccent) window.huApplyAccent();
+    this.setState({ t: Date.now() });
+  }
+  setBackdrop(t) { try { localStorage.setItem('hu.theme', t); } catch (e) {} this.setState({ t: Date.now() }); }
+  backdrop() { try { return localStorage.getItem('hu.theme') || 'gr'; } catch (e) { return 'gr'; } }
 
   /* ---------- Pip's sound settings: volume, balance, bass and treble (saved) ---------- */
   audioSet() {
@@ -1817,6 +1889,41 @@ class Component extends DCLogic {
     if (this._bass) this._bass.gain.setTargetAtTime(o.bass * 1.2, t, 0.03);
     if (this._treb) this._treb.gain.setTargetAtTime(o.treble * 1.0, t, 0.03);
     if (this.live()) { try { HU.pipAudio(JSON.stringify({ vol: o.vol, bal: o.bal })); } catch (e) {} }
+  }
+
+  dayVals() {
+    const M = this.memory(), d = new Date(), mins = d.getHours() * 60 + d.getMinutes();
+    const LBL = { wake: 'Wake up', snack: 'Snack', sleep: 'Bedtime', nap: 'Nap', tv: 'Watch TV', myday: 'Chat about the day', rps: 'Rock paper scissors', gaming: 'Video games', pet: 'Play with the puppy',
+      listen: 'Listen to music', cook: 'Cooking', exercise: 'Workout', garden: 'Gardening', weather: 'Check the weather', football: 'Football', juggle: 'Juggling', paint: 'Painting', bubbles: 'Bubbles',
+      reading: 'Reading', magic: 'Magic tricks', cards: 'Cards', hot: 'Cool off (too hot)', rainwatch: 'Watch the rain', roadtrip: 'Road-trip games', coin: 'Coin toss', dice: 'Dice' };
+    const t = (m) => { const h = Math.floor(m / 60), mm = m % 60, h12 = ((h + 11) % 12) + 1; return h12 + ':' + String(mm).padStart(2, '0') + (h < 12 ? 'am' : 'pm'); };
+    const plan = M.plan || [], next = plan.find((x) => !x.done && x.m + 45 >= mins);
+    const now = plan.find((x) => !x.done && mins >= x.m && mins <= x.m + 45);
+    return {
+      dayLeft: this.carVals && this.carVals().carShow === false ? '24px' : '300px',
+      dayNext: next ? (now === next ? 'Now: ' : 'Next: ') + (LBL[next.id] || next.id) + ' · ' + t(next.m) : 'All done, sleeping 😴',
+      dayDisp: this.state.dayOpen ? 'block' : 'none',
+      openDay: () => this.setState({ dayOpen: true, lookOpen: false, sndOpen: false }),
+      closeDay: () => this.setState({ dayOpen: false }),
+      dayAsk: () => { this.setState({ dayOpen: false }); this.play('smart', this.planText(), 9000); },
+      dayItems: this.state.dayOpen ? plan.map((x) => ({ time: t(x.m), label: LBL[x.id] || x.id, why: x.why || '', mark: x.done ? '✓' : x === now ? '▶' : '', bg: x === now ? 'rgba(62,232,255,.12)' : 'transparent', op: x.done ? '.55' : '1' })) : []
+    };
+  }
+
+  lookVals() {
+    const o = this.custom(), acc = this.accent(), bd = this.backdrop();
+    const cur = o.eye || '#3EE8FF';
+    return {
+      lookDisp: this.state.lookOpen ? 'block' : 'none',
+      openLook: () => this.setState({ lookOpen: true, sndOpen: false, nameOpen: false }),
+      closeLook: () => this.setState({ lookOpen: false }),
+      eyeSw: Component.EYES.map(([c, name]) => ({ c, name, on: c === cur ? 'true' : 'false', ring: c === cur ? '#FFFFFF' : '#23262D', pick: () => this.setLook({ eye: c === '#3EE8FF' ? '' : c }) })),
+      moodEyesOn: o.moodEyes,
+      toggleMoodEyes: (e) => this.setLook({ moodEyes: !!(e && e.target ? e.target.checked : !o.moodEyes) }),
+      accSw: Component.ACCENTS.map(([c, name]) => ({ c: c || 'linear-gradient(90deg,#1F7BEA,#E0182D)', name, on: c === acc ? 'true' : 'false', ring: c === acc ? '#FFFFFF' : '#23262D', pick: () => this.setAccent(c) })),
+      bgSw: [['gr', 'Carbon black'], ['night', 'Night blue'], ['day', 'Day'], ['auto', 'Auto day/night']].map(([t, name]) => ({ name, on: t === bd ? 'true' : 'false', bg: t === bd ? '#F4F8FF' : 'transparent', fg: t === bd ? '#0B0D12' : '#C9CED8', pick: () => this.setBackdrop(t) })),
+      lookRed: () => { this.setLook({ eye: '#FF2A3D' }); this.setAccent('#E0182D'); this.setBackdrop('gr'); this.play('happy', this.pick(['Ooh, red! Just like the seats!', 'Red looks so sporty!', 'Matching outfits! I love it!'])); }
+    };
   }
 
   openSound() { this.setState({ sndOpen: true }); setTimeout(() => this.sndFill(), 30); }
@@ -2061,13 +2168,14 @@ class Component extends DCLogic {
     const f = faces[m.face || name] || faces.neutral;
     this.mood = name;
     const root = this.$('bd-root');
-    root.style.setProperty('--bd-c', f.color);
-    root.style.setProperty('--bd-g', f.color + '73');
+    const col = this.eyeColor(f.color);
+    root.style.setProperty('--bd-c', col);
+    root.style.setProperty('--bd-g', col + '73');
     const mouth = this.$('bd-mouthPath');
     mouth.style.d = 'path("' + f.mouth + '")';
     mouth.setAttribute('d', f.mouth);
-    mouth.setAttribute('stroke', f.color);
-    mouth.setAttribute('fill', /Z\s*$/.test(f.mouth) ? f.color : 'none');
+    mouth.setAttribute('stroke', col);
+    mouth.setAttribute('fill', /Z\s*$/.test(f.mouth) ? col : 'none');
     const fname = faces[m.face || name] ? (m.face || name) : 'neutral';
     if (fname !== this.faceName && this.faceName) { try { this.$('bd-breath').animate([{ transform: 'scale(1.035,.95)' }, { transform: 'scale(.985,1.025)', offset: .55 }, { transform: 'scale(1,1)' }], { duration: 420, easing: 'ease-out' }); } catch (e) {} }
     this.faceName = fname; this.faceTok = (this.faceTok || 0) + 1;
@@ -2109,9 +2217,10 @@ class Component extends DCLogic {
   faceOnly(name) {
     const f = Component.FACES[name]; if (!f) return;
     const root = this.$('bd-root');
-    root.style.setProperty('--bd-c', f.color); root.style.setProperty('--bd-g', f.color + '73');
+    const col = this.eyeColor(f.color);
+    root.style.setProperty('--bd-c', col); root.style.setProperty('--bd-g', col + '73');
     const mouth = this.$('bd-mouthPath');
-    mouth.style.d = 'path("' + f.mouth + '")'; mouth.setAttribute('stroke', f.color); mouth.setAttribute('fill', /Z\s*$/.test(f.mouth) ? f.color : 'none');
+    mouth.style.d = 'path("' + f.mouth + '")'; mouth.setAttribute('stroke', col); mouth.setAttribute('fill', /Z\s*$/.test(f.mouth) ? col : 'none');
     this.face = f; this.faceName = name; this.placeEyes();
   }
 
@@ -2896,7 +3005,7 @@ class Component extends DCLogic {
     const tf = $('bd-turnF'); tf.style.transform = 'translateX(' + fx.toFixed(1) + 'px) scaleX(' + Math.max(.001, c).toFixed(3) + ')'; tf.style.opacity = c > .12 ? '1' : '0';
     [['L', -1], ['R', 1]].forEach(([side, k]) => {
       const e = $('bd-ear' + side); if (!e) return;
-      const x = k * 440 * c, z = -k * 440 * sn;
+      const x = k * 385 * c, z = -k * 385 * sn;
       e.style.transform = 'translateX(' + x.toFixed(1) + 'px) scaleX(' + (.42 + .58 * Math.abs(sn)).toFixed(3) + ')';
       e.style.zIndex = z > -60 ? 5 : 3;
     });
@@ -3074,7 +3183,7 @@ class Component extends DCLogic {
       const el = this.$('bd-brow' + side); if (!el) return;
       if (!b || this.hatShown === 'both' || this.hatShown === side) { el.style.opacity = '0'; return; }
       const [ang, raise] = Array.isArray(b) ? b : b[side];
-      const e = f[side], cx = (side === 'L' ? -200 : 200) + e.dx, top = 130 - e.h / 2 + e.dy;
+      const K = Component.EYE_K, e = f[side], cx = (side === 'L' ? -185 : 185) + (e.dx || 0) * K, top = 130 - e.h * K / 2 + (e.dy || 0) * K;
       const look = this.look || [0, 0], dart = this.dart || [0, 0];
       el.style.left = (cx - 95) + 'px';
       el.style.top = Math.max(-62, top - 56 - raise) + 'px';
@@ -3496,14 +3605,19 @@ class Component extends DCLogic {
     this.setFace('neutral');
   }
 
+  /* Eyes are drawn this much smaller than the face designs (which were made for a bigger head). */
+  static get EYE_K() { return 0.88; }
+
   placeEyes() {
     const f = this.face; if (!f) return;
     const look = this.look;
+    const K = Component.EYE_K;
     ['L', 'R'].forEach((side) => {
-      const e = f[side], el = this.$('bd-eye' + side);
-      const cx = side === 'L' ? -200 : 200;
+      const e0 = f[side], el = this.$('bd-eye' + side);
+      const e = Object.assign({}, e0, { w: e0.w * K, h: e0.h * K, r: e0.r * K, dx: (e0.dx || 0) * K, dy: (e0.dy || 0) * K });
+      const cx = side === 'L' ? -185 : 185;
       el.style.width = e.w + 'px'; el.style.height = e.h + 'px'; el.style.borderRadius = e.r + 'px';
-      el.style.clipPath = e.heart ? 'path("M130 240 C40 180 0 130 0 80 C0 30 40 0 80 0 C105 0 120 15 130 35 C140 15 155 0 180 0 C220 0 260 30 260 80 C260 130 220 180 130 240 Z")' : 'none';
+      el.style.clipPath = e.heart ? 'path("' + 'M130 240 C40 180 0 130 0 80 C0 30 40 0 80 0 C105 0 120 15 130 35 C140 15 155 0 180 0 C220 0 260 30 260 80 C260 130 220 180 130 240 Z'.replace(/[0-9.]+/g, (n) => (+n * K).toFixed(1)) + '")' : 'none';
       el.style.left = (cx - e.w / 2 + e.dx) + 'px';
       el.style.top = (130 - e.h / 2 + e.dy) + 'px';
       const dart = this.dart || [0, 0];
@@ -3658,6 +3772,10 @@ class Component extends DCLogic {
     const day = new Date().toDateString();
     if (!this.mem) { try { this.mem = JSON.parse(localStorage.getItem('hu.pipMem') || 'null'); } catch (e) {} }
     if (!this.mem || !this.mem.v) this.mem = { v: 1, asked: {}, met: Date.now() };
+    if (this.mem.day === day && this.mem.plan && this.mem.plan.length && !this.mem.plan[0].wx && this.dayWeather()) {
+      const done = new Set(this.mem.plan.filter((x) => x.done).map((x) => x.id));
+      this.mem.plan = this.makePlan(); this.mem.plan.forEach((x) => { if (done.has(x.id)) x.done = true; });
+    }
     if (this.mem.day !== day) { this.mem.yesterday = this.mem.today || null; this.mem.day = day; this.mem.today = { taps: 0, talks: 0, woken: 0, lifts: 0, throws: 0, did: [] }; this.mem.plan = this.makePlan(); }
     return this.mem;
   }
@@ -3666,20 +3784,65 @@ class Component extends DCLogic {
   favourite() { const a = this.memory().asked; let best = null, n = 1; for (const k in a) if (a[k] > n && Component.LIFE[k]) { best = k; n = a[k]; } return best; }
 
   /* ---------- daily plan: a timetable made each morning from the body clock, the weekday and the driver's favourites ---------- */
+  /* Pip's day, planned each morning (and again once the forecast arrives):
+     - its body clock: wakes earlier on weekdays, sleeps in at weekends, naps after lunch, bed at night;
+     - the weather: no football or gardening in the rain or the midday heat, rain-watching and cool drinks instead;
+     - you: games when you usually drive (it learns your driving hours), your favourite activity gets a slot;
+     - variety: a different mix each day (seeded by the date), never the same thing twice in a row.
+     Each slot keeps a reason, shown in the Today panel. */
   makePlan() {
     const d = new Date(), weekend = d.getDay() === 0 || d.getDay() === 6;
     let seed = d.getFullYear() * 372 + d.getMonth() * 31 + d.getDate();
     const rnd = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
-    const pick = (a) => a[Math.floor(rnd() * a.length)];
-    const fav = this.mem && this.mem.asked ? (() => { let b = null, n = 1; for (const k in this.mem.asked) if (this.mem.asked[k] > n && Component.LIFE[k] && Component.LIFE[k].still) { b = k; n = this.mem.asked[k]; } return b; })() : null;
+    const M = this.mem || {};
+    const wx = this.dayWeather();
+    const wet = wx && wx.rain >= 50, hot = wx && wx.max >= 34;
+    const outdoor = ['football', 'garden', 'bubbles', 'juggle', 'exercise'];
+    const used = [];
+    const pick = (a, why) => {
+      let opts = a.filter((x) => !(wet && outdoor.includes(x)) && used[used.length - 1] !== x);
+      if (!opts.length) opts = wet ? ['reading', 'rainwatch', 'cards', 'gaming'] : a;
+      const x = opts[Math.floor(rnd() * opts.length)]; used.push(x);
+      return [x, why || (wet && a.some((y) => outdoor.includes(y)) ? 'rain is forecast, so an indoor one' : 'something different today')];
+    };
     const slots = [
-      [weekend ? 7.0 : 6.5, 'wake'], [weekend ? 7.6 : 7.1, 'snack'], [8.5, pick(['exercise', 'garden', 'weather'])], [10, pick(['football', 'juggle', 'paint', 'bubbles'])],
-      [11.2, pick(['reading', 'magic', 'rps'])], [12.5, pick(['snack', 'cook'])], [14.5, 'nap'], [16, pick(['gaming', 'pet', 'bubbles', 'football'])],
-      [17.5, pick(['tv', 'listen'])], [19, pick(['cook', 'snack'])], [20, pick(['cards', 'reading', 'myday', 'tv'])], [weekend ? 22.2 : 21.75, 'sleep']
+      [weekend ? 7.0 : 6.5, 'wake', weekend ? 'weekend: a little sleep-in' : 'weekday: up early'],
+      [weekend ? 7.6 : 7.1, 'snack', 'breakfast'],
+      [8.5, ...pick(['exercise', 'garden', 'weather'], 'morning is cool, good for moving')],
+      [10, ...pick(['football', 'juggle', 'paint', 'bubbles'])],
+      [11.2, ...pick(['reading', 'magic', 'rps'])],
+      [12.5, ...pick(['snack', 'cook'], 'lunch time')],
+      [14.5, hot ? 'hot' : 'nap', hot ? 'it\'s going to be ' + Math.round(wx.max) + '°: cooling off' : 'after-lunch nap'],
+      [16, ...pick(['gaming', 'pet', 'bubbles', 'football'])],
+      [17.5, ...pick(['tv', 'listen'], 'winding down')],
+      [19, ...pick(['cook', 'snack'], 'dinner')],
+      [20, ...pick(['cards', 'reading', 'myday', 'tv'], 'evening')],
+      [weekend ? 22.2 : 21.75, 'sleep', 'bedtime']
     ];
-    if (fav) slots[fav === 'tv' || fav === 'cards' ? 10 : 7][1] = fav;
-    return slots.map(([h, id]) => { const m = Math.round((h + (rnd() - .5) * .4) * 60); return { m, id, done: false }; });
+    if (wet) slots.splice(9, 0, [15.2, 'rainwatch', 'rain expected this afternoon']);
+    // The driver's usual driving hours: a road-trip game then.
+    const dh = M.driveHours || [];
+    dh.map((n, h) => [n || 0, h]).filter(([n, h]) => n >= 3 && h >= 7 && h <= 21).sort((a, b) => b[0] - a[0]).slice(0, 2)
+      .forEach(([n, h]) => { const k = slots.findIndex((x) => Math.abs(x[0] - h) < .75 && !['wake', 'sleep', 'snack', 'cook', 'nap'].includes(x[1])); if (k >= 0) slots[k] = [h + .1, 'roadtrip', 'you often drive around ' + (((h + 11) % 12) + 1) + (h < 12 ? 'am' : 'pm')]; });
+    const fav = M.asked ? (() => { let b = null, n = 1; for (const k in M.asked) if (M.asked[k] > n && Component.LIFE[k]) { b = k; n = M.asked[k]; } return b; })() : null;
+    if (fav && !slots.some((x) => x[1] === fav)) { const k = fav === 'tv' || fav === 'cards' ? slots.length - 2 : 7; slots[k] = [slots[k][0], fav, 'your favourite (you asked ' + M.asked[fav] + ' times)']; }
+    return slots.sort((a, b) => a[0] - b[0]).map(([h, id, why]) => ({ m: Math.round((h + (rnd() - .5) * .4) * 60), id, why, done: false, wx: !!wx }));
   }
+
+  /* Today's forecast in short: highest temperature and chance of rain (null before the first download). */
+  dayWeather() {
+    const L = this.live(), w = L && L.s.weather, dd = w && w.d && w.d.daily;
+    if (!dd || !dd.time) return null;
+    const today = new Date().toISOString().slice(0, 10), i = Math.max(0, dd.time.indexOf(today));
+    return { max: (dd.temperature_2m_max || [])[i] || 0, rain: (dd.precipitation_probability_max || [])[i] || 0 };
+  }
+
+  /* Learns when the driver usually sets off (used by the plan). */
+  noteDrive() {
+    const M = this.memory(); M.driveHours = M.driveHours || new Array(24).fill(0);
+    M.driveHours[new Date().getHours()]++; this.memSave();
+  }
+
   planNow(now) {
     const M = this.memory(), d = new Date(now || Date.now()), mins = d.getHours() * 60 + d.getMinutes();
     return (M.plan || []).find((x) => !x.done && mins >= x.m && mins <= x.m + 45) || null;
@@ -3943,7 +4106,10 @@ class Component extends DCLogic {
   }
 
   /* ---------- spoken commands ---------- */
-  hear(raw) {
+  hear(raw, alt) {
+    // raw: what the command-word listener heard; alt: the free listener's guess (for names and things to remember).
+    if (alt && alt !== raw && /\b(call me|my name|remember|remind|note that|don't forget|dont forget)\b/i.test(alt)) { const x = raw; raw = alt; alt = x; }
+    this.altGuess = alt && alt !== raw ? alt : null;
     this.touched(); this.heardAt = Date.now();
     const t = ' ' + String(raw).toLowerCase().replace(/[^a-z0-9' ]/g, ' ') + ' ';
     if (this.waiting) {
@@ -3964,15 +4130,46 @@ class Component extends DCLogic {
       if (has(' no ', 'nope', 'not now', 'don t')) { this.cheerPending = false; return this.play('shy', 'Okay, no music. Maybe later!'); }
       if (has('yes', 'yeah', 'sure', 'okay', ' ok ', 'go on', 'please')) return this.cheerGo();
     }
-    if (has('play music', 'play a song', 'play some', 'put on music', 'put a song', 'some music')) return this.cheerGo();
+    /* The car's music: play, pause, next, previous, louder, quieter, what's playing. */
+    const media = (a, mood, line) => {
+      if (this.live()) { try { HU.media(a); } catch (e) {} }
+      this.chainStop(); this.stopShow(); this.waiting = false;
+      this.faceOnly(mood === 'dance' ? 'happy' : mood); this.sfx('blip'); this.say(line);
+    };
+    if (has('next song', 'next track', 'skip song', 'skip this', 'skip track', ' skip ', 'next one', 'change song', 'change the song')) return media('next', 'cool', P(['Next song! ⏭️', 'Skipping! ⏭️', 'Ooh, what\'s next?']));
+    if (has('previous', 'last song', 'song before', 'go back a song', 'back a song', 'play that again', 'replay')) return media('prev', 'cool', P(['Back one! ⏮️', 'Previous song! ⏮️']));
+    if (has('pause', 'stop music', 'stop the music', 'stop song', 'stop the song', 'music off', 'turn off music', 'turn off the music', 'mute music')) return media('pause', 'chill', P(['Music paused. ⏸️', 'Shh, paused! ⏸️']));
+    if (has('play music', 'play the music', 'resume', 'unpause', 'music on', 'start music', 'start the music', 'turn on music', 'turn on the music', 'play my music', 'play some music', 'put on music', 'put some music')) return media('play', 'dance', P(['Music on! 🎶', 'Let\'s hear it! 🎶', 'Play! ▶️']));
+    if (has('louder', 'volume up', 'turn it up', 'turn up', 'more volume') || has('quieter', 'volume down', 'turn it down', 'turn down', 'less volume', 'too loud')) {
+      const up = has('louder', 'volume up', 'turn it up', 'turn up', 'more volume');
+      let v = -1; try { v = this.live() && HU.carVolume ? HU.carVolume() : -1; } catch (e) {}
+      if (v >= 0) { try { HU.setCarVolume(Math.max(0, Math.min(1, v + (up ? .1 : -.1)))); } catch (e) {} }
+      return this.play(up ? 'excited' : 'chill', up ? P(['Louder! 🔊', 'Turning it up! 🔊']) : P(['A bit quieter. 🔉', 'Turning it down. 🔉']), 3000);
+    }
+    if (has('what song', 'what s playing', 'whats playing', 'what is playing', 'who sings', 'song is this', 'name of this song')) {
+      const L = this.live(), m = L && L.s.media;
+      return this.play('curious', m && m.title ? 'This is ' + m.title + (m.artist ? ' by ' + m.artist : '') + '. 🎵' : 'I can\'t see any music playing right now.');
+    }
+    if (has('play a song', 'sing me', 'sing a song', 'sing for me', 'your song', 'you sing', 'song for me')) return this.play('singing');
+
+    /* Memory mode: Pip remembers what you tell it, and tells you what it remembers. */
+    const note = String(raw).match(/\b(?:remember(?: that)?|remind me(?: that)?|note that|don'?t forget(?: that)?)\s+(.{3,120})/i);
+    if (note && !/^(me|this|that|everything|anything|what)\b\s*$/i.test(note[1].trim())) return this.remember(note[1]);
+    if (has('forget everything', 'forget all', 'clear your memory', 'wipe your memory')) { const M = this.memory(); M.notes = []; this.memSave(); return this.play('dizzy', 'Poof! All my notes are gone. Fresh start! 😵‍💫'); }
+    if (has('forget that', 'forget it', 'forget the last')) { const M = this.memory(); const g = (M.notes || []).pop(); this.memSave(); return this.play('shy', g ? 'Okay, forgotten: "' + g.text + '".' : 'There was nothing to forget!'); }
+    if (has('memory mode', 'what did i tell you', 'what do you remember', 'tell me what you remember', 'my notes', 'your notes', 'what have i told you', 'memories')) return this.recall();
+
+    /* Gossip mode: Pip whispers silly made-up gossip now and then until you say stop. */
+    if (has('stop gossip', 'no more gossip', 'gossip off', 'stop gossiping', 'enough gossip')) { this.gossipOn = false; return this.play('shy', 'My lips are sealed. 🤐'); }
+    if (has('gossip', 'tea', 'spill', 'rumour', 'rumor', 'secret', 'tell me something juicy', 'drama')) { this.gossipOn = true; this.gossipNext = Date.now() + 70000; return this.gossip(); }
     /* Simple commands that work any time. */
     this.memory().today.talks++;
     if (has('your plan', 'the plan', 'schedule', 'doing today', 'routine')) return this.play('smart', this.planText(), 10000);
-    if (has('remember', 'memory', 'what do you know')) {
+    if (has('remember', 'memory', 'what do you know') && false) {
       const M = this.memory(), f = this.favourite(), LB = { football: 'football', cook: 'cooking', tv: 'TV', cards: 'cards', juggle: 'juggling', paint: 'painting', magic: 'magic tricks', gaming: 'video games', bubbles: 'bubbles', rps: 'rock paper scissors', reading: 'stories' };
       return this.play('smart', 'Today you tapped me ' + M.today.taps + ' times' + (M.today.woken ? ', woke me ' + M.today.woken + (M.today.woken === 1 ? ' time' : ' times') : '') + (M.today.throws ? ', and threw me ' + M.today.throws + ' times! 😅' : '.') + (f ? ' Your favourite is ' + (LB[f] || f) + '!' : '') + (this.name() ? ' And you\'re ' + this.name() + '.' : ''), 11000);
     }
-    if (has('what can you do', 'what can i say', ' help ', 'commands')) return this.play('smart', 'Try: hello, play, cook, dance, sing, joke, football, juggle, paint, magic, tickle, jump, high five, what\'s your plan, what do you remember, good night, or "call me" and your name!', 12000);
+    if (has('what can you do', 'what can i say', ' help ', 'commands')) return this.play('smart', 'Try: play music, pause, next song, louder, gossip, remember my keys are in the drawer, what do you remember, hello, play, cook, dance, sing, joke, football, juggle, paint, magic, tickle, jump, high five, what\'s your plan, what do you remember, good night, or "call me" and your name!', 12000);
     if (has(' stop ', 'be quiet', 'shush', 'shh', 'quiet please', 'enough')) { this.chainStop(); this.stopShow(); this.clearHeld(); this.waiting = false; this.nextRandom = Date.now() + 300000; return this.play('shy', P(['Okay, I\'ll be quiet. 🤫', 'Shh... quiet mode.', 'Okay! Tap me when you want me.'])); }
     if (has('tickle')) { this.chainStop(); this.stopShow(); [2, 4, 6, 9, 12].forEach((n, i) => setTimeout(() => this.tickleTick(n), i * 450)); setTimeout(() => { if (this.tickling) this.tickleEnd(); }, 2900); return; }
     if (has('high five', 'hi five', 'give me five', 'gimme five')) return this.highFive();
@@ -4011,7 +4208,7 @@ class Component extends DCLogic {
       [['sax'], 'saxophone'], [['violin'], 'violinist'], [['microphone', 'karaoke'], 'singer']];
     for (const [words, mood] of ROLE) if (has(...words)) return this.play(mood);
     if (has(' wake ', 'wake up', 'good morning') && false) return this.play('yawn', P(['Yaaawn... I\'m up!', 'Huh? I\'m awake! Mostly.']));
-    if (has('fight', 'punch', ' box', 'boxing', 'battle')) return this.play('fight', P(['Fight! Put \'em up!', 'Let\'s fight! I\'m ready!', 'Bring it on!']), 6000);
+    if (has('fight', 'punch', ' box', 'boxing', 'battle', 'wrestl', 'karate', 'kung fu', 'ninja', 'spar', 'square up', 'put em up', 'kick your')) return this.play('fight', P(['Fight! Put \'em up!', 'Let\'s fight! I\'m ready!', 'Bring it on!']), 6000);
     if (has(' hello ', ' hi ', ' hey ', 'g day', 'good morning', 'good afternoon', 'good evening', 'howdy')) return this.play('happy', P(['Hello!', 'Hello! Nice to see you!', 'Hi there, driver!', 'G\'day mate!']));
     if (has('how are you', 'how you doing', 'how s it going', 'feeling')) return this.play('happy', 'I\'m feeling ' + (this.mood === 'neutral' ? 'great' : this.mood) + '! Thanks for asking.');
     if (has('your name', 'who are you')) return this.play('wink', 'I\'m ' + Component.NAME + ', your car buddy!');
@@ -4056,7 +4253,77 @@ class Component extends DCLogic {
     if (has('bye', 'see you', 'later')) return this.play('wink', P(['Bye! Drive safe!', 'See you soon!']));
     if (has('yes', 'yeah')) return this.play('happy', 'Yay!');
     if (has(' no ', 'nope')) return this.play('sad', 'Oh, okay...');
+    if (this.altGuess) { const a = this.altGuess; this.altGuess = null; return this.hear(a); }
     return this.play('confused', this.line('heard.unknown', ['Hmm? Say that again?', 'I didn\'t catch that.', 'Beep boop? Try hello, fight or tell me a joke.', '{Pardon|Sorry|Huh}? My ears are {tiny|made of pixels}.', 'That went whoosh, right over my head!', 'Say it {slower|louder|again}, {driver|buddy}?']));
+  }
+
+  /* Every word Pip listens for (taken from its own command list) plus everyday words, for the command-word listener. */
+  vocab() {
+    const src = String(this.hear) + ' ' + String(Component.prototype.hear);
+    const words = new Set();
+    (src.match(/'[a-z' ]{2,40}'/g) || []).forEach((q) => q.slice(1, -1).split(' ').forEach((w) => { w = w.replace(/^'+|'+$/g, ''); if (w.length >= 2 || w === 'a' || w === 'i') words.add(w); }));
+    ('pip hello hi hey yes no please thanks thank you okay ok what where when who why how is are am the a an to of and or for in on at it my me i you your we us our this that can could would will do does did go going come let lets ' +
+     'play stop start sing song songs music dance dancing fight fights fighting joke jokes story weather rain sunny hot cold today tomorrow time date day night morning afternoon evening ' +
+     'good bad happy sad angry tired hungry bored funny love like want need tell show give make some more less again now later up down left right next previous back skip pause resume volume louder quieter ' +
+     'one two three four five six seven eight nine ten remember forget memory notes gossip secret tea spill car fuel petrol speed fast slow home keys phone wallet drawer bag house work school shop name call ' +
+     'mum dad friend wife husband son daughter brother sister dog cat birthday christmas football cards game games cook cooking eat drink sleep bed wake up teeth shower toilet read book tv paint magic juggle bubbles ' +
+     'rock paper scissors coin dice tickle jump high five spin turn around sneeze countdown pirate police doctor chef pilot astronaut wizard spy teacher detective guitar piano drums dj violin karaoke')
+      .split(' ').forEach((w) => words.add(w));
+    return [...words].filter((w) => /^[a-z']+$/.test(w) && w.length <= 20);
+  }
+
+  remember(what) {
+    const M = this.memory(); M.notes = M.notes || [];
+    let t = String(what).trim().replace(/\s+/g, ' ').replace(/[.!?]+$/, '');
+    t = t.replace(/\bmy\b/gi, 'your').replace(/\bi am\b/gi, 'you are').replace(/\bi'm\b/gi, 'you\'re').replace(/\bi\b/g, 'you').replace(/\bme\b/gi, 'you');
+    M.notes.push({ at: Date.now(), text: t }); if (M.notes.length > 40) M.notes.shift();
+    this.memSave();
+    this.later(400, () => this.robo('hmm'));
+    return this.play('smart', this.pick(['Got it! I\'ll remember: ', 'Saved in my memory: ', 'Noted! 📝 ', 'Okay, remembering: ']) + t + '.', 7000);
+  }
+
+  /* Memory mode: notes you gave Pip, then what Pip noticed today, yesterday and overall. */
+  recall() {
+    const M = this.memory(), f = this.favourite(), notes = (M.notes || []).slice(-4).reverse();
+    const ago = (t) => { const m = Math.round((Date.now() - t) / 60000); return m < 2 ? 'just now' : m < 60 ? m + ' minutes ago' : m < 1440 ? Math.round(m / 60) + ' hours ago' : Math.round(m / 1440) + ' days ago'; };
+    const parts = [];
+    if (notes.length) parts.push('You told me: ' + notes.map((n) => n.text + ' (' + ago(n.at) + ')').join('; ') + '.');
+    parts.push('Today you tapped me ' + M.today.taps + (M.today.taps === 1 ? ' time' : ' times') + ', we talked ' + M.today.talks + (M.today.talks === 1 ? ' time' : ' times') + (M.today.woken ? ', you woke me ' + M.today.woken + 'x' : '') + (M.today.throws ? ', and threw me ' + M.today.throws + 'x 😅' : '') + '.');
+    if (M.yesterday) parts.push('Yesterday: ' + M.yesterday.taps + ' taps and ' + M.yesterday.talks + ' chats.');
+    if (f) parts.push('Your favourite thing to ask me for is ' + ({ cook: 'cooking', tv: 'TV', rps: 'rock paper scissors', hideseek: 'hide and seek', gaming: 'video games' }[f] || f) + '!');
+    const days = Math.max(1, Math.round((Date.now() - (M.met || Date.now())) / 86400000));
+    parts.push('We\'ve been friends for ' + days + (days === 1 ? ' day' : ' days') + '. 💙');
+    if (!notes.length) parts.push('Say "remember" and something, and I\'ll keep it for you.');
+    const text = parts.join(' ');
+    this.play('smart', text.length > 260 ? text.slice(0, 257) + '...' : text, Math.min(20000, 4000 + text.length * 60));
+  }
+
+  static get GOSSIP() { return [
+    'Psst... {the|that} {white ute|red hatchback|silver SUV} {behind us|next to us} has had its {indicator|blinker} on for {ages|ten minutes}. {Total drama|Scandalous}! 🤭',
+    'Don\'t tell anyone, but the {radio|air con} {told me|whispered} it {likes|has a crush on} the {heated seats|cup holder}. 😳',
+    'I heard the {GPS|map} {got lost|took a wrong turn} {once|last week}. {Shocking|Can you believe it}! 🗺️😱',
+    'Rumour has it the {windscreen wipers|headlights} {are on strike|want a holiday}. 🧹✋',
+    'Okay, juicy one: the {petrol|fuel} light and the {seatbelt|door} light are {not talking|in a fight}. 🙊',
+    'Psst... I think the {glovebox|boot} is hiding {a chip|a lolly|three coins}. 👀',
+    'Big news! A {seagull|magpie|cockatoo} {looked at|winked at} our car {today|this morning}. {Fame at last|We\'re famous}! 🐦',
+    'The {left|right} mirror says the {other|right|left} mirror is {a show-off|too shiny}. 🪞😏',
+    'Secret: the {horn|engine} {is shy|gets nervous} in {traffic|car parks}. Don\'t {tell|beep} it! 🤫',
+    'I heard {a speed camera|a roundabout} {talking about us|saying we\'re the best drivers in the NT}. 😎',
+    'Gossip alert! {Three|Two} cars {back there|at the lights} {have the same colour|did the same wave}. {Suspicious|Coincidence? I think not}! 🕵️',
+    'The {tyres|wheels} say they\'re {tired|dizzy} from {going round and round|all that spinning}. Typical! 🛞',
+    'Psst... {my antenna|my left ear} {picked up|heard} that {Monday|tomorrow} is going to be {awesome|epic}. Source: trust me. 📡',
+    'The {sun visor|rear-view mirror} has been {spying|peeking} on {you|us} all day! 👀',
+    'Between you and me, the {air freshener|cup holder} thinks it runs this car. 🙄'
+  ]; }
+
+  gossip() {
+    const L = this.live(), extra = [];
+    const v = this.speed(); if (v != null && v > 5) extra.push('Psst... we\'re doing ' + Math.round(v) + '. The car {in front|beside us} is {jealous|so jealous}. 😏');
+    const M = this.memory(); if (M.today.throws) extra.push('I won\'t say who, but SOMEONE threw me ' + M.today.throws + (M.today.throws === 1 ? ' time' : ' times') + ' today. 👀');
+    if (M.today.taps > 20) extra.push('Juicy gossip: a certain driver tapped me ' + M.today.taps + ' times today. Obsessed much? 🤭');
+    const line = this.line('gossip', Component.GOSSIP.concat(extra));
+    this.later(200, () => this.robo(this.pick(['giggle', 'ooh'])));
+    return this.play(this.pick(['cheeky', 'spy', 'cheeky']), line, 8000);
   }
 
   weatherLine() {
@@ -4633,7 +4900,8 @@ class Component extends DCLogic {
   }
 
   showStyle(kind, i) {
-    this.touched(); this.waiting = false; this.chainStop();
+    this.touched(); this.waiting = false; this.chainStop(); this.resume = null;
+    this.nextRandom = Date.now() + 90000;
     this.noVia = true; this.setFace(kind === 'dance' ? 'dance' : 'singing'); this.noVia = false;
     this.lastRealMood = kind === 'dance' ? 'dance' : 'singing';
     const len = kind === 'dance' ? this.dance(null, Component.DANCES[i]) : this.sing(null, Component.SONGS[i]);
@@ -4644,7 +4912,13 @@ class Component extends DCLogic {
     const n = this.needs || {}, LBL = { nap: 'Nap', sleep: 'Bedtime and sleep', tv: 'Watch TV', football: 'Football', cards: 'Cards', hideseek: 'Hide and seek', reading: 'Reading', gaming: 'Video game',
       exercise: 'Workout', snack: 'Snack time', myday: 'Tell me about your day', weather: 'Weather chat', quiet: 'Quiet time', cheermusic: 'Cheer-up music', hot: 'Too hot', rainwatch: 'Watch the rain',
       roadtrip: 'Road trip games', wee: 'Toilet', doze: 'Dozing off', pet: 'Puppy: pat and fetch', cook: 'Cooking (chop, flip, serve)', listen: 'Music player and headphones', juggle: 'Juggling', bubbles: 'Bubbles (tap to pop)', paint: 'Painting', garden: 'Gardening', magic: 'Magic trick', rps: 'Rock paper scissors', season: 'Special day', mood: 'A mood', play: 'Pretend play', attention: 'Wants attention' };
-    const go = (fn) => () => { this.touched(); this.waiting = false; this.chainStop(); this.nextRandom = Date.now() + 60000; fn(); };
+    const go = (fn) => () => { this.touched(); this.waiting = false; this.chainStop(); this.resume = null; this.nextRandom = Date.now() + 60000; fn(); };
+    // Body buttons: stop what Pip is doing (props away, face calm) and hold the pose for a minute.
+    const still = (fn) => () => {
+      if (this.activity || this.chainName || this.showing) { this.chainStop(); this.stopShow(); clearTimeout(this.moodT); this.activity = null; this.showTools([]); }
+      this.waiting = false; this.resume = null; this.nextRandom = Date.now() + 60000; this.lastTouch = Date.now();
+      fn();
+    };
     const trans = (a, b) => go(() => { this.noVia = true; this.play(a, undefined, 9000); this.noVia = false; clearTimeout(this.demoT); this.demoT = setTimeout(() => this.play(b), 3500); });
     const col = (v) => v < 25 ? '#FF5A3C' : v < 50 ? '#FFB547' : '#3EE8FF';
     const hr = this.simHour;
@@ -4662,11 +4936,11 @@ class Component extends DCLogic {
       skyText: 'Sky background: ' + (this.skyOn() ? 'on' : 'off'), skyTap: () => { try { localStorage.setItem('hu.pipSky', this.skyOn() ? 'off' : 'on'); } catch (e) {} this.skyUpdate(); this.setState({ t: Date.now() }); },
       bodyText: 'Body: ' + (this.bodyOn() ? 'on' : 'off (face only)'), bodyTap: () => { try { localStorage.setItem('hu.pipBody', this.bodyOn() ? 'off' : 'on'); } catch (e) {} this.applyBody(); this.setFace(this.mood); this.setState({ t: Date.now() }); },
       poseBtns: [['Wave', 'wave'], ['Arms up', 'up'], ['Hug', 'hug'], ['Hands to face', 'cover'], ['Think', 'think'], ['Hands on hips', 'hips'], ['Shrug', 'shrug'], ['Boxing', 'guard'], ['Swing', 'swing'], ['Lift', 'lift'], ['Point', 'point'], ['Steer', 'steer']]
-        .map(([label, k]) => ({ label, tap: () => this.setPose(k, this.feetName) }))
-        .concat([['Stomp', 'stomp'], ['Step', 'step'], ['Foot tap', 'tap'], ['Kick', 'kick'], ['Tremble', 'shake'], ['Feet still', null]].map(([label, k]) => ({ label, tap: () => this.setPose(this.poseName, k) })))
-        .concat([['Turn around (all views)', () => this.turnAround()], ['Three-quarter', () => this.turnTo(-40, 700)], ['Side view', () => this.turnTo(-90, 700)], ['Back view', () => this.turnTo(180, 900)], ['Front', () => this.turnTo(0, 700)], ['Spin', () => this.turnTo(360, 1400)]].map(([label, fn]) => ({ label, tap: fn })))
-        .concat(Object.keys(Component.OUTFITS).map((k) => ({ label: 'Wear: ' + k, tap: () => this.setOutfit(k) }))).concat([{ label: 'No outfit', tap: () => this.setOutfit(null) }])
-        .concat([['Tickle tummy', () => this.tummy()], ['High five', () => this.highFive()]].map(([label, fn]) => ({ label, tap: fn }))),
+        .map(([label, k]) => ({ label, tap: still(() => this.setPose(k, this.feetName)) }))
+        .concat([['Stomp', 'stomp'], ['Step', 'step'], ['Foot tap', 'tap'], ['Kick', 'kick'], ['Tremble', 'shake'], ['Feet still', null]].map(([label, k]) => ({ label, tap: still(() => this.setPose(this.poseName || 'rest', k)) })))
+        .concat([['Turn around (all views)', () => this.turnAround()], ['Three-quarter', () => this.turnTo(-40, 700)], ['Side view', () => this.turnTo(-90, 700)], ['Back view', () => this.turnTo(180, 900)], ['Front', () => this.turnTo(0, 700)], ['Spin', () => this.turnTo(360, 1400)]].map(([label, fn]) => ({ label, tap: still(fn) })))
+        .concat(Object.keys(Component.OUTFITS).map((k) => ({ label: 'Wear: ' + k, tap: still(() => this.setOutfit(k)) }))).concat([{ label: 'No outfit', tap: still(() => this.setOutfit(null)) }])
+        .concat([['Tickle tummy', () => this.tummy()], ['High five', () => this.highFive()]].map(([label, fn]) => ({ label, tap: go(fn) }))),
       dayBtns: [['Christmas', 'xmas'], ['New Year', 'newyear'], ['Halloween', 'halloween'], ['Valentine\'s', 'valentine'], ['Australia Day', 'ausday'], ['Pip\'s birthday', 'birthday']].map(([label, k]) => ({ label, tap: go(() => { this.forceSeason = k; this.activity = 'season'; this.play('season'); }) })),
       danceBtns: Component.DANCES.map((d, i) => ({ label: d.name, tap: () => this.showStyle('dance', i) })),
       songBtns: Component.SONGS.map((d, i) => ({ label: d.name, tap: () => this.showStyle('sing', i) })),
@@ -4726,7 +5000,7 @@ class Component extends DCLogic {
       speedBorder: over ? '#FF3B3B' : '#23262D',
       showMore: !!this.state.more, moreText: this.touring ? 'Stop tour' : this.state.more ? 'Hide' : 'Showcase', moreLabel: this.state.more ? 'Hide the mood buttons' : 'Show mood buttons',
       toggleMore: () => { if (this.touring) { this.tourStop(); return; } const open = !this.state.more; if (!open && this.live()) this.clearSims(); this.setState({ more: open }); },
-      ...this.showcaseVals(),
+      ...(this.state.more ? this.showcaseVals() : {}),
       moods: moods.map((m) => ({ label: m[0].toUpperCase() + m.slice(1), tap: () => { this.touched(); this.waiting = false; this.nextRandom = Date.now() + 60000; this.noVia = true; this.play(m); this.noVia = false; } })),
       simCars: [['Gear P', { gearName: 'P' }], ['Gear R', { gearName: 'R' }], ['Gear D', { gearName: 'D' }], ['Sport mode', { modeName: 'Sport' }], ['Eco mode', { modeName: 'Eco' }],
         ['EV mode', { evMode: 1 }, { evMode: 0 }], ['Regen', { energy: { wheelMotor: 1, motorBattery: 1 } }, { energy: null }], ['Left blinker', { turn: 1 }, { turn: 0 }], ['Hazards', { turn: 3 }, { turn: 0 }],
@@ -4750,7 +5024,7 @@ class Component extends DCLogic {
         if (this.state.simSpeed == null) this.setState({ simSpeed: 0 });
         this.simTarget = s;
       } })),
-      micBg: listening ? '#3EE8FF' : '#12141A', micFg: listening ? '#000000' : '#3EE8FF',
+      micBg: listening ? (this.accent() || '#3EE8FF') : '#12141A', micFg: listening ? (this.accent() ? '#FFFFFF' : '#000000') : (this.accent() || '#3EE8FF'),
       micAnim: listening ? 'animation: bdMic 1.2s ease-out infinite' : 'box-shadow: 0 0 0 1px #23262D',
       micLabel: listening ? 'Listening' : 'Talk to ' + Component.NAME,
       micHint: listening ? (always ? 'Always listening. Say hello! (tap to pause)' : 'Listening... (tap to stop)') : always && Date.now() < (this.micPauseUntil || 0) ? 'Paused for 2 minutes. Tap to listen.' : MICTXT[mic] ? MICTXT[mic] : this.musicOn() && always ? 'Keep listening waits while music plays. Tap the mic to talk.' : 'Tap and say hello',
@@ -4762,7 +5036,7 @@ class Component extends DCLogic {
         else this.webListen();
         this.look = [0, -30]; this.placeEyes();
       },
-      alwaysPressed: always ? 'true' : 'false', alwaysBg: always ? '#3EE8FF' : '#0E0F12', alwaysFg: always ? '#000000' : '#C9CED8',
+      alwaysPressed: always ? 'true' : 'false', alwaysBg: always ? (this.accent() || '#3EE8FF') : '#0E0F12', alwaysFg: always ? (this.accent() ? '#FFFFFF' : '#000000') : '#C9CED8',
       toggleAlways: () => {
         const on = !always;
         try { localStorage.setItem('hu.buddyAlways', on ? 'on' : 'off'); } catch (e) {}
@@ -4770,10 +5044,12 @@ class Component extends DCLogic {
         if (L) { try { HU.buddyListen(on, on); } catch (e) {} }
         this.setState({ t: Date.now() });
       },
-      sfxPressed: this.soundOff() ? 'false' : 'true', sfxBg: this.soundOff() ? '#0E0F12' : '#3EE8FF', sfxFg: this.soundOff() ? '#C9CED8' : '#000000',
+      sfxPressed: this.soundOff() ? 'false' : 'true', sfxBg: this.soundOff() ? '#0E0F12' : (this.accent() || '#3EE8FF'), sfxFg: this.soundOff() ? '#C9CED8' : (this.accent() ? '#FFFFFF' : '#000000'),
       toggleSfx: () => { try { localStorage.setItem('hu.buddySfx', this.soundOff() ? 'on' : 'off'); } catch (e) {} if (!this.soundOff()) this.sfx('happy'); this.setState({ t: Date.now() }); },
       nameDisp: this.state.nameOpen ? 'block' : 'none',
       sndDisp: this.state.sndOpen ? 'block' : 'none',
+      ...this.dayVals(),
+      ...this.lookVals(),
       openSound: () => this.openSound(),
       nameText: this.name() ? 'Name: ' + this.name() : 'Your name',
       openName: () => this.openName(),

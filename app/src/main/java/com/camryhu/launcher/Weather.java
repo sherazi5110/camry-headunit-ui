@@ -120,6 +120,10 @@ final class Weather {
                     + "&timezone=auto&forecast_days=16";
             JSONObject d;
             try { d = new JSONObject(get(url)); }
+            catch (java.io.FileNotFoundException e) {
+                // Android reports some server answers (like 404) this way: try the plain address once.
+                d = new JSONObject(get(url.replace("https://", "http://")));
+            }
             catch (javax.net.ssl.SSLException | java.security.cert.CertificateException e) {
                 // Secure connection failed (often a wrong clock on the head unit): the forecast isn't private, try plain http.
                 d = new JSONObject(get(url.replace("https://", "http://")));
@@ -139,10 +143,14 @@ final class Weather {
             w.put("pos", new JSONObject().put("lat", pos[0]).put("lon", pos[1]).put("guess", pos[2] == 1));
             w.put("place", place);
             w.put("d", d);
-            File tmp = new File(app.getFilesDir(), "weather.json.tmp");
-            try (FileOutputStream out = new FileOutputStream(tmp)) { out.write(w.toString().getBytes(StandardCharsets.UTF_8)); }
-            //noinspection ResultOfMethodCallIgnored
-            tmp.renameTo(file());
+            // Saving is only for offline days: if it fails (storage full or locked), still show the forecast.
+            try {
+                File tmp = new File(app.getFilesDir(), "weather.json.tmp");
+                try (FileOutputStream out = new FileOutputStream(tmp)) { out.write(w.toString().getBytes(StandardCharsets.UTF_8)); }
+                //noinspection ResultOfMethodCallIgnored
+                tmp.renameTo(file());
+                LiveState.put("weatherSaveError", null);
+            } catch (Exception se) { LiveState.put("weatherSaveError", String.valueOf(se.getMessage())); }
             lastOk = System.currentTimeMillis();
             LiveState.put("weather", w);
             LiveState.put("weatherError", null);
@@ -162,7 +170,8 @@ final class Weather {
         if (m.contains("timeout") || m.contains("timed out")) return "slow";
         if (m.contains("connect") || m.contains("unreachable") || m.contains("network")) return "offline";
         if (m.contains("http ")) return "server";
-        return "other: " + t.getClass().getSimpleName();
+        String msg = String.valueOf(t.getMessage());
+        return "other: " + t.getClass().getSimpleName() + (msg.equals("null") ? "" : " " + (msg.length() > 90 ? msg.substring(0, 90) : msg));
     }
 
     private static String get(String url) throws Exception {

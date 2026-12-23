@@ -422,6 +422,14 @@ public class ScreenActivity extends Activity implements CarInfoClient.Listener, 
             CuteVoice.say(ScreenActivity.this, text, speed, pitch);
         }
 
+        /** Pip's command words (JSON array), for the command-word recogniser. */
+        @JavascriptInterface
+        public void buddyWords(final String json) { Ears.words(json); }
+
+        /** Load Pip's voice now (on opening Pip), so the first line isn't slow. */
+        @JavascriptInterface
+        public void pipWarm() { CuteVoice.warm(ScreenActivity.this); }
+
         /** Pip's sound settings: {"vol":0..1.5,"bal":-1..1}. */
         @JavascriptInterface
         public void pipAudio(final String json) {

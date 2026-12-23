@@ -1,6 +1,24 @@
 /* Live data for the pages, fed by the Android app (MainActivity pushes
  * Live._set({...}) patches). In a plain browser there is no HU bridge, so
  * Live.isApp is false and the designs keep their demo values. */
+/* Your own theme colour (Pip page, Customise): replaces the accent colour on every page. */
+(function () {
+  function hex(c) { var m = /^#([0-9a-f]{6})$/i.exec(c || ''); return m ? [parseInt(m[1].slice(0, 2), 16), parseInt(m[1].slice(2, 4), 16), parseInt(m[1].slice(4), 16)] : null; }
+  function apply() {
+    var c = null; try { c = localStorage.getItem('hu.accent'); } catch (e) {}
+    var el = document.getElementById('hu-accent');
+    var rgb = hex(c);
+    if (!rgb) { if (el) el.remove(); return; }
+    if (!el) { el = document.createElement('style'); el.id = 'hu-accent'; (document.head || document.documentElement).appendChild(el); }
+    var r = rgb.join(','), dark = 'rgb(' + rgb.map(function (v) { return Math.round(v * .62); }).join(',') + ')';
+    el.textContent = ':root,.th-root,.th-root.th-day,.th-root.th-night,.th-root.th-gr{--accent:' + c + ' !important;--accent-glow:rgba(' + r + ',.5) !important;' +
+      '--on:rgba(' + r + ',.18) !important;--prog:linear-gradient(90deg,' + dark + ',' + c + ') !important;--hu-acc:' + c + ' !important}';
+  }
+  window.huApplyAccent = apply;
+  apply();
+  window.addEventListener('storage', function (e) { if (!e.key || e.key === 'hu.accent') apply(); });
+})();
+
 (function () {
   'use strict';
   var isApp = !!(window.HU && HU.state);

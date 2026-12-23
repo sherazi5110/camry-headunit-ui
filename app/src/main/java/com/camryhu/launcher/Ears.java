@@ -9,8 +9,6 @@ import org.vosk.LibVosk;
 import org.vosk.LogLevel;
 import org.vosk.Model;
 import org.vosk.Recognizer;
-import org.vosk.android.RecognitionListener;
-import org.vosk.android.SpeechService;
 import org.vosk.android.StorageService;
 
 import java.io.IOException;
@@ -19,7 +17,8 @@ import java.io.IOException;
  * Pip's own ears: offline speech recognition with Vosk and its small English model, which is
  * built into the app (assets/model-en-us), so no Google app, internet or setup is needed.
  *
- * A tap listens for one phrase (up to 10 s). Keep listening leaves the microphone open and hears
+ * Two recognisers hear the same sound: one for any words, one that only knows Pip's command words
+ * (much better with accents and noise). A tap listens for one phrase (up to 10 s). Keep listening leaves the microphone open and hears
  * phrase after phrase without restarting (no beeps). Pip's own voice pauses it so it never hears itself.
  * The model is unpacked once (about 10 s) and freed again after 3 minutes without listening.
  */
@@ -29,9 +28,7 @@ final class Ears {
     private static final Handler ui = new Handler(Looper.getMainLooper());
 
     private static Model model;
-    private static boolean loading, broken, keep, paused;
-    private static SpeechService service;
-    private static Recognizer rec;
+    private static volatile boolean loading, broken, keep, paused;
     private static int session;
     private static Activity act;
     private static Boolean shipped;
@@ -61,63 +58,108 @@ final class Ears {
                 e -> { loading = false; broken = true; LiveState.put("buddyMic", "unavailable"); });
     }
 
+    /** Pip's command words (from the page): a second recogniser listens only for these, which copes far better with accents. */
+    private static volatile String grammar;
+    static void words(String json) {
+        try {
+            org.json.JSONArray a = new org.json.JSONArray(json), g = new org.json.JSONArray();
+            for (int i = 0; i < a.length(); i++) { String w = a.optString(i, "").trim().toLowerCase(java.util.Locale.ROOT); if (w.matches("[a-z']{1,20}")) g.put(w); }
+            g.put("[unk]");
+            grammar = g.length() > 20 ? g.toString() : null;
+        } catch (Exception ignored) { }
+    }
+
+    private static Thread worker;
+    private static volatile long until;
+
     private static void start() {
         stopService();
+        final int id = ++session;
+        paused = false;
+        if (!keep) { Buddy.duck(true); until = System.currentTimeMillis() + 10000; } else until = Long.MAX_VALUE;
+        final Model m = model;
+        LiveState.put("buddyMic", "listening");
+        worker = new Thread(() -> run(id, m), "pip-ears");
+        worker.start();
+        long wait = Buddy.muteUntil - System.currentTimeMillis();
+        if (wait > 0) mute(Buddy.muteUntil);
+    }
+
+    /** Reads the microphone and feeds both recognisers: free speech and Pip's command words. */
+    private static void run(final int id, Model m) {
+        android.media.AudioRecord ar = null;
+        Recognizer free = null, cmd = null;
         try {
-            rec = new Recognizer(model, RATE);
-            service = new SpeechService(rec, RATE);
-            paused = false;
-            RecognitionListener l = listener(++session);
-            if (keep) service.startListening(l);
-            else { Buddy.duck(true); service.startListening(l, 10000); }
-            LiveState.put("buddyMic", "listening");
-            long wait = Buddy.muteUntil - System.currentTimeMillis();
-            if (wait > 0) mute(Buddy.muteUntil);
+            free = new Recognizer(m, RATE);
+            String g = grammar;
+            if (g != null) { try { cmd = new Recognizer(m, RATE, g); } catch (Throwable e) { cmd = null; } }
+            int min = android.media.AudioRecord.getMinBufferSize((int) RATE, android.media.AudioFormat.CHANNEL_IN_MONO, android.media.AudioFormat.ENCODING_PCM_16BIT);
+            ar = new android.media.AudioRecord(android.media.MediaRecorder.AudioSource.VOICE_RECOGNITION, (int) RATE,
+                    android.media.AudioFormat.CHANNEL_IN_MONO, android.media.AudioFormat.ENCODING_PCM_16BIT, Math.max(min, 8192));
+            if (ar.getState() != android.media.AudioRecord.STATE_INITIALIZED) throw new IllegalStateException("mic");
+            ar.startRecording();
+            short[] buf = new short[1600]; // 0.1 s
+            boolean wasPaused = false, any = false;
+            while (id == session) {
+                int n = ar.read(buf, 0, buf.length);
+                if (n <= 0) { if (n < 0) throw new IllegalStateException("read " + n); continue; }
+                boolean mutedNow = paused || System.currentTimeMillis() < Buddy.muteUntil;
+                if (mutedNow) { wasPaused = true; continue; }
+                if (wasPaused) { free.reset(); if (cmd != null) cmd.reset(); wasPaused = false; }
+                boolean endF = free.acceptWaveForm(buf, n);
+                boolean endC = cmd != null && cmd.acceptWaveForm(buf, n);
+                boolean timeUp = System.currentTimeMillis() > until;
+                if (endF || endC || timeUp) {
+                    String f = text(endF ? free.getResult() : free.getFinalResult());
+                    String c = cmd == null ? "" : text(endC ? cmd.getResult() : cmd.getFinalResult());
+                    if (deliver(id, c, f)) any = true;
+                    if (!keep && (any || timeUp)) { final String st = any ? "idle" : "nospeech"; ui.post(() -> { if (id == session) done(st); }); break; }
+                }
+            }
         } catch (Throwable e) {
-            stopService();
-            broken = true; // fall back to Android's recogniser next time
-            LiveState.put("buddyMic", "error");
+            if (id == session) {
+                final boolean micBusy = ar == null || String.valueOf(e.getMessage()).startsWith("mic");
+                ui.post(() -> { if (id == session) { if (!micBusy) broken = true; done(micBusy ? "busy" : "error"); } });
+            }
+        } finally {
+            if (ar != null) { try { ar.stop(); } catch (Throwable ignored) { } ar.release(); }
+            if (free != null) try { free.close(); } catch (Throwable ignored) { }
+            if (cmd != null) try { cmd.close(); } catch (Throwable ignored) { }
         }
+    }
+
+    private static String text(String json) {
+        try { return new JSONObject(json).optString("text", "").replace("[unk]", " ").replaceAll("\\s+", " ").trim(); }
+        catch (Exception e) { return ""; }
     }
 
     /** Pip is talking until this time: stop hearing for now. */
     static void mute(long until) {
-        if (service == null) return;
         long wait = until - System.currentTimeMillis();
         if (wait <= 0) return;
-        if (!paused) { paused = true; try { service.setPause(true); } catch (Throwable ignored) { } }
+        paused = true;
         ui.removeCallbacks(unmute);
         ui.postDelayed(unmute, wait + 300);
     }
 
     private static final Runnable unmute = () -> {
-        if (service == null) return;
         if (System.currentTimeMillis() < Buddy.muteUntil) { mute(Buddy.muteUntil); return; }
         paused = false;
-        try { service.setPause(false); } catch (Throwable ignored) { }
     };
-
-    /** Each listening session gets its own listener, so a late result from an old one is ignored. */
-    private static RecognitionListener listener(final int id) {
-        return new RecognitionListener() {
-            @Override public void onPartialResult(String hyp) { }
-            @Override public void onResult(String hyp) { if (id == session) heard(hyp); }
-            @Override public void onFinalResult(String hyp) { if (id != session) return; heard(hyp); if (!keep && service != null) done("idle"); }
-            @Override public void onError(Exception e) { if (id == session) done("error"); }
-            @Override public void onTimeout() { if (id == session) done("nospeech"); }
-        };
-    }
 
     /** Words the recogniser makes up from background noise. */
     private static final java.util.Set<String> NOISE = new java.util.HashSet<>(java.util.Arrays.asList(
-            "the", "a", "an", "uh", "um", "huh", "hmm", "mm", "oh", "ah", "and", "but", "it", "i", "you", "he", "her", "in", "of", "to"));
+            "the", "a", "an", "uh", "um", "huh", "hmm", "mm", "oh", "ah", "and", "but", "it", "i", "you", "he", "her", "in", "of", "to", "that", "is", "so"));
 
-    private static void heard(String json) {
-        String text = "";
-        try { text = new JSONObject(json).optString("text", "").trim(); } catch (Exception ignored) { }
-        if (text.isEmpty() || NOISE.contains(text) || paused || System.currentTimeMillis() < Buddy.muteUntil) return;
-        try { LiveState.put("buddyHeard", new JSONObject().put("text", text).put("at", System.currentTimeMillis())); } catch (Exception ignored) { }
-        if (!keep) done("idle"); // one phrase per tap
+    /** Sends what was heard to the page: the command-word version first, the free version as a second guess. */
+    private static boolean deliver(int id, String cmd, String free) {
+        if (id != session) return false;
+        boolean cOk = !cmd.isEmpty() && !NOISE.contains(cmd), fOk = !free.isEmpty() && !NOISE.contains(free);
+        if (!cOk && !fOk) return false;
+        try {
+            LiveState.put("buddyHeard", new JSONObject().put("text", cOk ? cmd : free).put("alt", fOk ? free : "").put("at", System.currentTimeMillis()));
+        } catch (Exception ignored) { }
+        return true;
     }
 
     private static void done(String state) {
@@ -130,7 +172,7 @@ final class Ears {
 
     static void stop() {
         keep = false;
-        if (service == null) return;
+        if (worker == null) return;
         stopService();
         ui.removeCallbacks(release);
         ui.postDelayed(release, 180000);
@@ -138,19 +180,14 @@ final class Ears {
 
     private static void stopService() {
         ui.removeCallbacks(unmute);
-        session++; // results still on their way from this session are dropped
-        if (service != null) {
-            try { service.stop(); } catch (Throwable ignored) { }
-            try { service.shutdown(); } catch (Throwable ignored) { }
-            service = null;
-        }
-        if (rec != null) { try { rec.close(); } catch (Throwable ignored) { } rec = null; }
+        session++; // the listening thread sees this and stops; late results are dropped
+        worker = null;
         paused = false;
     }
 
     /** Free the model's memory when the ears haven't been used for a while. */
     private static final Runnable release = () -> {
-        if (service != null || model == null) return;
+        if (worker != null || model == null) return;
         try { model.close(); } catch (Throwable ignored) { }
         model = null;
     };

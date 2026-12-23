@@ -64,6 +64,11 @@ public class RailSettingsActivity extends Activity {
             @Override public void onCheckedChanged(CompoundButton c, boolean on) { prefs.edit().putBoolean("ownHome", on).apply(); }
         });
         root.addView(own);
+        CheckBox atStart = check("Open this home screen when the head unit starts or wakes up", prefs.getBoolean("homeAtStart", true));
+        atStart.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override public void onCheckedChanged(CompoundButton c, boolean on) { prefs.edit().putBoolean("homeAtStart", on).apply(); }
+        });
+        root.addView(atStart);
         root.addView(text("Works while the side buttons service is on.", 14));
         root.addView(button("Make this the default home screen", new Runnable() {
             @Override public void run() {

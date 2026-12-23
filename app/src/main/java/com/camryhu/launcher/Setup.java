@@ -36,6 +36,31 @@ final class Setup {
         } catch (Throwable ignored) { }
     }
 
+    /**
+     * The head unit has just started or woken up: show this home screen. Tried again a few times,
+     * because the head unit's own start-up apps can open on top of it in the first seconds.
+     */
+    static void showHomeAtStart(Context ctx) {
+        final Context c = ctx.getApplicationContext();
+        if (!NavRailService.prefs(c).getBoolean("homeAtStart", true)) return;
+        final android.os.Handler h = new android.os.Handler(android.os.Looper.getMainLooper());
+        for (long d : new long[]{0, 3000, 8000, 15000}) {
+            h.postDelayed(new Runnable() { @Override public void run() {
+                if (d0(c)) return;
+                try {
+                    c.startActivity(new android.content.Intent(c, MainActivity.class)
+                            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_ACTIVITY_REORDER_TO_FRONT));
+                } catch (Exception ignored) { }
+            } }, d);
+        }
+        // Make sure Android itself treats this as the home screen too (needs root; harmless if refused).
+        new Thread(new Runnable() { @Override public void run() { makeDefaultHome(c); } }, "home").start();
+    }
+
+    /** True once the driver has opened something else after start-up: then stop pulling Home to the front. */
+    private static boolean d0(Context c) { return System.currentTimeMillis() - lastUserApp < 20000; }
+    static volatile long lastUserApp;
+
     /** Makes this app the home screen, so Home and Back never lead to the old one. */
     static boolean makeDefaultHome(Context c) {
         return su("cmd package set-home-activity " + c.getPackageName() + "/" + MainActivity.class.getName());

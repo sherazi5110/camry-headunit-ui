@@ -36,6 +36,7 @@ final class CuteVoice {
     private static final float PITCH = 1.4f;
     private static final Handler UI = new Handler(Looper.getMainLooper());
     private static final ExecutorService WORK = Executors.newSingleThreadExecutor();
+    private static final ExecutorService PLAY = Executors.newSingleThreadExecutor(); // plays one piece while the next is made
     private static OfflineTts tts;
     private static AudioTrack track;
     private static volatile int session;
@@ -69,9 +70,10 @@ final class CuteVoice {
                 if (my != session) return;
                 GeneratedAudio a;
                 try { a = t.generate(part, 0, speed / p); } catch (Throwable e) { broken = true; UI.post(() -> Buddy.sayPhone(ctx, text)); return; }
-                float[] x = a.getSamples();
+                final float[] x = a.getSamples();
                 if (x == null || x.length == 0 || my != session) continue;
-                play(x, Math.round(a.getSampleRate() * p), my);
+                final int rate = Math.round(a.getSampleRate() * p);
+                PLAY.execute(() -> play(x, rate, my));
             }
             UI.postDelayed(release, 240000);
         });
@@ -79,11 +81,31 @@ final class CuteVoice {
 
     static void stop() { session++; stopTrack(); }
 
+    /** Loads the voice in the background (and runs it once), so the first real line starts quickly. */
+    static void warm(Context ctx) {
+        final Context c = ctx.getApplicationContext();
+        UI.removeCallbacks(release);
+        WORK.execute(() -> {
+            OfflineTts t = load(c);
+            if (t != null) { try { t.generate("Hi.", 0, 1f); } catch (Throwable ignored) { } }
+            UI.postDelayed(release, 240000);
+        });
+    }
+
     /** Splits long text so the first sentence plays while the next one is made. */
     private static List<String> sentences(String text) {
         List<String> out = new ArrayList<>();
         StringBuilder b = new StringBuilder();
-        for (String w : text.split("(?<=[.!?])\\s+")) {
+        // A short first piece (up to the first comma) so Pip starts talking sooner; the rest is made while it plays.
+        String[] parts = text.split("(?<=[.!?])\\s+");
+        if (parts.length > 0 && parts[0].length() > 40) {
+            int c = parts[0].indexOf(", ");
+            if (c > 8 && c < parts[0].length() - 8) {
+                out.add(parts[0].substring(0, c + 1));
+                parts[0] = parts[0].substring(c + 2);
+            }
+        }
+        for (String w : parts) {
             if (b.length() > 0 && b.length() + w.length() > 90) { out.add(b.toString()); b.setLength(0); }
             if (b.length() > 0) b.append(' ');
             b.append(w);
