@@ -61,6 +61,41 @@ JNIEXPORT jbyteArray JNICALL Java_com_camryhu_companion_LlamaNative_nativeGenera
     return arr;
 }
 
+// Same, but calls listener.text(byte[] replySoFar) after every token; it returns false to stop.
+JNIEXPORT jbyteArray JNICALL Java_com_camryhu_companion_LlamaNative_nativeGenerateStream(
+        JNIEnv *env, jclass, jlong h, jstring prompt, jint maxTokens, jfloat temp, jfloat repeatPenalty,
+        jfloat minP, jint topK, jint seed, jobject listener) {
+    llmcore::SampleParams sp;
+    sp.max_tokens = maxTokens;
+    sp.temperature = temp;
+    sp.repeat_penalty = repeatPenalty;
+    sp.min_p = minP;
+    sp.top_k = topK;
+    sp.seed = (uint32_t) seed;
+    jmethodID mid = nullptr;
+    if (listener) {
+        jclass cls = env->GetObjectClass(listener);
+        mid = env->GetMethodID(cls, "text", "([B)Z");
+        env->DeleteLocalRef(cls);
+        if (!mid) { env->ExceptionClear(); listener = nullptr; }
+    }
+    std::string err;
+    std::string out = llmcore::generate(sess(h), str(env, prompt), sp, err, [&](const std::string &so_far) -> bool {
+        if (!listener) return true;
+        jbyteArray a = env->NewByteArray((jsize) so_far.size());
+        if (!a) return true;
+        env->SetByteArrayRegion(a, 0, (jsize) so_far.size(), (const jbyte *) so_far.data());
+        jboolean go = env->CallBooleanMethod(listener, mid, a);
+        env->DeleteLocalRef(a);
+        if (env->ExceptionCheck()) { env->ExceptionClear(); return false; }
+        return go == JNI_TRUE;
+    });
+    if (!err.empty()) LOGW("%s", err.c_str());
+    jbyteArray arr = env->NewByteArray((jsize) out.size());
+    if (arr && !out.empty()) env->SetByteArrayRegion(arr, 0, (jsize) out.size(), (const jbyte *) out.data());
+    return arr;
+}
+
 JNIEXPORT void JNICALL Java_com_camryhu_companion_LlamaNative_nativeCancel(JNIEnv *, jclass, jlong h) {
     if (sess(h)) sess(h)->cancel = true;
 }

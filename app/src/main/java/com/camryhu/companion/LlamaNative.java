@@ -14,6 +14,10 @@ public final class LlamaNative {
     public static native int nativeCountTokens(long handle, String prompt);
     public static native byte[] nativeGenerate(long handle, String prompt, int maxTokens, float temperature, float repeatPenalty,
                                                float minP, int topK, int seed);
+    /** Called with the reply so far after every token; return false to stop. */
+    public interface Listener { boolean text(byte[] utf8SoFar); }
+    public static native byte[] nativeGenerateStream(long handle, String prompt, int maxTokens, float temperature, float repeatPenalty,
+                                                     float minP, int topK, int seed, Listener listener);
     public static native void nativeCancel(long handle);
     public static native void nativeFree(long handle);
 }

@@ -2,29 +2,30 @@ plugins {
     id 'com.android.application'
 }
 
-// Pip's offline ears: two small Vosk English models (US, and South Asian), fetched once and built into
-// the app as assets/model-en-us and assets/model-en-in. Vosk's StorageService copies one to storage on first use.
-def fetchVosk = { String name, String dirName ->
-    def dir = file("vosk-assets/${dirName}")
-    if (new File(dir, 'uuid').exists()) return
-    def zip = file("libs/${name}.zip")
-    if (!zip.exists()) {
-        zip.parentFile.mkdirs()
-        def url = "https://alphacephei.com/vosk/models/${name}.zip"
+// Pip's offline ears: Moonshine Base (English speech to text, about 140 MB) and the Silero voice
+// detector, both run by sherpa-onnx (already in the app for Pip's voice). Fetched once, built in as assets/asr.
+def asrName = 'sherpa-onnx-moonshine-base-en-quantized-2026-02-27'
+def asrDir = file('asr-assets/asr')
+if (!new File(asrDir, 'silero_vad.onnx').exists()) {
+    def tar = file("libs/${asrName}.tar.bz2")
+    def fetch = { String url, File to ->
+        to.parentFile.mkdirs()
         logger.lifecycle("Downloading ${url}")
-        def tmp = new File(zip.path + '.part')
+        def tmp = new File(to.path + '.part')
         new URL(url).withInputStream { input -> tmp.withOutputStream { it << input } }
-        tmp.renameTo(zip)
+        tmp.renameTo(to)
     }
-    def unpacked = file("libs/${name}-unpacked")
-    project.delete(unpacked, dir)
-    project.copy { from zipTree(zip); into unpacked }
-    project.copy { from new File(unpacked, name); into dir }
-    new File(dir, 'uuid').text = name
+    if (!tar.exists()) fetch("https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/${asrName}.tar.bz2", tar)
+    def unpacked = file('libs/asr-unpacked')
+    project.delete(unpacked, asrDir)
+    project.copy { from tarTree(resources.bzip2(tar)); into unpacked }
+    project.copy {
+        from new File(unpacked, asrName)
+        into asrDir
+        include 'encoder_model.ort', 'decoder_model_merged.ort', 'tokens.txt'
+    }
+    fetch('https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad.onnx', new File(asrDir, 'silero_vad.onnx'))
 }
-fetchVosk('vosk-model-small-en-us-0.15', 'model-en-us')
-// South Asian English (trained on Indian English): much better for Pakistani and Indian accents.
-fetchVosk('vosk-model-small-en-in-0.4', 'model-en-in')
 
 // Pip's cute voice: sherpa-onnx (offline neural text to speech, from its GitHub release) and the
 // Piper "Amy" voice, built into the app as assets/voice-amy. Only the English pronunciation data is kept.
@@ -95,7 +96,11 @@ android {
     }
 
     sourceSets {
-        main { assets.srcDirs += ['vosk-assets', 'voice-assets'] }
+        main { assets.srcDirs += ['asr-assets', 'voice-assets'] }
+    }
+
+    androidResources {
+        noCompress 'ort', 'onnx' // speech models load straight from the APK, much faster
     }
 
     packaging {
@@ -141,8 +146,6 @@ android {
 
 dependencies {
     // Offline speech recognition (Vosk) and the JNA bridge it uses, as Android libraries.
-    implementation 'com.alphacephei:vosk-android:0.3.47@aar'
-    implementation 'net.java.dev.jna:jna:5.13.0@aar'
     // Offline neural voice for Pip (its Java API is written in Kotlin, so it needs the Kotlin library).
     implementation files("libs/sherpa-onnx-${sherpaVersion}.aar")
     implementation 'org.jetbrains.kotlin:kotlin-stdlib:1.9.24'

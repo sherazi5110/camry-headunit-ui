@@ -7,5 +7,5 @@ local.properties
 CamryHU.apk
 app/libs/
 app/.cxx/
-app/vosk-assets/
+app/asr-assets/
 app/voice-assets/

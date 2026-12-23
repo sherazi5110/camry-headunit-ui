@@ -33,7 +33,7 @@
       if ('doors' in patch) doorPopup(Live.s.doors);
       if ('lite' in patch) document.documentElement.classList.toggle('hu-lite', !!patch.lite);
       for (var i = 0; i < listeners.length; i++) {
-        try { listeners[i](Live.s); } catch (e) { console.error(e); }
+        try { listeners[i](Live.s, patch); } catch (e) { console.error(e); }
       }
       motion();
     },

@@ -79,6 +79,28 @@ final class CuteVoice {
         });
     }
 
+    /** Says more after the current line, in the same breath (the chat brain's next sentence). */
+    static void sayMore(final Context ctx, final String text, final float speed, final float pitch) {
+        final int my = session;
+        UI.removeCallbacks(release);
+        WORK.execute(() -> {
+            if (my != session) return;
+            OfflineTts t = load(ctx.getApplicationContext());
+            if (t == null) return;
+            float p = PITCH * pitch;
+            for (String part : sentences(text)) {
+                if (my != session) return;
+                GeneratedAudio a;
+                try { a = t.generate(part, 0, speed / p); } catch (Throwable e) { return; }
+                final float[] x = a.getSamples();
+                if (x == null || x.length == 0 || my != session) continue;
+                final int rate = Math.round(a.getSampleRate() * p);
+                PLAY.execute(() -> play(x, rate, my));
+            }
+            UI.postDelayed(release, 240000);
+        });
+    }
+
     static void stop() { session++; stopTrack(); }
 
     /** Loads the voice in the background (and runs it once), so the first real line starts quickly. */

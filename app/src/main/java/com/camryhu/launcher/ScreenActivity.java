@@ -427,6 +427,9 @@ public class ScreenActivity extends Activity implements CarInfoClient.Listener, 
         @JavascriptInterface public void brainGet() { Brain.download(ScreenActivity.this); }
         @JavascriptInterface public void brainDelete() { Brain.delete(ScreenActivity.this); }
         @JavascriptInterface public void brainChat(final String json) { Brain.chat(ScreenActivity.this, json); }
+        @JavascriptInterface public void brainWarm(final String json) { Brain.warm(ScreenActivity.this, json); }
+        /** Pip's voice: say this after what it's saying now (no cut-off). */
+        @JavascriptInterface public void pipSayMore(final String text, final double speed, final double pitch) { CuteVoice.sayMore(ScreenActivity.this, text, (float) speed, (float) pitch); }
 
         /** Which English Pip listens for: "in" (South Asian) or "us". */
         @JavascriptInterface public void buddyAccent(final String a) { runOnUiThread(() -> Ears.accent(a)); }

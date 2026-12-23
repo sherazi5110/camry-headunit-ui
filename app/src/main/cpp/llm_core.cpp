@@ -43,7 +43,7 @@ Session *load(const LoadParams &p, std::string &err) {
 
     llama_context_params cp = llama_context_default_params();
     cp.n_ctx = (uint32_t) p.n_ctx;
-    cp.n_batch = (uint32_t) p.n_ctx;  // the whole prompt fits in one logical batch
+    cp.n_batch = 256;
     cp.n_ubatch = 32;                 // small physical batch = small compute buffer
     cp.n_seq_max = 1;
     cp.n_threads = p.n_threads;
@@ -60,6 +60,7 @@ Session *load(const LoadParams &p, std::string &err) {
     s->model = model;
     s->ctx = ctx;
     s->n_ctx = (int) llama_n_ctx(ctx);
+    s->n_batch = (int) llama_n_batch(ctx);
     return s;
 }
 
@@ -77,7 +78,8 @@ int count_tokens(Session *s, const std::string &prompt) {
     return (int) tokenize(llama_model_get_vocab(s->model), prompt).size();
 }
 
-std::string generate(Session *s, const std::string &prompt, const SampleParams &sp, std::string &err) {
+std::string generate(Session *s, const std::string &prompt, const SampleParams &sp, std::string &err,
+                     const std::function<bool(const std::string &)> &on_text) {
     std::string out;
     if (!s) {
         err = "no session";
@@ -85,15 +87,24 @@ std::string generate(Session *s, const std::string &prompt, const SampleParams &
     }
     s->cancel = false;
     const llama_vocab *vocab = llama_model_get_vocab(s->model);
-    llama_memory_clear(llama_get_memory(s->ctx), true);
+    llama_memory_t mem = llama_get_memory(s->ctx);
 
     std::vector<llama_token> toks = tokenize(vocab, prompt);
     const int n_prompt = (int) toks.size();
-    const int budget = std::min(sp.max_tokens, s->n_ctx - n_prompt - 1);
-    if (n_prompt == 0 || budget < 8) {
+    if (n_prompt == 0 || n_prompt + 8 > s->n_ctx) {
         err = "prompt too long for n_ctx (" + std::to_string(n_prompt) + " tokens)";
         return out;
     }
+    const int budget = std::min(sp.max_tokens, s->n_ctx - n_prompt - 1);
+
+    // Reuse the KV cache for the part of the prompt that is the same as last time.
+    int keep = 0;
+    while (keep < (int) s->cached.size() && keep < n_prompt - 1 && s->cached[keep] == toks[keep]) keep++;
+    if (!llama_memory_seq_rm(mem, 0, keep, -1)) {
+        llama_memory_clear(mem, true);
+        keep = 0;
+    }
+    s->cached.assign(toks.begin(), toks.begin() + keep);
 
     // penalties -> top_k -> min_p -> temperature -> random pick (same order as llama.cpp's own sampler)
     llama_sampler *chain = llama_sampler_chain_init(llama_sampler_chain_default_params());
@@ -104,9 +115,20 @@ std::string generate(Session *s, const std::string &prompt, const SampleParams &
     llama_sampler_chain_add(chain, llama_sampler_init_temp(sp.temperature));
     llama_sampler_chain_add(chain, llama_sampler_init_dist(sp.seed));
 
-    if (llama_decode(s->ctx, llama_batch_get_one(toks.data(), n_prompt)) != 0) {
+    for (int at = keep; at < n_prompt && !s->cancel.load();) {
+        int n = std::min(s->n_batch, n_prompt - at);
+        if (llama_decode(s->ctx, llama_batch_get_one(toks.data() + at, n)) != 0) {
+            llama_sampler_free(chain);
+            llama_memory_clear(mem, true);
+            s->cached.clear();
+            err = "decode failed (prompt)";
+            return out;
+        }
+        s->cached.insert(s->cached.end(), toks.begin() + at, toks.begin() + at + n);
+        at += n;
+    }
+    if (s->cancel.load()) {
         llama_sampler_free(chain);
-        err = "decode failed (prompt)";
         return out;
     }
 
@@ -118,9 +140,13 @@ std::string generate(Session *s, const std::string &prompt, const SampleParams &
         if (n > 0) out.append(piece, n);
         if (out.find("\n\n") != std::string::npos || out.find("<|im_") != std::string::npos) break;
         if (llama_decode(s->ctx, llama_batch_get_one(&tok, 1)) != 0) {
+            llama_memory_clear(mem, true);
+            s->cached.clear();
             err = "decode failed (reply)";
             break;
         }
+        s->cached.push_back(tok);
+        if (on_text && !on_text(out)) break;
     }
     llama_sampler_free(chain);
 
