@@ -455,7 +455,7 @@ button{font-family:inherit;cursor:pointer}
 <path id="bd-tongue" class="bd-fx" d="M -18 12 C -18 52 18 52 18 12 Z" fill="#FF6F9C"></path>
 <path id="bd-mouthPath" d="M -60 0 C -30 18 30 18 60 0" fill="none" stroke="#3EE8FF" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" style="filter: drop-shadow(0 0 10px var(--bd-g))"></path>
 </svg>
-<div id="bd-tools" aria-hidden="true" style="position: absolute; left: 0; top: 0; z-index: 3"></div>
+<div id="bd-tools" aria-hidden="true" style="position: absolute; left: 0; top: 0; z-index: 3"></div><div id="bd-toolsF" aria-hidden="true" style="position: absolute; left: 0; top: 0; z-index: 3"></div>
 <div id="bd-blushL" class="bd-fx" style="left: -330px; top: 290px; width: 110px; height: 34px; border-radius: 50%; background: rgba(255,90,140,.55); filter: blur(6px)"></div>
 <div id="bd-blushR" class="bd-fx" style="left: 220px; top: 290px; width: 110px; height: 34px; border-radius: 50%; background: rgba(255,90,140,.55); filter: blur(6px)"></div>
 <svg id="bd-anger" class="bd-fx" width="90" height="90" viewBox="0 0 24 24" aria-hidden="true" style="left: 300px; top: -110px"><path d="M9 3c0 3-1 5-4 6M15 3c0 3 1 5 4 6M9 21c0-3-1-5-4-6M15 21c0-3 1-5 4-6" fill="none" stroke="#FF3B3B" stroke-width="2.6" stroke-linecap="round"></path></svg>
@@ -1852,7 +1852,7 @@ class Component extends DCLogic {
 
   showTools(list) {
     const layer = this.$('bd-tools'), abs = this.$('bd-toolsAbs'); if (!layer || !abs) return;
-    layer.innerHTML = ''; abs.innerHTML = '';
+    layer.innerHTML = ''; abs.innerHTML = ''; const eyeL = this.$('bd-toolsF'); if (eyeL) eyeL.innerHTML = '';
     const HAT = { hardhat: 'both', beret: 'both', santa: 'L', wizard: 'L', nightcap: 'L', partyhat: 'R', chefhat: 'both', fedora: 'both', pilotcap: 'both', helmet: 'both', pirate: 'both', crown: 'both', rockhair: 'both', teacherbun: 'both', astro: 'both' };
     const hats = (list || []).map((n) => HAT[n]).filter(Boolean);
     const ant = this.$('bd-antB'); if (ant) { ant.style.opacity = hats.length ? '0' : ''; this.$('bd-antS').style.opacity = hats.length ? '0' : ''; }
@@ -1877,7 +1877,8 @@ class Component extends DCLogic {
       const gm = this.hatGeom(name, t);
       d.style.cssText = 'position:absolute;left:' + gm.x + 'px;top:' + gm.y + 'px;width:' + gm.w + 'px;height:' + gm.h + 'px;' + (t.a ? 'animation:' + t.a : '');
       d.innerHTML = t.svg.replace('<svg ', '<svg width="100%" height="100%" style="overflow:visible" ');
-      (t.abs ? abs : layer).appendChild(d);
+      /* Glasses and goggles follow the eyes when Pip turns; hats stay square on the head. */
+      (t.abs ? abs : eyeL && this.bodyOn() && ['goggles', 'shades', 'glasses', 'labgoggles'].indexOf(name) >= 0 ? eyeL : layer).appendChild(d);
     });
     this.hairView();
   }
@@ -2817,7 +2818,7 @@ class Component extends DCLogic {
   /* Things that stand on the ground in body mode: left, top, width, height (in the body's own units, ground at 1082), in front (1) or behind (0), legs height. */
   static get GROUND() { return {
     tv: [110, 617, 620, 465, 1, 0], bbq: [1640, 608, 560, 474, 0, 0], piano: [560, 845, 800, 160, 1, 77], drums: [550, 770, 820, 200, 1, 112], turntable: [600, 830, 720, 150, 1, 102],
-    sink: [700, 642, 520, 440, 1, 0], board: [1700, 380, 600, 430, 0, 272], puddle: [720, 1050, 480, 72, 1, 0], wheel: [770, 690, 380, 380, 1, 0], ball: [1150, 972, 110, 110, 1, 0]
+    sink: [700, 642, 520, 440, 1, 0], board: [1700, 600, 560, 300, 0, 182], puddle: [720, 1050, 480, 72, 1, 0], wheel: [770, 690, 380, 380, 1, 0], ball: [1150, 972, 110, 110, 1, 0]
   }; }
 
   world(front) { return this.$(front ? 'bd-worldF' : 'bd-worldB'); }
@@ -3017,7 +3018,7 @@ class Component extends DCLogic {
         this.say(this.line('paint.start', ['Painting time! 🎨', 'Let me paint you something! 🖌️', 'Art time! Guess what I\'m painting...']));
         let t = .9;
         const paths = pic.map(([d, c, w]) => { const sp = '<path d="' + d + '" pathLength="1" fill="none" stroke="' + c + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round" style="stroke-dasharray:1;stroke-dashoffset:1;animation:bdDraw 1.6s ease-in-out ' + t + 's forwards"/>'; t += 1.9; return sp; }).join('');
-        this.prop('<svg width="100%" height="100%" viewBox="0 0 220 260" style="overflow:visible"><path d="M30 255L62 100M190 255L158 100M110 255V170" stroke="#8A5A2B" stroke-width="8" stroke-linecap="round"/><rect x="8" y="0" width="204" height="174" rx="4" fill="#F4F8FF" stroke="#8A5A2B" stroke-width="6"/><rect x="0" y="170" width="220" height="12" rx="4" fill="#8A5A2B"/><g transform="translate(10 2)">' + paths + '</g></svg>', 0, 440, 540, 640);
+        this.prop('<svg width="100%" height="100%" viewBox="0 0 220 260" style="overflow:visible"><path d="M30 255L62 100M190 255L158 100M110 255V170" stroke="#8A5A2B" stroke-width="8" stroke-linecap="round"/><rect x="8" y="0" width="204" height="174" rx="4" fill="#F4F8FF" stroke="#8A5A2B" stroke-width="6"/><rect x="0" y="170" width="220" height="12" rx="4" fill="#8A5A2B"/><g transform="translate(10 2)">' + paths + '</g></svg>', this.room ? 90 : 0, this.room ? 590 : 440, this.room ? 470 : 540, this.room ? 490 : 640);
         this.turnTo(-40, 600); this.look = [-90, 0]; this.placeEyes();
         const tip = () => { const b = this.tool('brush'); return b && b.querySelector('.bd-tip'); };
         pic.forEach(([, c], i) => {
