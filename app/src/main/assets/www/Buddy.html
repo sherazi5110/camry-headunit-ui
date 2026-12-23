@@ -207,6 +207,21 @@ button{font-family:inherit;cursor:pointer}
 #bd-cape{left:640px;top:650px;width:640px;height:430px;z-index:1;background:linear-gradient(170deg,var(--cape,#E0182D),rgba(0,0,0,.35)),var(--cape,#E0182D);clip-path:polygon(28% 0,72% 0,100% 100%,80% 94%,60% 100%,40% 94%,20% 100%,0 100%);opacity:0;transition:opacity .4s;transform-origin:50% 0;animation:bdCape 1.6s ease-in-out infinite}
 #bd-cape.bd-on{opacity:1}
 @keyframes bdCape{0%,100%{transform:skewX(-6deg) scaleY(1)}50%{transform:skewX(6deg) scaleY(1.04)}}
+.bd-world{position:absolute;left:0;top:0;width:1920px;height:720px;transform-origin:960px 0;transform:translateY(150px) scale(.44);pointer-events:none}
+.bd-nobody .bd-world{display:none}
+.bd-wItem{position:absolute}
+.bd-wItem > svg{display:block}
+.bd-held{transition:transform .5s cubic-bezier(.3,1.4,.5,1)}
+@keyframes bdWag{from{transform:rotate(-16deg)}to{transform:rotate(22deg)}}
+@keyframes bdTrot{from{transform:rotate(-20deg)}to{transform:rotate(20deg)}}
+.bd-dog .bd-tail{transform-box:fill-box;transform-origin:100% 100%;animation:bdWag .22s ease-in-out infinite alternate}
+.bd-dog .bd-leg{transform-box:fill-box;transform-origin:50% 0}
+.bd-dog.bd-trot .bd-legA{animation:bdTrot .2s ease-in-out infinite alternate}
+.bd-dog.bd-trot .bd-legB{animation:bdTrot .2s ease-in-out -.2s infinite alternate}
+.bd-dog .bd-tongue{display:none}.bd-dog.bd-pant .bd-tongue{display:block}
+@keyframes bdRunBlk{from{transform:translateX(0)}to{transform:translateX(-420px)}}
+@keyframes bdHopP{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-70px)}}
+@keyframes bdBreatheB{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.06)}}
 .bd-arm.bd-dancer,.bd-foot.bd-dancer{animation:none!important;transition:none!important}
 .bd-held{position:absolute;left:0;top:178px;width:0;height:0;transform:rotate(calc(var(--a,0deg) * -1));pointer-events:none}
 .bd-held > div{position:absolute}
@@ -294,6 +309,7 @@ button{font-family:inherit;cursor:pointer}
 <div id="bd-ground" aria-hidden="true"></div>
 <div id="bd-face" class="bd-float" role="img" aria-label="{{faceLabel}}" style="position: absolute; left: 0; top: 0; width: 1920px; height: 720px">
 <div id="bd-toolsAbs" aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none; z-index: 0"></div>
+<div id="bd-worldB" class="bd-world" aria-hidden="true"></div>
 <div id="bd-breath"><div id="bd-rig">
 <div class="bd-bp" aria-hidden="true" style="inset: 0">
 <div id="bd-antS" class="bd-bp"></div><div id="bd-antB" class="bd-bp"></div>
@@ -336,6 +352,7 @@ button{font-family:inherit;cursor:pointer}
 </div>
 </div>
 </div>
+<div id="bd-worldF" class="bd-world" aria-hidden="true"></div>
 </div>
 
 <div id="bd-fxLayer" aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none"></div>
@@ -605,30 +622,31 @@ class Component extends DCLogic {
     calmdown:  { face: 'calm', anim: ['float', 'sink'], sound: ['sigh', 'sigh2'], say: ['Deep breath in... and out...', 'Okay... okay... calming down...', 'Phew. Counting to ten... one... two... three...'] },
     puffed:    { face: 'sweaty', anim: ['float', 'sink'], props: ['sweat'], sound: ['sigh2'], say: ['Phew... slowing down now...', 'Puff puff... that was a lot!', 'Okay, winding down...'] },
     perkup:    { face: 'curious', anim: ['perk', 'tilt'], sound: ['curious', 'curious2'], say: ['Hmm? Oh! Ooh!', 'Wait... something fun?', 'Huh? I\'m listening...'] },
-    tv:        { face: 'watching', anim: ['float', 'bob'], tools: ['tv', 'popcorn'], sound: 'tap', show: 'life' },
+    tv:        { face: 'watching', anim: ['float', 'bob'], tools: ['tv', 'popcorn', 'remote'], sound: 'tap', show: 'life' },
     football:  { face: 'sporty', anim: ['hop', 'bob'], tools: ['ball'], sound: 'whistle', show: 'life' },
     cards:     { face: 'thinking', anim: ['tilt', 'float'], tools: ['cards'], sound: 'shuffle', show: 'life' },
     hideseek:  { face: 'cheeky', anim: ['bob'], sound: 'sneaky2', show: 'life', wait: true, tapSay: ['Aww, you found me! 😆', 'Found! How did you know? 🙈', 'Hehe, you got me! Again?'], tapMood: 'laugh' },
     reading:   { face: 'smart', anim: ['float', 'nod'], tools: ['book'], props: ['nerd'], sound: 'page', show: 'life' },
     gaming:    { face: 'excited', anim: ['bob', 'lean'], tools: ['controller'], sound: 'beeps', show: 'life' },
-    exercise:  { face: 'sporty', anim: ['jump'], tools: ['dumbbell'], sound: 'whistle', show: 'life' },
+    exercise:  { face: 'sporty', anim: ['jump'], tools: ['dumbbell', 'headband'], sound: 'whistle', show: 'life' },
     doze:      { face: 'sleepy', anim: ['float'], sound: 'yawn', show: 'life' },
     cook:      { face: 'happy', anim: ['float'], tools: ['chefhat', 'knife'], sound: 'sizzle', show: 'life' },
     listen:    { face: 'happy', anim: ['float'], tools: ['headphones', 'player'], sound: 'note', show: 'life' },
     juggle:    { face: 'excited', anim: ['bob'], sound: 'boing', show: 'life' },
-    bubbles:   { face: 'happy', anim: ['float'], sound: 'bubble', show: 'life' },
-    paint:     { face: 'thinking', anim: ['float'], sound: 'page', show: 'life' },
-    garden:    { face: 'happy', anim: ['float'], tools: ['can'], sound: 'water', show: 'life' },
+    bubbles:   { face: 'happy', anim: ['float'], tools: ['bwand'], sound: 'bubble', show: 'life' },
+    paint:     { face: 'thinking', anim: ['float'], tools: ['brush', 'palette'], sound: 'page', show: 'life' },
+    garden:    { face: 'happy', anim: ['float'], tools: ['can', 'strawhat'], sound: 'water', show: 'life' },
+    pet:       { face: 'love', anim: ['float'], sound: 'happy2', show: 'life' },
     magic:     { face: 'cheeky', anim: ['float'], sound: 'magic', show: 'life' },
     rps:       { face: 'cheeky', anim: ['bob'], sound: 'tap', show: 'life' },
     coin:      { face: 'curious', anim: ['float'], sound: 'ding', show: 'life' },
     dice:      { face: 'curious', anim: ['float'], sound: 'shuffle', show: 'life' },
     season:    { face: 'excited', anim: ['bob'], sound: 'fanfare', show: 'life' },
-    nap:       { face: 'sleepy', anim: ['float', 'sink'], sound: 'yawn', show: 'life', wait: true },
+    nap:       { face: 'sleepy', anim: ['float', 'sink'], tools: ['nightcap'], sound: 'yawn', show: 'life', wait: true },
     myday:     { face: 'happy', anim: ['tilt', 'nod'], sound: 'happy2', show: 'life' },
     weather:   { face: 'smart', anim: ['tilt', 'nod'], sound: 'thinking', show: 'life' },
     hot:       { face: 'worried', anim: ['float', 'sink'], props: ['sweat'], tools: ['fan'], sound: 'sigh2', show: 'life' },
-    rainwatch: { face: 'chill', anim: ['float', 'sway'], sound: 'chill', show: 'life' },
+    rainwatch: { face: 'chill', anim: ['float', 'sway'], tools: ['umbrella'], sound: 'chill', show: 'life' },
     roadtrip:  { face: 'happy', anim: ['bob', 'tilt', 'sway'], sound: 'happy3', show: 'life' },
     cheermusic:{ face: 'pleading', anim: ['float'], sound: 'whine2', show: 'life' },
     hungry:    { anim: ['float', 'tilt'], props: ['batt'], sound: ['growl', 'gulp'], say: ['My battery is hungry...', 'Could eat a whole power station!', 'Snack time? Electrons please!', 'Mmm... {pies|sausage rolls|chips}... I can dream.'] },
@@ -1115,7 +1133,7 @@ class Component extends DCLogic {
 
   stopShow() {
     clearTimeout(this.showT); clearInterval(this.showI); (this.showTs || []).forEach(clearTimeout); this.showTs = [];
-    this.danceEnd();
+    this.danceEnd(); this.sceneEnd();
     if (this.moveA) { try { this.moveA.cancel(); } catch (e) {} this.moveA = null; }
     if (this.hideA) { try { this.hideA.cancel(); } catch (e) {} this.hideA = null; }
     if (this.mus) { const g = this.mus; try { g.gain.setTargetAtTime(0, this._ac.currentTime, .05); } catch (e) {} setTimeout(() => { try { g.disconnect(); } catch (e) {} }, 300); this.mus = null; }
@@ -1462,6 +1480,14 @@ class Component extends DCLogic {
     towel:    { x: -260, y: -60, w: 520, h: 150, a: 'bdTowel .4s ease-in-out infinite', svg: '<svg viewBox="0 0 260 75"><path d="M10 70C10 20 60 4 130 4s120 16 120 66c-20-14-40-18-60-10-20-14-60-14-80 0-20-8-40-4-60 10z" fill="#FF9EC7"/><path d="M30 50c30-20 170-20 200 0" stroke="#FFF" stroke-width="5" fill="none" opacity=".6"/></svg>' },
     bin:      { abs: 1, x: 640, y: 460, w: 130, h: 160, svg: '<svg viewBox="0 0 65 80"><rect x="6" y="16" width="53" height="62" rx="6" fill="#3A8F5C"/><rect x="2" y="8" width="61" height="10" rx="4" fill="#2C6E46"/><rect x="24" y="2" width="17" height="8" rx="3" fill="#2C6E46"/><path d="M20 28v40M32 28v40M44 28v40" stroke="#2C6E46" stroke-width="4"/></svg>' },
     wrapper:  { x: 170, y: 260, w: 70, h: 70, svg: '<svg viewBox="0 0 40 40"><path d="M6 14l8-8 10 4 10-2 2 12-4 10-12 4-10-4-4-8z" fill="#E8ECF4" stroke="#9AA3B2" stroke-width="2"/><path d="M12 16l8 4 8-6M14 26l10-2" stroke="#9AA3B2" stroke-width="1.5" fill="none"/></svg>' },
+    bwand:    { x: 240, y: 200, w: 120, h: 220, svg: '<svg viewBox="0 0 60 110"><rect x="27" y="44" width="6" height="66" rx="3" fill="#FF5C9A"/><circle cx="30" cy="24" r="20" fill="rgba(160,220,255,.25)" stroke="#3EE8FF" stroke-width="5"/><circle cx="23" cy="17" r="4" fill="#F4F8FF" opacity=".8"/></svg>' },
+    brush:    { x: 260, y: 220, w: 60, h: 220, svg: '<svg viewBox="0 0 20 100"><rect x="7" y="34" width="6" height="66" rx="3" fill="#C98A4B"/><rect x="5" y="26" width="10" height="12" fill="#C9CED8"/><path class="bd-tip" d="M5 27C5 12 10 0 10 0s5 12 5 27z" fill="#3A86FF"/></svg>' },
+    palette:  { x: -460, y: 300, w: 220, h: 170, svg: '<svg viewBox="0 0 110 85"><path d="M55 4C20 4 2 26 2 46c0 22 22 36 40 34 10-1 8-12 16-14 10-2 14 8 26 2 16-8 24-22 18-38C96 14 78 4 55 4z" fill="#E2B57A" stroke="#A8783E" stroke-width="3"/><circle cx="74" cy="56" r="8" fill="#3A1F0A"/><circle cx="28" cy="30" r="8" fill="#E0182D"/><circle cx="50" cy="20" r="8" fill="#FFD23E"/><circle cx="74" cy="24" r="8" fill="#3A86FF"/><circle cx="24" cy="54" r="8" fill="#3FAE5A"/><circle cx="46" cy="44" r="7" fill="#F4F8FF"/></svg>' },
+    remote:   { x: 260, y: 300, w: 70, h: 160, svg: '<svg viewBox="0 0 30 70"><rect x="2" y="2" width="26" height="66" rx="8" fill="#1E2430" stroke="#4A5262" stroke-width="2"/><circle cx="15" cy="13" r="5" fill="#E0182D"/><rect x="8" y="24" width="14" height="5" rx="2" fill="#5E6675"/><rect x="8" y="33" width="14" height="5" rx="2" fill="#5E6675"/><rect x="8" y="42" width="14" height="5" rx="2" fill="#5E6675"/><circle cx="15" cy="57" r="4" fill="#3EE8FF"/></svg>' },
+    umbrella: { x: -350, y: -330, w: 700, h: 700, svg: '<svg viewBox="0 0 900 900"><g transform="rotate(-28 450 860)"><path d="M450 140V840c0 30-40 30-40 0" fill="none" stroke="#2A2E37" stroke-width="16" stroke-linecap="round"/><path d="M20 150C40-40 860-40 880 150c-48-30-96-30-143 0-48-30-96-30-144 0-47-30-95-30-143 0-48-30-96-30-143 0-48-30-96-30-144 0-47-30-95-30-63 0z" fill="#E0182D"/><path d="M450 0C380 40 330 100 307 150M450 0c70 40 120 100 143 150M450 0v150" fill="none" stroke="#A50F1F" stroke-width="8"/><circle cx="450" cy="-6" r="14" fill="#2A2E37"/></g></svg>' },
+    strawhat: { x: -200, y: -95, w: 400, h: 140, svg: '<svg viewBox="0 0 200 70"><ellipse cx="100" cy="56" rx="98" ry="14" fill="#E8C580"/><path d="M50 56C50 16 70 4 100 4s50 12 50 52z" fill="#F0D28E"/><rect x="50" y="40" width="100" height="12" fill="#E0182D"/><path d="M14 56h172" stroke="#C9A25E" stroke-width="3"/></svg>' },
+    headband: { x: -300, y: -60, w: 600, h: 70, svg: '<svg viewBox="0 0 300 35" preserveAspectRatio="none"><rect x="0" y="4" width="300" height="27" rx="13" fill="#E0182D"/><rect x="0" y="13" width="300" height="8" fill="#F4F8FF"/></svg>' },
+    bow:      { x: 300, y: 200, w: 300, h: 40, svg: '<svg viewBox="0 0 150 20"><rect x="0" y="8" width="150" height="4" rx="2" fill="#7A4A22"/><path d="M6 6h138" stroke="#F4F0E0" stroke-width="2"/><rect x="0" y="4" width="16" height="12" rx="3" fill="#2A1A10"/></svg>' },
     knife:    { x: 300, y: 300, w: 230, h: 60, svg: '<svg viewBox="0 0 115 30"><path d="M4 15C20 4 60 6 70 8v14C60 24 20 26 4 15z" fill="#DDE3EA" stroke="#9AA3B0" stroke-width="2"/><rect x="68" y="6" width="44" height="18" rx="6" fill="#6B3E1F"/><circle cx="80" cy="15" r="2.5" fill="#E8C54A"/><circle cx="98" cy="15" r="2.5" fill="#E8C54A"/></svg>' },
     player:   { x: 300, y: 300, w: 100, h: 160, svg: '<svg viewBox="0 0 50 80"><rect x="3" y="3" width="44" height="74" rx="10" fill="#1E2430" stroke="#3EE8FF" stroke-width="2"/><rect x="9" y="9" width="32" height="26" rx="4" fill="#3A86FF"/><path d="M14 28l6-10 5 6 4-4 7 8z" fill="#9FD3FF"/><circle cx="25" cy="56" r="12" fill="#2A3140" stroke="#5E6675" stroke-width="2"/><circle cx="25" cy="56" r="4" fill="#5E6675"/><path d="M25 3C25 -6 40 -8 46 -14" stroke="#F4F8FF" stroke-width="2" fill="none"/></svg>' },
     stick:    { x: 300, y: 300, w: 40, h: 200, svg: '<svg viewBox="0 0 20 100"><rect x="7" y="0" width="6" height="100" rx="3" fill="#D9A15C"/><circle cx="10" cy="4" r="6" fill="#E8C580"/></svg>' },
@@ -1493,6 +1519,13 @@ class Component extends DCLogic {
     (list || []).forEach((name) => {
       const t = Component.TOOLS[name]; if (!t) return;
       if (this.bodyOn() && (Component.HELD[name] || name === 'guitar') && this.holdItem(name, t)) return;
+      if (this.bodyOn() && Component.GROUND[name]) {
+        const g = Component.GROUND[name];
+        this.prop(this.svgFill(t.svg) + this.legs(g[5]), g[0], g[1], g[2], g[3], { cls: 'bd-gTool', tool: name, back: !g[4], css: t.a && name === 'wheel' ? 'animation:' + t.a : '' });
+        if (name === 'drums') this.holdItem('stick', Component.TOOLS.stick);
+        return;
+      }
+      if (this.bodyOn() && name === 'violin') this.holdItem('bow', Component.TOOLS.bow);
       const d = document.createElement('div');
       d.className = 'bd-tool'; d.dataset.tool = name;
       const gm = this.hatGeom(name, t);
@@ -1502,7 +1535,7 @@ class Component extends DCLogic {
     });
   }
 
-  tool(name) { const l = this.$('bd-rig') || this.$('bd-tools'); return l ? l.querySelector('[data-tool="' + name + '"]') : null; }
+  tool(name) { const l = this.$('bd-face') || this.$('bd-tools'); return l ? l.querySelector('[data-tool="' + name + '"]') : null; }
 
   /* Steps of a show, cancelled when the mood changes. */
   later(ms, fn) { this.showTs = this.showTs || []; this.showTs.push(setTimeout(() => { if (this.showing) fn(); }, ms)); }
@@ -1511,9 +1544,10 @@ class Component extends DCLogic {
   eat(name) {
     this.showing = true;
     const t = this.tool(name), bites = 3 + Math.floor(Math.random() * 2);
+    const B = this.bodyOn() && !!Component.HELD[name];
     for (let i = 0; i < bites; i++) this.later(700 + i * 1300, () => {
       const el = this.tool(name); if (!el) return;
-      el.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(-120px,60px) scale(.95)', offset: .4 }, { transform: 'translate(-120px,60px) scale(.95)', offset: .6 }, { transform: 'translate(0,0)' }], { duration: 1000 });
+      if (B) { this.arm('R', 146); this.later(800, () => this.arm('R', 40)); } else el.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(-120px,60px) scale(.95)', offset: .4 }, { transform: 'translate(-120px,60px) scale(.95)', offset: .6 }, { transform: 'translate(0,0)' }], { duration: 1000 });
       this.later(450, () => { this.sfx(this.bag('crunch', ['crunch', 'munch', 'nom'])); this.spawn('crumb'); this.spawn('crumb'); const s = 1 - (i + 1) / (bites + .5); el.style.transform = 'scale(' + s + ')'; el.style.clipPath = 'inset(0 0 0 ' + ((i + 1) / bites * 55) + '%)'; });
     });
     this.later(300, () => this.robo('nom'));
@@ -1529,6 +1563,7 @@ class Component extends DCLogic {
     this.showI = setInterval(() => { if (this.showing && fizzy) this.spawn('fizz'); }, 250);
     [1600, 3400].forEach((ms) => this.later(ms, () => {
       const el = this.tool(name); if (!el) return;
+      if (this.bodyOn() && Component.HELD[name]) { this.arm('R', 150); this.anim(el, [{ transform: 'rotate(0)' }, { transform: 'rotate(-40deg)', offset: .3 }, { transform: 'rotate(-40deg)', offset: .8 }, { transform: 'rotate(0)' }], 1500); this.later(1300, () => this.arm('R', 40)); } else
       el.animate([{ transform: 'translate(0,0) rotate(0)' }, { transform: 'translate(-110px,40px) rotate(-35deg)', offset: .3 }, { transform: 'translate(-110px,40px) rotate(-35deg)', offset: .8 }, { transform: 'translate(0,0) rotate(0)' }], { duration: 1500 });
       this.later(500, () => this.sfx('slurp')); this.later(1100, () => this.sfx('gulp'));
     }));
@@ -2112,6 +2147,14 @@ class Component extends DCLogic {
       tux: { bg: 'linear-gradient(160deg,#FFFFFF,#E6EAF0)', sleeve: '#15171C', shoe: '#0B0B0B', svg: '<path d="M0 0h200l70 200 70-200h200v390H0z" fill="#15171C"/><path d="M240 30l30 16 30-16v36l-30-16-30 16z" fill="#E0182D"/>' + btn(270, [130, 180], '#15171C') + '<path d="M390 130h50l-8 22h-34z" fill="#FF5C9A"/>' },
       medal: { svg: '<path d="M235 0l35 120 35-120h-20l-15 70-15-70z" fill="#2F6BFF"/><circle cx="270" cy="150" r="42" fill="#FFD23E" stroke="#E8A80C" stroke-width="8"/><path d="M270 126l7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z" fill="#E8A80C"/>' },
       sweater: { bg: 'linear-gradient(160deg,#2E8B57,#1D6640)', sleeve: '#2A7F50', shoe: '#5A3A22', svg: '<path d="M0 170l45-30 45 30 45-30 45 30 45-30 45 30 45-30 45 30 45-30 45 30 45-30 45 30" fill="none" stroke="#F4F8FF" stroke-width="12"/><path d="M0 230l45-30 45 30 45-30 45 30 45-30 45 30 45-30 45 30 45-30 45 30 45-30 45 30" fill="none" stroke="#E0182D" stroke-width="10"/><path d="M140 0h260v60c-40 30-220 30-260 0z" fill="#E0182D"/><path d="M330 40l40 0 10 160-30 10z" fill="#C8102E"/><path d="M140 20h260M140 40h260" stroke="#F4F8FF" stroke-width="6" opacity=".7"/>' },
+      overalls: { bg: 'linear-gradient(160deg,#F4F8FF,#DCE3EC)', sleeve: '#F0D5A8', shoe: '#6B4422', svg: '<path d="M110 120h320v270H110z" fill="#3A6BC8"/><path d="M150 0l20 130M390 0l-20 130" stroke="#3A6BC8" stroke-width="34"/><circle cx="170" cy="130" r="12" fill="#E8C54A"/><circle cx="370" cy="130" r="12" fill="#E8C54A"/><rect x="210" y="170" width="120" height="80" rx="8" fill="#2F5AAE" stroke="#244A92" stroke-width="4"/><path d="M226 186h20v40M300 190l12 30" stroke="#3FAE5A" stroke-width="6"/><path d="M110 120V390M430 120V390" stroke="#244A92" stroke-width="6" stroke-dasharray="14 10"/>' },
+      smock: { bg: 'linear-gradient(160deg,#F7F1E3,#E6DCC6)', sleeve: '#EDE3CC', shoe: '#5A3A22', svg: '<path d="M190 0c20 50 140 50 160 0" fill="none" stroke="#C9B89A" stroke-width="12"/>' + [['#E0182D', 150, 150, 26], ['#3A86FF', 380, 120, 20], ['#FFD23E', 300, 260, 30], ['#3FAE5A', 190, 300, 18], ['#FF5C9A', 420, 280, 22], ['#B98CFF', 250, 170, 14]].map(([c, x, y, r]) => '<path d="M' + x + ' ' + (y - r) + 'c' + r + ' 0 ' + r * 1.4 + ' ' + r * .8 + ' ' + r * .6 + ' ' + r * 1.4 + 's-' + r * 1.6 + ' ' + r * .9 + '-' + r * 1.8 + ' 0 -' + r * .4 + '-' + r * 2.1 + ' ' + r * 1.2 + '-' + r * 1.4 + 'z" fill="' + c + '"/><circle cx="' + (x + r * 1.6) + '" cy="' + (y + r) + '" r="' + r * .25 + '" fill="' + c + '"/>').join('') + '<rect x="200" y="220" width="140" height="80" rx="10" fill="none" stroke="#C9B89A" stroke-width="6"/>' },
+      hoodie: { bg: 'linear-gradient(160deg,#7A8698,#4E5868)', sleeve: '#687384', shoe: '#F4F8FF', svg: '<path d="M140 0c0 70 260 70 260 0" fill="#5E6878" stroke="#3E4756" stroke-width="6"/><path d="M240 70v80M300 70v80" stroke="#F4F8FF" stroke-width="6" stroke-linecap="round"/><circle cx="240" cy="154" r="7" fill="#F4F8FF"/><circle cx="300" cy="154" r="7" fill="#F4F8FF"/><path d="M150 250h240l-20 90H170z" fill="#5E6878" stroke="#3E4756" stroke-width="5"/><text x="270" y="225" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="800" font-size="46" fill="#3EE8FF">PIP</text>' },
+      cardigan: { bg: 'linear-gradient(160deg,#B4485A,#7E2E3E)', sleeve: '#A23E50', shoe: '#5A3A22', svg: '<path d="M200 0 L270 150 L340 0 Z" fill="#F4F0E0"/><path d="M270 150v240" stroke="#5E1E2C" stroke-width="5"/>' + [190, 240, 290, 340].map((y) => '<circle cx="290" cy="' + y + '" r="9" fill="#E8C54A"/>').join('') + '<path d="M0 200h540M0 216h540" stroke="#9A3446" stroke-width="5" opacity=".7"/><rect x="80" y="250" width="100" height="70" rx="10" fill="#9A3446"/><rect x="360" y="250" width="100" height="70" rx="10" fill="#9A3446"/>' },
+      summer: { bg: 'linear-gradient(160deg,#1FB5A8,#0E7E76)', sleeve: '#18A398', shoe: '#F4D21B', svg: [[110, 110], [330, 80], [420, 230], [170, 270], [300, 330], [460, 360], [60, 360]].map(([x, y], i) => i % 2 ? '<g transform="translate(' + x + ' ' + y + ')"><path d="M0 0c-30-30-50 0-30 20M0 0c30-30 50 0 30 20M0 0c-24 30 0 50 0 50M0 0c24 30 0 50 0 50" fill="#3FAE5A" stroke="#2E8B57" stroke-width="5"/></g>' : '<g transform="translate(' + x + ' ' + y + ')">' + [0, 72, 144, 216, 288].map((a) => '<ellipse cx="0" cy="-18" rx="12" ry="20" fill="#FF5C9A" transform="rotate(' + a + ')"/>').join('') + '<circle r="9" fill="#FFD23E"/></g>').join('') + '<path d="M200 0 L270 90 L340 0" fill="#F4F8FF"/>' },
+      jester: { bg: 'conic-gradient(from 45deg at 50% 50%,#E0182D 0 25%,#FFD23E 0 50%,#3A86FF 0 75%,#3FAE5A 0)', sleeve: '#FFD23E', shoe: '#E0182D', svg: '<path d="M140 0l45 60 40-60 45 60 45-60 40 60 45-60v30l-45 60-40-60-45 60-45-60-40 60-45-60z" fill="#F4F8FF"/>' + [[270, 170], [270, 250], [270, 330]].map(([x, y]) => '<circle cx="' + x + '" cy="' + y + '" r="20" fill="#F4F8FF" stroke="#2A2E37" stroke-width="4"/>').join('') },
+      aussie: { bg: 'linear-gradient(160deg,#0E7A3E,#0A5A2E)', sleeve: '#FFD200', shoe: '#FFD200', svg: '<path d="M200 0 L270 70 L340 0" fill="none" stroke="#FFD200" stroke-width="18"/><path d="M0 230h540v50H0z" fill="#FFD200"/>' + [[160, 140], [380, 140]].map(([x, y]) => '<path d="M' + x + ' ' + (y - 26) + 'l8 18 20 2-15 13 5 20-18-11-18 11 5-20-15-13 20-2z" fill="#F4F8FF"/>').join('') },
+      party: { bg: 'linear-gradient(160deg,#B98CFF,#7B4CE0)', sleeve: '#A67BF5', shoe: '#FF5C9A', svg: Array.from({ length: 18 }, (_, i) => '<rect x="' + (30 + (i * 97) % 480) + '" y="' + (40 + (i * 61) % 320) + '" width="18" height="34" rx="4" fill="' + ['#FFD23E', '#3EE8FF', '#FF5C9A', '#5BF0A0'][i % 4] + '" transform="rotate(' + (i * 37 % 90 - 45) + ' ' + (39 + (i * 97) % 480) + ' ' + (57 + (i * 61) % 320) + ')"/>').join('') + '<path d="M230 0l40 40 40-40" fill="#FFD23E"/>' },
       explorer: { bg: 'linear-gradient(160deg,#B9A57A,#8C7A50)', sleeve: '#A8956A', shoe: '#5A3A22', svg: '<rect x="80" y="0" width="40" height="390" fill="#6E5A34"/><rect x="420" y="0" width="40" height="390" fill="#6E5A34"/><rect x="150" y="150" width="90" height="70" rx="8" fill="#9C8A5E" stroke="#6E5A34" stroke-width="4"/><rect x="300" y="150" width="90" height="70" rx="8" fill="#9C8A5E" stroke="#6E5A34" stroke-width="4"/><path d="M180 230h50l-25 40z" fill="#3FAE5A"/>' }
     };
   }
@@ -2119,7 +2162,8 @@ class Component extends DCLogic {
   static get MOODOUTFIT() { return {
     police: 'police', detective: 'detective', chef: 'chef', cook: 'chef', doctor: 'doctor', pilot: 'pilot', firefighter: 'firefighter', astronaut: 'astronaut', pirate: 'pirate',
     wizard: 'wizard', magic: 'wizard', spy: 'spy', teacher: 'teacher', rockstar: 'rockstar', dj: 'dj', sporty: 'jersey', football: 'jersey', exercise: 'jersey',
-    sleep: 'pajamas', nap: 'pajamas', energetic: 'hero', romantic: 'tux', love: 'tux', proud: 'medal', celebrate: 'medal', roadtrip: 'explorer', rainwatch: 'raincoat'
+    sleep: 'pajamas', nap: 'pajamas', garden: 'overalls', paint: 'smock', tv: 'hoodie', gaming: 'hoodie', listen: 'hoodie', reading: 'cardigan', cards: 'cardigan',
+    juggle: 'jester', hot: 'summer', pet: 'overalls', bubbles: 'summer', rainwatch: 'raincoat', season: null, energetic: 'hero', romantic: 'tux', love: 'tux', proud: 'medal', celebrate: 'medal', roadtrip: 'explorer', rainwatch: 'raincoat'
   }; }
 
   setOutfit(k) {
@@ -2144,9 +2188,402 @@ class Component extends DCLogic {
     if (!this.bodyOn()) return t;
     if (name === 'headphones') return { x: -470, y: -143, w: 940, h: 386 };
     if (name === 'astro') return { x: -520, y: -170, w: 1040, h: 780 };
-    if (!['santa', 'partyhat', 'wizard', 'nightcap', 'chefhat', 'fedora', 'pilotcap', 'helmet', 'pirate', 'crown', 'rockhair', 'teacherbun', 'police', 'deer'].includes(name)) return t;
+    if (name === 'headband') return { x: -340, y: -96, w: 680, h: 76 };
+    if (name === 'umbrella') return t;
+    if (!['strawhat', 'santa', 'partyhat', 'wizard', 'nightcap', 'chefhat', 'fedora', 'pilotcap', 'helmet', 'pirate', 'crown', 'rockhair', 'teacherbun', 'police', 'deer'].includes(name)) return t;
     const k = 1.55, w = t.w * k, h = t.h * k;
     return { x: (t.x + t.w / 2) * 1.1 - w / 2, y: -108 + h * .24 - h, w, h };
+  }
+
+
+  /* What Pip wears when the mood doesn't call for a costume: special days, then the weather, then bedtime, then the day of the week. */
+  dailyOutfit() {
+    const sea = this.season && this.season();
+    const S = { xmas: 'santa', halloween: 'wizard', newyear: 'tux', valentine: 'tux', ausday: 'aussie', birthday: 'party' };
+    if (sea && S[sea]) return S[sea];
+    const c = this.car() || {}, t = c.outTemp;
+    if (this.wet && this.wet()) return 'raincoat';
+    if (t != null && t < 14) return 'sweater';
+    if (t != null && t > 33) return 'summer';
+    const h = this.simHour != null && this.simOn() ? this.simHour : new Date().getHours();
+    if ((h >= 22 || h < 5) && !this.speed()) return 'pajamas';
+    const d = new Date().getDay();
+    return d === 5 ? 'summer' : d === 6 ? 'hoodie' : d === 0 ? 'cardigan' : null;
+  }
+
+  /* =================== body scenes: Pip handles things with its hands and feet =================== */
+  /* Things that stand on the ground in body mode: left, top, width, height (in the body's own units, ground at 1082), in front (1) or behind (0), legs height. */
+  static get GROUND() { return {
+    tv: [-560, 440, 760, 570, 1, 72], piano: [560, 860, 800, 160, 1, 62], drums: [510, 900, 900, 180, 1, 0], turntable: [600, 830, 720, 150, 1, 102],
+    sink: [640, 860, 640, 180, 1, 42], puddle: [720, 1050, 480, 72, 1, 0], wheel: [770, 690, 380, 380, 1, 0], ball: [1150, 972, 110, 110, 1, 0]
+  }; }
+
+  world(front) { return this.$(front ? 'bd-worldF' : 'bd-worldB'); }
+  svgFill(svg) { return svg.replace('<svg ', '<svg width="100%" height="100%" style="overflow:visible" '); }
+  prop(html, x, y, w, h, o) {
+    o = o || {}; const lay = this.world(!o.back); if (!lay) return null;
+    const d = document.createElement('div'); d.className = 'bd-wItem ' + (o.cls || 'bd-sceneProp');
+    if (o.tool) d.dataset.tool = o.tool;
+    d.style.cssText = 'left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;height:' + h + 'px;' + (o.css || '');
+    d.innerHTML = html; lay.appendChild(d); return d;
+  }
+  legs(hgt) { return hgt ? '<div style="position:absolute;left:10%;top:100%;width:5%;height:' + hgt + 'px;background:linear-gradient(90deg,#3A3F48,#20242B);border-radius:0 0 8px 8px"></div><div style="position:absolute;right:10%;top:100%;width:5%;height:' + hgt + 'px;background:linear-gradient(90deg,#3A3F48,#20242B);border-radius:0 0 8px 8px"></div>' : ''; }
+  stagePt(sx, sy) { const r = this.$('bd-root').getBoundingClientRect(), k = r.width / 1920 || 1; return [(sx - r.left) / k, (sy - r.top) / k]; }
+  rigPt(sx, sy) { const r = this.world(1).getBoundingClientRect(), k = r.width / 1920 || 1; return [(sx - r.left) / k, (sy - r.top) / k]; }
+  rig2stage(x, y) { const r = this.world(1).getBoundingClientRect(), k = r.width / 1920 || 1; return this.stagePt(r.left + x * k, r.top + y * k); }
+  handPt(side, stage) {
+    const a = this.$('bd-arm' + side), h = a && a.querySelector('.bd-hand'); if (!h) return stage ? [960, 520] : [960, 900];
+    const r = h.getBoundingClientRect(), sx = r.left + r.width / 2, sy = r.top + r.height / 2;
+    return stage ? this.stagePt(sx, sy) : this.rigPt(sx, sy);
+  }
+  arm(side, deg, mv) {
+    const el = this.$('bd-arm' + side); if (!el) return;
+    el.classList.remove('bd-dancer'); el.style.transform = '';
+    el.style.setProperty('--a', deg + 'deg');
+    Array.from(el.classList).forEach((c) => { if (/^bd-arm-/.test(c)) el.classList.remove(c); });
+    if (mv) el.classList.add('bd-arm-' + mv);
+  }
+  arms(l, rr, ml, mr) { if (l != null) this.arm('L', l, ml); if (rr != null) this.arm('R', rr, mr); }
+  feet(kind) { ['L', 'R'].forEach((sd) => { const f = this.$('bd-foot' + sd); if (f) f.className = 'bd-bp bd-foot' + (kind ? ' bd-foot-' + kind + sd : ''); }); }
+  anim(el, kf, o) { if (!el || !el.animate) return null; try { const a = el.animate(kf, typeof o === 'number' ? { duration: o, easing: 'ease-in-out' } : o); (this.sceneAs = this.sceneAs || []).push(a); return a; } catch (e) { return null; } }
+  bodyMove(kf, o) { return this.anim(this.$('bd-breath'), kf, o); }
+  armSwing(side, degs, o) { const el = this.$('bd-arm' + side); if (!el) return null; el.classList.add('bd-dancer'); return this.anim(el, degs.map((d) => ({ transform: 'rotate(' + d + 'deg)' })), o); }
+  kickFoot(side, lift, fwd, ms) { const f = this.$('bd-foot' + side); if (!f) return; f.classList.add('bd-dancer'); const a = this.anim(f, [{ transform: 'translate(0,0) rotate(0)' }, { transform: 'translate(' + fwd + 'px,' + (-lift) + 'px) rotate(' + (fwd > 0 ? -18 : 18) + 'deg)', offset: .4 }, { transform: 'translate(0,0) rotate(0)' }], { duration: ms || 420, easing: 'ease-out' }); if (a) a.onfinish = () => f.classList.remove('bd-dancer'); }
+  /* Moves a world item through points [x, y, spin] (absolute, its top-left corner). */
+  fly(el, pts, ms, ease) {
+    if (!el) return null;
+    const kf = pts.map((q) => ({ transform: 'translate(' + q[0] + 'px,' + q[1] + 'px) rotate(' + (q[2] || 0) + 'deg)' + (q[3] ? ' ' + q[3] : '') }));
+    const old = el._fa; const a = this.anim(el, kf, { duration: ms, easing: ease || 'linear', fill: 'forwards' });
+    if (old) setTimeout(() => { try { old.cancel(); } catch (e) {} }, 30);
+    el._fa = a; const last = pts[pts.length - 1]; el._x = last[0]; el._y = last[1]; el._r = last[2] || 0; return a;
+  }
+  arcPts(x0, y0, x1, y1, h, r0, r1, n) { n = n || 12; const out = []; for (let i = 0; i <= n; i++) { const t = i / n; out.push([x0 + (x1 - x0) * t, y0 + (y1 - y0) * t - 4 * h * t * (1 - t), (r0 || 0) + ((r1 || 0) - (r0 || 0)) * t]); } return out; }
+  hop(el, x1, y1, h, ms, spin) { return this.fly(el, this.arcPts(el._x || 0, el._y || 0, x1, y1, h, el._r || 0, (el._r || 0) + (spin || 0)), ms); }
+  fxAt(html, x, y, kf, ms) {
+    const lay = this.$('bd-play'); if (!lay) return;
+    const d = document.createElement('div'); d.style.cssText = 'position:absolute;left:' + x + 'px;top:' + y + 'px;pointer-events:none'; d.innerHTML = html; lay.appendChild(d);
+    try { const a = d.animate(kf || [{ transform: 'translate(-50%,-50%) translateY(0) scale(.6)', opacity: 0 }, { transform: 'translate(-50%,-50%) translateY(-40px) scale(1)', opacity: 1, offset: .2 }, { transform: 'translate(-50%,-50%) translateY(-200px) scale(1.2)', opacity: 0 }], { duration: ms || 2000, easing: 'ease-out', fill: 'forwards' }); a.onfinish = () => d.remove(); } catch (e) { setTimeout(() => d.remove(), ms || 2000); }
+  }
+  heartAt(x, y) { this.fxAt('<svg width="44" height="40" viewBox="0 0 22 20"><path d="M11 19S0 12 0 6a5.5 5.5 0 0 1 11-1.5A5.5 5.5 0 0 1 22 6c0 6-11 13-11 13z" fill="#FF5C9A"/></svg>', x + Math.random() * 40 - 20, y); }
+  starAt(x, y) { this.fxAt('<svg width="40" height="40" viewBox="-10 -10 20 20"><path d="M0-9l2.6 5.6 6.1.7-4.5 4.2 1.2 6L0 4.5-5.4 7.5l1.2-6-4.5-4.2 6.1-.7z" fill="#FFD23E"/></svg>', x + Math.random() * 80 - 40, y + Math.random() * 40 - 20, null, 1400); }
+  dropAt(x, y, fall, color, ms) { this.fxAt('<div style="width:12px;height:18px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:' + (color || '#5BC8FF') + '"></div>', x, y, [{ transform: 'translate(0,0)', opacity: .95 }, { transform: 'translate(' + (Math.random() * 20 - 10) + 'px,' + fall + 'px)', opacity: .9 }], ms || 600); }
+  splashAt(x, y) { for (let i = 0; i < 7; i++) { const a = -Math.PI * (i + .5) / 7, d = 40 + Math.random() * 40; this.fxAt('<div style="width:10px;height:10px;border-radius:50%;background:#7FD3FF"></div>', x, y, [{ transform: 'translate(0,0)', opacity: 1 }, { transform: 'translate(' + Math.cos(a) * d + 'px,' + (Math.sin(a) * d) + 'px)', opacity: .8, offset: .6 }, { transform: 'translate(' + Math.cos(a) * d * 1.3 + 'px,' + (Math.sin(a) * d + 30) + 'px)', opacity: 0 }], 600); } }
+  zAt(x, y) { this.fxAt('<div style="font:800 34px Rubik,sans-serif;color:#9FD3FF">Z</div>', x, y, [{ transform: 'translate(0,0) scale(.6)', opacity: 0 }, { transform: 'translate(20px,-40px) scale(1)', opacity: 1, offset: .3 }, { transform: 'translate(60px,-150px) scale(1.4)', opacity: 0 }], 2600); }
+  sceneEnd() {
+    (this.sceneAs || []).forEach((a) => { try { a.cancel(); } catch (e) {} }); this.sceneAs = [];
+    clearInterval(this.sceneI); this.sceneI = 0;
+    document.querySelectorAll('.bd-sceneProp').forEach((e) => e.remove());
+    document.querySelectorAll('.bd-arm.bd-dancer,.bd-foot.bd-dancer').forEach((e) => e.classList.remove('bd-dancer'));
+    const b = this.$('bd-breath'); if (b) b.style.transformOrigin = '';
+  }
+
+  static get DOG() { return '<svg viewBox="0 0 300 240" width="100%" height="100%" style="overflow:visible"><path class="bd-tail" d="M64 112C40 100 26 74 30 50" fill="none" stroke="#B06E2C" stroke-width="16" stroke-linecap="round"/><rect class="bd-leg bd-legA" x="74" y="148" width="26" height="72" rx="12" fill="#B06E2C"/><rect class="bd-leg bd-legB" x="110" y="148" width="26" height="72" rx="12" fill="#C8843C"/><rect class="bd-leg bd-legB" x="182" y="148" width="26" height="72" rx="12" fill="#B06E2C"/><rect class="bd-leg bd-legA" x="216" y="148" width="26" height="72" rx="12" fill="#C8843C"/><ellipse cx="150" cy="128" rx="98" ry="52" fill="#C8843C"/><ellipse cx="150" cy="148" rx="70" ry="26" fill="#EBC694"/><ellipse cx="112" cy="110" rx="26" ry="18" fill="#9A5A22" opacity=".7"/><circle cx="238" cy="80" r="54" fill="#C8843C"/><ellipse cx="278" cy="100" rx="30" ry="22" fill="#F0D2A8"/><path class="bd-tongue" d="M272 116c0 22 18 22 18 0z" fill="#FF6A8A"/><circle cx="302" cy="90" r="10" fill="#2A1A10"/><circle cx="252" cy="66" r="8" fill="#1A1A1A"/><circle cx="255" cy="63" r="3" fill="#FFF"/><path d="M210 36c-28 6-30 52-12 64 10-10 16-40 12-64z" fill="#7A4318"/><rect x="186" y="116" width="70" height="16" rx="8" fill="#E0182D" transform="rotate(-24 220 124)"/><circle cx="214" cy="142" r="9" fill="#FFD23E"/></svg>'; }
+  static get BALL() { return '<svg viewBox="0 0 100 100" width="100%" height="100%"><circle cx="50" cy="50" r="47" fill="#F4F8FF" stroke="#2A2E37" stroke-width="4"/><path d="M50 30l17 12-6 20H39l-6-20z" fill="#1E2430"/><path d="M50 30V6M67 42l22-8M61 62l14 20M39 62L25 82M33 42l-22-8" stroke="#2A2E37" stroke-width="4"/><path d="M6 50a44 44 0 0 0 8 24l12-10zM94 50a44 44 0 0 1-8 24l-12-10zM30 10a44 44 0 0 1 40 0L58 20H42z" fill="#1E2430"/><ellipse cx="34" cy="28" rx="10" ry="6" fill="#FFF" opacity=".6"/></svg>'; }
+
+  /* Returns the length of a body version of an activity, or 0 when there is none (then the old one runs). */
+  bodyScene(name) {
+    const G = 1082;
+    const done = (what, gains) => { this.log('did', what); Object.keys(gains || {}).forEach((k) => this.need(k, gains[k])); };
+    switch (name) {
+      case 'football': {
+        this.say(this.line('ball.start', ['Football time! ⚽ Watch this!', 'Kick-off! ⚽', 'Footy practice! Pass it here!']));
+        const tb = this.tool('ball'); if (tb) tb.remove();
+        const B = 110, ball = this.prop(Component.BALL, 0, 0, B, B, { css: 'z-index:3' });
+        const goal = this.prop('<svg viewBox="0 0 260 240" width="100%" height="100%"><defs><pattern id="bdNet" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M0 0L16 16M16 0L0 16" stroke="#DCE3EC" stroke-width="1.6" opacity=".7"/></pattern></defs><path d="M20 20h220l18 40v170H2V60z" fill="url(#bdNet)"/><path d="M20 230V20h220v210" fill="none" stroke="#F4F8FF" stroke-width="12" stroke-linejoin="round"/><path d="M20 20L2 60v170M240 20l18 40v170" fill="none" stroke="#C9D0DA" stroke-width="6"/></svg>', 2300, 560, 560, 522, { back: 1 });
+        this.fly(ball, [[1160, G - B, 0]], 10);
+        this.setPose('swing', null); this.turnTo(15, 600);
+        /* dribble from foot to foot */
+        for (let i = 0; i < 7; i++) this.later(700 + i * 620, () => {
+          const toLeft = i % 2 === 0, side = toLeft ? 'R' : 'L';
+          this.kickFoot(side, 30, toLeft ? -30 : 30, 320); this.sfx('tap');
+          this.fly(ball, [[ball._x, G - B, ball._r], [toLeft ? 700 : 1160, G - B, ball._r + (toLeft ? -260 : 260)]], 560, 'ease-out');
+          this.bodyMove([{ transform: 'translateX(0)' }, { transform: 'translateX(' + (toLeft ? -14 : 14) + 'px)' }], { duration: 560, fill: 'forwards' });
+          this.look = [toLeft ? -40 : 40, 60]; this.placeEyes();
+        });
+        this.later(2600, () => this.bubble(this.line('ball.drib', ['Dribble dribble... ⚽', 'Left foot, right foot!', 'Look at my footwork!'])));
+        /* keepy-uppies off the right foot */
+        this.later(5200, () => { this.arms(70, -70); this.fly(ball, [[ball._x, G - B, ball._r], [1040, G - B, ball._r + 300]], 400, 'ease-out'); });
+        for (let i = 0; i < 6; i++) this.later(5700 + i * 820, () => {
+          this.kickFoot('R', 70, 10, 360); this.sfx('kick');
+          this.fly(ball, this.arcPts(1040, G - B - 40, 1040 + (i % 2 ? 12 : -12), G - B - 40, 430, ball._r, ball._r + 200, 10), 800);
+          this.look = [10, -60]; this.placeEyes(); setTimeout(() => { this.look = [10, 60]; this.placeEyes(); }, 400);
+          this.bubble(String(i + 1) + (i === 5 ? '! 🙌' : '...'));
+        });
+        /* up high and a header */
+        this.later(10700, () => { this.kickFoot('R', 90, 0, 400); this.sfx('kick'); this.fly(ball, this.arcPts(1040, G - B - 40, 905, -160, 600, ball._r, ball._r + 360, 12), 900); this.look = [0, -80]; this.placeEyes(); this.arms(110, -110); });
+        this.later(11600, () => {
+          const hd = this.$('bd-head'); this.anim(hd, [{ transform: 'translateY(0)' }, { transform: 'translateY(40px) rotate(4deg)' }, { transform: 'translateY(0)' }], 320);
+          this.sfx('boing'); this.bubble(this.line('ball.head', ['Header! 💪', 'Boing! Header!', 'With the helmet! 🤖']));
+          this.fly(ball, this.arcPts(905, -160, 1500, G - B, 340, ball._r, ball._r + 300, 12).concat(this.arcPts(1500, G - B, 1620, G - B, 90, ball._r + 300, ball._r + 420, 6).slice(1)), 1300);
+        });
+        /* run-up and the shot */
+        this.later(13600, () => { this.turnTo(70, 500); this.feet('step'); this.arms(40, -40, 's', 's'); this.bodyMove([{ transform: 'translateX(0)' }, { transform: 'translateX(160px)' }], { duration: 1100, fill: 'forwards', easing: 'ease-in' }); this.bubble('Here we go...'); });
+        this.later(14700, () => {
+          this.feet(null); this.kickFoot('R', 60, 80, 380); this.sfx('kick');
+          this.bodyMove([{ transform: 'translateX(160px) rotate(0)' }, { transform: 'translateX(190px) rotate(-6deg)', offset: .4 }, { transform: 'translateX(170px) rotate(0)' }], { duration: 600, fill: 'forwards' });
+          this.fly(ball, this.arcPts(ball._x, ball._y, 2560, 800, 220, ball._r, ball._r + 900, 14), 650);
+        });
+        this.later(15400, () => {
+          this.anim(goal, [{ transform: 'scale(1,1)' }, { transform: 'scale(1.06,1.03) translateX(16px)' }, { transform: 'scale(.98,1)' }, { transform: 'scale(1,1)' }], 700);
+          this.fly(ball, [[2560, 800, ball._r], [2600, G - B, ball._r + 60]], 400, 'ease-in');
+          this.sfx('crowd'); for (let k = 0; k < 30; k++) this.spawn('confetti');
+          this.turnTo(0, 500); this.faceOnly('celebrate'); this.arms(160, -160, 'w', 'w');
+          this.bubble(this.line('ball.goal', ['GOOOAL! ⚽🎉', 'What a strike! GOAL!', 'Back of the net! 🥅']));
+          this.bodyMove([{ transform: 'translateX(170px) translateY(0)' }, { transform: 'translateX(170px) translateY(-60px)' }, { transform: 'translateX(170px) translateY(0)' }], { duration: 500, iterations: 3, fill: 'forwards' });
+        });
+        this.later(17200, () => { this.turnTo(360, 900); this.robo('yay') || this.sfx('fanfare'); });
+        this.later(18600, () => { this.setPose('hips', null); this.bodyMove([{ transform: 'translateX(170px)' }, { transform: 'translateX(0)' }], { duration: 1200, fill: 'forwards' }); this.feet('step'); this.turnTo(-60, 400); });
+        this.later(19800, () => { this.feet(null); this.turnTo(0, 400); this.fly(ball, [[2600, G - B, ball._r], [1160, G - B, ball._r - 1400]], 1800, 'ease-out'); this.bubble(this.line('ball.end', ['Who wants to be goalie? 🧤', 'Champion! 🏆', 'Again? I\'m on fire! 🔥'])); });
+        done('played football', { fun: 30, energy: -12 });
+        this.lifeLen = 22000; return 22000;
+      }
+      case 'juggle': {
+        this.say(this.line('juggle.start', ['Juggling time! 🤹', 'Watch this! One, two, three balls!', 'Three balls, two hands, one robot!']));
+        this.setPose('juggle2', null);
+        const cols = ['#FF5C9A', '#FFD23E', '#3EE8FF'], balls = [];
+        this.later(700, () => {
+          const L = this.handPt('L'), R = this.handPt('R'), mx = (L[0] + R[0]) / 2, my = Math.min(L[1], R[1]) - 60, d = Math.max(140, (R[0] - L[0]) / 2);
+          cols.forEach((c, i) => {
+            const o = this.prop('<div style="position:absolute;left:-40px;top:-40px;width:80px;height:80px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFFFFF,' + c + ' 45%,' + c + ');box-shadow:0 0 24px ' + c + '88"></div>', mx, my, 0, 0, { css: 'z-index:4' });
+            const inner = o.firstChild; balls.push(o);
+            this.anim(o, [{ transform: 'translateX(' + (-d) + 'px)' }, { transform: 'translateX(' + d + 'px)' }], { duration: 1600, easing: 'ease-in-out', iterations: Infinity, direction: 'alternate', delay: -i * 533 });
+            this.anim(inner, [{ transform: 'translateY(0)' }, { transform: 'translateY(-300px)' }], { duration: 800, easing: 'cubic-bezier(.2,.65,.4,1)', iterations: Infinity, direction: 'alternate', delay: -i * 533 });
+          });
+          this.armSwing('L', [15, -8, 15], { duration: 1066, iterations: Infinity });
+          this.armSwing('R', [-15, 8, -15], { duration: 1066, iterations: Infinity, delay: -533 });
+          const t0 = performance.now(); this.sceneI = setInterval(() => { if (!this.showing) return; const ph = ((performance.now() - t0) / 1600) % 2; this.look = [Math.cos(ph * Math.PI) * -50, -40 + Math.abs(Math.sin(ph * Math.PI * 2)) * -20]; this.placeEyes(); this.sfx('tap'); }, 533);
+        });
+        this.later(7000, () => this.bubble(this.line('juggle.mid', ['Faster! Faster!', 'Ooh, wobbly!', 'Five balls next time!'])));
+        if (Math.random() < .45) this.later(13500, () => {
+          const o = balls[2]; if (!o) return; o.getAnimations().concat(o.firstChild.getAnimations()).forEach((a) => a.pause());
+          const m = new DOMMatrix(getComputedStyle(o).transform), mi = new DOMMatrix(getComputedStyle(o.firstChild).transform);
+          o.getAnimations().concat(o.firstChild.getAnimations()).forEach((a) => a.cancel());
+          const x0 = parseFloat(o.style.left) + m.e, y0 = parseFloat(o.style.top) + mi.f; o.style.left = '0px'; o.style.top = '0px'; o.firstChild.style.transform = 'none';
+          o._x = x0; o._y = y0; this.fly(o, this.arcPts(x0, y0, x0 + 120, G - 40, 60, 0, 0, 8).concat(this.arcPts(x0 + 120, G - 40, x0 + 380, G - 40, 50, 0, 0, 6).slice(1)), 1500);
+          this.robo('uhoh') || this.sfx('worried'); this.faceOnly('surprised'); this.look = [40, 80]; this.placeEyes(); this.bubble('Oops! Dropped one! 😅');
+          this.later(1800, () => { this.sceneAs.forEach((a) => { try { a.cancel(); } catch (e) {} }); document.querySelectorAll('.bd-arm.bd-dancer').forEach((e) => e.classList.remove('bd-dancer')); clearInterval(this.sceneI); balls.slice(0, 2).forEach((b) => b.remove()); this.setPose('shrug', null); this.bubble('Two out of three isn\'t bad! 😆'); });
+        });
+        this.log('did', 'juggled'); this.need('fun', 18);
+        this.lifeLen = 18000; return 18000;
+      }
+      case 'bubbles': {
+        this.say(this.line('bubbles.start', ['Bubble time! Tap them to pop! 🫧', 'I\'ll blow bubbles, you pop them! 🫧']));
+        this.popped = 0;
+        const lay = this.playLayer(), mouth = this.$('bd-mouthPath');
+        const one = (x, y, dx, dy) => {
+          const b = document.createElement('div'), sz = 40 + Math.random() * 60; b.className = 'bd-bubbleP'; b.style.cssText = 'left:' + x + 'px;top:' + y + 'px;width:' + sz + 'px;height:' + sz + 'px';
+          const a = b.animate([{ transform: 'translate(0,0) scale(.2)' }, { transform: 'translate(' + dx * .3 + 'px,' + dy * .3 + 'px) scale(1)', offset: .25 }, { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(1.05)' }], { duration: 6000 + Math.random() * 1500, easing: 'ease-out', fill: 'forwards' });
+          const pop = () => { if (!b.parentNode) return; this.sfx('pop'); b.remove(); };
+          b.addEventListener('pointerdown', (e) => { e.stopPropagation(); this.popped++; pop(); if (this.popped % 5 === 0) this.bubble(this.popped + ' popped! 🎉'); });
+          a.onfinish = pop; lay.appendChild(b);
+        };
+        const cycle = () => {
+          if (!this.showing || this.mood !== 'bubbles') return;
+          this.arm('R', 140); this.arm('L', 42);
+          this.later(650, () => { if (mouth) mouth.style.d = 'path("M -14 0 C -14 22 14 22 14 0 C 14 -22 -14 -22 -14 0 Z")'; this.sfx('whoosh'); });
+          this.later(1100, () => { this.arm('R', -70); if (mouth && this.face) mouth.style.d = 'path("' + this.face.mouth + '")'; for (let i = 0; i < 6; i++) setTimeout(() => { if (!this.showing) return; const [hx, hy] = this.handPt('R', 1); one(hx, hy - 40, 120 + Math.random() * 500, -160 - Math.random() * 280); this.sfx('bubble'); }, i * 110); });
+        };
+        cycle(); this.showI = setInterval(cycle, 3000);
+        this.later(19000, () => { clearInterval(this.showI); this.setPose('hips', null); this.bubble(this.popped ? 'You popped ' + this.popped + ' bubbles! 🫧🏆' : 'Pop pop pop! I popped them all myself! 😆'); });
+        this.log('did', 'blew bubbles'); this.need('fun', 18);
+        this.lifeLen = 24000; return 24000;
+      }
+      case 'paint': {
+        const pics = Component.PAINTINGS, key = this.bag('paint.pic', Object.keys(pics)), pic = pics[key];
+        this.say(this.line('paint.start', ['Painting time! 🎨', 'Let me paint you something! 🖌️', 'Art time! Guess what I\'m painting...']));
+        let t = .9;
+        const paths = pic.map(([d, c, w]) => { const sp = '<path d="' + d + '" pathLength="1" fill="none" stroke="' + c + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round" style="stroke-dasharray:1;stroke-dashoffset:1;animation:bdDraw 1.6s ease-in-out ' + t + 's forwards"/>'; t += 1.9; return sp; }).join('');
+        this.prop('<svg width="100%" height="100%" viewBox="0 0 220 260" style="overflow:visible"><path d="M30 255L62 100M190 255L158 100M110 255V170" stroke="#8A5A2B" stroke-width="8" stroke-linecap="round"/><rect x="8" y="0" width="204" height="174" rx="4" fill="#F4F8FF" stroke="#8A5A2B" stroke-width="6"/><rect x="0" y="170" width="220" height="12" rx="4" fill="#8A5A2B"/><g transform="translate(10 2)">' + paths + '</g></svg>', 0, 440, 540, 640);
+        this.turnTo(-40, 600); this.look = [-90, 0]; this.placeEyes();
+        const tip = () => { const b = this.tool('brush'); return b && b.querySelector('.bd-tip'); };
+        pic.forEach(([, c], i) => {
+          const t0 = 500 + i * 1900;
+          this.later(t0, () => { this.arm('L', -20); this.later(300, () => { const tp = tip(); if (tp) tp.setAttribute('fill', c); this.sfx('page'); }); });
+          [600, 900, 1200, 1500].forEach((dt, k) => this.later(t0 + dt, () => this.arm('L', k % 2 ? 112 : 92)));
+        });
+        this.later(800 + pic.length * 1900, () => { this.turnTo(0, 600); this.look = [0, 0]; this.placeEyes(); this.faceOnly('proud'); this.setPose('hips', null); this.robo('yay') || this.sfx('fanfare'); this.bubble('Ta-da! ' + { house: 'A house in the sun!', car: 'Our car!', flower: 'A flower!', portrait: 'A self-portrait! Handsome, right?', rainbow: 'A rainbow!' }[key] + ' 🖼️'); });
+        this.log('did', 'painted a picture'); this.need('fun', 15);
+        const len = 6000 + pic.length * 1900; this.lifeLen = len; return len;
+      }
+      case 'garden': {
+        this.say(this.line('garden.start', ['Time to water my plant! 🪴', 'Garden time! Grow, little plant!', 'My plant looks thirsty!']));
+        const pot = this.prop('<svg width="100%" height="100%" viewBox="0 0 100 150"><path class="bd-stem" d="M50 108V40" pathLength="1" stroke="#3FAE5A" stroke-width="5" fill="none" style="stroke-dasharray:1;stroke-dashoffset:1"/><g class="bd-leaf" style="transform-origin:50px 80px;transform:scale(0)"><path d="M50 82c-16-10-26-2-28 6 12 4 22 2 28-6zM50 70c16-10 26-2 28 6-12 4-22 2-28-6z" fill="#5BF0A0"/></g><g class="bd-bloom" style="transform-origin:50px 36px;transform:scale(0)"><circle cx="50" cy="24" r="9" fill="#FF5C9A"/><circle cx="38" cy="36" r="9" fill="#FF5C9A"/><circle cx="62" cy="36" r="9" fill="#FF5C9A"/><circle cx="50" cy="48" r="9" fill="#FF5C9A"/><circle cx="50" cy="36" r="8" fill="#FFD23E"/></g><path d="M22 104h56l-8 44H30z" fill="#C8643C"/><rect x="18" y="100" width="64" height="12" rx="4" fill="#A84F2C"/></svg>', 230, 752, 220, 330);
+        this.turnTo(-28, 600); this.look = [-80, 60]; this.placeEyes(); this.arm('L', 78); this.arm('R', -18);
+        this.later(900, () => {
+          const c = this.tool('can'); if (c) this.anim(c, [{ transform: 'rotate(0)' }, { transform: 'rotate(-32deg)', offset: .15 }, { transform: 'rotate(-32deg)', offset: .88 }, { transform: 'rotate(0)' }], 4400);
+          this.sfx('water');
+          this.showI = setInterval(() => { if (!this.showing) return; const cc = this.tool('can'), pr = pot.getBoundingClientRect(); if (!cc) return; const r2 = cc.getBoundingClientRect(), [sx, sy] = this.stagePt(r2.left + 6, r2.top + r2.height * .3), [, py] = this.stagePt(0, pr.top + pr.height * .3); this.dropAt(sx + Math.random() * 10, sy, Math.max(20, py - sy), '#5BC8FF', 420); }, 70);
+        });
+        this.later(5300, () => { clearInterval(this.showI); this.arm('L', 18); });
+        const q = (cls) => pot.querySelector(cls);
+        this.later(5600, () => { const st = q('.bd-stem'); if (st) st.style.animation = 'bdDraw 3s ease-out forwards'; this.bubble('Grow... grow...'); this.arms(-30, 30); });
+        this.later(8600, () => { const l = q('.bd-leaf'); if (l) l.style.animation = 'bdGrow .8s cubic-bezier(.3,1.5,.5,1) forwards'; this.sfx('sparkle'); this.bubble('Leaves! 🌱'); });
+        this.later(11500, () => {
+          const b = q('.bd-bloom'); if (b) b.style.animation = 'bdGrow 1s cubic-bezier(.3,1.6,.5,1) forwards'; this.faceOnly('excited'); this.robo('wow') || this.sfx('magic'); this.bubble('A flower! 🌼 I\'m a gardener!');
+          this.setPose('clap', 'step'); const pr = pot.getBoundingClientRect(), [px, py] = this.stagePt(pr.left + pr.width / 2, pr.top); for (let i = 0; i < 5; i++) setTimeout(() => this.starAt(px, py), i * 200);
+        });
+        this.later(14000, () => { this.setPose('hips', null); this.turnTo(0, 500); });
+        this.log('did', 'grew a flower'); this.need('fun', 12); this.need('comfort', 6);
+        this.lifeLen = 17000; return 17000;
+      }
+      case 'magic': {
+        this.say(this.line('magic.start', ['Magic trick! ✨ Think of a card...', 'Ladies and gentlemen... the Great Pipdini! 🎩', 'Pick a card in your head... got it?']));
+        this.setPose('open', null);
+        this.later(3500, () => { this.showTools(['wizard', 'wand', 'card']); this.showing = true; this.sfx('magic'); this.arms(70, -60, null, 'w'); });
+        this.later(6000, () => {
+          const c = this.tool('card'); if (c) this.anim(c, [{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(1.3) rotate(20deg)', opacity: .8, offset: .3 }, { transform: 'scale(0) rotate(180deg)', opacity: 0 }], { duration: 800, fill: 'forwards' });
+          const [hx, hy] = this.handPt('L', 1); for (let i = 0; i < 8; i++) setTimeout(() => this.starAt(hx, hy - 30), i * 70); this.sfx('poof'); this.bubble('Abracadabra... POOF! ✨ It\'s gone!'); this.arm('R', 20, 'f');
+        });
+        this.later(9500, () => { this.bubble('Wait for it...'); this.sfx('drumroll'); this.arms(18, -110, null, 'f'); });
+        this.later(12000, () => {
+          this.arms(150, -60); const c = this.tool('card'); if (c) { this.sceneAs.forEach((a) => { try { a.cancel(); } catch (e) {} }); this.anim(c, [{ transform: 'scale(0)' }, { transform: 'scale(1.35)' }], { duration: 500, fill: 'forwards', easing: 'cubic-bezier(.3,1.6,.5,1)' }); }
+          const [hx, hy] = this.handPt('L', 1); for (let i = 0; i < 6; i++) setTimeout(() => this.starAt(hx, hy - 60), i * 90);
+          this.sfx('fanfare'); this.faceOnly('proud'); this.bubble(this.line('magic.end', ['Is THIS your card? The seven of hearts! 🃏✨', 'Ta-da! Seven of hearts! ...No? Close enough! 😆']));
+        });
+        this.log('did', 'did a magic trick'); this.need('fun', 12); this.need('social', 6);
+        this.lifeLen = 17000; return 17000;
+      }
+      case 'coin': {
+        this.say(this.line('coin.start', ['Flipping a coin! Heads or tails? 🪙', 'Coin toss! Call it!']));
+        const heads = Math.random() < .5;
+        this.arms(18, -45);
+        const coinH = '<div style="width:56px;height:56px;margin:-28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFE9A0,#E8B23A 60%,#B9831A);display:flex;align-items:center;justify-content:center;font:800 26px Rubik,sans-serif;color:#8A5A10">' + (heads ? 'P' : '🚗') + '</div>';
+        let coin = null;
+        this.later(700, () => { const [hx, hy] = this.handPt('R', 1); coin = document.createElement('div'); coin.style.cssText = 'position:absolute;left:' + hx + 'px;top:' + (hy - 30) + 'px'; coin.innerHTML = coinH; this.playLayer().appendChild(coin); });
+        this.later(2200, () => {
+          if (!coin) return; this.armSwing('R', [-45, -75, -45], 300); this.sfx('ding');
+          const flips = []; for (let i = 0; i <= 16; i++) { const t = i / 16; flips.push({ transform: 'translateY(' + (-4 * 300 * t * (1 - t)) + 'px) scaleY(' + Math.cos(t * Math.PI * 12).toFixed(2) + ')' }); }
+          this.anim(coin.firstChild, flips, { duration: 1600, easing: 'linear' }); this.look = [20, -70]; this.placeEyes(); setTimeout(() => { this.look = [20, 40]; this.placeEyes(); }, 800);
+        });
+        this.later(3800, () => { this.arm('L', -48); this.sfx('tap'); });
+        this.later(4500, () => { this.arm('L', 18); if (coin) this.anim(coin.firstChild, [{ transform: 'scale(1)' }, { transform: 'scale(1.6)' }], { duration: 400, fill: 'forwards' }); this.faceOnly('excited'); this.bubble(heads ? 'Heads! 🪙' : 'Tails! 🚗'); });
+        this.later(8500, () => coin && coin.remove());
+        this.lifeLen = 9000; return 9000;
+      }
+      case 'dice': {
+        this.say(this.line('dice.start', ['Rolling the dice! 🎲', 'Shake, shake, roll!']));
+        const n = 1 + Math.floor(Math.random() * 6), P = { 1: [[50, 50]], 2: [[28, 28], [72, 72]], 3: [[25, 25], [50, 50], [75, 75]], 4: [[28, 28], [72, 28], [28, 72], [72, 72]], 5: [[26, 26], [74, 26], [50, 50], [26, 74], [74, 74]], 6: [[28, 22], [72, 22], [28, 50], [72, 50], [28, 78], [72, 78]] }[n];
+        this.arms(-38, 38);
+        const die = this.prop('<svg width="100%" height="100%" viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="92" rx="18" fill="#F4F8FF" stroke="#C9D0DA" stroke-width="3"/>' + P.map(([x, y]) => '<circle cx="' + x + '" cy="' + y + '" r="9" fill="#14161B"/>').join('') + '</svg>', 0, 0, 100, 100, { css: 'z-index:5;opacity:0' });
+        this.later(500, () => {
+          const L = this.handPt('L'), R = this.handPt('R'); die.style.opacity = '1'; this.fly(die, [[(L[0] + R[0]) / 2 - 50, Math.min(L[1], R[1]) - 30, 0]], 10);
+          this.armSwing('L', [-38, -28, -38], { duration: 180, iterations: 8 }); this.armSwing('R', [38, 28, 38], { duration: 180, iterations: 8 });
+          this.anim(die, [{ transform: 'translate(' + die._x + 'px,' + die._y + 'px)' }, { transform: 'translate(' + die._x + 'px,' + (die._y - 30) + 'px) rotate(20deg)' }, { transform: 'translate(' + die._x + 'px,' + die._y + 'px)' }], { duration: 180, iterations: 8 });
+          for (let i = 0; i < 4; i++) setTimeout(() => this.sfx('shuffle'), i * 350);
+        });
+        this.later(2000, () => {
+          this.arms(80, -80); this.sfx('whoosh');
+          this.fly(die, this.arcPts(die._x, die._y, 1350, G - 100, 200, 0, 400, 10).concat(this.arcPts(1350, G - 100, 1520, G - 100, 70, 400, 620, 6).slice(1)).concat(this.arcPts(1520, G - 100, 1580, G - 100, 20, 620, 720, 4).slice(1)), 1400);
+          for (let i = 0; i < 3; i++) setTimeout(() => this.sfx('tap'), 700 + i * 300); this.look = [60, 60]; this.placeEyes();
+        });
+        this.later(3600, () => { this.setPose(n === 6 ? 'up' : n === 1 ? 'droop' : 'hips', null); this.faceOnly(n === 6 ? 'celebrate' : n === 1 ? 'sad' : 'happy'); this.bubble(n === 6 ? 'A SIX! 🎉' : n === 1 ? 'Just a one... 😅' : 'It\'s a ' + n + '! 🎲'); if (n === 6) this.robo('yay'); });
+        this.lifeLen = 8000; return 8000;
+      }
+      case 'cards': {
+        const game = this.bag('cards.game', ['Go Fish', 'Snap', 'Uno... I mean Pip-o', 'Solitaire']);
+        this.say('Card game! Let\'s play ' + game + '! 🃏');
+        this.prop('<svg width="100%" height="100%" viewBox="0 0 260 80"><rect x="0" y="0" width="260" height="22" rx="8" fill="#2E8B57"/><rect x="6" y="4" width="248" height="12" rx="6" fill="#3FAE5A"/><rect x="24" y="22" width="14" height="58" fill="#6B4422"/><rect x="222" y="22" width="14" height="58" fill="#6B4422"/></svg>', 1120, 920, 520, 162);
+        this.turnTo(25, 600);
+        this.later(1500, () => this.sfx('shuffle'));
+        const lines = { 'Go Fish': ['Got any sevens?', 'Go fish! 🐟', 'Hmm... got any kings?'], 'Snap': ['Snap! ...No wait.', 'SNAP! 🖐️', 'So close!'], 'Uno... I mean Pip-o': ['Draw two! Hehe.', 'Reverse!', 'One card left!'], 'Solitaire': ['Red on black...', 'Where does this go?', 'Ooh, an ace!'] }[game];
+        for (let i = 0; i < 5; i++) this.later(4000 + i * 4800, () => {
+          this.arm('R', 40); this.later(500, () => {
+            this.arm('R', -60); this.sfx('flip');
+            const [hx, hy] = this.handPt('R'), cd = this.prop('<svg width="100%" height="100%" viewBox="0 0 50 70"><rect x="1" y="1" width="48" height="68" rx="6" fill="#F4F8FF" stroke="#9AA3B2" stroke-width="2"/><text x="25" y="44" text-anchor="middle" font-size="26" fill="' + (i % 2 ? '#E0182D' : '#14161B') + '">' + ['♥', '♠', '♦', '♣', '★'][i] + '</text></svg>', 0, 0, 70, 98, { css: 'z-index:5' });
+            cd._x = hx; cd._y = hy; this.hop(cd, 1220 + i * 60, 860, 120, 450, 360 + i * 12);
+            this.look = [50, 50]; this.placeEyes(); this.bubble(this.line('cards.' + game, lines));
+          });
+        });
+        const win = Math.random() < .55;
+        this.later(28000, () => { this.turnTo(0, 500); if (win) { this.setPose('up', 'step'); this.sfx('fanfare2'); this.bubble(this.line('cards.win', ['I WIN! 🏆 Hehe!', 'Winner winner, robot dinner!'])); } else { this.setPose('droop', null); this.robo('sigh') || this.sfx('sad2'); this.bubble(this.line('cards.lose', ['Aww, I lost. Rematch?', 'You win this time... 😤'])); } });
+        done('played ' + game.split('.')[0], { fun: 22, social: 8 });
+        this.lifeLen = 33000; return 33000;
+      }
+      case 'exercise': {
+        this.say(this.line('ex.start', ['Workout time! 💪', 'Stretch and go!', 'Let\'s get moving! One, two!']));
+        const fL = this.$('bd-footL'), fR = this.$('bd-footR');
+        for (let i = 1; i <= 9; i++) this.later(i * 2100, () => {
+          if (i <= 3) { /* star jumps */
+            this.arms(165, -165); [fL, fR].forEach((f, k) => { if (!f) return; f.classList.add('bd-dancer'); this.anim(f, [{ transform: 'translateX(0)' }, { transform: 'translateX(' + (k ? 60 : -60) + 'px) translateY(-20px)', offset: .5 }, { transform: 'translateX(0)' }], 900); });
+            this.bodyMove([{ transform: 'translateY(0)' }, { transform: 'translateY(-50px)', offset: .5 }, { transform: 'translateY(0)' }], 900); this.later(900, () => this.arms(18, -18));
+          } else if (i <= 6) { /* squats */
+            this.arms(-80, 80); this.bodyMove([{ transform: 'translateY(0) scale(1,1)' }, { transform: 'translateY(40px) scale(1.06,.88)', offset: .5 }, { transform: 'translateY(0) scale(1,1)' }], { duration: 1400, easing: 'ease-in-out' }); this.later(1400, () => this.arms(18, -18));
+          } else { /* dumbbell curls */
+            this.arms(150, -150); this.later(700, () => this.arms(40, -40));
+          }
+          this.sfx(i % 3 ? 'tap' : 'whistle'); this.bubble(String(i) + (i === 9 ? '! Phew! 💦' : '!'));
+          if (i > 4) { const sh = this.$('bd-shell').getBoundingClientRect(), [x, y] = this.stagePt(sh.right - 10, sh.top + sh.height * .3); this.dropAt(x, y, 140, '#9FD3FF', 900); }
+        });
+        this.later(20500, () => { this.setPose('hips', null); this.faceOnly('proud'); });
+        done('did a workout', { fun: 12, energy: -15 });
+        this.lifeLen = 22000; return 22000;
+      }
+      case 'nap': {
+        this.say(this.line('nap.start', ['I\'m tired... just a little nap. 😴', 'Nap time. Wake me if you need me.', 'Five minutes... zzz...']));
+        this.later(2200, () => {
+          this.prop('<svg width="100%" height="100%" viewBox="0 0 200 60" preserveAspectRatio="none"><path d="M10 30C10 6 40 2 100 2s90 4 90 28-30 28-90 28S10 54 10 30z" fill="#DCE6FF" stroke="#A8B8E8" stroke-width="3"/><path d="M40 30h120" stroke="#B8C6F0" stroke-width="3" stroke-dasharray="8 8"/></svg>', -300, 1000, 760, 170, { back: 1 });
+          const b = this.$('bd-breath'); if (b) b.style.transformOrigin = '960px 626px';
+          this.bodyMove([{ transform: 'translate(0,0) rotate(0)' }, { transform: 'translate(0,-40px) rotate(-30deg)', offset: .4 }, { transform: 'translate(-20px,-210px) rotate(-90deg)' }], { duration: 1400, easing: 'ease-in-out', fill: 'forwards' });
+          this.setPose('hug', null);
+        });
+        this.later(3600, () => {
+          const bl = this.prop('<svg width="100%" height="100%" viewBox="0 0 300 120" preserveAspectRatio="none"><path d="M10 110C0 60 20 10 70 8c60-4 140-6 200 6 30 8 30 70 20 96z" fill="#5B7BE8"/><path d="M10 110C0 60 20 10 70 8" fill="none" stroke="#3E5BC8" stroke-width="8"/>' + [[80, 40], [150, 70], [220, 40], [250, 90], [110, 90]].map(([x, y]) => '<circle cx="' + x + '" cy="' + y + '" r="9" fill="#FFD23E"/>').join('') + '</svg>', 300, 600, 820, 480, { css: 'transform-origin:50% 100%' });
+          this.anim(bl, [{ transform: 'scaleY(1)' }, { transform: 'scaleY(1.07)' }, { transform: 'scaleY(1)' }], { duration: 3200, iterations: Infinity, easing: 'ease-in-out' });
+          this.faceOnly('sleep');
+          this.showI = setInterval(() => { if (!this.showing) return; const sh = this.$('bd-shell').getBoundingClientRect(), [x, y] = this.stagePt(sh.left + sh.width * .2, sh.top); this.zAt(x, y); this.sfx('snore'); }, 2600);
+        });
+        done('had a nap', { energy: 35 });
+        this.lifeLen = 62000; return 62000;
+      }
+      case 'pet': {
+        this.say(this.line('pet.start', ['A puppy! 🐶 Hello, little friend!', 'Look who came to play! Hi, doggy! 🐕', 'Woof woof! I speak dog now! 🐶']));
+        const W = 380, H = 304, gy = G - 279;
+        const dog = this.prop('<div class="bd-dogIn" style="width:100%;height:100%;transform-origin:50% 50%">' + Component.DOG + '</div>', 0, 0, W, H, { cls: 'bd-sceneProp bd-dog bd-trot bd-pant', css: 'z-index:4' });
+        const inner = dog.firstChild, face = (dir) => { inner.style.transform = 'scaleX(' + dir + ')'; };
+        const ball = this.prop(Component.BALL, 0, 0, 80, 80, { css: 'z-index:5;opacity:0' });
+        const run = (x, ms, carry) => { face(x < dog._x ? -1 : 1); dog.classList.add('bd-trot'); const pts = []; for (let i = 0; i <= 10; i++) pts.push([dog._x + (x - dog._x) * i / 10, gy - (i % 2 ? 14 : 0), 0]); this.fly(dog, pts, ms); if (carry) { const dir = x < dog._x ? -1 : 1, mx = dir > 0 ? 300 : 0; this.fly(ball, pts.map((q) => [q[0] + mx, q[1] + 90, 0]), ms); } this.later(ms, () => dog.classList.remove('bd-trot')); };
+        this.fly(dog, [[2700, gy, 0]], 10); run(1380, 1900);
+        this.turnTo(30, 600); this.setPose('wave', null); this.sfx('happy2');
+        this.later(2100, () => { this.sfx('boing'); this.bubble(this.line('pet.hi', ['Who\'s a good puppy? You are! 🐶', 'Aww, so fluffy!', 'Hello! Can I pat you?'])); face(-1); });
+        this.later(3000, () => {
+          this.bodyMove([{ transform: 'rotate(0)' }, { transform: 'rotate(6deg)' }], { duration: 500, fill: 'forwards' }); this.arm('R', -38, 'w'); this.faceOnly('love');
+          const [dx, dy] = this.rig2stage(dog._x + 90, gy + 20); for (let i = 0; i < 4; i++) setTimeout(() => this.heartAt(dx, dy), i * 400); this.sfx('purr');
+        });
+        this.later(5400, () => { this.bodyMove([{ transform: 'rotate(6deg)' }, { transform: 'rotate(0)' }], { duration: 400, fill: 'forwards' }); this.arm('R', -18); this.bubble('Want to play fetch? 🎾'); });
+        const fetch = (t0, far) => {
+          this.later(t0, () => { const [hx, hy] = this.handPt('R'); ball.style.opacity = '1'; this.fly(ball, [[hx - 40, hy - 40, 0]], 10); this.arm('R', 60); });
+          this.later(t0 + 600, () => { this.arm('R', -150); this.sfx('whoosh'); this.hop(ball, far, G - 80, 420, 900, 720); this.bubble(this.pick(['Fetch! 🎾', 'Go get it!', 'Catch!'])); this.look = [far < 960 ? -80 : 80, -40]; this.placeEyes(); });
+          this.later(t0 + 1100, () => run(far < 960 ? far - 260 : far - 40, 1300));
+          this.later(t0 + 1500, () => { this.hop(ball, far + (far < 960 ? -140 : 140), G - 80, 60, 400, 200); this.sfx('tap'); this.arm('R', -18); });
+          this.later(t0 + 2500, () => { this.sfx('boing'); run(1380, 1500, true); });
+          this.later(t0 + 4100, () => { this.hop(ball, 1300, G - 80, 30, 300, 60); this.setPose('clap', 'step'); this.sfx('happy3'); this.bubble(this.line('pet.good', ['Good dog! 🦴', 'Yay! Clever puppy!', 'Best fetch ever! 🏆'])); face(-1); });
+          this.later(t0 + 5300, () => this.setPose('rest', null));
+        };
+        fetch(6400, -500); fetch(12200, 2600);
+        this.later(18000, () => { this.bubble('Roll over! 🐶'); this.arm('R', -95); this.anim(inner, [{ transform: 'scaleX(-1) rotate(0)' }, { transform: 'scaleX(-1) translateY(-40px) rotate(-180deg)' }, { transform: 'scaleX(-1) rotate(-360deg)' }], { duration: 1100, easing: 'ease-in-out' }); this.later(1200, () => { this.faceOnly('laugh'); this.robo('laugh') || this.sfx('laugh'); }); });
+        this.later(20300, () => { this.arm('R', -18); this.hop(dog, 1150, gy - 60, 140, 500, 0); this.later(500, () => { const [x, y] = this.rig2stage(1250, gy); for (let i = 0; i < 4; i++) setTimeout(() => this.heartAt(x, y - 80), i * 250); this.bubble('Hehe! Puppy kisses! 😆'); this.sfx('tickle'); }); this.later(1100, () => this.hop(dog, 1380, gy, 60, 400, 0)); });
+        this.later(22200, () => { this.setPose('wave', null); run(2800, 1800); this.bubble('Bye bye, puppy! See you soon! 👋'); });
+        done('played with a puppy', { fun: 28, social: 20, comfort: 10 });
+        this.lifeLen = 25000; return 25000;
+      }
+      case 'rainwatch': {
+        this.say(this.line('rain', ['Pitter patter... 🌧️ I love the rain sound.', 'Umbrella up! Splashy day! ☔', 'Look at all those raindrops!']));
+        const pud = this.prop('<svg width="100%" height="100%" viewBox="0 0 200 30" preserveAspectRatio="none"><ellipse cx="100" cy="15" rx="98" ry="13" fill="#3A86FF" opacity=".55"/><ellipse cx="80" cy="12" rx="40" ry="4" fill="#9FD3FF" opacity=".6"/></svg>', 560, 1060, 800, 60, { back: 1 });
+        this.showI = setInterval(() => { if (this.showing) this.spawn('rain'); }, 120);
+        let k = 0;
+        this.sceneI = setInterval(() => {
+          if (!this.showing) return; k++;
+          const side = k % 2 ? 'L' : 'R', f = this.$('bd-foot' + side);
+          if (f) { f.classList.add('bd-dancer'); this.anim(f, [{ transform: 'translateY(0)' }, { transform: 'translateY(-60px)', offset: .5 }, { transform: 'translateY(0)' }], 500); }
+          this.later(250, () => { const r2 = f && f.getBoundingClientRect(); if (r2) { const [x, y] = this.stagePt(r2.left + r2.width / 2, r2.bottom); this.splashAt(x, y); this.sfx('water'); } });
+          if (k % 4 === 0) this.bubble(this.pick(['Splash! 💦', 'Splishy splashy!', 'Puddle jumping! ☔']));
+        }, 1600);
+        this.later(16000, () => this.bubble(this.line('rain2', ['Smells like rain! 🌿', 'Hope the roads aren\'t flooded.', 'Mmm, so relaxing...'])));
+        done('watched the rain', { fun: 10, comfort: 10 });
+        this.lifeLen = 30000; return 30000;
+      }
+    }
+    return 0;
   }
 
   /* =================== things in Pip's hands =================== */
@@ -2157,6 +2594,8 @@ class Component extends DCLogic {
     toothbrush: ['R', 180, 70, -30, -20], wand: ['R', 150, 150, 40, -60], blaster: ['R', 210, 140, 90, -20], book: ['R', 240, 110, -90, -30], cards: ['L', 180, 140, 40, -50],
     controller: ['R', 190, 120, -80, -20], popcorn: ['L', 120, 150, 10, -50], card: ['L', 100, 140, 0, -70], can: ['L', 170, 130, -40, -30], magnifier: ['R', 140, 140, 30, -60],
     pointer: ['R', 240, 70, 110, -10], mirror: ['L', 110, 110, 0, -60], hose: ['R', 260, 120, 100, -20], knife: ['R', 200, 52, -90, -10], player: ['L', 90, 140, 20, -50],
+    bwand: ['R', 120, 220, 0, -100], brush: ['L', 44, 200, 0, -90], palette: ['R', 200, 150, -40, -40], remote: ['R', 60, 140, 0, -60], umbrella: ['R', 900, 900, 0, -410],
+    bow: ['R', 300, 40, -120, -10], fan: ['R', 160, 140, 0, -70], tissue: ['R', 120, 120, 0, -60], wrapper: ['R', 70, 70, 0, -40],
     stick: ['B', 36, 180, 0, -60], dumbbell: ['B', 200, 50, 0, -10], pan: ['R', 260, 190, 70, -40], sax: ['R', 160, 210, -60, -60], violin: ['L', 180, 230, 50, -80]
   }; }
 
@@ -2183,7 +2622,7 @@ class Component extends DCLogic {
   }
 
   clearHeld() {
-    document.querySelectorAll('.bd-held').forEach((e) => e.remove());
+    document.querySelectorAll('.bd-held,.bd-gTool').forEach((e) => e.remove());
     const box = this.$('bd-bodyItems'); if (box) box.innerHTML = '';
   }
 
@@ -2260,7 +2699,9 @@ class Component extends DCLogic {
     guard: [-150, 150, { L: 'p', R: 'p' }], pump: [18, -125, { R: 'p' }], mash: [-32, 32, { L: 'f', R: 'f' }], brush: [18, 158, { R: 'b' }], paint: [105, -18, { L: 'w' }],
     can: [78, -18], wand: [18, -130, { R: 'w' }], fan: [18, 162, { R: 'f' }], belly: [-26, 26], scrub: [150, -150, { L: 'f', R: 'f' }], juggle: [-62, 62, { L: 'p', R: 'p' }],
     drum: [-45, 45, { L: 'p', R: 'p' }], strum: [70, 40, { R: 'f' }], highfive: [18, -150], chop: [-30, 38, { R: 'c' }], stir: [-30, 30, { R: 'r' }],
-    groove: [-34, -30, { R: 't' }], rub: [18, 168, { R: 'b' }]
+    groove: [-34, -30, { R: 't' }], rub: [18, 168, { R: 'b' }], snack: [18, 40], keys: [-8, 8, { L: 'f', R: 'f' }], drum2: [8, -8, { L: 'p', R: 'p' }],
+    dj: [150, 25, { R: 'f' }], blow: [-20, 125], fiddle: [-125, -50, { R: 'w' }], sing: [75, 132, { L: 't' }], brolly: [18, -150], tvsnack: [-25, -18], bubble: [42, -60],
+    clap: [-30, 30, { L: 'p', R: 'p' }], juggle2: [15, -15]
   }; }
 
   static get MOODPOSE() { return {
@@ -2282,9 +2723,10 @@ class Component extends DCLogic {
   }; }
 
   static get TOOLPOSE() { return {
-    toothbrush: 'brush', towel: 'scrub', shower: 'scrub', sink: 'mash', dumbbell: 'lift', controller: 'mash', book: 'hold', cards: 'hold', popcorn: 'mouth', wheel: 'steer',
-    burger: 'mouth', pizza: 'mouth', donut: 'mouth', icecream: 'mouth', pie: 'mouth', cookie: 'mouth', cola: 'mouth', shake: 'mouth', juice: 'mouth', bottle: 'mouth',
-    wrapper: 'point', can: 'can', wand: 'wand', guitar: 'strum', violin: 'strum', piano: 'mash', drums: 'drum', turntable: 'mash', sax: 'hold', mic: 'open', pan: 'mash',
+    toothbrush: 'brush', towel: 'scrub', shower: 'scrub', sink: 'mash', dumbbell: 'lift', controller: 'mash', book: 'hold', cards: 'hold', popcorn: 'tvsnack', wheel: 'steer',
+    burger: 'snack', pizza: 'snack', donut: 'snack', icecream: 'snack', pie: 'snack', cookie: 'snack', cola: 'snack', shake: 'snack', juice: 'snack', bottle: 'snack',
+    wrapper: 'point', can: 'can', wand: 'wand', guitar: 'strum', violin: 'fiddle', piano: 'keys', drums: 'drum2', turntable: 'dj', sax: 'blow', mic: 'sing', pan: 'mash',
+    umbrella: 'brolly', bwand: 'bubble', brush: 'paint', remote: 'tvsnack',
     knife: 'chop', player: 'groove', stick: 'drum', hose: 'hold', blaster: 'point', pointer: 'point', magnifier: 'think', tissue: 'mouth', mirror: 'hold', stetho: 'hold', fan: 'fan'
   }; }
 
@@ -2429,7 +2871,7 @@ class Component extends DCLogic {
     const k = Component.MOODPOSE[name] || (m.show === 'act' ? 'point' : m.show === 'inst' ? 'hold' : m.show === 'dance' ? 'swing' : m.show === 'sing' ? 'open' : 'rest');
     this.setPose(k, Component.MOODFEET[name] || (m.show === 'dance' ? 'step' : null));
     let fit = Component.MOODOUTFIT[name] || null;
-    if (!fit && !m.show && !(m.tools || []).length) { const c = this.car(); if (c && c.outTemp != null && c.outTemp < 14) fit = 'sweater'; else if (this.wet && this.wet() && !this.speed()) fit = 'raincoat'; }
+    if (!fit && !(m.tools || []).length && m.show !== 'act' && m.show !== 'inst') fit = this.dailyOutfit();
     this.setOutfit(fit);
     this.moodTurn(name);
     clearTimeout(this.offT); const rt = this.$('bd-root'); if (rt) rt.classList.remove('bd-off');
@@ -2664,7 +3106,8 @@ class Component extends DCLogic {
     this.rpsOn = false;
     const P = ['rock', 'paper', 'scissors'], E = { rock: '✊', paper: '✋', scissors: '✌️' };
     const me = this.pick(P), lay = this.playLayer();
-    if (lay) lay.innerHTML = '<div class="bd-big" style="left:240px">' + E[you] + '<span>You</span></div><div class="bd-big" style="left:1260px">' + E[me] + '<span>Pip</span></div>';
+    const hp = this.bodyOn() ? this.handPt('R', 1) : null;
+    if (lay) lay.innerHTML = '<div class="bd-big" style="left:240px">' + E[you] + '<span>You</span></div><div class="bd-big" style="' + (hp ? 'left:' + Math.round(hp[0] + 10) + 'px;top:' + Math.round(hp[1] - 130) + 'px;transform:scale(.75)' : 'left:1260px') + '">' + E[me] + '<span>Pip</span></div>';
     const win = (a, b) => (a === 'rock' && b === 'scissors') || (a === 'paper' && b === 'rock') || (a === 'scissors' && b === 'paper');
     const sc = this.rpsScore = this.rpsScore || { pip: 0, you: 0 };
     let res;
@@ -2765,7 +3208,7 @@ class Component extends DCLogic {
         this.later(2600, () => {
           this.rpsOn = true;
           if (lay) { lay.innerHTML = ''; [['rock', '✊'], ['paper', '✋'], ['scissors', '✌️']].forEach(([k, e], i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'bd-rps'; b.style.left = (1390 + i * 165) + 'px'; b.textContent = e; b.setAttribute('aria-label', k); b.addEventListener('pointerdown', (ev) => { ev.stopPropagation(); this.rpsPick(k); }); lay.appendChild(b); }); }
-          ['Rock...', 'Paper...', 'Scissors...', 'SHOOT!'].forEach((w, i) => this.later(i * 800, () => { if (this.rpsOn) { this.bubble(w); this.move('hop', 500); this.sfx(i === 3 ? 'beep' : 'tap'); } }));
+          ['Rock...', 'Paper...', 'Scissors...', 'SHOOT!'].forEach((w, i) => this.later(i * 800, () => { if (this.rpsOn) { this.bubble(w); this.sfx(i === 3 ? 'beep' : 'tap'); if (this.bodyOn()) { if (i < 3) this.armSwing('R', [-30, -120, -30], 500); else this.arm('R', -80); } else this.move('hop', 500); } }));
         });
         this.later(14000, () => { if (this.rpsOn) { this.rpsOn = false; if (lay) lay.innerHTML = ''; this.bubble('Too slow! 😜 I win by default!'); } });
         this.log('did', 'played rock paper scissors');
@@ -3215,7 +3658,7 @@ class Component extends DCLogic {
     for (const [words, k] of SEAS) if (has(...words)) { this.forceSeason = k; this.activity = 'season'; return this.play('season'); }
     if (has('sneeze', 'achoo')) return this.sneeze();
     if (has('turn around', 'spin around', 'your back', 'your side', 'show me around')) return this.turnAround();
-    LIFEW.push([['rock paper', 'scissors'], 'rps'], [['flip a coin', 'coin', 'heads or tails'], 'coin'], [['roll a dice', ' dice', 'roll a die'], 'dice'], [['juggl'], 'juggle'], [['bubble'], 'bubbles'], [['paint', 'draw me', 'drawing'], 'paint'], [['magic', 'trick'], 'magic'], [['garden', 'plant', 'flower'], 'garden'], [['doze', 'forty winks'], 'doze'], [['cook', 'pancake', 'kitchen'], 'cook'], [['headphones', 'your playlist', 'listen to music'], 'listen']);
+    LIFEW.push([['rock paper', 'scissors'], 'rps'], [['flip a coin', 'coin', 'heads or tails'], 'coin'], [['roll a dice', ' dice', 'roll a die'], 'dice'], [['juggl'], 'juggle'], [['bubble'], 'bubbles'], [['paint', 'draw me', 'drawing'], 'paint'], [['magic', 'trick'], 'magic'], [['garden', 'plant', 'flower'], 'garden'], [['doze', 'forty winks'], 'doze'], [['puppy', 'doggy', 'a dog', 'fetch'], 'pet'], [['cook', 'pancake', 'kitchen'], 'cook'], [['headphones', 'your playlist', 'listen to music'], 'listen']);
     for (const [words, act] of LIFEW) if (has(...words)) { this.activity = act; return this.play(act); }
     const ROLE = [[['steering', 'drive', 'driving'], 'driving'], [['eat', 'food', 'burger', 'pizza', 'snack', 'hungry', 'donut', 'ice cream'], 'eating'], [['drink', 'coke', 'cola', 'thirsty', 'milkshake', 'juice'], 'drinking'],
       [['wee', 'pee', 'toilet', 'loo'], 'wee'], [['drama', 'queen', 'actor', 'act '], 'drama'], [['teacher', 'school', 'class'], 'teacher'], [['spy', 'secret', 'agent'], 'spy'], [['police', 'cop'], 'police'],
@@ -3349,6 +3792,7 @@ class Component extends DCLogic {
     snack:    { w: 1, time: { waking: 2, lunch: 3.5, afternoon: 1, evening: 1.3, night: .3 }, need: (n) => n.hunger < 25 ? 5 : n.hunger < 50 ? 1.8 : .25 },
     myday:    { w: .7, time: { evening: 3, afternoon: 1, night: 1.2, morning: .3 }, need: (n) => n.social < 60 ? 1.4 : 1, when: (c) => c.diary >= 3 },
     weather:  { w: .8, time: { waking: 4, morning: 2, lunch: 1, afternoon: .8, evening: .7 }, need: () => 1, when: (c) => c.weather, moving: 1.2 },
+    pet:      { w: 1.2, still: 1, time: { morning: 1.4, afternoon: 1.6, evening: 1.2, lunch: 1, night: .2 }, need: (n) => n.social < 60 ? 1.6 : 1 },
     cook:     { w: 1.1, still: 1, time: { lunch: 2.5, evening: 2, morning: 1, afternoon: .8, night: .2 }, need: (n) => n.hunger < 50 ? 2 : 1 },
     listen:   { w: 1.1, time: { afternoon: 1.4, evening: 1.4, morning: 1, slump: 1.3, night: .5 }, need: (n) => n.fun < 55 ? 1.5 : 1, moving: 1.2 },
     doze:     { w: .9, still: 1, time: { slump: 3, evening: 1.2, night: 1, afternoon: .8, morning: .2 }, need: (n) => n.energy < 45 ? 2.5 : .3 },
@@ -3511,6 +3955,8 @@ class Component extends DCLogic {
   /* ---------- the scenes ---------- */
   scene(name) {
     this.showing = true;
+    if (this.bodyOn()) { const len = this.bodyScene(name); if (len) return len; }
+    if (name === 'pet') { this.say('A puppy! 🐶 Hello, little friend!'); for (let i = 0; i < 6; i++) this.later(i * 1500, () => this.spawn('heart')); this.lifeLen = 12000; return 12000; }
     if (['doze', 'juggle', 'bubbles', 'paint', 'garden', 'magic', 'rps', 'coin', 'dice', 'season', 'cook', 'listen'].includes(name)) return this.scene2(name);
     const n = this.needs || {};
     const done = (what, gains) => { this.log('did', what); Object.keys(gains || {}).forEach((k) => this.need(k, gains[k])); };
@@ -3523,9 +3969,15 @@ class Component extends DCLogic {
         this.say(this.line('tv.start', ['TV time! 📺 There\'s ' + show + ' on!', 'Ooh, ' + show + '! My favourite! 📺', 'Couch mode: ON. Watching ' + show + '.']));
         const react = () => {
           const k = this.bag('tv.react', ['laugh', 'gasp', 'click', 'comment', 'laugh', 'munch']);
+          if (this.bodyOn()) {
+            if (k === 'munch') { this.arm('R', 34); this.later(500, () => this.arm('R', 146)); this.later(1300, () => this.arm('R', -18)); }
+            if (k === 'click') { this.arm('R', 95); this.later(1000, () => this.arm('R', -18)); }
+            if (k === 'laugh') { this.arm('R', 26); this.bodyMove([{ transform: 'translateY(0)' }, { transform: 'translateY(-12px)' }, { transform: 'translateY(0)' }], { duration: 300, iterations: 4 }); this.later(1500, () => this.arm('R', -18)); }
+            if (k === 'gasp') { this.arm('R', 165); this.later(1500, () => this.arm('R', -18)); }
+          }
           if (k === 'laugh') { if (!this.robo('laugh')) this.sfx('laugh2'); this.bubble(this.line('tv.laugh', ['Hahaha! 😂', 'Hehe, so funny!', 'LOL! 🤣'])); }
           if (k === 'gasp') { if (!this.robo('gasp')) this.sfx('surprised2'); this.bubble(this.line('tv.gasp', ['Oh no! 😱', 'Whoa! Did you see that?', 'No way!'])); }
-          if (k === 'click') { this.sfx('tap'); const sc = this.$('bd-tools').querySelector('.bd-tvpic'); if (sc) sc.style.fill = this.pick(['#3A86FF', '#FF5C9A', '#5BF0A0', '#FFB547', '#B98CFF']); this.bubble(this.line('tv.chan', ['Click! Next channel...', 'Boring. Click!', 'Ooh, this one!'])); }
+          if (k === 'click') { this.sfx('tap'); const sc = this.$('bd-face').querySelector('.bd-tvpic'); if (sc) sc.style.fill = this.pick(['#3A86FF', '#FF5C9A', '#5BF0A0', '#FFB547', '#B98CFF']); this.bubble(this.line('tv.chan', ['Click! Next channel...', 'Boring. Click!', 'Ooh, this one!'])); }
           if (k === 'comment') this.bubble(this.line('tv.comment', ['I could do that.', 'Who even drives like that?', 'This is my favourite bit!', 'Shh, shh, the good part!']));
           if (k === 'munch') { this.sfx('munch'); this.spawn('crumb'); }
         };
@@ -3561,14 +4013,17 @@ class Component extends DCLogic {
       case 'reading': {
         const book = this.bag('book', ['The Robot Who Loved Road Trips', 'Crocodiles of the Top End', 'How to Be a Good Car', 'The Mystery of the Missing Servo', 'Space Robots Volume 3']);
         this.say(this.line('read.start', ['Reading time 📖 "' + book + '".', 'Shh... I\'m reading "' + book + '".']));
-        for (let i = 1; i <= 4; i++) this.later(i * 8000, () => { this.sfx('page'); if (Math.random() < .5) this.bubble(this.line('read.react', ['Ooh, a plot twist!', 'Chapter ' + (i + 2) + '...', 'This bit is spooky! 😨', 'Hehe, funny bit.', 'I can\'t put it down!'])); });
+        if (this.bodyOn()) { this.sceneI = setInterval(() => { if (!this.showing) return; const t = (Date.now() / 1000) % 3; this.look = [-50 + t * 33, 50]; this.placeEyes(); }, 220); }
+        for (let i = 1; i <= 4; i++) this.later(i * 8000, () => { this.sfx('page'); if (this.bodyOn()) { this.arm('R', 70); this.later(450, () => this.setPose('hold', null)); const bk = this.tool('book'); if (bk) this.anim(bk, [{ transform: 'scaleX(1)' }, { transform: 'scaleX(.9) translateY(-6px)' }, { transform: 'scaleX(1)' }], 500); } if (Math.random() < .5) this.bubble(this.line('read.react', ['Ooh, a plot twist!', 'Chapter ' + (i + 2) + '...', 'This bit is spooky! 😨', 'Hehe, funny bit.', 'I can\'t put it down!'])); });
         done('read "' + book + '"', { fun: 12, energy: 4 });
         this.lifeLen = 40000; return 40000;
       }
       case 'gaming': {
         this.say(this.line('game.start', ['Video game time! 🎮', 'Player one, ready!', 'Just one more level...']));
         this.playInstrumentStyle({ bpm: 150, beat: 'four', scale: 'major', wave: 'square', arp: 1 });
-        for (let i = 1; i <= 4; i++) this.later(i * 5000, () => { this.sfx(this.pick(['beeps', 'pew', 'sparkle'])); this.bubble(this.line('game.mid', ['Jump! Jump!', 'Level ' + (i + 1) + '!', 'Power-up! ⭐', 'Boss fight! 😬', 'Combo!'])); });
+        if (this.bodyOn()) { this.turnTo(-25, 500); this.prop('<div style="position:absolute;inset:0;border-radius:24px;background:rgba(20,40,80,.55);border:4px solid #3EE8FF;box-shadow:0 0 40px #3EE8FF66;overflow:hidden"><div style="position:absolute;left:0;right:0;bottom:0;height:40px;background:#3FAE5A"></div><div style="position:absolute;left:600px;bottom:40px;width:1200px;height:60px;animation:bdRunBlk 2s linear infinite"><div style="position:absolute;left:0;bottom:0;width:50px;height:60px;background:#E0182D;border-radius:6px"></div><div style="position:absolute;left:420px;bottom:0;width:50px;height:90px;background:#E0182D;border-radius:6px"></div></div><div style="position:absolute;left:120px;bottom:40px;width:60px;height:60px;background:#FFD23E;border-radius:12px;animation:bdHopP 1s ease-in-out infinite"></div><div style="position:absolute;right:20px;top:14px;font:800 34px Rubik,sans-serif;color:#F4F8FF">1UP</div></div>', -620, 380, 700, 420); }
+        for (let i = 1; i <= 4; i++) this.later(i * 5000, () => {
+          if (this.bodyOn()) this.bodyMove([{ transform: 'rotate(0) translateY(0)' }, { transform: i % 2 ? 'rotate(-6deg) translateY(-30px)' : 'rotate(6deg)' }, { transform: 'rotate(0) translateY(0)' }], 700); this.sfx(this.pick(['beeps', 'pew', 'sparkle'])); this.bubble(this.line('game.mid', ['Jump! Jump!', 'Level ' + (i + 1) + '!', 'Power-up! ⭐', 'Boss fight! 😬', 'Combo!'])); });
         const won = Math.random() < .6;
         this.later(23000, () => { if (won) { this.sfx('fanfare'); this.bubble('High score! 🏆'); } else { this.sfx('sad2'); this.bubble(this.line('game.over', ['Game over... 😩', 'Nooo, one life left!'])); } });
         done('played a video game', { fun: 25, energy: -4 });
@@ -3619,12 +4074,16 @@ class Component extends DCLogic {
       }
       case 'hideseek': {
         this.say(this.line('hide.start', ['Hide and seek! I\'ll hide, you find me! Close your eyes... 1, 2, 3! 🙈', 'Let\'s play hide and seek! Count to three... ready or not!']));
+        const side = this.pick([-1, 1, 0]), tgt = side ? 'translate(' + side * 1180 + 'px,60px)' : 'translate(0,470px)', peek = side ? 'translate(' + side * 860 + 'px,60px)' : 'translate(0,330px)';
         this.later(4500, () => {
           this.faceOnly('hiding');
           const f = this.$('bd-face');
-          try { this.hideA = f.animate([{ transform: 'translate(0,0)' }, { transform: this.pick(['translate(-1180px,60px)', 'translate(1180px,60px)', 'translate(0,470px)']) }], { duration: 900, fill: 'forwards', easing: 'ease-in' }); } catch (e) {}
+          if (this.bodyOn() && side) { this.turnTo(side * 80, 300); this.feet('step'); this.setPose('swing', 'step'); }
+          try { this.hideA = f.animate([{ transform: 'translate(0,0)' }, { transform: tgt }], { duration: this.bodyOn() ? 1300 : 900, fill: 'forwards', easing: 'ease-in' }); } catch (e) {}
           this.sfx('whoosh'); this.say(null);
+          if (this.bodyOn()) this.later(1400, () => { this.feet(null); this.turnTo(-side * 25, 300); this.setPose('cover', null); });
         });
+        if (this.bodyOn()) [12000, 26000, 40000].forEach((ms) => this.later(ms, () => { const f = this.$('bd-face'); this.anim(f, [{ transform: tgt }, { transform: peek, offset: .3 }, { transform: peek, offset: .7 }, { transform: tgt }], { duration: 2200, easing: 'ease-in-out' }); this.later(600, () => { this.look = [-side * 80, 0]; this.placeEyes(); }); }));
         [16000, 30000, 44000].forEach((ms) => this.later(ms, () => { this.sfx(this.pick(['silly2', 'sneaky2', 'tickle'])); if (Math.random() < .5) this.bubble(this.line('hide.giggle', ['Hehe... 🤭', 'You\'ll never find me!', 'Getting warmer...', 'Shhh...'])); }));
         this.lifeLen = 65000; return 65000;
       }
@@ -3834,7 +4293,7 @@ class Component extends DCLogic {
   showcaseVals() {
     const n = this.needs || {}, LBL = { nap: 'Nap', sleep: 'Bedtime and sleep', tv: 'Watch TV', football: 'Football', cards: 'Cards', hideseek: 'Hide and seek', reading: 'Reading', gaming: 'Video game',
       exercise: 'Workout', snack: 'Snack time', myday: 'Tell me about your day', weather: 'Weather chat', quiet: 'Quiet time', cheermusic: 'Cheer-up music', hot: 'Too hot', rainwatch: 'Watch the rain',
-      roadtrip: 'Road trip games', wee: 'Toilet', doze: 'Dozing off', cook: 'Cooking (chop, flip, serve)', listen: 'Music player and headphones', juggle: 'Juggling', bubbles: 'Bubbles (tap to pop)', paint: 'Painting', garden: 'Gardening', magic: 'Magic trick', rps: 'Rock paper scissors', season: 'Special day', mood: 'A mood', play: 'Pretend play', attention: 'Wants attention' };
+      roadtrip: 'Road trip games', wee: 'Toilet', doze: 'Dozing off', pet: 'Puppy: pat and fetch', cook: 'Cooking (chop, flip, serve)', listen: 'Music player and headphones', juggle: 'Juggling', bubbles: 'Bubbles (tap to pop)', paint: 'Painting', garden: 'Gardening', magic: 'Magic trick', rps: 'Rock paper scissors', season: 'Special day', mood: 'A mood', play: 'Pretend play', attention: 'Wants attention' };
     const go = (fn) => () => { this.touched(); this.waiting = false; this.chainStop(); this.nextRandom = Date.now() + 60000; fn(); };
     const trans = (a, b) => go(() => { this.noVia = true; this.play(a, undefined, 9000); this.noVia = false; clearTimeout(this.demoT); this.demoT = setTimeout(() => this.play(b), 3500); });
     const col = (v) => v < 25 ? '#FF5A3C' : v < 50 ? '#FFB547' : '#3EE8FF';
