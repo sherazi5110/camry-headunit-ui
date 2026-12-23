@@ -4138,6 +4138,11 @@ class Component extends DCLogic {
       const el = this.$(kind === 'drip' ? 'bd-torso' : (Math.random() < .5 ? 'bd-eyeL' : 'bd-eyeR')), r = el && el.getBoundingClientRect();
       if (r && r.width) [x, y] = this.stagePt(r.left + r.width / 2 + (Math.random() - .5) * (kind === 'drip' ? 14 : r.width * .4), r.bottom - (kind === 'drip' ? r.height * .05 : 0));
     }
+    /* Music notes start just outside the head wherever it is, so they never cross the visor while Pip dances. */
+    if (this.bodyOn() && kind === 'note') {
+      const hd = this.$('bd-shell'), r = hd && hd.getBoundingClientRect();
+      if (r && r.width) { const L = this.stagePt(r.left, r.top), Rr = this.stagePt(r.right, r.top + r.height * .5); x = Math.random() < .5 ? L[0] - 70 - Math.random() * 60 : Rr[0] + 10 + Math.random() * 60; y = L[1] + Math.random() * (Rr[1] - L[1]); }
+    }
     if (kind === 'confetti' || kind === 'crumb') {
       d.style.cssText = 'position:absolute;left:0;top:0;will-change:transform';
       d.innerHTML = kind === 'confetti' ? '<div style="width:14px;height:20px;border-radius:3px;background:' + this.pick(['#FF5C9A', '#FFD23E', '#3EE8FF', '#5BF0A0', '#B98CFF', '#FF8A1F']) + '"></div>' : '<div style="width:12px;height:9px;border-radius:3px;background:#D9A15C"></div>';
