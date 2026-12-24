@@ -50,7 +50,9 @@ public class NavRailService extends AccessibilityService
     protected void onServiceConnected() {
         super.onServiceConnected();
         Setup.allowInternalApis();
-        RawKeys.watch(this); // a steering wheel button learnt as a raw signal
+        // Steering wheel key learning was removed: drop anything learnt before so no button is taken over.
+        PipKeys.prefs(this).edit().remove("code").remove("scan").remove("rawDev").remove("rawKey").remove("trigPkg").remove("trigCls").remove("canId").remove("canVal").apply();
+        try { RawKeys.unwatch(); } catch (Exception ignored) { }
         // Head unit woke up (car started after sleeping): show this home screen.
         wake = new android.content.BroadcastReceiver() {
             @Override public void onReceive(Context c, Intent i) {

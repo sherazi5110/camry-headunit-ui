@@ -43,13 +43,24 @@ final class Setup {
     static void showHomeAtStart(Context ctx) {
         final Context c = ctx.getApplicationContext();
         if (!NavRailService.prefs(c).getBoolean("homeAtStart", true)) return;
+        // The boot message and the side-button service both ask at start-up: one round of tries is enough.
+        long now = android.os.SystemClock.elapsedRealtime();
+        if (now - homeAskedAt < 20000) return;
+        homeAskedAt = now;
         final android.os.Handler h = new android.os.Handler(android.os.Looper.getMainLooper());
-        for (long d : new long[]{0, 3000, 8000, 15000}) {
+        // The head unit brings back its own apps at power-on (radio, music, car info). That is not the
+        // driver choosing an app, so the first tries come to the front whatever is open; only the later
+        // ones step aside for an app the driver opened.
+        final long t0 = System.currentTimeMillis();
+        for (long d : new long[]{0, 1500, 3500, 6000, 9000, 14000, 22000, 32000}) {
+            final long at = d;
             h.postDelayed(new Runnable() { @Override public void run() {
-                if (d0(c)) return;
+                if (at > 9000 && d0(c) && lastUserApp > t0 + 10000) return;
+                if (at > 9000 && ScreenActivity.resumed) return;
                 try {
                     c.startActivity(new android.content.Intent(c, MainActivity.class)
-                            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_ACTIVITY_REORDER_TO_FRONT));
+                            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+                            .putExtra("keepPage", true));
                 } catch (Exception ignored) { }
             } }, d);
         }
@@ -60,6 +71,7 @@ final class Setup {
     /** True once the driver has opened something else after start-up: then stop pulling Home to the front. */
     private static boolean d0(Context c) { return System.currentTimeMillis() - lastUserApp < 20000; }
     static volatile long lastUserApp;
+    private static long homeAskedAt = -60000;
 
     /** Makes this app the home screen, so Home and Back never lead to the old one. */
     static boolean makeDefaultHome(Context c) {

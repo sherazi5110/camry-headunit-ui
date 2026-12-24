@@ -55,6 +55,18 @@ final class Apps {
         Toast.makeText(c, "No app found for " + label, Toast.LENGTH_SHORT).show();
     }
 
+    /** The head unit's own music player (the maker's app), else whatever music app Android knows. */
+    static void openCarMusic(Context c) {
+        for (String p : new String[]{"com.spd.spdmedia/com.spd.spdmedia.MusicActivity", "com.spd.spdmedia", "com.spd.media", "com.spd.music", "com.spd.localmusic"}) {
+            if (launch(c, p, false)) return;
+        }
+        try {
+            Intent i = Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_MUSIC).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            if (i.resolveActivity(c.getPackageManager()) != null) { c.startActivity(i); return; }
+        } catch (Exception ignored) { }
+        Toast.makeText(c, "Couldn't find the head unit's music player", Toast.LENGTH_SHORT).show();
+    }
+
     static boolean launch(Context c, String target) {
         return launch(c, target, true);
     }

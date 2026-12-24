@@ -35,6 +35,8 @@ final class MusicLibrary {
         if (cache != null && !refresh) return cache;
         List<Song> out = new ArrayList<>();
         BY_ID.clear();
+        java.util.Set<String> hidden = hiddenSet(c);
+        hiddenN = 0;
         if (!hasPermission(c)) return cache = out;
         ContentResolver cr = c.getContentResolver();
         String[] cols = {MediaStore.Audio.Media._ID, MediaStore.Audio.Media.TITLE, MediaStore.Audio.Media.ARTIST,
@@ -54,6 +56,10 @@ final class MusicLibrary {
                     // Skip system sounds (ringtones, alarms) on internal storage.
                     if (internal && (path == null || path.startsWith("/system"))) continue;
                     if (junk(cur.getString(1), cur.getString(2), path)) continue;
+                    if (path != null && hidden.contains(path)) { hiddenN++; continue; }
+                    if (path != null && broken(path)) continue;
+                    // The media scanner couldn't read it (no length): it won't play, and the car's own player hides it too.
+                    if (cur.getLong(5) < 5000) continue;
                     Song s = new Song();
                     s.id = cur.getLong(0);
                     s.title = cur.getString(1);
@@ -78,6 +84,36 @@ final class MusicLibrary {
             } catch (Exception ignored) { }
         }
         return cache = out;
+    }
+
+    /* ---------- songs you hid, and files that would not play ---------- */
+    private static int hiddenN;
+    private static android.content.SharedPreferences prefs(Context c) { return c.getSharedPreferences("music", Context.MODE_PRIVATE); }
+    private static java.util.Set<String> hiddenSet(Context c) { return new java.util.HashSet<>(prefs(c).getStringSet("hidden", new java.util.HashSet<String>())); }
+
+    /** Hides a song from the list (and from Pip's songs) until "Show hidden songs". */
+    static synchronized void hide(Context c, long id) {
+        Song s = get(c, id); if (s == null || s.path == null) return;
+        java.util.Set<String> h = hiddenSet(c); h.add(s.path);
+        prefs(c).edit().putStringSet("hidden", h).apply();
+        if (cache != null) cache.remove(s);
+        BY_ID.remove(id); hiddenN++;
+    }
+
+    /** A file failed to play: hide it the same way, so it never comes back as a dead song. */
+    static void markBad(Context c, String path) {
+        if (path == null) return;
+        java.util.Set<String> h = hiddenSet(c); if (!h.add(path)) return;
+        prefs(c).edit().putStringSet("hidden", h).apply();
+        synchronized (MusicLibrary.class) { cache = null; }
+    }
+
+    static synchronized void unhideAll(Context c) { prefs(c).edit().remove("hidden").apply(); cache = null; }
+    static synchronized boolean isHidden(Context c, String path) { return path != null && hiddenSet(c).contains(path); }
+
+    /** Missing or tiny files (a few seconds of nothing) can't be real songs. */
+    private static boolean broken(String path) {
+        try { java.io.File f = new java.io.File(path); return f.exists() && f.length() < 48 * 1024; } catch (Exception e) { return false; }
     }
 
     static synchronized Song get(Context c, long id) {
@@ -115,6 +151,7 @@ final class MusicLibrary {
                 rows.put(r);
             }
             o.put("songs", rows);
+            o.put("hidden", hiddenN);
         } catch (Exception ignored) { }
         return o.toString();
     }
@@ -127,7 +164,21 @@ final class MusicLibrary {
             if (p.startsWith("/system/") || p.startsWith("/vendor/") || p.startsWith("/oem/") || p.startsWith("/product/")
                     || p.contains("/ringtones/") || p.contains("/notifications/") || p.contains("/alarms/") || p.contains("/android/data/")) return true;
         }
-        return cjk(title) || cjk(artist) || cjk(path);
+        return cjk(title) || cjk(artist) || cjk(path) || garbled(title) || garbled(artist);
+    }
+
+    /** Chinese names saved in an old Chinese encoding show up as runs like "ÃÀÅ®Ö®¸è": several accented
+     *  Latin letters and symbols in a row, which real titles ("Beyoncé") never have. */
+    private static boolean garbled(String s) {
+        if (s == null) return false;
+        int hi = 0, run = 0, best = 0, letters = 0;
+        for (int i = 0; i < s.length(); i++) {
+            char ch = s.charAt(i);
+            if (ch >= 0x80 && ch <= 0xFF) { hi++; run++; best = Math.max(best, run); } else run = 0;
+            if (Character.isLetter(ch)) letters++;
+            if (ch == 0xFFFD) return true;
+        }
+        return best >= 3 || (hi >= 3 && hi * 3 >= Math.max(1, letters));
     }
 
     private static boolean cjk(String s) {

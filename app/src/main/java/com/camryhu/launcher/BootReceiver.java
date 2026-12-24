@@ -15,6 +15,6 @@ public class BootReceiver extends BroadcastReceiver {
         // keepRailOn works on its own thread; give it a moment before letting the process go.
         new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(new Runnable() {
             @Override public void run() { r.finish(); }
-        }, 9000);
+        }, 35000); // the home screen is tried for about half a minute (see Setup.showHomeAtStart)
     }
 }

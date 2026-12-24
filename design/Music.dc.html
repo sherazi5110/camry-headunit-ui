@@ -95,8 +95,11 @@ input[type=range]{accent-color:var(--accent);width:100%;height:28px}
 <button type="button" onClick="{{playAll}}" style="height: 44px; padding: 0 20px; border-radius: 22px; border: 0; background: var(--accent); color: #FFFFFF; font-size: 15px; font-weight: 600">Play all</button>
 <button type="button" onClick="{{shuffleAll}}" style="height: 44px; padding: 0 20px; border-radius: 22px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); font-size: 15px; font-weight: 500">Shuffle all</button>
 </sc-if>
+<sc-if value="{{canHide}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{toggleHide}}" aria-pressed="{{hideOn}}" style="height: 44px; padding: 0 18px; border-radius: 22px; border: 1px solid var(--line); background: {{hideBg}}; color: {{hideFg}}; font-size: 15px; font-weight: 500">{{hideText}}</button></sc-if>
+<sc-if value="{{hiddenText}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{unhideAll}}" style="height: 44px; padding: 0 18px; border-radius: 22px; border: 1px solid var(--line); background: var(--panel); color: var(--mute); font-size: 14px">{{hiddenText}}</button></sc-if>
 </div>
 
+<sc-if value="{{hideOnB}}" hint-placeholder-val="{{ false }}"><div style="margin: -6px 0 10px; font-size: 15px; color: var(--accent)">Tap a song to hide it. It won't show here or be played again. Tap Done when finished.</div></sc-if>
 <div style="flex: 1; min-height: 0; overflow-y: auto; border-radius: 18px; background: var(--panel); border: 1px solid var(--line); margin-bottom: 18px">
 <sc-if value="{{noAccess}}" hint-placeholder-val="{{ false }}">
 <div style="padding: 48px; text-align: center"><div style="font-size: 20px; font-weight: 600">Allow access to music files</div><div style="font-size: 15px; color: var(--mute); margin: 10px 0 20px">Needed to list the songs on the head unit and USB drives.</div><button type="button" onClick="{{askAccess}}" style="height: 48px; padding: 0 24px; border-radius: 24px; border: 0; background: var(--accent); color: #FFFFFF; font-size: 16px; font-weight: 600">Allow</button></div>
@@ -161,6 +164,22 @@ class Component extends DCLogic {
     try { this.lib = JSON.parse(window.HU.library(!!refresh)); } catch (e) { this.lib = { permission: false, songs: [] }; }
     this.memo = {};
     this.setState({ t: Date.now() });
+  }
+
+  /* Hide a song you don't want (the head unit's own Chinese files that never play). Kept hidden by the app. */
+  hideSong(song) {
+    try { if (window.HU && HU.musicHide) HU.musicHide(song[0]); } catch (e) {}
+    if (this.lib && this.lib.songs) {
+      this.lib.songs = this.lib.songs.filter(x => x[0] !== song[0]);
+      this.lib.hidden = (this.lib.hidden || 0) + 1;
+    }
+    this.memo = {};
+    this.setState({ t: Date.now() });
+  }
+  unhideAll() {
+    try { if (window.HU && HU.musicUnhideAll) HU.musicUnhideAll(); } catch (e) {}
+    this.setState({ hiding: false });
+    if (window.HU && HU.library) this.loadLib(true);
   }
 
   demoSongs() {
@@ -295,12 +314,12 @@ class Component extends DCLogic {
 
     const MAX = 150;
     let list = [], rows = [], title = '', sub = '', playable = null;
-    const songRow = (s, i, arr) => ({
+    const songRow = (s, i, arr) => Object.assign({
       title: s[1], sub: s[2] + ' · ' + s[3], right: fmt(s[5]), initial: (s[1] || '?').charAt(0).toUpperCase(),
       art: artUrl(s[4]), radius: '10px', current: String(np.local && np.id === s[0]),
       bg: np.local && np.id === s[0] ? sel : 'transparent', titleColor: np.local && np.id === s[0] ? 'var(--accent)' : 'var(--fg)',
-      go: () => this.playList(arr, i, false)
-    });
+      go: () => (st.hiding ? this.hideSong(s) : this.playList(arr, i, false))
+    }, st.hiding ? { right: 'Hide', titleColor: 'var(--fg)' } : {});
     if (st.tab === 'songs' || st.group) {
       if (st.group) {
         const g = this.groups(st.tab).find(x => x.key === st.group);
@@ -367,6 +386,13 @@ class Component extends DCLogic {
       playAll: () => playable && this.playList(playable, 0, false),
       shuffleAll: () => playable && this.playList(playable, 0, true),
       noAccess, askAccess: () => { if (L) window.HU.askStorage(); },
+      canHide: !noAccess && (st.tab === 'songs' || !!st.group) && !!(this.lib && this.lib.songs && this.lib.songs.length),
+      hideOn: String(!!st.hiding), hideOnB: !!st.hiding,
+      hideBg: st.hiding ? 'var(--accent)' : 'var(--panel)', hideFg: st.hiding ? '#FFFFFF' : 'var(--fg)',
+      hideText: st.hiding ? 'Done' : 'Hide songs',
+      toggleHide: () => this.setState({ hiding: !st.hiding }),
+      hiddenText: this.lib && this.lib.hidden ? 'Show ' + this.lib.hidden + ' hidden' : '',
+      unhideAll: () => this.unhideAll(),
       emptyText,
       rows: noAccess ? [] : rows,
       moreText: list.length > MAX ? 'Showing ' + MAX + ' of ' + list.length + '. Search to find more.' : ''

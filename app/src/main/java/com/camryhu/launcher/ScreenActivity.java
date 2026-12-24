@@ -99,6 +99,12 @@ public class ScreenActivity extends Activity implements CarInfoClient.Listener, 
             }
 
             @Override
+            public void onPageCommitVisible(WebView view, String url) {
+                hideCover(450);
+                if (url != null && url.equals(HOME_URL)) snapLater(4000);
+            }
+
+            @Override
             public void onPageStarted(WebView view, String url, android.graphics.Bitmap icon) {
                 if (mapWidget != null) mapWidget.place(0, 0, 0, 0, false);
             }
@@ -112,6 +118,11 @@ public class ScreenActivity extends Activity implements CarInfoClient.Listener, 
         root = new android.widget.FrameLayout(this);
         root.setBackgroundColor(0xFF000000);
         root.addView(web, new android.widget.FrameLayout.LayoutParams(-1, -1));
+        cover = new android.widget.ImageView(this);
+        cover.setScaleType(android.widget.ImageView.ScaleType.FIT_XY);
+        cover.setVisibility(View.GONE);
+        root.addView(cover, new android.widget.FrameLayout.LayoutParams(-1, -1));
+        if (HOME_URL.equals(urlFor(getIntent()))) showCover();
         setContentView(root);
         mapWidget = new MapWidget(this, root, web);
         root.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
@@ -132,7 +143,6 @@ public class ScreenActivity extends Activity implements CarInfoClient.Listener, 
         Setup.selfEnable(this);
         Setup.keepRailOn(this);
         removeOldBuddyFiles();
-        RawKeys.watch(this);
         // First start: switch the whole head unit to the red-and-black wallpaper too.
         if (!NavRailService.prefs(this).getBoolean("wallApplied", false)) Setup.applyWallpaper(this, null);
         Odometer.init(this);
@@ -267,7 +277,66 @@ public class ScreenActivity extends Activity implements CarInfoClient.Listener, 
         super.onNewIntent(intent);
         if (intent.getBooleanExtra("keepPage", false)) return; // came back from the old home screen
         String url = urlFor(intent);
-        if (web != null && web.getUrl() != null && !web.getUrl().equals(url)) web.loadUrl(url);
+        if (web != null && web.getUrl() != null && !web.getUrl().equals(url)) {
+            if (HOME_URL.equals(url)) showCover();
+            web.loadUrl(url);
+        }
+    }
+
+    /* ---- No black screen on the way home ----
+     * A picture of the home screen is kept (memory and a file). While the page loads (a fresh
+     * start, or Home pressed on another page) the picture is shown on top, then fades away. */
+    private android.widget.ImageView cover;
+    private static android.graphics.Bitmap homeShot;
+    private java.io.File shotFile() { return new java.io.File(getCacheDir(), "home-shot.jpg"); }
+
+    private void showCover() {
+        if (cover == null) return;
+        if (homeShot == null) {
+            try { homeShot = android.graphics.BitmapFactory.decodeFile(shotFile().getPath()); } catch (Throwable ignored) { }
+        }
+        if (homeShot == null) return;
+        cover.removeCallbacks(coverOff);
+        cover.animate().cancel();
+        cover.setImageBitmap(homeShot);
+        cover.setAlpha(1f);
+        cover.setVisibility(View.VISIBLE);
+        cover.postDelayed(coverOff, 6000); // never stays up if the page fails
+    }
+
+    private final Runnable coverOff = new Runnable() { @Override public void run() {
+        if (cover == null || cover.getVisibility() != View.VISIBLE) return;
+        cover.animate().alpha(0f).setDuration(160).withEndAction(new Runnable() { @Override public void run() {
+            cover.setVisibility(View.GONE); cover.setImageDrawable(null);
+        } }).start();
+    } };
+
+    private void hideCover(long ms) {
+        if (cover == null || cover.getVisibility() != View.VISIBLE) return;
+        cover.removeCallbacks(coverOff);
+        cover.postDelayed(coverOff, ms);
+    }
+
+    private final Runnable snap = new Runnable() { @Override public void run() { takeShot(); } };
+    private void snapLater(long ms) { if (root != null) { root.removeCallbacks(snap); root.postDelayed(snap, ms); } }
+
+    /** Picture of the home page as it is on screen, saved small for the next start. */
+    private void takeShot() {
+        if (!resumed || web == null || !HOME_URL.equals(web.getUrl()) || web.getWidth() < 100) return;
+        if (cover != null && cover.getVisibility() == View.VISIBLE) return;
+        try {
+            int w = web.getWidth(), h = web.getHeight();
+            final android.graphics.Bitmap b = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888);
+            android.graphics.Canvas cv = new android.graphics.Canvas(b);
+            web.draw(cv);
+            // A blank picture (the WebView couldn't draw into it) is worse than none.
+            if (b.getPixel(w / 2, h / 2) == 0 && b.getPixel(w / 4, h / 3) == 0 && b.getPixel(w * 3 / 4, h * 2 / 3) == 0) { b.recycle(); return; }
+            homeShot = b;
+            final java.io.File f = shotFile();
+            new Thread(new Runnable() { @Override public void run() {
+                try (java.io.FileOutputStream o = new java.io.FileOutputStream(f)) { b.compress(android.graphics.Bitmap.CompressFormat.JPEG, 88, o); } catch (Throwable ignored) { }
+            } }, "home-shot").start();
+        } catch (Throwable ignored) { }
     }
 
     /** Home, or a page named in the intent (the Music side button, the music notification). */
@@ -304,6 +373,7 @@ public class ScreenActivity extends Activity implements CarInfoClient.Listener, 
         LiveState.put("railOn", acc != null && acc.contains(getPackageName() + "/"));
         web.onResume();
         web.resumeTimers();
+        snapLater(5000);
     }
 
     @Override
@@ -311,7 +381,7 @@ public class ScreenActivity extends Activity implements CarInfoClient.Listener, 
         resumed = false;
         Buddy.stop();
         mapWidget.stop();
-        if (root != null) root.removeCallbacks(railWatch);
+        if (root != null) { root.removeCallbacks(railWatch); root.removeCallbacks(snap); }
         web.onPause();
         super.onPause();
     }
@@ -548,6 +618,16 @@ public class ScreenActivity extends Activity implements CarInfoClient.Listener, 
         @JavascriptInterface
         public String library(boolean refresh) {
             return MusicLibrary.toJson(ScreenActivity.this, refresh);
+        }
+
+        /** Music page: hide a song you don't want (stays hidden), or bring every hidden song back. */
+        @JavascriptInterface public void musicHide(long id) { MusicLibrary.hide(ScreenActivity.this, id); }
+        @JavascriptInterface public void musicUnhideAll() { MusicLibrary.unhideAll(ScreenActivity.this); }
+
+        /** The music card on the home screen: open the head unit's own music player. */
+        @JavascriptInterface
+        public void openCarMusic() {
+            runOnUiThread(new Runnable() { @Override public void run() { Apps.openCarMusic(ScreenActivity.this); } });
         }
 
         /** Ask for storage access so the Music page can list songs. */

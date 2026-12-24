@@ -240,15 +240,8 @@ public class RailSettingsActivity extends Activity {
         });
         root.addView(flt);
 
-        section("Steering wheel button for Pip");
-        root.addView(text(PipKeys.describe(this), 16));
-        root.addView(text("Tap Learn, then press the button on the steering wheel (for example the voice or mic button). "
-                + "Needs the side buttons service on. Right after updating the app, turn the side buttons off and on once so Android passes buttons to it.", 14));
+        section("Pip");
         LinearLayout krow = new LinearLayout(this);
-        krow.addView(button("Learn a button", new Runnable() { @Override public void run() { learnKey(); } }));
-        krow.addView(button("Forget it", new Runnable() { @Override public void run() {
-            PipKeys.prefs(RailSettingsActivity.this).edit().remove("code").remove("scan").remove("rawDev").remove("rawKey").remove("trigPkg").remove("trigCls").remove("canId").remove("canVal").apply(); RawKeys.unwatch(); render();
-        } }));
         krow.addView(button("Car data log", new Runnable() { @Override public void run() {
             startActivity(new android.content.Intent(RailSettingsActivity.this, CarLogActivity.class));
         } }));
@@ -268,21 +261,6 @@ public class RailSettingsActivity extends Activity {
             } }).start();
         } }));
         root.addView(krow);
-        final SharedPreferences kp = PipKeys.prefs(this);
-        String mode = kp.getString("mode", "hold");
-        LinearLayout mrow = new LinearLayout(this);
-        Button hold = button("Hold it to open Pip (a short press works as normal)", new Runnable() { @Override public void run() { kp.edit().putString("mode", "hold").apply(); render(); } });
-        Button press = button("Press opens Pip (replaces its normal job)", new Runnable() { @Override public void run() { kp.edit().putString("mode", "press").apply(); render(); } });
-        (mode.equals("press") ? press : hold).setBackgroundColor(Color.rgb(46, 110, 220));
-        mrow.addView(hold); mrow.addView(press);
-        root.addView(mrow);
-        CheckBox kl = check("Start listening when Pip opens", kp.getBoolean("listen", true));
-        kl.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
-            @Override public void onCheckedChanged(CompoundButton c, boolean on) { kp.edit().putBoolean("listen", on).apply(); }
-        });
-        root.addView(kl);
-        root.addView(text("If the button never shows up here, it doesn't reach Android as a key. Then press it normally: if Android asks which app to use, "
-                + "choose \"Pip\" and Always. If the head unit's own settings let you choose an app for a steering wheel button, choose \"Pip\".", 14));
 
         section("Wallpaper");
         root.addView(text("The red-and-black wallpaper is shown behind the head unit's own screens, such as car settings."

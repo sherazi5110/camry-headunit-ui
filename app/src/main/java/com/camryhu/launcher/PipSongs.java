@@ -26,7 +26,7 @@ import java.util.Random;
  * SD card or internal storage), plays it, and Pip dances along. State goes to LiveState "pipSong".
  */
 final class PipSongs {
-    static final class Song { String title, artist; Uri uri; File file; long ms; }
+    static final class Song { String title, artist, path; Uri uri; File file; long ms; }
 
     private static final Handler UI = new Handler(Looper.getMainLooper());
     private static final Random RND = new Random();
@@ -48,7 +48,8 @@ final class PipSongs {
                 MediaStore.Audio.Media.IS_MUSIC + "!=0 AND " + MediaStore.Audio.Media.DURATION + ">30000", null, null)) {
             while (q != null && q.moveToNext()) {
                 if (MusicLibrary.junk(q.getString(1), q.getString(2), q.getString(4))) continue;
-                Song s = new Song();
+                if (MusicLibrary.isHidden(c, q.getString(4))) continue;
+                Song s = new Song(); s.path = q.getString(4);
                 s.uri = ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, q.getLong(0));
                 s.title = q.getString(1); s.artist = q.getString(2); s.ms = q.getLong(3);
                 if (s.artist != null && s.artist.contains("<unknown>")) s.artist = null;
@@ -56,20 +57,20 @@ final class PipSongs {
             }
         } catch (Throwable ignored) { }
         if (out.isEmpty()) {
-            for (String root : new String[]{"/sdcard/Music", "/sdcard/Download", "/storage", "/mnt/media_rw", "/mnt/usb_storage", "/udisk"}) scan(new File(root), out, 0);
+            for (String root : new String[]{"/sdcard/Music", "/sdcard/Download", "/storage", "/mnt/media_rw", "/mnt/usb_storage", "/udisk"}) scan(c, new File(root), out, 0);
         }
         cache = out; cacheAt = System.currentTimeMillis();
         return out;
     }
 
-    private static void scan(File d, List<Song> out, int depth) {
+    private static void scan(Context c, File d, List<Song> out, int depth) {
         if (depth > 5 || out.size() > 3000 || d == null) return;
         File[] fs = d.listFiles();
         if (fs == null) return;
         for (File f : fs) {
-            if (f.isDirectory()) { if (!f.getName().startsWith(".") && !f.getName().equals("Android")) scan(f, out, depth + 1); continue; }
+            if (f.isDirectory()) { if (!f.getName().startsWith(".") && !f.getName().equals("Android")) scan(c, f, out, depth + 1); continue; }
             String n = f.getName().toLowerCase(Locale.ROOT);
-            if (MusicLibrary.junk(f.getName(), null, f.getPath())) continue;
+            if (MusicLibrary.junk(f.getName(), null, f.getPath()) || MusicLibrary.isHidden(c, f.getPath())) continue;
             if ((n.endsWith(".mp3") || n.endsWith(".m4a") || n.endsWith(".flac") || n.endsWith(".ogg") || n.endsWith(".wav") || n.endsWith(".aac")) && f.length() > 300_000) {
                 Song s = new Song(); s.file = f; s.title = f.getName().replaceAll("\\.[^.]+$", "").replace('_', ' '); out.add(s);
             }
@@ -113,7 +114,7 @@ final class PipSongs {
             });
             // One song, then Pip is free to talk again (it used to go on to another song for ever).
             m.setOnCompletionListener(p -> UI.post(() -> stop(c)));
-            m.setOnErrorListener((p, w, e) -> { UI.post(() -> { stop(c); report(s, "error"); }); return true; });
+            m.setOnErrorListener((p, w, e) -> { MusicLibrary.markBad(c, s.file != null ? s.file.getPath() : s.path); UI.post(() -> { stop(c); report(s, "error"); }); return true; });
             mp = m; now = s;
             m.prepareAsync();
         } catch (Throwable e) {

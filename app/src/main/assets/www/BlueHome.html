@@ -71,7 +71,7 @@ button{font-family:inherit;cursor:pointer}
 <main style="flex: 1; min-height: 0; display: grid; grid-template-columns: 540px minmax(0, 1fr) 540px; position: relative; z-index: 1; padding: 6px 28px 8px; gap: 0">
 
 <section aria-label="Now playing" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 0 40px; background: var(--panel); border: 1px solid var(--line); border-radius: 26px; box-shadow: var(--shadow), 0 12px 40px rgba(0,0,0,.18); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px)">
-<div aria-hidden="true" style="position: relative; width: 360px; height: 190px">
+<div aria-hidden="true" onClick="{{openPlayer}}" style="position: relative; width: 360px; height: 190px; cursor: pointer">
 <sc-if value="{{hasArt}}" hint-placeholder-val="{{ false }}">
 <img src="{{artUrl}}" alt="" style="position: absolute; left: 0; top: 22px; width: 146px; height: 146px; object-fit: cover; border-radius: 12px; opacity: .35; filter: blur(6px)">
 <img src="{{artUrl}}" alt="" style="position: absolute; right: 0; top: 22px; width: 146px; height: 146px; object-fit: cover; border-radius: 12px; opacity: .35; filter: blur(6px)">
@@ -85,7 +85,7 @@ button{font-family:inherit;cursor:pointer}
 </div>
 </sc-if>
 </div>
-<div style="text-align: center; max-width: 100%">
+<div role="button" aria-label="Open the music player" onClick="{{openPlayer}}" style="text-align: center; max-width: 100%; cursor: pointer">
 <div style="font-size: 24px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{trackTitle}}</div>
 <div style="font-size: 16px; color: var(--mute); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{trackArtist}}</div>
 </div>
@@ -129,7 +129,7 @@ button{font-family:inherit;cursor:pointer}
 </div>
 </section>
 
-<section aria-label="Navigation" style="position: relative; overflow: hidden; border-radius: 26px; border: 1px solid var(--line); box-shadow: var(--shadow), 0 12px 40px rgba(0,0,0,.2)">
+<section aria-label="Weather" style="position: relative; overflow: hidden; border-radius: 26px; border: 1px solid var(--line); box-shadow: var(--shadow), 0 12px 40px rgba(0,0,0,.2)">
 <div id="hu-map" style="position: absolute; inset: 0; background: var(--map-bg)"></div>
 <sc-if value="{{demo}}" hint-placeholder-val="{{ true }}"><svg width="100%" height="100%" viewBox="0 0 640 580" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="position: absolute; inset: 0">
 <rect x="0" y="0" width="640" height="580" style="fill: var(--map-bg)"></rect>
@@ -201,24 +201,6 @@ button{font-family:inherit;cursor:pointer}
 </div>
 <sc-if value="{{wNote}}" hint-placeholder-val="{{ false }}"><div style="position: absolute; left: 30px; top: 262px; font-size: 13px; color: #FFFFFF; opacity: .85">{{wNote}}</div></sc-if>
 </div>
-</sc-if>
-<sc-if value="{{gMode}}" hint-placeholder-val="{{ false }}">
-<div style="position: absolute; inset: 0; z-index: 650; background: var(--map-bg)">
-<div id="hu-gw" style="position: absolute; left: 0; top: 0; right: 0; bottom: 76px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center; padding: 24px; box-sizing: border-box">
-<svg width="44" height="44" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="stroke: var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"></path><circle cx="12" cy="10" r="2.6"></circle></svg>
-<div style="font-size: 20px; font-weight: 600">{{gTitle}}</div>
-<div style="font-size: 14px; color: var(--mute); max-width: 380px; line-height: 1.45">{{gHint}}</div>
-<sc-if value="{{gCanChoose}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{gChoose}}" style="height: 48px; padding: 0 22px; border: 0; border-radius: 14px; background: var(--accent); color: #FFFFFF; font: 600 16px Rubik, sans-serif">{{gChooseText}}</button></sc-if>
-</div>
-</div>
-</sc-if>
-<sc-if value="{{true}}">
-<div role="group" aria-label="Map card shows" style="position: absolute; right: 20px; bottom: 16px; z-index: 700; display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line)">
-<sc-for list="{{mapModes}}" as="m" hint-placeholder-count="2"><button type="button" onClick="{{m.pick}}" aria-pressed="{{m.pressed}}" style="height: 40px; padding: 0 14px; border: 0; border-radius: 10px; background: {{m.bg}}; color: {{m.fg}}; font: 600 14px Rubik, sans-serif">{{m.label}}</button></sc-for>
-</div>
-</sc-if>
-<sc-if value="{{live}}" hint-placeholder-val="{{ false }}">
-<button type="button" onClick="{{openNav}}" aria-label="Open navigation" style="position: absolute; left: 20px; bottom: 16px; z-index: 700; height: 44px; padding: 0 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); font: 600 15px Rubik, sans-serif; display: flex; align-items: center; gap: 8px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" style="stroke: var(--fg)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z"></path></svg>Navigate</button>
 </sc-if>
 </section>
 </main>
@@ -298,7 +280,10 @@ class Component extends DCLogic {
   }
   live() { return window.Live && window.Live.isApp ? window.Live : null; }
   readPlate() { try { const p = JSON.parse(localStorage.getItem('hu.plate') || 'null'); return p && typeof p.text === 'string' ? p : null; } catch (e) { return null; } }
-  mapMode() { try { const m = localStorage.getItem('hu.mapMode'); return m === 'google' || m === 'map' ? m : 'weather'; } catch (e) { return 'weather'; } }
+  /* The card shows the weather only (the map and Google Maps widget were removed). */
+  mapMode() { return 'weather'; }
+  /* Music card: the head unit's own music player. */
+  openPlayer() { try { if (window.HU && HU.openCarMusic) { HU.openCarMusic(); return; } } catch (e) {} const L = this.live(); if (L) L.open('Music'); }
   /* Keep the Google Maps widget (a real Android view on top of the page) lined up with the card. */
   placeWidget() {
     const slot = document.getElementById('hu-gw');
@@ -328,18 +313,8 @@ class Component extends DCLogic {
   }
 
   mapVals(L) {
-    const mode = this.mapMode();
-    const s = L ? L.s : {};
-    const set = (m) => { try { localStorage.setItem('hu.mapMode', m); } catch (e) {} this.gwKey = null; this.setState({ mapMode: m }); setTimeout(() => this.placeWidget(), 50); };
-    const on = (m) => mode === m;
-    return {
-      gMode: mode === 'google',
-      gTitle: s.mapWidget ? 'Loading ' + s.mapWidget : s.mapsInstalled === false ? 'Google Maps is not installed' : 'Add the Google Maps widget',
-      gHint: s.mapWidgetError ? s.mapWidgetError : s.mapWidget ? 'If it stays empty, open Google Maps once and sign in, or choose the widget again.' : s.mapsInstalled === false ? 'Install Google Maps from the Play Store, or pick another app\'s widget for this card.' : 'Shows Google Maps\' own widget here. Android asks once to allow it.',
-      gCanChoose: true, gChooseText: s.mapWidget ? 'Choose again' : 'Choose widget',
-      gChoose: () => { try { HU.widgetChoose(); } catch (e) {} },
-      mapModes: [['weather', 'Weather'], ['map', 'Map'], ['google', 'Google Maps']].map(([m, label]) => ({ label, pressed: on(m) ? 'true' : 'false', bg: on(m) ? 'var(--accent)' : 'transparent', fg: on(m) ? '#FFFFFF' : 'var(--mute)', pick: () => { set(m); if (m === 'google' && !s.mapWidget && s.mapsInstalled !== false) { try { HU.widgetChoose(); } catch (e) {} } } }))
-    };
+    if (L && !this.gwGone) { this.gwGone = true; try { if (localStorage.getItem('hu.mapMode') === 'google') HU.widgetRemove(); localStorage.removeItem('hu.mapMode'); } catch (e) {} }
+    return {};
   }
 
   demoVals() {
@@ -359,6 +334,7 @@ class Component extends DCLogic {
       playing: this.state.playing, paused: !this.state.playing,
       playLabel: this.state.playing ? 'Pause' : 'Play',
       togglePlay: () => this.setState({ playing: !this.state.playing }),
+      openPlayer: () => {},
       prevTrack: null, nextTrack: null,
       navActive: false, navIcon: null, navTitle: '', navText: '', navEta: null, openNav: null,
       customs: [1, 2].map((n) => ({ label: 'Add an app to this button', icon: null, empty: true, down: null, tap: null }))
@@ -411,7 +387,8 @@ class Component extends DCLogic {
       hasProgress: !!(m && dur > 0), posText: fmtT(pos), durText: fmtT(dur), progPct: dur ? (pos / dur * 100).toFixed(1) + '%' : '0%',
       playing: !!(m && m.playing), paused: !(m && m.playing),
       playLabel: m && m.playing ? 'Pause' : 'Play',
-      togglePlay: () => (m ? L.media('toggle') : L.open('Music')),
+      togglePlay: () => (m ? L.media('toggle') : this.openPlayer()),
+      openPlayer: () => this.openPlayer(),
       prevTrack: () => L.media('prev'), nextTrack: () => L.media('next'),
       navActive: !!nav, navIcon: nav && nav.icon ? nav.icon : null,
       navTitle: nav ? nav.title || '' : '', navText: nav ? nav.text || '' : '', navEta: nav && nav.sub ? nav.sub : null,

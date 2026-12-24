@@ -137,9 +137,11 @@ public class MusicService extends Service {
         player = new MediaPlayer();
         player.setAudioAttributes(new AudioAttributes.Builder()
                 .setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build());
+        final String bad = s.path;
         try {
             player.setDataSource(this, MusicLibrary.uriOf(s));
         } catch (Exception e) {
+            MusicLibrary.markBad(this, bad);
             main.post(new Runnable() { @Override public void run() { next(false); } });
             return;
         }
@@ -152,7 +154,11 @@ public class MusicService extends Service {
             }
         });
         player.setOnErrorListener(new MediaPlayer.OnErrorListener() {
-            @Override public boolean onError(MediaPlayer mp, int what, int extra) { next(false); return true; }
+            @Override public boolean onError(MediaPlayer mp, int what, int extra) {
+                // A file that won't play (the head unit's own Chinese demo files): hide it for good and go on.
+                if (!prepared) MusicLibrary.markBad(MusicService.this, bad);
+                next(false); return true;
+            }
         });
         player.prepareAsync();
         android.graphics.Bitmap cover = MusicLibrary.art(this, s.albumId, 320);
