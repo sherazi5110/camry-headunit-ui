@@ -323,7 +323,7 @@ button{font-family:inherit;cursor:pointer}
 .bd-headScale:not(#bd-faceScale){transform:none}
 /* Neck: a short jointed metal neck between head and shoulders. The head bobs on it a beat after the body breathes,
    and the neck stretches with it, so the head never looks glued on. */
-#bd-neck{z-index:3;border-radius:34px/18px;background:linear-gradient(90deg,#2A0D11 0%,#6B2129 28%,#8E3039 46%,#5C1B22 70%,#24090D 100%);box-shadow:inset 0 -10px 14px rgba(0,0,0,.35)}
+#bd-neck{z-index:1;border-radius:34px/18px;background:linear-gradient(90deg,#2A0D11 0%,#6B2129 28%,#8E3039 46%,#5C1B22 70%,#24090D 100%);box-shadow:inset 0 -10px 14px rgba(0,0,0,.35)}
 #bd-neck i{position:absolute;left:-10%;right:-10%;top:30%;height:26%;border-radius:40%;background:linear-gradient(90deg,#1E080B,#4A161C 30%,#6E2730 50%,#43141A 75%,#18070A);box-shadow:0 18px 0 -6px rgba(0,0,0,.25)}
 #bd-root:not(.bd-nobody) .bd-headScale{animation:bdHeadBob 4.2s ease-in-out -.5s infinite}
 #bd-root:not(.bd-nobody) #bd-neck{animation:bdNeckStretch 4.2s ease-in-out -.5s infinite}
@@ -2912,9 +2912,14 @@ class Component extends DCLogic {
     const t = side === 'R' ? deg : -deg, k = t <= 12 ? 1 : t >= 164 ? .82 : 1 - .44 * Math.min(1, (t - 12) / 80); /* 164°+ is hands over the eyes: reach up to them */
     el.style.setProperty('--k', k.toFixed(3)); el.dataset.t = t; this.armZ(el);
   }
-  /* The far arm stays behind the body and in shade, unless it reaches across in front of it. */
+  /* The far arm stays behind the body and in shade, unless it reaches across in front of it.
+     Turned three-quarters, reaching forward (or holding something) brings the far arm towards the viewer, so it
+     comes in front too; it stays behind only hanging at the side or raised high beside the head. */
   armZ(el) {
-    const back = el.dataset.far === '1' && !(+el.dataset.t > 25), w = el.parentNode && el.parentNode.classList && el.parentNode.classList.contains('bd-armW') ? el.parentNode : el;
+    const t = +el.dataset.t || 0;
+    let back = el.dataset.far === '1' && !(t > 25);
+    if (back && this.pipView === 'q' && t >= -100 && (t < -25 || el.querySelector('.bd-held'))) back = false;
+    const w = el.parentNode && el.parentNode.classList && el.parentNode.classList.contains('bd-armW') ? el.parentNode : el;
     w.style.zIndex = back ? '1' : ''; w.style.filter = back ? 'brightness(.78)' : '';
   }
   arms(l, rr, ml, mr) { if (l != null) this.arm('L', l, ml); if (rr != null) this.arm('R', rr, mr); }
@@ -3283,13 +3288,14 @@ class Component extends DCLogic {
       const inner = document.createElement('div'); inner.dataset.tool = name;
       inner.style.cssText = 'left:' + (k * h[3] - h[1] / 2) + 'px;top:' + (h[4] - h[2] / 2) + 'px;width:' + h[1] + 'px;height:' + h[2] + 'px;' + (t.a && !/bdLift|bdStrum|bdSway|bdMicBob/.test(t.a) ? 'animation:' + t.a : '') + (h[5] ? ';transform:rotate(' + (k * h[5]) + 'deg)' : '');
       inner.innerHTML = t.svg.replace('<svg ', '<svg width="100%" height="100%" style="overflow:visible" ');
-      w.appendChild(inner); arm.appendChild(w);
+      w.appendChild(inner); arm.appendChild(w); this.armZ(arm);
     });
     return true;
   }
 
   clearHeld() {
     document.querySelectorAll('.bd-held,.bd-gTool').forEach((e) => e.remove());
+    ['L', 'R'].forEach((sd) => { const a = this.$('bd-arm' + sd); if (a && a.dataset.far != null) this.armZ(a); });
     const box = this.$('bd-bodyItems'); if (box) box.innerHTML = '';
   }
 
