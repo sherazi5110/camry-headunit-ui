@@ -1924,6 +1924,7 @@ class Component extends DCLogic {
       const d = document.createElement('div');
       d.className = 'bd-tool'; d.dataset.tool = name;
       const gm = this.hatGeom(name, t);
+      if (this.bodyOn()) d.dataset.ar = (this.hatGeom0(name, t).h / this.hatGeom0(name, t).w).toFixed(4);
       d.style.cssText = 'position:absolute;left:' + gm.x + 'px;top:' + gm.y + 'px;width:' + gm.w + 'px;height:' + gm.h + 'px;' + (t.a ? 'animation:' + t.a : '');
       d.innerHTML = t.svg.replace('<svg ', '<svg width="100%" height="100%" style="overflow:visible" ');
       /* Glasses and goggles follow the eyes when Pip turns; hats stay square on the head. */
@@ -2825,11 +2826,63 @@ class Component extends DCLogic {
   /* Hats sit on top of the helmet when Pip has a body (they were drawn for the big face). */
   /* Hair from the user's sheet has front, three-quarter and back drawings: show the one for the way Pip faces. */
   hairView() {
-    const k = this.pipView === 'side' ? 'q' : this.pipView || 'front';
-    document.querySelectorAll('#bd-tools image[data-front]').forEach((im) => im.setAttribute('href', 'img/props/' + (im.getAttribute('data-' + k) || im.getAttribute('data-front')) + '.webp'));
+    const v = this.pipView || 'front', body = this.bodyOn();
+    document.querySelectorAll('#bd-tools .bd-tool').forEach((d) => {
+      const n = d.dataset.tool, H = body && Component.HAIRFIT[n];
+      if (H) {
+        const f = H[v] || H.front, w = f[1] * f[4], h = f[2] * f[4];
+        d.style.left = (f[7] - f[5] * f[4]) + 'px'; d.style.top = (f[8] - f[6] * f[4]) + 'px'; d.style.width = w + 'px'; d.style.height = h + 'px';
+        d.innerHTML = '<svg width="100%" height="100%" viewBox="0 0 ' + f[1] + ' ' + f[2] + '" style="overflow:visible"><image href="img/props/' + f[0] + '.webp" width="' + f[1] + '" height="' + f[2] + '"' + (f[3] ? ' transform="translate(' + f[1] + ' 0) scale(-1 1)"' : '') + '/></svg>';
+        return;
+      }
+      if (body && Component.HATFIT[n] && d.dataset.ar) {
+        const g = this.hatFit(n, +d.dataset.ar);
+        d.style.left = g.x + 'px'; d.style.top = g.y + 'px'; d.style.width = g.w + 'px'; d.style.height = g.h + 'px';
+      }
+    });
+  }
+  /* Where the top of the head is in each view, in the hat layer's units: [middle of the dome, top, height]. */
+  static get HEADV() { return { front: [7, -297, 985], q: [-69, -308, 986], side: [-94, -306, 988], back: [-2, -300, 975] }; }
+  /* How each hat sits on the head: [the drawing's outline inside its box as [left, top, right, bottom] shares,
+     width as a share of the top of the head, how far down the head its bottom edge sits, sideways shift, [middle, width] of the brim part of the drawing]. */
+  static get HATFIT() { return {
+    hardhat: [[.152, 0, .848, 1], 1.02, .2],
+    beret: [[.008, .06, .952, .96], .98, .19, -.04],
+    strawhat: [[.01, .057, .99, 1], 1.4, .19],
+    santa: [[0, .125, 1.01, .961], 1.04, .19, 0, [.375, .75]],
+    nightcap: [[0, .161, 1.01, .98], 1.04, .19, 0, [.375, .75]],
+    partyhat: [[.069, -.011, .931, .926], .42, .07, .24],
+    wizard: [[0, 0, 1, .937], 1.2, .17],
+    chefhat: [[.094, -.04, .906, .94], .9, .17],
+    fedora: [[.015, .04, .985, 1], 1.22, .18],
+    pilotcap: [[.087, .036, .913, .882], 1.04, .2],
+    helmet: [[0, .006, 1, 1], 1.3, .26],
+    pirate: [[.095, .001, .905, .999], 1.2, .19],
+    crown: [[.206, 0, .794, 1], .62, .1],
+    teacherbun: [[.067, .019, .933, .999], .86, .2],
+    police: [[.175, 0, .825, 1], 1.02, .2],
+    deer: [[.001, .036, .999, .927], 1.08, .2],
+    headband: [[.021, .114, .979, .886], 1.0, .14],
+    headphones: [[0, .063, 1, 1], 1.48, .67],
+    astro: [[.023, .03, .977, 1], 1.52, 1.12]
+  }; }
+  /* Hair drawn for this head, one drawing per view, placed by its ear caps on Pip's ears: [file, width, height, mirror, layer units per pixel, point in the drawing, where it goes]. */
+  static get HAIRFIT() { const hf = window.__hairFit; if (hf) return hf; return {
+    rockhair: {
+      front: ['rockhair', 236, 208, 0, 7.8, 118, 135, 7, -290],
+      q: ['rockhair_q', 234, 220, 1, 7.2, 103, 110, -470, 60],
+      side: ['rockhair_q', 234, 220, 1, 7.2, 103, 110, -40, 60],
+      back: ['rockhair_b', 216, 232, 0, 7.8, 108, 174, 0, 206]
+    }
+  }; }
+  hatFit(name, ar) {
+    const F = Component.HATFIT[name], hv = Component.HEADV[this.pipView] || Component.HEADV.front, D = 1134;
+    const c = F[0], cw = c[2] - c[0], pt = F[4] || [.5, 1], w = F[1] * D / (cw * pt[1]), h = w * ar;
+    return { x: hv[0] + (F[3] || 0) * D - (c[0] + cw * pt[0]) * w, y: hv[1] + F[2] * hv[2] - c[3] * h, w, h };
   }
   hatGeom(name, t) {
     const g = this.hatGeom0(name, t);
+    if (this.bodyOn() && Component.HATFIT[name]) return this.hatFit(name, g.h / g.w);
     /* the stethoscope hangs on the chest, below the visor */
     if (name === 'stetho' && this.bodyOn()) return { x: t.x * 1.3, y: t.y + 150, w: t.w * 1.3, h: t.h * 1.3 };
     if (g === t || !this.bodyOn()) return g;
