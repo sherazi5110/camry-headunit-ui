@@ -53,6 +53,7 @@ final class MusicLibrary {
                     String path = cur.getString(6);
                     // Skip system sounds (ringtones, alarms) on internal storage.
                     if (internal && (path == null || path.startsWith("/system"))) continue;
+                    if (junk(cur.getString(1), cur.getString(2), path)) continue;
                     Song s = new Song();
                     s.id = cur.getLong(0);
                     s.title = cur.getString(1);
@@ -116,5 +117,25 @@ final class MusicLibrary {
             o.put("songs", rows);
         } catch (Exception ignored) { }
         return o.toString();
+    }
+
+    /** The maker's own audio the user can't delete (Chinese demo tracks and prompts, system folders):
+     *  kept out of the music list and out of Pip's songs. */
+    static boolean junk(String title, String artist, String path) {
+        if (path != null) {
+            String p = path.toLowerCase(java.util.Locale.ROOT);
+            if (p.startsWith("/system/") || p.startsWith("/vendor/") || p.startsWith("/oem/") || p.startsWith("/product/")
+                    || p.contains("/ringtones/") || p.contains("/notifications/") || p.contains("/alarms/") || p.contains("/android/data/")) return true;
+        }
+        return cjk(title) || cjk(artist) || cjk(path);
+    }
+
+    private static boolean cjk(String s) {
+        if (s == null) return false;
+        for (int i = 0; i < s.length(); i++) {
+            char ch = s.charAt(i);
+            if ((ch >= 0x3040 && ch <= 0x30FF) || (ch >= 0x3400 && ch <= 0x4DBF) || (ch >= 0x4E00 && ch <= 0x9FFF) || (ch >= 0xFF00 && ch <= 0xFFEF)) return true;
+        }
+        return false;
     }
 }

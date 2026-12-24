@@ -44,9 +44,10 @@ final class PipSongs {
         if (cache != null && System.currentTimeMillis() - cacheAt < 120000) return cache;
         List<Song> out = new ArrayList<>();
         try (Cursor q = c.getContentResolver().query(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
-                new String[]{MediaStore.Audio.Media._ID, MediaStore.Audio.Media.TITLE, MediaStore.Audio.Media.ARTIST, MediaStore.Audio.Media.DURATION},
+                new String[]{MediaStore.Audio.Media._ID, MediaStore.Audio.Media.TITLE, MediaStore.Audio.Media.ARTIST, MediaStore.Audio.Media.DURATION, MediaStore.Audio.Media.DATA},
                 MediaStore.Audio.Media.IS_MUSIC + "!=0 AND " + MediaStore.Audio.Media.DURATION + ">30000", null, null)) {
             while (q != null && q.moveToNext()) {
+                if (MusicLibrary.junk(q.getString(1), q.getString(2), q.getString(4))) continue;
                 Song s = new Song();
                 s.uri = ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, q.getLong(0));
                 s.title = q.getString(1); s.artist = q.getString(2); s.ms = q.getLong(3);
@@ -68,6 +69,7 @@ final class PipSongs {
         for (File f : fs) {
             if (f.isDirectory()) { if (!f.getName().startsWith(".") && !f.getName().equals("Android")) scan(f, out, depth + 1); continue; }
             String n = f.getName().toLowerCase(Locale.ROOT);
+            if (MusicLibrary.junk(f.getName(), null, f.getPath())) continue;
             if ((n.endsWith(".mp3") || n.endsWith(".m4a") || n.endsWith(".flac") || n.endsWith(".ogg") || n.endsWith(".wav") || n.endsWith(".aac")) && f.length() > 300_000) {
                 Song s = new Song(); s.file = f; s.title = f.getName().replaceAll("\\.[^.]+$", "").replace('_', ' '); out.add(s);
             }
@@ -109,7 +111,8 @@ final class PipSongs {
                 p.start();
                 report(s, "playing");
             });
-            m.setOnCompletionListener(p -> UI.post(() -> random(c)));
+            // One song, then Pip is free to talk again (it used to go on to another song for ever).
+            m.setOnCompletionListener(p -> UI.post(() -> stop(c)));
             m.setOnErrorListener((p, w, e) -> { UI.post(() -> { stop(c); report(s, "error"); }); return true; });
             mp = m; now = s;
             m.prepareAsync();

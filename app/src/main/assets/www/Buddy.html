@@ -5762,6 +5762,9 @@ class Component extends DCLogic {
     if (this.showing || this.activity) { this.stopShow(); clearTimeout(this.moodT); this.activity = null; this.showTools([]); }
     this.storyStop();
     this.nextRandom = Date.now() + 70000;
+    /* You asked for something: Pip's own song stops so it can talk, and it talks even over the car's music. */
+    if (kind !== 'song' && (this.songOn || this.songState === 'playing' || this.songState === 'paused')) { try { HU.pipSongStop(); } catch (e) {} this.songOn = false; this.songState = 'stopped'; }
+    this.heardAt = Date.now() + (kind === 'story' ? 150000 : kind === 'car' ? 30000 : 0);
     if (kind === 'hello') return this.hear('hello');
     if (kind === 'weather') return this.hear('what is the weather');
     if (kind === 'joke') return this.jokeTime();

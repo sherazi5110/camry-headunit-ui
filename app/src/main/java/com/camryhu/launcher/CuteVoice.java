@@ -40,12 +40,12 @@ final class CuteVoice {
     private static OfflineTts tts;
     private static AudioTrack track;
     private static volatile int session;
-    private static volatile boolean broken;
+    private static volatile long brokenUntil; // after an error the voice rests a moment, then loads again
     static volatile float volume = 1f, balance = 0f; // balance: -1 left ... 0 middle ... +1 right
 
     private CuteVoice() {}
 
-    static boolean usable() { return !broken; }
+    static boolean usable() { return System.currentTimeMillis() > brokenUntil; }
 
     /** Pip's sound settings from the page: {"vol":0..1.5, "bal":-1..1}. */
     static void settings(String json) {
@@ -69,7 +69,7 @@ final class CuteVoice {
             for (String part : sentences(text)) {
                 if (my != session) return;
                 GeneratedAudio a;
-                try { a = t.generate(part, 0, speed / p); } catch (Throwable e) { broken = true; UI.post(() -> Buddy.sayPhone(ctx, text)); return; }
+                try { a = t.generate(part, 0, speed / p); } catch (Throwable e) { failed(); UI.post(() -> Buddy.sayPhone(ctx, text)); return; }
                 final float[] x = a.getSamples();
                 if (x == null || x.length == 0 || my != session) continue;
                 final int rate = Math.round(a.getSampleRate() * p);
@@ -190,8 +190,14 @@ final class CuteVoice {
         if (tts != null) { try { tts.release(); } catch (Throwable ignored) { } tts = null; }
     });
 
+    /** A line failed: drop the voice engine so the next line loads it fresh (it used to stay silent until a restart). */
+    private static void failed() {
+        brokenUntil = System.currentTimeMillis() + 20000;
+        if (tts != null) { try { tts.release(); } catch (Throwable ignored) { } tts = null; }
+    }
+
     private static OfflineTts load(Context c) {
-        if (tts != null || broken) return tts;
+        if (tts != null || System.currentTimeMillis() < brokenUntil) return tts;
         try {
             File dir = new File(c.getFilesDir(), ASSET);
             String stamp = "v" + c.getPackageManager().getPackageInfo(c.getPackageName(), 0).lastUpdateTime;
@@ -214,7 +220,7 @@ final class CuteVoice {
             tts = new OfflineTts(null, cfg);
             LiveState.put("voiceState", "ready");
         } catch (Throwable e) {
-            broken = true;
+            brokenUntil = System.currentTimeMillis() + 120000;
             LiveState.put("voiceState", "broken: " + e.getClass().getSimpleName());
         }
         return tts;
