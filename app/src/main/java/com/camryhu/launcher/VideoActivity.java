@@ -41,7 +41,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Full-screen video player (ExoPlayer). The picture is decoded at the file's own resolution and
+ * Full-screen video player (ExoPlayer); the Music page's side player (InlineVideo) opens it and
+ * takes over again from the same place when it closes. The picture is decoded at the file's own resolution and
  * drawn on a SurfaceView, so the display hardware scales it once with no extra copies. Decoding is
  * done by the head unit's video chip (smooth even for 1080p and 4K); if the chip can't open a
  * file, ExoPlayer falls back to Android's software decoders. "Software" forces software decoding.
@@ -49,9 +50,13 @@ import java.util.List;
  * the sound keeps playing.
  */
 public class VideoActivity extends Activity {
-    static void open(Context c, long[] ids, String[] titles, int index) {
+    static void open(Context c, long[] ids, String[] titles, int index) { open(c, ids, titles, index, 0, true); }
+
+    /** Full screen from the Music page's side player: same video, same place. */
+    static void open(Context c, long[] ids, String[] titles, int index, long posMs, boolean play) {
         if (ids == null || ids.length == 0) return;
-        Intent i = new Intent(c, VideoActivity.class).putExtra("ids", ids).putExtra("titles", titles).putExtra("index", index);
+        Intent i = new Intent(c, VideoActivity.class).putExtra("ids", ids).putExtra("titles", titles).putExtra("index", index)
+                .putExtra("pos", posMs).putExtra("play", play);
         if (!(c instanceof Activity)) i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         c.startActivity(i);
     }
@@ -84,14 +89,16 @@ public class VideoActivity extends Activity {
         titles = getIntent().getStringArrayExtra("titles");
         if (ids == null || ids.length == 0) { finish(); return; }
         buildUi();
-        startPlayer(Math.max(0, Math.min(getIntent().getIntExtra("index", 0), ids.length - 1)), 0, true);
+        startPlayer(Math.max(0, Math.min(getIntent().getIntExtra("index", 0), ids.length - 1)),
+                Math.max(0, getIntent().getLongExtra("pos", 0)), getIntent().getBooleanExtra("play", true));
         ui.post(tick);
     }
 
     /* ---------------- player ---------------- */
 
-    private void startPlayer(int index, long posMs, boolean play) {
-        final boolean sw = software;
+    /** An ExoPlayer set up for the head unit: the video chip first (software if it can't, or if
+     *  software is on), the file's own resolution, and a big buffer for slow USB sticks. */
+    static ExoPlayer newPlayer(Context c, final boolean sw) {
         MediaCodecSelector selector = (mime, secure, tunneling) -> {
             List<MediaCodecInfo> all = MediaCodecSelector.DEFAULT.getDecoderInfos(mime, secure, tunneling);
             if (!sw || !MimeTypes.isVideo(mime)) return all;
@@ -99,11 +106,11 @@ public class VideoActivity extends Activity {
             for (MediaCodecInfo m : all) if (m.softwareOnly) soft.add(m);
             return soft.isEmpty() ? all : soft;
         };
-        DefaultRenderersFactory rf = new DefaultRenderersFactory(this)
+        DefaultRenderersFactory rf = new DefaultRenderersFactory(c)
                 .setEnableDecoderFallback(true)
                 .setMediaCodecSelector(selector)
                 .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_OFF);
-        DefaultTrackSelector ts = new DefaultTrackSelector(this);
+        DefaultTrackSelector ts = new DefaultTrackSelector(c);
         // Native resolution: never pick a smaller track because of the screen size.
         ts.setParameters(ts.buildUponParameters()
                 .clearVideoSizeConstraints()
@@ -112,17 +119,33 @@ public class VideoActivity extends Activity {
                 .build());
         // A bigger buffer for high-bitrate files read from a slow USB stick.
         DefaultLoadControl lc = new DefaultLoadControl.Builder().setBufferDurationsMs(20000, 60000, 1500, 3000).build();
-        player = new ExoPlayer.Builder(this, rf).setTrackSelector(ts).setLoadControl(lc).build();
-        player.setAudioAttributes(new androidx.media3.common.AudioAttributes.Builder()
+        ExoPlayer p = new ExoPlayer.Builder(c, rf).setTrackSelector(ts).setLoadControl(lc).build();
+        p.setAudioAttributes(new androidx.media3.common.AudioAttributes.Builder()
                 .setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(), true);
-        player.setVideoScalingMode(C.VIDEO_SCALING_MODE_SCALE_TO_FIT);
-        player.setVideoSurfaceView(surface);
+        return p;
+    }
+
+    static List<MediaItem> items(long[] ids, String[] titles) {
         List<MediaItem> items = new ArrayList<>();
         for (int i = 0; i < ids.length; i++) {
             String t = titles != null && i < titles.length && titles[i] != null ? titles[i] : "Video";
             items.add(new MediaItem.Builder().setUri(VideoLibrary.uriOf(ids[i])).setMediaId(String.valueOf(ids[i]))
                     .setMediaMetadata(new MediaMetadata.Builder().setTitle(t).build()).build());
         }
+        return items;
+    }
+
+    /** True for Android's own (software) decoders. */
+    static boolean softwareDecoder(String name) {
+        String n = name == null ? "" : name.toLowerCase(java.util.Locale.ROOT);
+        return n.startsWith("omx.google.") || n.startsWith("c2.android.") || n.contains("ffmpeg") || n.contains(".sw") || n.endsWith("sw");
+    }
+
+    private void startPlayer(int index, long posMs, boolean play) {
+        player = newPlayer(this, software);
+        player.setVideoScalingMode(C.VIDEO_SCALING_MODE_SCALE_TO_FIT);
+        player.setVideoSurfaceView(surface);
+        List<MediaItem> items = items(ids, titles);
         player.addListener(new Player.Listener() {
             @Override public void onVideoSizeChanged(VideoSize v) {
                 if (v.width <= 0 || v.height <= 0) return;
@@ -187,8 +210,7 @@ public class VideoActivity extends Activity {
 
     private void showInfo() {
         if (vw <= 0) { info.setText(""); return; }
-        String n = decoderName.toLowerCase(java.util.Locale.ROOT);
-        boolean soft = n.startsWith("omx.google.") || n.startsWith("c2.android.") || n.contains("ffmpeg") || n.contains("sw");
+        boolean soft = softwareDecoder(decoderName);
         info.setText(vw + " × " + vh + (decoderName.isEmpty() ? "" : soft ? "  ·  software decoding" : "  ·  hardware decoding"));
     }
 
@@ -347,6 +369,12 @@ public class VideoActivity extends Activity {
     }
 
     @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); if (f) hideBars(); }
+
+    @Override protected void onPause() {
+        // Leaving full screen: the Music page's side player carries on from here.
+        if (isFinishing() && player != null) InlineVideo.fromFull(player.getCurrentMediaItemIndex(), player.getCurrentPosition(), player.getPlayWhenReady() && player.getPlaybackState() != Player.STATE_ENDED);
+        super.onPause();
+    }
 
     @Override protected void onStop() { super.onStop(); if (player != null) player.pause(); }
 

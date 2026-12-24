@@ -246,37 +246,12 @@ class Component extends DCLogic {
     this.tick = setInterval(() => this.setState({ now: Date.now(), saved: this.readPlate() }), this.live() ? 1000 : 30000);
     this.onStore = () => this.setState({ saved: this.readPlate() });
     window.addEventListener('storage', this.onStore);
-    if (this.live()) this.offLive = window.Live.on((st, patch) => { if (patch && Object.keys(patch).length && Object.keys(patch).every((k) => ['steer', 'earsLevel', 'buddyHearing', 'brainPart', 'pipSong'].includes(k))) return; this.setState({ now: Date.now() }); });
+    if (this.live()) this.offLive = window.Live.on((st, patch) => { if (patch && Object.keys(patch).length && Object.keys(patch).every((k) => ['steer'].includes(k))) return; this.setState({ now: Date.now() }); });
     if (this.live() && window.HU && HU.widgetRect) {
       this.gwTick = setInterval(() => this.placeWidget(), 700);
       this.placeWidget();
     }
     this.setState({ saved: this.readPlate() });
-    /* Swipe right anywhere on the home screen: open Pip. A quick, mostly sideways swipe of at least
-       a sixth of the screen, so taps and the dock's drag-to-reorder still work as before. */
-    let sw = null;
-    const begin = (x, y, target) => { sw = this.state.dockEdit || (target && target.closest && target.closest('input,textarea,select')) ? null : { x, y, t: Date.now() }; };
-    const end = (x, y) => {
-      const s0 = sw; sw = null;
-      if (!s0 || this.state.dockEdit) return;
-      const dx = x - s0.x, dy = y - s0.y;
-      if (dx > window.innerWidth / 6 && Math.abs(dy) < dx * 0.6 && Date.now() - s0.t < 900) {
-        document.documentElement.style.transition = 'transform .22s ease-in, opacity .22s';
-        document.documentElement.style.transform = 'translateX(8%)'; document.documentElement.style.opacity = '0';
-        setTimeout(() => { location.href = 'Buddy' + (location.pathname.endsWith('.dc.html') ? '.dc.html' : '.html'); }, 200);
-      }
-    };
-    // Touch events still end even if the WebView treats the swipe as a scroll; the mouse is for the browser preview.
-    this.onSwDown = (e) => { const t = e.touches[0]; if (e.touches.length === 1) begin(t.clientX, t.clientY, e.target); else sw = null; };
-    this.onSwUp = (e) => { const t = e.changedTouches[0]; if (t) end(t.clientX, t.clientY); };
-    this.onSwCancel = () => { sw = null; };
-    this.onMsDown = (e) => { if (e.pointerType === 'mouse') begin(e.clientX, e.clientY, e.target); };
-    this.onMsUp = (e) => { if (e.pointerType === 'mouse') end(e.clientX, e.clientY); };
-    window.addEventListener('touchstart', this.onSwDown, { capture: true, passive: true });
-    window.addEventListener('touchend', this.onSwUp, { capture: true, passive: true });
-    window.addEventListener('touchcancel', this.onSwCancel, { capture: true, passive: true });
-    window.addEventListener('pointerdown', this.onMsDown, true);
-    window.addEventListener('pointerup', this.onMsUp, true);
   }
   live() { return window.Live && window.Live.isApp ? window.Live : null; }
   readPlate() { try { const p = JSON.parse(localStorage.getItem('hu.plate') || 'null'); return p && typeof p.text === 'string' ? p : null; } catch (e) { return null; } }
@@ -406,7 +381,7 @@ class Component extends DCLogic {
     };
   }
 
-  /* Weather card (Open-Meteo, free, no key). Uses the car's GPS, else the last place, else the city. Refreshes every 20 minutes. */
+  /* Weather card (Open-Meteo, free, no key). Uses the car's GPS, else the last place; waits for the GPS the first time. Refreshes every 20 minutes. */
   wxIcon(kind, night) {
     const sun = '<circle cx="32" cy="32" r="12" fill="#FFC53D"/><g stroke="#FFC53D" stroke-width="4" stroke-linecap="round"><path d="M32 6v7M32 51v7M6 32h7M51 32h7M13.6 13.6l5 5M45.4 45.4l5 5M13.6 50.4l5-5M45.4 18.6l5-5"/></g>';
     const moon = '<path d="M40 10a22 22 0 1 0 14 34A18 18 0 0 1 40 10z" fill="#E8EEF9"/>';
@@ -479,7 +454,7 @@ class Component extends DCLogic {
     if (mode !== 'weather') return { wMode: false };
     let wx = L ? L.s.weather : null;
     if (L && !this.wxAsked) { this.wxAsked = true; try { HU.weatherRefresh(); } catch (e) {} }
-    if (!L) wx = { at: Date.now(), place: 'the city', pos: {}, demo: true, d: {
+    if (!L) wx = { at: Date.now(), place: 'Your area', pos: {}, demo: true, d: {
       current: { temperature_2m: 31.4, apparent_temperature: 36.2, relative_humidity_2m: 66, weather_code: 2, wind_speed_10m: 14, is_day: 1 },
       hourly: { time: Array.from({ length: 48 }, (_, i) => { const t = new Date(); t.setMinutes(0, 0, 0); t.setHours(t.getHours() + i); return t.toISOString().slice(0, 16); }),
         temperature_2m: Array.from({ length: 48 }, (_, i) => 31 - Math.abs(i - 3) * 0.6), weather_code: Array.from({ length: 48 }, (_, i) => [2, 2, 3, 80, 95, 3, 2, 1][i % 8]),
@@ -490,6 +465,7 @@ class Component extends DCLogic {
     if (!wx || !wx.d || !wx.d.current || ranOut) {
       const err = L && L.s.weatherError, why = err && typeof err === 'object' ? err.why : 'offline';
       const WHY = {
+        nogps: ['Waiting for GPS', 'The forecast appears once the head unit knows where it is. Check that location is on.'],
         offline: ['No internet', 'Connect the head unit to Wi-Fi or a phone hotspot once. The forecast is saved for the next 16 days.'],
         dns: ['Can\'t find the weather server', 'The internet connection has no working DNS. Try turning Wi-Fi or the hotspot off and on.'],
         clock: ['Clock is wrong', 'Secure connections fail when the head unit\'s date and time are wrong. Check Settings, Date & time. (Trying plain http too.)'],
@@ -575,13 +551,12 @@ class Component extends DCLogic {
     energy: ['Hybrid energy', 'M13 2L4 14h7l-1 8 9-12h-7z'],
     car: ['Car settings', 'M5 16l1.5-5A2 2 0 0 1 8.4 9.6h7.2a2 2 0 0 1 1.9 1.4L19 16M3 16h18v3H3zM8.5 19a1.5 1.5 0 1 1-3 0a1.5 1.5 0 1 1 3 0zM18.5 19a1.5 1.5 0 1 1-3 0a1.5 1.5 0 1 1 3 0z'],
     lights: ['Ambient lights', 'M3 15c3-4 6-6 9-6s6 2 9 6M6 19h12M12 3v2M5.6 5.6l1.4 1.4M18.4 5.6L17 7'],
-    buddy: ['Pip', 'M7 7h10a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-6a3 3 0 0 1 3-3zM12 3v4M9 12v1.5M15 12v1.5M9.5 16h5'],
     nav: ['Navigation', 'M12 2l8 19-8-4-8 4z'],
     apps: ['All apps', 'M5 4h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM15 4h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM5 14h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1zM15 14h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1z'],
     mem: ['Free memory', 'M8 6h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM10.5 9.5h3a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1zM9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4']
   }; }
-  static get DOCK_COLORS() { return { home: ['#FF4D5E', '#C0101F'], music: ['#FF9A3D', '#E8590C'], phone: ['#4ADE80', '#15803D'], energy: ['#2DD4BF', '#0F766E'], car: ['#60A5FA', '#1D4ED8'], lights: ['#C084FC', '#7E22CE'], buddy: ['#22D3EE', '#0E7490'], nav: ['#38BDF8', '#0369A1'], apps: ['#94A3B8', '#475569'], mem: ['#FBBF24', '#B45309'] }; }
-  static get DOCK_DEFAULT() { return ['home', 'music', 'phone', 'energy', 'car', 'lights', 'buddy', 'nav', 'apps', 'mem']; }
+  static get DOCK_COLORS() { return { home: ['#FF4D5E', '#C0101F'], music: ['#FF9A3D', '#E8590C'], phone: ['#4ADE80', '#15803D'], energy: ['#2DD4BF', '#0F766E'], car: ['#60A5FA', '#1D4ED8'], lights: ['#C084FC', '#7E22CE'], nav: ['#38BDF8', '#0369A1'], apps: ['#94A3B8', '#475569'], mem: ['#FBBF24', '#B45309'] }; }
+  static get DOCK_DEFAULT() { return ['home', 'music', 'phone', 'energy', 'car', 'lights', 'nav', 'apps', 'mem']; }
 
   dockSaved(L) {
     if (L && Array.isArray(L.s.dock)) return L.s.dock;
@@ -636,7 +611,6 @@ class Component extends DCLogic {
       if (id === 'energy') return page('Energy');
       if (id === 'car') return page('Settings');
       if (id === 'lights') return page('Ambient');
-      if (id === 'buddy') return page('Buddy');
       if (id === 'mem') return mem.freeMem();
       if (id.startsWith('app:')) { if (L) { try { HU.dockOpen(id); } catch (e) {} } return; }
       const label = (Component.DOCK_ICONS[id] || [id])[0];

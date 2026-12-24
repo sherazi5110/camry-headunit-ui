@@ -1,7 +1,7 @@
 /* Live data for the pages, fed by the Android app (MainActivity pushes
  * Live._set({...}) patches). In a plain browser there is no HU bridge, so
  * Live.isApp is false and the designs keep their demo values. */
-/* Your own theme colour (Pip page, Customise): replaces the accent colour on every page. */
+/* Your own theme colour, if one was saved: replaces the accent colour on every page. */
 (function () {
   function hex(c) { var m = /^#([0-9a-f]{6})$/i.exec(c || ''); return m ? [parseInt(m[1].slice(0, 2), 16), parseInt(m[1].slice(2, 4), 16), parseInt(m[1].slice(4), 16)] : null; }
   function apply() {

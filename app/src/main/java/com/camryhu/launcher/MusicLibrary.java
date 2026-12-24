@@ -91,14 +91,13 @@ final class MusicLibrary {
     private static android.content.SharedPreferences prefs(Context c) { return c.getSharedPreferences("music", Context.MODE_PRIVATE); }
     private static java.util.Set<String> hiddenSet(Context c) { return new java.util.HashSet<>(prefs(c).getStringSet("hidden", new java.util.HashSet<String>())); }
 
-    /** Hides a song from the list (and from Pip's songs) until "Show hidden songs". */
+    /** Hides a song from the list until "Show hidden songs". */
     static synchronized void hide(Context c, long id) {
         Song s = get(c, id); if (s == null || s.path == null) return;
         java.util.Set<String> h = hiddenSet(c); h.add(s.path);
         prefs(c).edit().putStringSet("hidden", h).apply();
         if (cache != null) cache.remove(s);
         BY_ID.remove(id); hiddenN++;
-        PipSongs.forget();
     }
 
     /** A file failed to play: hide it the same way, so it never comes back as a dead song. */
@@ -107,10 +106,9 @@ final class MusicLibrary {
         java.util.Set<String> h = hiddenSet(c); if (!h.add(path)) return;
         prefs(c).edit().putStringSet("hidden", h).apply();
         synchronized (MusicLibrary.class) { cache = null; }
-        PipSongs.forget();
     }
 
-    static synchronized void unhideAll(Context c) { prefs(c).edit().remove("hidden").apply(); cache = null; PipSongs.forget(); }
+    static synchronized void unhideAll(Context c) { prefs(c).edit().remove("hidden").apply(); cache = null; }
     static synchronized boolean isHidden(Context c, String path) { return path != null && hiddenSet(c).contains(path); }
 
     /** Missing or tiny files (a few seconds of nothing) can't be real songs. */
@@ -159,7 +157,7 @@ final class MusicLibrary {
     }
 
     /** The maker's own audio the user can't delete (Chinese demo tracks and prompts, system folders):
-     *  kept out of the music list and out of Pip's songs. */
+     *  kept out of the music list. */
     static boolean junk(String title, String artist, String path) {
         if (path != null) {
             String p = path.toLowerCase(java.util.Locale.ROOT);

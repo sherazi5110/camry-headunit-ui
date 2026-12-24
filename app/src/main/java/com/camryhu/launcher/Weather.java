@@ -106,11 +106,16 @@ final class Weather {
             JSONObject p = saved.getJSONObject("pos");
             if (!p.optBoolean("guess")) return new double[]{p.getDouble("lat"), p.getDouble("lon"), 0};
         } catch (Exception ignored) { }
-        return new double[]{0, 0, 1}; // the city until the GPS has a fix
+        return null; // no GPS fix yet and no saved place: wait for the GPS
     }
 
     private static void download() {
         double[] pos = position();
+        if (pos == null) {
+            try { LiveState.put("weatherError", new JSONObject().put("at", System.currentTimeMillis()).put("why", "nogps")); } catch (Exception ignored) { }
+            soon(120000, true); // look again in 2 minutes
+            return;
+        }
         String lat = String.format(Locale.ROOT, "%.3f", pos[0]), lon = String.format(Locale.ROOT, "%.3f", pos[1]);
         try {
             String url = "https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon
@@ -137,7 +142,6 @@ final class Weather {
                     if (a.optString(k, "").length() > 0) { place = a.optString(k); break; }
                 }
             } catch (Exception ignored) { }
-            if (place.isEmpty() && pos[2] == 1) place = "the city";
             JSONObject w = new JSONObject();
             w.put("at", System.currentTimeMillis());
             w.put("pos", new JSONObject().put("lat", pos[0]).put("lon", pos[1]).put("guess", pos[2] == 1));

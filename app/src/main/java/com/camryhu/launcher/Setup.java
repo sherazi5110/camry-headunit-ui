@@ -256,8 +256,8 @@ final class Setup {
     }
 
     /**
-     * With root: give the launcher location and microphone access, and switch location on if it is off,
-     * so the weather, speed and Pip's ears work without digging through settings. Runs off the main thread.
+     * With root: give the launcher location and storage access, and switch location on if it is off,
+     * so the weather, speed and music work without digging through settings. Runs off the main thread.
      */
     static void grantAccess(final Context ctx, final Runnable after) {
         final Context c = ctx.getApplicationContext();
@@ -266,8 +266,7 @@ final class Setup {
                 String pkg = c.getPackageName();
                 if (c.checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED)
                     su("pm grant " + pkg + " android.permission.ACCESS_FINE_LOCATION; pm grant " + pkg + " android.permission.ACCESS_COARSE_LOCATION");
-                if (c.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED)
-                    su("pm grant " + pkg + " android.permission.RECORD_AUDIO");
+                if (c.checkSelfPermission(android.Manifest.permission.READ_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED)
                     su("pm grant " + pkg + " android.permission.READ_EXTERNAL_STORAGE");
                 if (!locationOn(c)) {
                     try { if (canWrite(c)) Settings.Secure.putInt(c.getContentResolver(), Settings.Secure.LOCATION_MODE, Settings.Secure.LOCATION_MODE_HIGH_ACCURACY); }

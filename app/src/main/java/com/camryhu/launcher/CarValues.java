@@ -78,7 +78,7 @@ final class CarValues {
                     LiveState.put("gearRaw", ((Number) v).intValue());
                     break;
                 case STEER_ANGLE: {
-                    // Pip turns its wheel with the car's. Sent at most ~12 times a second, and only when it moves.
+                    // Steering angle. Sent at most ~12 times a second, and only when it moves.
                     double a2 = v instanceof Number ? ((Number) v).doubleValue() : v instanceof JSONObject ? ((JSONObject) v).optDouble("value", Double.NaN) : Double.NaN;
                     long t2 = System.currentTimeMillis();
                     if (!Double.isNaN(a2) && Math.abs(a2 - lastSteer) >= 1 && t2 - lastSteerAt > 80) { lastSteer = a2; lastSteerAt = t2; LiveState.put("steer", a2); }

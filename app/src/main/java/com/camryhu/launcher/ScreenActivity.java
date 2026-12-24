@@ -32,6 +32,7 @@ public class ScreenActivity extends Activity implements CarInfoClient.Listener, 
     private SpdMediaClient spdMedia;
     private android.widget.FrameLayout root;
     private MapWidget mapWidget;
+    private InlineVideo video;
     static volatile boolean resumed;
     private final android.content.SharedPreferences.OnSharedPreferenceChangeListener railPrefs =
             new android.content.SharedPreferences.OnSharedPreferenceChangeListener() {
@@ -107,6 +108,7 @@ public class ScreenActivity extends Activity implements CarInfoClient.Listener, 
             @Override
             public void onPageStarted(WebView view, String url, android.graphics.Bitmap icon) {
                 if (mapWidget != null) mapWidget.place(0, 0, 0, 0, false);
+                if (video != null) video.place(0, 0, 0, 0, false);
             }
 
             @Override
@@ -125,6 +127,7 @@ public class ScreenActivity extends Activity implements CarInfoClient.Listener, 
         if (HOME_URL.equals(urlFor(getIntent()))) showCover();
         setContentView(root);
         mapWidget = new MapWidget(this, root, web);
+        video = new InlineVideo(this, root, web);
         root.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
             @Override
             public void onLayoutChange(View v, int l, int t, int r, int b, int ol, int ot, int or, int ob) {
@@ -165,7 +168,6 @@ public class ScreenActivity extends Activity implements CarInfoClient.Listener, 
 
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
-        if (requestCode == Buddy.REQ_MIC) { Buddy.onPermission(this); return; }
         if (requestCode == 2) {
             LiveState.put("storage", MusicLibrary.hasPermission(this));
             return;
@@ -390,27 +392,34 @@ public class ScreenActivity extends Activity implements CarInfoClient.Listener, 
         web.onResume();
         web.resumeTimers();
         snapLater(5000);
+        video.onResume();
     }
 
     @Override
     protected void onPause() {
         resumed = false;
-        Buddy.stop();
         mapWidget.stop();
+        video.onPause();
         if (root != null) { root.removeCallbacks(railWatch); root.removeCallbacks(snap); }
         web.onPause();
         super.onPause();
     }
 
-    /** The old "Car Buddy" companion was removed: delete its downloaded voice and AI files once (about 125 MB). */
+    /** The AI buddy (Pip) was removed: delete its files once — the offline chat model (about 400 MB, if it
+     *  was downloaded), the unpacked voice, and the older companion's voice and AI files. */
     private void removeOldBuddyFiles() {
         final android.content.SharedPreferences p = NavRailService.prefs(this);
-        if (p.getBoolean("oldBuddyGone", false)) return;
+        if (p.getBoolean("pipGone", false)) return;
         final java.io.File ext = getExternalFilesDir(null), in = getFilesDir();
         new Thread(new Runnable() { @Override public void run() {
-            if (ext != null) deleteTree(new java.io.File(ext, "models"));
+            if (ext != null) { deleteTree(new java.io.File(ext, "models")); deleteTree(new java.io.File(ext, "brain")); }
             deleteTree(new java.io.File(in, "models"));
-            p.edit().putBoolean("oldBuddyGone", true).apply();
+            deleteTree(new java.io.File(in, "voice-amy"));
+            for (String name : new String[]{"ears", "pipkeys", "pip"}) {
+                java.io.File sp = new java.io.File(in.getParentFile(), "shared_prefs/" + name + ".xml");
+                if (sp.exists()) sp.delete();
+            }
+            p.edit().putBoolean("pipGone", true).putBoolean("oldBuddyGone", true).apply();
         } }).start();
     }
 
@@ -427,6 +436,7 @@ public class ScreenActivity extends Activity implements CarInfoClient.Listener, 
         gps.stop();
         car.disconnect();
         spdMedia.disconnect();
+        video.destroy();
         web.destroy();
         super.onDestroy();
     }
@@ -478,66 +488,6 @@ public class ScreenActivity extends Activity implements CarInfoClient.Listener, 
                     else Apps.openFor(ScreenActivity.this, label);
                 }
             });
-        }
-
-        /** Robot buddy: start or stop listening; keep = listen again after each phrase. */
-        @JavascriptInterface
-        public void buddyListen(final boolean on, final boolean keep) {
-            runOnUiThread(new Runnable() { @Override public void run() {
-                if (on && !resumed) return; // never open the microphone while another app is on screen
-                Buddy.listen(ScreenActivity.this, on, keep);
-            } });
-        }
-
-        /** Robot buddy: Pip's own voice talks for about ms; the microphone waits so it doesn't hear Pip. */
-        @JavascriptInterface
-        public void buddyBusy(final long ms) {
-            runOnUiThread(new Runnable() { @Override public void run() { Buddy.busy(ms); } });
-        }
-
-        /** Robot buddy: say a line out loud. */
-        @JavascriptInterface
-        public void buddySay(final String text) {
-            runOnUiThread(new Runnable() { @Override public void run() { Buddy.say(ScreenActivity.this, text); } });
-        }
-
-        /** Pip's cute voice (offline neural voice); speed and pitch follow the mood, 1 = normal. */
-        @JavascriptInterface
-        public void pipSay(final String text, final float speed, final float pitch) {
-            if (!CuteVoice.usable()) { runOnUiThread(() -> Buddy.say(ScreenActivity.this, text)); return; }
-            CuteVoice.say(ScreenActivity.this, text, speed, pitch);
-        }
-
-        /** Pip's chat brain: state (pushed as LiveState "brain"), download, delete, and one reply. */
-        @JavascriptInterface public void brainStatus() { Brain.status(ScreenActivity.this); }
-        @JavascriptInterface public void brainGet() { Brain.download(ScreenActivity.this); }
-        @JavascriptInterface public void brainDelete() { Brain.delete(ScreenActivity.this); }
-        @JavascriptInterface public void brainChat(final String json) { Brain.chat(ScreenActivity.this, json); }
-        @JavascriptInterface public void brainWarm(final String json) { Brain.warm(ScreenActivity.this, json); }
-        /** Pip's music player: a random song from the head unit's music, pause/play, stop, and how many songs there are. */
-        @JavascriptInterface public boolean pipSongRandom() { return PipSongs.random(ScreenActivity.this); }
-        @JavascriptInterface public void pipSongPause() { runOnUiThread(PipSongs::pauseToggle); }
-        @JavascriptInterface public void pipSongStop() { runOnUiThread(() -> PipSongs.stop(ScreenActivity.this)); }
-        @JavascriptInterface public int pipSongCount() { return PipSongs.count(ScreenActivity.this); }
-        /** Pip's voice: say this after what it's saying now (no cut-off). */
-        @JavascriptInterface public void pipSayMore(final String text, final double speed, final double pitch) { CuteVoice.sayMore(ScreenActivity.this, text, (float) speed, (float) pitch); }
-
-        /** Which English Pip listens for: "in" (South Asian) or "us". */
-        @JavascriptInterface public void buddyAccent(final String a) { runOnUiThread(() -> Ears.accent(a)); }
-
-        /** Pip's command words (JSON array), for the command-word recogniser. */
-        @JavascriptInterface
-        public void buddyWords(final String json) { Ears.words(json); }
-
-        /** Load Pip's voice now (on opening Pip), so the first line isn't slow. */
-        @JavascriptInterface
-        public void pipWarm() { CuteVoice.warm(ScreenActivity.this); }
-
-        /** Pip's sound settings: {"vol":0..1.5,"bal":-1..1}. */
-        @JavascriptInterface
-        public void pipAudio(final String json) {
-            CuteVoice.settings(json);
-            Buddy.volume = CuteVoice.volume; Buddy.balance = CuteVoice.balance;
         }
 
         /** The car's media volume, 0..1 (the same as the head unit's volume knob for music). */
@@ -646,21 +596,14 @@ public class ScreenActivity extends Activity implements CarInfoClient.Listener, 
         @JavascriptInterface
         public String videos(boolean refresh) { return VideoLibrary.toJson(ScreenActivity.this, refresh); }
 
-        /** Play videos full screen: {"ids":[..],"titles":[..],"index":n}. */
-        @JavascriptInterface
-        public void playVideo(final String json) {
-            runOnUiThread(new Runnable() { @Override public void run() {
-                try {
-                    org.json.JSONObject o = new org.json.JSONObject(json);
-                    org.json.JSONArray a = o.getJSONArray("ids"), t = o.optJSONArray("titles");
-                    long[] ids = new long[a.length()];
-                    String[] titles = new String[a.length()];
-                    for (int i = 0; i < ids.length; i++) { ids[i] = a.getLong(i); titles[i] = t != null ? t.optString(i, "Video") : "Video"; }
-                    VideoActivity.open(ScreenActivity.this, ids, titles, o.optInt("index"));
-                    overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
-                } catch (Exception ignored) { }
-            } });
-        }
+        /** Music page: play videos in its side player: {"ids":[..],"titles":[..],"index":n}. */
+        @JavascriptInterface public void playVideo(final String json) { video.open(json); }
+
+        /** Music page: where the side player's box is (CSS px), or show=false. */
+        @JavascriptInterface public void videoRect(float x, float y, float w, float h, boolean show) { video.place(x, y, w, h, show); }
+
+        /** Music page: {"cmd":"toggle"|"next"|"prev"|"seek"|"decoder"|"full"|"stop","ms":n}. */
+        @JavascriptInterface public void videoCmd(final String json) { video.cmd(json); }
 
         /** Music page: hide a song you don't want (stays hidden), or bring every hidden song back. */
         @JavascriptInterface public void musicHide(long id) { MusicLibrary.hide(ScreenActivity.this, id); }

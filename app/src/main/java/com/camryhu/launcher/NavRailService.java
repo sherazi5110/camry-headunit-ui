@@ -50,9 +50,6 @@ public class NavRailService extends AccessibilityService
     protected void onServiceConnected() {
         super.onServiceConnected();
         Setup.allowInternalApis();
-        // Steering wheel key learning was removed: drop anything learnt before so no button is taken over.
-        PipKeys.prefs(this).edit().remove("code").remove("scan").remove("rawDev").remove("rawKey").remove("trigPkg").remove("trigCls").remove("canId").remove("canVal").apply();
-        try { RawKeys.unwatch(); } catch (Exception ignored) { }
         // Head unit woke up (car started after sleeping): show this home screen.
         wake = new android.content.BroadcastReceiver() {
             @Override public void onReceive(Context c, Intent i) {
@@ -76,12 +73,6 @@ public class NavRailService extends AccessibilityService
     }
 
     private DoorOverlay doors;
-
-    /** Every hardware key passes here first: the steering wheel button for Pip (PipKeys). */
-    @Override
-    protected boolean onKeyEvent(android.view.KeyEvent event) {
-        try { return PipKeys.onKey(this, event); } catch (Exception e) { return false; }
-    }
 
     @Override
     public void onSharedPreferenceChanged(SharedPreferences p, String key) {
@@ -290,20 +281,6 @@ public class NavRailService extends AccessibilityService
         String p = pkg.toString();
         String cls = event.getClassName() == null ? "" : event.getClassName().toString();
         boolean mine = p.equals(getPackageName()) || p.equals("com.android.systemui") || p.equals("android") || cls.startsWith("android.widget") || cls.startsWith("android.app.Dialog");
-        // Learning the steering wheel button by the app it opens.
-        WindowLearner wl = windowLearn;
-        if (wl != null && !mine && !OLD_HOME.equals(p)) { windowLearn = null; wl.opened(p, cls); return; }
-        // The learnt button opened its app: show Pip instead.
-        SharedPreferences kp = PipKeys.prefs(this);
-        String trig = kp.getString("trigPkg", null);
-        if (trig != null && trig.equals(p) && !mine) {
-            String tc = kp.getString("trigCls", "");
-            if (tc.isEmpty() || tc.equals(cls) || !cls.contains(".")) {
-                long now = System.currentTimeMillis();
-                if (now - lastTrig > 1500) { lastTrig = now; performGlobalAction(GLOBAL_ACTION_BACK); PipKeys.open(this, "button"); }
-                return;
-            }
-        }
         if (!mine) Setup.topPkg = p;
         if (!p.equals(getPackageName()) && !OLD_HOME.equals(p) && !p.equals("com.android.systemui") && event.getClassName() != null
                 && !event.getClassName().toString().startsWith("android.widget")) Setup.lastUserApp = System.currentTimeMillis();
@@ -319,9 +296,6 @@ public class NavRailService extends AccessibilityService
     }
 
     static final String OLD_HOME = "com.spd.home";
-    interface WindowLearner { void opened(String pkg, String cls); }
-    static volatile WindowLearner windowLearn;
-    private static long lastTrig;
     private android.content.BroadcastReceiver wake;
     private static long lastWake;
 

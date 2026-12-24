@@ -16,7 +16,7 @@ import org.json.JSONObject;
  * The page edits the order; adding an app goes through the app picker.
  */
 final class Dock {
-    static final String[] BUILT_IN = {"home", "music", "phone", "energy", "car", "lights", "buddy", "nav", "apps", "mem"};
+    static final String[] BUILT_IN = {"home", "music", "phone", "energy", "car", "lights", "nav", "apps", "mem"};
     private static final String PREFS = "dock";
 
     private Dock() {}
@@ -29,7 +29,12 @@ final class Dock {
     static JSONArray items(Context c) {
         String saved = prefs(c).getString("items", null);
         if (saved != null) {
-            try { return new JSONArray(saved); } catch (Exception ignored) { }
+            try {
+                // The AI buddy (Pip) was removed: drop its old button.
+                JSONArray in = new JSONArray(saved), out = new JSONArray();
+                for (int i = 0; i < in.length(); i++) if (!"buddy".equals(in.optString(i))) out.put(in.opt(i));
+                return out;
+            } catch (Exception ignored) { }
         }
         JSONArray a = new JSONArray();
         a.put("home").put("music").put("phone");
@@ -37,7 +42,7 @@ final class Dock {
             String comp = CustomApps.get(c, slot);
             if (comp != null) a.put("app:" + comp);
         }
-        a.put("energy").put("car").put("lights").put("buddy").put("nav").put("apps").put("mem");
+        a.put("energy").put("car").put("lights").put("nav").put("apps").put("mem");
         return a;
     }
 

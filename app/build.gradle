@@ -2,42 +2,6 @@ plugins {
     id 'com.android.application'
 }
 
-// Pip's cute voice: sherpa-onnx (offline neural text to speech, from its GitHub release) and the
-// Piper "Amy" voice, built into the app as assets/voice-amy. Only the English pronunciation data is kept.
-def sherpaVersion = '1.12.40'
-def sherpaAar = file("libs/sherpa-onnx-${sherpaVersion}.aar")
-if (!sherpaAar.exists()) {
-    sherpaAar.parentFile.mkdirs()
-    def url = "https://github.com/k2-fsa/sherpa-onnx/releases/download/v${sherpaVersion}/sherpa-onnx-${sherpaVersion}.aar"
-    logger.lifecycle("Downloading ${url}")
-    def tmp = new File(sherpaAar.path + '.part')
-    new URL(url).withInputStream { input -> tmp.withOutputStream { it << input } }
-    tmp.renameTo(sherpaAar)
-}
-def amyName = 'vits-piper-en_US-amy-medium-int8'
-def amyDir = file('voice-assets/voice-amy')
-if (!new File(amyDir, 'tokens.txt').exists()) {
-    def tar = file("libs/${amyName}.tar.bz2")
-    if (!tar.exists()) {
-        tar.parentFile.mkdirs()
-        def url = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/${amyName}.tar.bz2"
-        logger.lifecycle("Downloading ${url}")
-        def tmp = new File(tar.path + '.part')
-        new URL(url).withInputStream { input -> tmp.withOutputStream { it << input } }
-        tmp.renameTo(tar)
-    }
-    def unpacked = file('libs/amy-unpacked')
-    project.delete(unpacked, amyDir)
-    project.copy { from tarTree(resources.bzip2(tar)); into unpacked }
-    project.copy {
-        from new File(unpacked, amyName)
-        into amyDir
-        // Other languages' word lists are not needed: keeps the app about 15 MB smaller.
-        exclude { d -> !d.isDirectory() && d.name.endsWith('_dict') && d.name != 'en_dict' }
-        exclude 'MODEL_CARD'
-    }
-}
-
 def runNumber = (System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
 
 android {
@@ -51,37 +15,9 @@ android {
         versionCode runNumber
         versionName "0.1." + runNumber
 
-        ndk {
-            abiFilters 'arm64-v8a', 'armeabi-v7a' // the head unit is ARM; leave out the emulator builds
-        }
-        externalNativeBuild {
-            cmake {
-                arguments '-DCMAKE_BUILD_TYPE=Release'
-                cppFlags '-O3'
-            }
-        }
-    }
-
-    // Pip's chat brain: llama.cpp (CPU) built from source; the model itself is downloaded on the head unit.
-    externalNativeBuild {
-        cmake {
-            path 'src/main/cpp/CMakeLists.txt'
-            version '3.22.1'
-        }
-    }
-
-    sourceSets {
-        main { assets.srcDirs += ['voice-assets'] }
-    }
-
-    androidResources {
-        noCompress 'ort', 'onnx' // speech models load straight from the APK, much faster
     }
 
     packaging {
-        jniLibs {
-            useLegacyPackaging true // keep the speech library compressed in the APK
-        }
         resources {
             excludes += ['META-INF/DEPENDENCIES', 'META-INF/LICENSE*', 'META-INF/NOTICE*', 'META-INF/versions/9/module-info.class']
         }
@@ -120,10 +56,6 @@ android {
 }
 
 dependencies {
-    // Offline speech recognition (Vosk) and the JNA bridge it uses, as Android libraries.
-    // Offline neural voice for Pip (its Java API is written in Kotlin, so it needs the Kotlin library).
-    implementation files("libs/sherpa-onnx-${sherpaVersion}.aar")
-    implementation 'org.jetbrains.kotlin:kotlin-stdlib:1.9.24'
     // Video files in the Music page: ExoPlayer (Media3). 1.4.x is the last line that builds with compileSdk 34.
     implementation 'androidx.media3:media3-exoplayer:1.4.1'
 }
