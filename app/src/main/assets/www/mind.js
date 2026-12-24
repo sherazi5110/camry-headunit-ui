@@ -409,6 +409,7 @@
     /* a line was said: now start the next thing */
     if (this.mindNext) {
       var nx = this.mindNext;
+      if (now - (this.userT || 0) < 20000) { this.mindNext = null; return false; } /* you tapped something: drop the plan */
       if (now < nx.at) return true;
       if (this.showing && this.mood !== (nx.d.face || 'happy')) { if (now - nx.at > 20000) this.mindNext = null; return true; }
       this.mindNext = null;

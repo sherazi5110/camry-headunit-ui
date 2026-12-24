@@ -149,16 +149,36 @@
 
   /* ---------- hands-free ride games ---------- */
   var TRIVIA = [
-    ['How many legs does a spider have?', 'Eight! 🕷️'], ['What\'s the biggest planet?', 'Jupiter! 🪐'], ['What do bees make?', 'Honey! 🍯'],
-    ['Which animal is the fastest on land?', 'The cheetah! 🐆'], ['How many wheels does a tricycle have?', 'Three! 🚲'], ['What colour do you get mixing blue and yellow?', 'Green! 💚'],
-    ['What\'s the capital of Australia?', 'Canberra! 🇦🇺'], ['Which bird can\'t fly but runs really fast in Australia?', 'The emu! 🦤'], ['How many days in a leap year?', '366! 📅'],
-    ['What\'s frozen water called?', 'Ice! 🧊'], ['Which planet is called the Red Planet?', 'Mars! 🔴'], ['What do caterpillars turn into?', 'Butterflies! 🦋'],
-    ['How many hours in a day?', '24! ⏰'], ['What gas do plants breathe in?', 'Carbon dioxide! 🌱'], ['What\'s the largest ocean?', 'The Pacific! 🌊'],
-    ['Which animal has a pouch and hops?', 'A kangaroo! 🦘'], ['What does a hybrid car use besides petrol?', 'Electricity! ⚡'], ['How many sides does a hexagon have?', 'Six! ⬡'],
-    ['What is the hottest planet?', 'Venus! Even hotter than Mercury! 🔥'], ['What\'s the tallest animal?', 'The giraffe! 🦒'], ['How many colours in a rainbow?', 'Seven! 🌈'],
-    ['What do you call a baby kangaroo?', 'A joey! 🦘'], ['Which way does the sun rise?', 'In the east! 🌅'], ['What\'s 7 times 8?', '56! 🧮'],
-    ['What\'s the biggest reef in the world?', 'The Great Barrier Reef! 🐠'], ['How many continents are there?', 'Seven! 🌍'], ['What sound does a kookaburra make?', 'It laughs! Koo-koo-ka-ka-ka! 😆'],
-    ['How many minutes in an hour?', 'Sixty! ⏱️'], ['What is the Northern Territory\'s capital?', 'the city! 🐊'], ['What\'s the opposite of north?', 'South! 🧭']
+    ['How many legs does a spider have?', 'Eight! 🕷️', ['Six', 'Ten']],
+    ['What\'s the biggest planet?', 'Jupiter! 🪐', ['Saturn', 'Earth']],
+    ['What do bees make?', 'Honey! 🍯', ['Milk', 'Jam']],
+    ['Which animal is the fastest on land?', 'The cheetah! 🐆', ['The lion', 'The horse']],
+    ['How many wheels does a tricycle have?', 'Three! 🚲', ['Two', 'Four']],
+    ['What colour do you get mixing blue and yellow?', 'Green! 💚', ['Purple', 'Orange']],
+    ['What\'s the capital of Australia?', 'Canberra! 🇦🇺', ['Sydney', 'Melbourne']],
+    ['Which bird can\'t fly but runs really fast in Australia?', 'The emu! 🦤', ['The kiwi', 'The penguin']],
+    ['How many days in a leap year?', '366! 📅', ['365', '360']],
+    ['What\'s frozen water called?', 'Ice! 🧊', ['Steam', 'Snow']],
+    ['Which planet is called the Red Planet?', 'Mars! 🔴', ['Venus', 'Jupiter']],
+    ['What do caterpillars turn into?', 'Butterflies! 🦋', ['Bees', 'Beetles']],
+    ['How many hours in a day?', '24! ⏰', ['12', '48']],
+    ['What gas do plants breathe in?', 'Carbon dioxide! 🌱', ['Oxygen', 'Helium']],
+    ['What\'s the largest ocean?', 'The Pacific! 🌊', ['The Atlantic', 'The Indian']],
+    ['Which animal has a pouch and hops?', 'A kangaroo! 🦘', ['A koala', 'A wombat']],
+    ['What does a hybrid car use besides petrol?', 'Electricity! ⚡', ['Wind', 'Water']],
+    ['How many sides does a hexagon have?', 'Six! ⬡', ['Five', 'Eight']],
+    ['What is the hottest planet?', 'Venus! Even hotter than Mercury! 🔥', ['Mercury', 'Mars']],
+    ['What\'s the tallest animal?', 'The giraffe! 🦒', ['The elephant', 'The camel']],
+    ['How many colours in a rainbow?', 'Seven! 🌈', ['Five', 'Nine']],
+    ['What do you call a baby kangaroo?', 'A joey! 🦘', ['A cub', 'A pup']],
+    ['Which way does the sun rise?', 'In the east! 🌅', ['In the west', 'In the north']],
+    ['What\'s 7 times 8?', '56! 🧮', ['54', '64']],
+    ['What\'s the biggest reef in the world?', 'The Great Barrier Reef! 🐠', ['Ningaloo', 'The Coral Sea']],
+    ['How many continents are there?', 'Seven! 🌍', ['Five', 'Nine']],
+    ['What sound does a kookaburra make?', 'It laughs! Koo-koo-ka-ka-ka! 😆', ['It barks', 'It hoots']],
+    ['How many minutes in an hour?', 'Sixty! ⏱️', ['100', '30']],
+    ['What is the Northern Territory\'s capital?', 'the city! 🐊', ['the centre', 'the river town']],
+    ['What\'s the opposite of north?', 'South! 🧭', ['East', 'West']]
   ];
   var WYR = [
     'Would you rather fly like a bird or swim like a dolphin? 🐦🐬', 'Would you rather have a pet dinosaur or a pet dragon? 🦖🐉', 'Would you rather eat only pizza or only ice cream forever? 🍕🍦',
@@ -177,29 +197,68 @@
     var at = function (ms, fn) { self.rideTs.push(setTimeout(function () { if (self.rideOn) fn(); }, ms)); };
     this.rideStop(); this.rideOn = true; this.rideTs = [];
     if (kind === 'trivia') {
-      var qs = [this.deck('trivia', TRIVIA), this.deck('trivia', TRIVIA), this.deck('trivia', TRIVIA)];
-      this.play('smart', 'Quiz time! 🧠 Shout out the answer!', 5000);
-      qs.forEach(function (q, i) { at(4500 + i * 15000, function () { self.faceOnly('curious'); self.bubble(q[0]); self.say(q[0]); }); at(13000 + i * 15000, function () { self.faceOnly('excited'); self.bubble(q[1]); self.say(q[1]); self.sfx('ding'); }); });
-      at(49000, function () { self.play('proud', 'You\'re so smart! 🏆', 5000); self.rideOn = false; });
-      return 52000;
+      /* No listening: each question shows big answer buttons to tap. No tap, and Pip tells the answer itself. */
+      var qs = [this.deck('trivia', TRIVIA), this.deck('trivia', TRIVIA), this.deck('trivia', TRIVIA)], score = 0;
+      this.play('smart', 'Quiz time! 🧠 Tap the right answer!', 5000);
+      var ask = function (i) {
+        if (i >= qs.length) { self.choices(null); self.play('proud', score === qs.length ? 'All ' + score + ' right! You\'re a genius! 🏆' : 'You got ' + score + ' out of ' + qs.length + '! 🏆', 5000); at(5500, function () { self.rideOn = false; }); return; }
+        var q = qs[i], right = q[1].replace(/[!.].*$/, '').trim(), opts = [right].concat(q[2] || []).sort(function () { return Math.random() - .5; }), done = false;
+        var reveal = function (pick) {
+          if (done) return; done = true; clearTimeout(self.quizT);
+          var ok = pick === right; if (ok) score++;
+          self.choices(opts, null, right, pick);
+          self.faceOnly(pick == null ? 'excited' : ok ? 'celebrate' : 'cheeky');
+          var line = pick == null ? q[1] : ok ? self.pick(['Yes! ', 'Correct! ', 'You got it! ']) + q[1] : 'Nope! It\'s ' + q[1];
+          self.bubble(line); self.say(line.replace(/ [^ ]*$/, function (e) { return /[a-z0-9]/i.test(e) ? e : ''; })); self.sfx(ok ? 'ding' : 'buzz');
+          at(4200, function () { ask(i + 1); });
+        };
+        self.faceOnly('curious'); self.bubble(q[0]); self.say(q[0]);
+        self.choices(opts, reveal);
+        clearTimeout(self.quizT); self.quizT = setTimeout(function () { if (self.rideOn) reveal(null); }, 14000);
+      };
+      at(4500, function () { ask(0); });
+      return 75000;
     }
     if (kind === 'wyr') {
       var w = [this.deck('wyr', WYR), this.deck('wyr', WYR)];
-      w.forEach(function (q, i) { at(i * 16000, function () { self.faceOnly('thinking'); self.bubble(q); self.say(q); }); at(i * 16000 + 9000, function () { self.faceOnly('cheeky'); var a = self.pick(WYR_PIP); self.bubble(a); self.say(a); }); });
-      at(32000, function () { self.rideOn = false; });
-      return 33000;
+      var wyr = function (i) {
+        if (i >= w.length) { self.choices(null); self.rideOn = false; return; }
+        var q = w[i], m = /^Would you rather (.+?) or (.+?)\?/.exec(q), done = false;
+        var cap = function (x) { return x.charAt(0).toUpperCase() + x.slice(1); };
+        var opts = m ? [cap(m[1]), cap(m[2])] : ['The first one', 'The second one'], mine = Math.random() < .5 ? 0 : 1;
+        var answer = function (pick) {
+          if (done) return; done = true; clearTimeout(self.quizT);
+          self.choices(opts, null, opts[mine], pick);
+          var line = pick == null ? 'I pick: ' + opts[mine].toLowerCase() + '! 😎' : pick === opts[mine] ? self.pick(['Me too! High five! 🙌', 'Same! Great minds! 😎']) : self.pick(['Ooh! I\'d pick ' + opts[mine].toLowerCase() + '! 😆', 'Really? I\'d go ' + opts[mine].toLowerCase() + '! 🤔']);
+          self.faceOnly(pick == null || pick === opts[mine] ? 'excited' : 'cheeky'); self.bubble(line); self.say(line);
+          at(5000, function () { wyr(i + 1); });
+        };
+        self.faceOnly('thinking'); self.bubble(q); self.say(q); self.choices(opts, answer);
+        clearTimeout(self.quizT); self.quizT = setTimeout(function () { if (self.rideOn) answer(null); }, 14000);
+      };
+      wyr(0);
+      return 45000;
     }
     if (kind === 'spy') {
-      var s = this.pick(SPY);
-      this.play('cheeky', 'I spy with my little eye... something ' + s[0] + '! 👀', 9000);
-      at(12000, function () { self.bubble('Give up? It\'s... ' + s[1]); self.say('Give up? It\'s ' + s[1]); self.faceOnly('laugh'); });
-      at(20000, function () { self.rideOn = false; });
-      return 21000;
+      var s = this.pick(SPY), thing = s[1].replace(/[!.].*$/, '').replace(/^an? |^the /, '').trim(), done = false;
+      var opts = [thing].concat(SPY.filter(function (x) { return x !== s; }).sort(function () { return Math.random() - .5; }).slice(0, 2).map(function (x) { return x[1].replace(/[!.].*$/, '').replace(/^an? |^the /, '').trim(); }));
+      opts.sort(function () { return Math.random() - .5; }); opts = opts.map(function (x) { return x.charAt(0).toUpperCase() + x.slice(1); }); thing = thing.charAt(0).toUpperCase() + thing.slice(1);
+      this.play('cheeky', 'I spy with my little eye... something ' + s[0] + '! 👀 Tap your guess!', 9000);
+      var spyEnd = function (pick) {
+        if (done) return; done = true; clearTimeout(self.quizT); self.choices(opts, null, thing, pick);
+        var line = pick == null ? 'Give up? It\'s... ' + s[1] : pick === thing ? 'Yes! It\'s ' + s[1] : 'Nope! It\'s ' + s[1];
+        self.bubble(line); self.say(line); self.faceOnly(pick === thing ? 'celebrate' : 'laugh'); if (pick === thing) self.sfx('ding');
+        at(5000, function () { self.choices(null); self.rideOn = false; });
+      };
+      at(2500, function () { self.choices(opts, spyEnd); });
+      clearTimeout(self.quizT); self.quizT = setTimeout(function () { if (self.rideOn) spyEnd(null); }, 16000);
+      return 22000;
     }
     if (kind === 'count') {
-      this.play('excited', 'Let\'s count white cars for one minute! Ready... go! 🚗', 6000);
+      this.play('excited', 'Let\'s count white cars for one minute! Tap the button for each one! 🚗', 6000);
+      var n = 0; at(1500, function () { self.choices(['🚗 White car! (0)'], function () { n++; self.sfx('pop'); var b = document.querySelector('.bd-choiceLay .bd-choice'); if (b) b.textContent = '🚗 White car! (' + n + ')'; return true; }); });
       at(30000, function () { self.bubble('Halfway! How many so far? 🤔'); self.say('Halfway! How many so far?'); });
-      at(62000, function () { self.faceOnly('celebrate'); self.bubble('Time! I counted ' + (4 + Math.floor(Math.random() * 9)) + '. Did you beat me? 🏁'); self.sfx('fanfare'); self.rideOn = false; });
+      at(62000, function () { self.faceOnly('celebrate'); var me = 4 + Math.floor(Math.random() * 9); self.choices(null); self.bubble(n ? 'Time! You got ' + n + ', I counted ' + me + '. ' + (n >= me ? 'You win! 🏁' : 'I win! 😎') : 'Time! I counted ' + me + '. Did you beat me? 🏁'); self.sfx('fanfare'); self.rideOn = false; });
       return 64000;
     }
     /* bingo: big tiles a passenger can tap; Pip ticks them off too sometimes */
@@ -217,7 +276,26 @@
     at(90000, function () { self.bubble('Bingo time\'s up! Good spotting! 🎯'); self.rideStop(); });
     return 92000;
   };
-  M.rideStop = function () { (this.rideTs || []).forEach(clearTimeout); this.rideTs = []; this.rideOn = false; var lay = this.playLayer && this.playLayer(); if (lay) lay.innerHTML = ''; };
+  /* Big tappable answer buttons on the right of the screen (no listening). opts: labels; onPick(label) is called once,
+     or keeps the buttons when it returns true (a tap counter). right/pick colour the answer after it is given. null clears. */
+  M.choices = function (opts, onPick, right, pick) {
+    /* their own layer on top, so nothing else that clears the play layer takes the buttons away */
+    var root = this.$ && this.$('bd-root'); if (!root) return;
+    var lay = root.querySelector('.bd-choiceLay');
+    if (!lay) { lay = document.createElement('div'); lay.className = 'bd-choiceLay'; lay.style.cssText = 'position:absolute;left:0;top:0;width:1920px;height:720px;pointer-events:none;z-index:40'; root.appendChild(lay); }
+    [].slice.call(lay.querySelectorAll('.bd-choice')).forEach(function (e) { e.remove(); });
+    if (!opts) return;
+    var self = this, h = opts.length > 2 ? 104 : 120, gap = 18, top = 360 - (opts.length * h + (opts.length - 1) * gap) / 2;
+    opts.forEach(function (o, i) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'bd-rps bd-choice';
+      var col = right == null ? 'rgba(14,22,34,.94)' : o === right ? '#2FD27A' : o === pick ? '#E0444E' : 'rgba(14,22,34,.6)';
+      b.style.cssText = 'left:1290px;top:' + (top + i * (h + gap)) + 'px;width:580px;height:' + h + 'px;font-size:' + (o.length > 26 ? 30 : 38) + 'px;line-height:1.15;padding:8px 18px;color:' + (right != null && (o === right) ? '#04210F' : '#fff') + ';background:' + col + ';white-space:normal;text-align:center;font-weight:700';
+      b.textContent = (right != null && o === right ? '✅ ' : right != null && o === pick ? '❌ ' : '') + o;
+      if (onPick) b.addEventListener('click', function (ev) { ev.stopPropagation(); if (self.touched) self.touched(); if (onPick(o) !== true) onPick = null; });
+      lay.appendChild(b);
+    });
+  };
+  M.rideStop = function () { clearTimeout(this.quizT); this.choices(null); (this.rideTs || []).forEach(clearTimeout); this.rideTs = []; this.rideOn = false; var lay = this.playLayer && this.playLayer(); if (lay) lay.innerHTML = ''; };
 
   window.PIP_LIFE2 = window.PIP_LIFE2 || {};
   window.PIP_LIFE2.x_ride = { w: 1.6, drive: 1, time: { night: .5 }, need: function (n) { return n.fun < 60 ? 1.5 : .9; } };

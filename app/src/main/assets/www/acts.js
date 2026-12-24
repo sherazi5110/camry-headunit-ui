@@ -68,7 +68,7 @@
 
   /* ---------- the engine ---------- */
   /* [shoulder dx, dy, angle] (body units) that put the right hand at the mouth / on top of the head */
-  var MOUTH = window.PIP_MOUTH || [-40, -150, 150], HEADT = window.PIP_HEADT || [-60, -330, 175];
+  var MOUTH = window.PIP_MOUTH || [-40, -62, 126], HEADT = window.PIP_HEADT || [-60, -330, 175];
   function rx2(p) { return p.bodyRx(); }
   function ctx(p, v) {
     var T = v.tempo || 1;
@@ -96,7 +96,7 @@
       swing: function (s, degs, ms, n) { return p.armSwing(s, degs, { duration: ms, iterations: n || 1, easing: 'ease-in-out' }); },
       kick: function (s, lift, fwd, ms) { p.kickFoot(s, lift, fwd, ms); },
       hop: function (h, ms, n) { p.hop(h, ms, n); },
-      walk: function (rx, ms, face) { p.walkX(rx, ms, face); },
+      walk: function (rx, ms, face, endDeg) { p.walkX(rx, ms, face, endDeg); },
       home: function (ms) { if (Math.abs(p.bx || 0) > 3) p.walkX(960, ms || 900); },
       turn: function (d, ms) { p.turnTo(d, ms || 350); },
       face: function (f) { p.faceOnly(f); },
@@ -149,7 +149,9 @@
       footy: '<rect width="300" height="180" fill="#3FAE5A"/><path d="M150 0v180" stroke="#F4F8FF" stroke-width="4"/><circle cx="150" cy="90" r="30" stroke="#F4F8FF" stroke-width="4" fill="none"/><circle class="g1" cx="150" cy="90" r="9" fill="#F4F8FF"/><rect class="g2" x="250" y="60" width="40" height="60" fill="none" stroke="#F4F8FF" stroke-width="4"/>',
       fight: '<rect width="300" height="180" fill="#5B2A86"/><rect y="150" width="300" height="30" fill="#2C1640"/><rect class="g2" x="80" y="90" width="34" height="60" rx="8" fill="#E5484D"/><rect class="g1" x="190" y="90" width="34" height="60" rx="8" fill="#4FD1FF"/>'
     }[game];
-    var el = c.prop('<svg width="100%" height="100%" viewBox="0 0 320 230" style="overflow:visible"><rect x="0" y="0" width="320" height="200" rx="14" fill="#14161B" stroke="#2C3240" stroke-width="6"/><svg x="10" y="10" width="300" height="180" viewBox="0 0 300 180">' + inner + '</svg><path d="M60 200l-20 30M260 200l20 30" stroke="#2C3240" stroke-width="8"/></svg>', 1420, 640, 560, 400);
+    /* the TV on the wall between the windows; Pip walks to the side and plays turned three-quarters (face showing) */
+    var el = c.v.p.wallTV('<svg width="100%" height="100%" viewBox="0 0 300 180" preserveAspectRatio="none">' + inner + '</svg>');
+    c.walk(2150, 1100, true, -40); c.at(6300, function () { c.walk(960, 700); });
     if (el) {
       var g1 = el.querySelector('.g1'), g2 = el.querySelector('.g2');
       if (g1 && g1.animate) c.at(0, function () { c.v.p.anim(g1, [{ transform: 'translate(0,0)' }, { transform: 'translate(' + (game === 'race' ? '0,40px' : game === 'jump' ? '-160px,0' : game === 'space' ? '60px,30px' : game === 'puzzle' ? '0,90px' : game === 'footy' ? '100px,-20px' : '-50px,0') + ')' }], { duration: 1400, iterations: 5, easing: 'linear' }); });
@@ -314,12 +316,12 @@
       });
     },
     moves: {
-      'Racing game': function (c) { screen(c, 'race'); c.every(0, 600, 5400, function (i) { c.tilt(i % 2 ? 8 : -8, 600, 1); }); c.sfx('vroom'); c.bub('Racing! Lean into the corners! 🏎️'); F.games.end(c, 'Racing'); },
-      'Platform jumper': function (c) { screen(c, 'jump'); c.every(500, 900, 5400, function () { c.hop(30, 300); c.sfx('boing'); }); c.bub('Jump! Jump! Get the coin! 🪙'); F.games.end(c, 'Jumper'); },
-      'Space shooter': function (c) { screen(c, 'space'); c.every(300, 400, 5400, function () { c.sfx('pew'); }); c.bub('Pew pew! Space invaders incoming! 🚀'); F.games.end(c, 'Space'); },
-      'Block puzzle': function (c) { screen(c, 'puzzle'); c.face('thinking'); c.every(500, 1200, 5400, function () { c.sfx('tap'); }); c.bub('Hmm... this block goes... here! 🧩'); F.games.end(c, 'Puzzle'); },
-      'Football game': function (c) { screen(c, 'footy'); c.every(300, 700, 5400, function () { c.sfx('tap'); }); c.bub('He shoots... ⚽'); F.games.end(c, 'Footy'); },
-      'Fighting game': function (c) { screen(c, 'fight'); c.every(0, 250, 5400, function (i) { if (i % 2) c.sfx('punch'); }); c.bub('Button mashing! It\'s a strategy! 🎮'); F.games.end(c, 'Fighting'); }
+      'Racing game': function (c) { screen(c, 'race'); c.every(1200, 600, 5400, function (i) { c.tilt(i % 2 ? 8 : -8, 600, 1); }); c.sfx('vroom'); c.bub('Racing! Lean into the corners! 🏎️'); F.games.end(c, 'Racing'); },
+      'Platform jumper': function (c) { screen(c, 'jump'); c.every(1200, 900, 5400, function () { c.hop(30, 300); c.sfx('boing'); }); c.bub('Jump! Jump! Get the coin! 🪙'); F.games.end(c, 'Jumper'); },
+      'Space shooter': function (c) { screen(c, 'space'); c.every(1200, 400, 5400, function () { c.sfx('pew'); }); c.bub('Pew pew! Space invaders incoming! 🚀'); F.games.end(c, 'Space'); },
+      'Block puzzle': function (c) { screen(c, 'puzzle'); c.face('thinking'); c.every(1200, 1200, 5400, function () { c.sfx('tap'); }); c.bub('Hmm... this block goes... here! 🧩'); F.games.end(c, 'Puzzle'); },
+      'Football game': function (c) { screen(c, 'footy'); c.every(1200, 700, 5400, function () { c.sfx('tap'); }); c.bub('He shoots... ⚽'); F.games.end(c, 'Footy'); },
+      'Fighting game': function (c) { screen(c, 'fight'); c.every(1200, 250, 5400, function (i) { if (i % 2) c.sfx('punch'); }); c.bub('Button mashing! It\'s a strategy! 🎮'); F.games.end(c, 'Fighting'); }
     }
   };
 
@@ -384,6 +386,7 @@
   };
   /* a little kitchen counter to the right with the right appliance on it */
   var KIT = {
+    hob: '<rect x="20" y="10" width="200" height="34" rx="6" fill="#2C3240"/><circle cx="80" cy="27" r="12" fill="#E5482B" opacity=".85"/><circle cx="160" cy="27" r="12" fill="#3A3F4B"/>',
     stove: '<rect x="20" y="10" width="200" height="34" rx="6" fill="#2C3240"/><circle cx="80" cy="27" r="12" fill="#E5482B" opacity=".8"/><circle cx="160" cy="27" r="12" fill="#3A3F4B"/><path class="ck-a" d="M44 -150h152l-12 150H56z" fill="#9AA3B2" stroke="#5A6270" stroke-width="6"/><path d="M30 -150h180" stroke="#5A6270" stroke-width="10" stroke-linecap="round"/><path class="ck-s" d="M90 -170q-12 -30 0 -60M130 -170q-12 -30 0 -60" stroke="#DDE3EC" stroke-width="6" fill="none" opacity=".7"/>',
     toaster: '<rect x="40" y="-120" width="160" height="130" rx="30" fill="#C9CED8" stroke="#8A93A3" stroke-width="6"/><rect x="70" y="-126" width="36" height="12" rx="4" fill="#3A3F4B"/><rect x="134" y="-126" width="36" height="12" rx="4" fill="#3A3F4B"/><rect class="ck-a" x="196" y="-80" width="24" height="14" rx="5" fill="#E5482B"/><g class="ck-t"><rect x="74" y="-150" width="30" height="40" rx="8" fill="#E3B55B"/><rect x="138" y="-150" width="30" height="40" rx="8" fill="#E3B55B"/></g>',
     bowl: '<path d="M30 -60h180q0 70 -90 70t-90 -70z" fill="#F4F8FF" stroke="#9AA3B2" stroke-width="6"/><g class="ck-t"><circle cx="80" cy="-64" r="18" fill="#E5482B"/><circle cx="120" cy="-70" r="18" fill="#5BD06A"/><circle cx="160" cy="-64" r="18" fill="#F2C94C"/><circle cx="100" cy="-80" r="14" fill="#9B5CF6"/></g>',
@@ -399,8 +402,10 @@
         var how = HOW[d[0]], k = null;
         c.bub('Cooking ' + d[0].toLowerCase() + '! ' + d[1]);
         if (how === 'pan') {
-          c.tools(['pan', 'chefhat']); c.pose('cook');
-          c.every(300, 700, 5600, function (i) { c.sfx('sizzle'); c.fx('steam'); c.arm('L', i % 2 ? -20 : -45); });
+          /* At the hob, turned to it, the pan held out over the flame and shaken now and then. */
+          k = kitchen(c, 'hob'); c.tools(['pan', 'chefhat']); c.walk(1180, 900, false); c.at(950, function () { c.turn(40); c.pose('point'); });
+          c.every(1100, 700, 1800, function (i) { c.sfx('sizzle'); c.fx('steam'); c.arm('R', i % 2 ? -20 : -28); });
+          c.every(4300, 700, 1300, function (i) { c.sfx('sizzle'); c.fx('steam'); c.arm('R', i % 2 ? -20 : -28); });
           c.at(3000, function () { var h = c.hand('R'); var f = c.prop('<div style="font-size:110px;line-height:1">' + d[1] + '</div>', 0, 0, 110, 110); if (f) c.fly(f, [[h[0] + 20, h[1] - 140], [h[0] + 20, h[1] - 520, 360], [h[0] + 20, h[1] - 140, 720]], 1100); c.arm('R', -70); c.at(300, function () { c.arm('R', -40); }); c.sfx('whoosh'); c.bub('Flip! 🤹'); });
         } else {
           k = kitchen(c, how); c.tools(['chefhat', how === 'stove' || how === 'bowl' ? 'spoon' : 'spatula']); c.walk(1180, 900, false); c.at(950, function () { c.turn(40); c.pose('point'); });
@@ -457,7 +462,7 @@
     ['joke', function (c) { c.face('laugh'); c.robo('giggle', 'laugh'); var j = c.v.p.deck ? c.v.p.deck('jokes', c.v.p.constructor.JOKES) : 'Why was the robot bored? It had nothing to process!'; c.bub(j); }],
     ['star jumps', function (c) { c.face('energetic'); c.pose('stretch'); c.hop(150, 700, 3); c.bub('Star jumps make everything better! ⭐'); }],
     ['sing', function (c) { c.face('singing'); c.pose('sing'); c.fx('note'); c.sfx('sing'); c.bub('🎶 Don\'t worry, be happy! 🎶'); }],
-    ['air guitar', function (c) { c.face('cool'); c.pose('strum'); c.hop(30, 400, 5); c.sfx('power'); c.bub('Air guitar solo! 🎸 Wheedle-dee-dee!'); }]];
+    ['guitar solo', function (c) { c.face('cool'); c.tools(['guitar']); c.pose('strum'); c.hop(30, 400, 5); c.sfx('power'); c.bub('Guitar solo! 🎸 Wheedle-dee-dee!'); }]];
   F.bored = { label: 'Bored, then cheering up', vars: function () { return CHEER.map(function (x) { return { name: 'cheers up with ' + x[0], cheer: x[1] }; }); }, start: function () {}, moves: {} };
   BORED.forEach(function (b) { F.bored.moves[b[0]] = function (c) { b[1](c); c.at(3600, function () { c.face('thinking'); c.bub('Hmm. Wait. I know!'); c.look(0, 0); c.turn(0); }); c.at(4300, function () { c.v.cheer(c); c.v.p.need('fun', 6); }); }; });
 
