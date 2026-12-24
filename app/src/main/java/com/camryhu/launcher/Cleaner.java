@@ -96,6 +96,71 @@ final class Cleaner {
         LiveState.put("cleanup", o);
     }
 
+    /* ---------------- automatic, gentle clean-up ----------------
+     * Every 3 minutes: if free memory is low (under a fifth of it, or under 400 MB), apps sitting in
+     * the background are closed, the way Android itself would close them. Nothing on screen, nothing
+     * playing music, the navigation app while guiding, the keyboard and the head unit's own parts
+     * are left alone, and apps are not force-stopped, so they reopen where they were. */
+    private static android.os.Handler autoH;
+    private static long lastAuto;
+    private static final String AUTO_PREF = "autoClean";
+
+    static boolean autoOn(Context c) { return NavRailService.prefs(c).getBoolean(AUTO_PREF, true); }
+
+    static void setAuto(Context c, boolean on) {
+        NavRailService.prefs(c).edit().putBoolean(AUTO_PREF, on).apply();
+        LiveState.put("autoClean", on);
+    }
+
+    static synchronized void autoStart(Context ctx) {
+        final Context c = ctx.getApplicationContext();
+        LiveState.put("autoClean", autoOn(c));
+        if (autoH != null) return;
+        android.os.HandlerThread t = new android.os.HandlerThread("auto-clean", android.os.Process.THREAD_PRIORITY_BACKGROUND);
+        t.start();
+        autoH = new android.os.Handler(t.getLooper());
+        autoH.postDelayed(new Runnable() { @Override public void run() {
+            try { autoCheck(c); } catch (Throwable ignored) { }
+            autoH.postDelayed(this, 180_000);
+        } }, 90_000);
+    }
+
+    private static void autoCheck(Context c) {
+        if (running || !autoOn(c)) return;
+        ActivityManager am = (ActivityManager) c.getSystemService(Context.ACTIVITY_SERVICE);
+        ActivityManager.MemoryInfo mi = new ActivityManager.MemoryInfo();
+        am.getMemoryInfo(mi);
+        long low = Math.max(400L << 20, mi.totalMem / 5);
+        LiveState.put("memFreeMb", mi.availMem >> 20);
+        if (!mi.lowMemory && mi.availMem > low) return;
+        long now = System.currentTimeMillis();
+        if (now - lastAuto < 8 * 60_000) return;
+        lastAuto = now;
+        running = true;
+        try {
+            long before = mi.availMem;
+            Set<String> keep = keepList(c);
+            String top = Setup.topPkg;
+            if (top != null) keep.add(top);
+            int closed = 0;
+            for (ApplicationInfo ai : c.getPackageManager().getInstalledApplications(0)) {
+                String pkg = ai.packageName;
+                if (keep.contains(pkg) || AppsActivity.isProtected(pkg) || pkg.startsWith("com.spd.")) continue;
+                if ((ai.flags & ApplicationInfo.FLAG_STOPPED) != 0) continue;
+                try { am.killBackgroundProcesses(pkg); closed++; } catch (RuntimeException ignored) { }
+            }
+            Setup.su("am kill-all"); // with root: every cached background process Android considers safe to close
+            try { Thread.sleep(1500); } catch (InterruptedException ignored) { }
+            long freed = Math.max(0, (avail(am) - before) >> 20);
+            JSONObject o = new JSONObject();
+            try { o.put("state", "auto"); o.put("freedMb", freed); o.put("closed", closed); o.put("at", now); } catch (Exception ignored) { }
+            LiveState.put("cleanup", o);
+            LiveState.put("memFreeMb", avail(am) >> 20);
+        } finally {
+            running = false;
+        }
+    }
+
     /** Free memory now, in MB, for the page. */
     static long availMb(Context c) {
         ActivityManager am = (ActivityManager) c.getSystemService(Context.ACTIVITY_SERVICE);

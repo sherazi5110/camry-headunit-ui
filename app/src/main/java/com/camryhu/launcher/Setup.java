@@ -71,6 +71,8 @@ final class Setup {
     /** True once the driver has opened something else after start-up: then stop pulling Home to the front. */
     private static boolean d0(Context c) { return System.currentTimeMillis() - lastUserApp < 20000; }
     static volatile long lastUserApp;
+    /** The app on screen now (from the side-button service), so clean-up never closes it. */
+    static volatile String topPkg;
     private static long homeAskedAt = -60000;
 
     /** Makes this app the home screen, so Home and Back never lead to the old one. */

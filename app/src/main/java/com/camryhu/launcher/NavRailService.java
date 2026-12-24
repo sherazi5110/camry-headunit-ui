@@ -67,6 +67,7 @@ public class NavRailService extends AccessibilityService
         registerReceiver(wake, wf);
         // Connected soon after the head unit started: the boot message may have come before this app was ready.
         if (android.os.SystemClock.elapsedRealtime() < 180000) Setup.showHomeAtStart(this);
+        Cleaner.autoStart(this);
         prefs = prefs(this);
         prefs.registerOnSharedPreferenceChangeListener(this);
         build();
@@ -303,6 +304,7 @@ public class NavRailService extends AccessibilityService
                 return;
             }
         }
+        if (!mine) Setup.topPkg = p;
         if (!p.equals(getPackageName()) && !OLD_HOME.equals(p) && !p.equals("com.android.systemui") && event.getClassName() != null
                 && !event.getClassName().toString().startsWith("android.widget")) Setup.lastUserApp = System.currentTimeMillis();
         if (!OLD_HOME.equals(p)) return;

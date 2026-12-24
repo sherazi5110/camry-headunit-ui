@@ -34,6 +34,8 @@ final class PipSongs {
     private static Song now;
     private static List<Song> cache;
     private static long cacheAt;
+    /** A song was hidden on the Music page: read the list again so Pip never plays it. */
+    static void forget() { cache = null; }
     private static AudioFocusRequest focus;
     private static final List<String> recent = new ArrayList<>();
 

@@ -124,4 +124,6 @@ dependencies {
     // Offline neural voice for Pip (its Java API is written in Kotlin, so it needs the Kotlin library).
     implementation files("libs/sherpa-onnx-${sherpaVersion}.aar")
     implementation 'org.jetbrains.kotlin:kotlin-stdlib:1.9.24'
+    // Video files in the Music page: ExoPlayer (Media3). 1.4.x is the last line that builds with compileSdk 34.
+    implementation 'androidx.media3:media3-exoplayer:1.4.1'
 }

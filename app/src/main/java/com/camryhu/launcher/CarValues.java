@@ -92,6 +92,7 @@ final class CarValues {
                     break;
                 case BATTERY_LEVEL:
                     LiveState.put("battLevel", ((Number) v).intValue());
+                    Trip.onBattery(((Number) v).intValue());
                     break;
                 case TOTAL_MILEAGE:
                 case TOTAL_MILEAGE_EV:
@@ -150,6 +151,7 @@ final class CarValues {
                 }
                 case ENERGY_FLOW:
                     LiveState.put("energy", v);
+                    Trip.onEnergy(v);
                     break;
                 case RANGE: {
                     JSONObject b = (JSONObject) v;

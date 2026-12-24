@@ -98,6 +98,7 @@ final class MusicLibrary {
         prefs(c).edit().putStringSet("hidden", h).apply();
         if (cache != null) cache.remove(s);
         BY_ID.remove(id); hiddenN++;
+        PipSongs.forget();
     }
 
     /** A file failed to play: hide it the same way, so it never comes back as a dead song. */
@@ -106,9 +107,10 @@ final class MusicLibrary {
         java.util.Set<String> h = hiddenSet(c); if (!h.add(path)) return;
         prefs(c).edit().putStringSet("hidden", h).apply();
         synchronized (MusicLibrary.class) { cache = null; }
+        PipSongs.forget();
     }
 
-    static synchronized void unhideAll(Context c) { prefs(c).edit().remove("hidden").apply(); cache = null; }
+    static synchronized void unhideAll(Context c) { prefs(c).edit().remove("hidden").apply(); cache = null; PipSongs.forget(); }
     static synchronized boolean isHidden(Context c, String path) { return path != null && hiddenSet(c).contains(path); }
 
     /** Missing or tiny files (a few seconds of nothing) can't be real songs. */

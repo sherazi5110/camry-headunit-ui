@@ -146,6 +146,8 @@ public class ScreenActivity extends Activity implements CarInfoClient.Listener, 
         // First start: switch the whole head unit to the red-and-black wallpaper too.
         if (!NavRailService.prefs(this).getBoolean("wallApplied", false)) Setup.applyWallpaper(this, null);
         Odometer.init(this);
+        Trip.init(this);
+        Cleaner.autoStart(this);
         Weather.init(this);
         AmbientLight.get(this).start();
         LiveState.put("memFreeMb", Cleaner.availMb(this));
@@ -209,6 +211,7 @@ public class ScreenActivity extends Activity implements CarInfoClient.Listener, 
         String path = uri.getPath();
         if (path == null || path.contains("..")) return null;
         if (path.startsWith("/art/")) return serveArt(path.substring(5));
+        if (path.startsWith("/vthumb/")) return serveThumb(path.substring(8));
         if (path.equals("/spdart")) return serveFile(SpdMediaClient.artPath);
         if (path.startsWith("/tile/")) return TileCache.serve(this, path);
         try {
@@ -229,6 +232,19 @@ public class ScreenActivity extends Activity implements CarInfoClient.Listener, 
                     b.compress(android.graphics.Bitmap.CompressFormat.JPEG, 85, out);
                     return new WebResourceResponse("image/jpeg", null, new java.io.ByteArrayInputStream(out.toByteArray()));
                 }
+            }
+        } catch (Exception ignored) { }
+        return new WebResourceResponse("text/plain", "utf-8", 404, "Not found", null, null);
+    }
+
+    /** Video stills for the Music page: /vthumb/<videoId>. */
+    private WebResourceResponse serveThumb(String id) {
+        try {
+            android.graphics.Bitmap b = VideoLibrary.thumb(this, Long.parseLong(id));
+            if (b != null) {
+                java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+                b.compress(android.graphics.Bitmap.CompressFormat.JPEG, 82, out);
+                return new WebResourceResponse("image/jpeg", null, new java.io.ByteArrayInputStream(out.toByteArray()));
             }
         } catch (Exception ignored) { }
         return new WebResourceResponse("text/plain", "utf-8", 404, "Not found", null, null);
@@ -618,6 +634,32 @@ public class ScreenActivity extends Activity implements CarInfoClient.Listener, 
         @JavascriptInterface
         public String library(boolean refresh) {
             return MusicLibrary.toJson(ScreenActivity.this, refresh);
+        }
+
+        /** Settings: close background apps by themselves when memory runs low. */
+        @JavascriptInterface public void setAutoClean(boolean on) { Cleaner.setAuto(ScreenActivity.this, on); }
+
+        /** Hybrid page: end this trip and start a new one. */
+        @JavascriptInterface public void tripReset() { Trip.reset(); }
+
+        /** Video files: {permission, videos:[[id,title,ms,width,height,folder,sizeMb],...]}. */
+        @JavascriptInterface
+        public String videos(boolean refresh) { return VideoLibrary.toJson(ScreenActivity.this, refresh); }
+
+        /** Play videos full screen: {"ids":[..],"titles":[..],"index":n}. */
+        @JavascriptInterface
+        public void playVideo(final String json) {
+            runOnUiThread(new Runnable() { @Override public void run() {
+                try {
+                    org.json.JSONObject o = new org.json.JSONObject(json);
+                    org.json.JSONArray a = o.getJSONArray("ids"), t = o.optJSONArray("titles");
+                    long[] ids = new long[a.length()];
+                    String[] titles = new String[a.length()];
+                    for (int i = 0; i < ids.length; i++) { ids[i] = a.getLong(i); titles[i] = t != null ? t.optString(i, "Video") : "Video"; }
+                    VideoActivity.open(ScreenActivity.this, ids, titles, o.optInt("index"));
+                    overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
+                } catch (Exception ignored) { }
+            } });
         }
 
         /** Music page: hide a song you don't want (stays hidden), or bring every hidden song back. */

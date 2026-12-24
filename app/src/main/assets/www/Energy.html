@@ -73,7 +73,7 @@ body{margin:0}
 </div>
 </header>
 
-<div style="flex: 1; min-height: 0; box-sizing: border-box; padding: 16px 24px 20px; display: grid; grid-template-columns: minmax(0, 1fr) 640px; gap: 16px">
+<div style="flex: 1; min-height: 0; box-sizing: border-box; padding: 16px 24px 20px; display: grid; grid-template-columns: minmax(0, 1fr) 700px; gap: 16px">
 
 <section aria-label="Energy flow" style="background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 20px; padding: 16px 20px; display: flex; flex-direction: column; gap: 12px; min-height: 0">
 <div style="display: flex; justify-content: space-between; align-items: center; gap: 16px">
@@ -124,6 +124,10 @@ body{margin:0}
 </div>
 </div>
 
+<sc-if value="{{live}}" hint-placeholder-val="{{ false }}"><div aria-label="Live readings" style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: center">
+<sc-for list="{{readings}}" as="r"><div style="min-width: 120px; background: var(--panel2); border: 1px solid var(--line); border-radius: 14px; padding: 8px 14px"><div style="font-size: 12px; color: var(--mute)">{{r.label}}</div><div style="font-size: 20px; font-weight: 600">{{r.value}} <span style="font-size: 12px; color: var(--mute); font-weight: 400">{{r.unit}}</span></div></div></sc-for>
+<sc-if value="{{noReadings}}"><div style="font-size: 14px; color: var(--mute)">No readings from the car yet. They appear as soon as the CAN box sends them.</div></sc-if>
+</div></sc-if>
 <sc-if value="{{demo}}" hint-placeholder-val="{{ true }}"><div role="group" aria-label="Show a mode" style="display: flex; gap: 8px; justify-content: center; flex-wrap: wrap">
 <sc-for list="{{chips}}" as="m" hint-placeholder-count="6">
 <button type="button" onClick="{{m.pick}}" aria-pressed="{{m.pressed}}" style="height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid {{m.border}}; background: {{m.bg}}; color: {{m.fg}}; font-size: 14px; font-weight: 500">{{m.label}}</button>
@@ -131,48 +135,40 @@ body{margin:0}
 </div></sc-if>
 </section>
 
-<aside style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; min-height: 0">
-<sc-if value="{{live}}" hint-placeholder-val="{{ false }}">
-<section aria-label="Live readings" style="grid-column: 1 / -1; background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 20px; padding: 18px 20px; display: flex; flex-direction: column">
-<div style="display: flex; justify-content: space-between; align-items: baseline">
-<h2 style="margin: 0; font-size: 16px; font-weight: 600">Live readings</h2>
-<span style="font-size: 12px; color: var(--mute)">{{source}}</span>
+<aside style="display: flex; flex-direction: column; gap: 14px; min-height: 0">
+<section aria-label="Trip" style="background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 20px; padding: 16px 20px; flex-shrink: 0">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px">
+<div><h2 style="margin: 0; font-size: 17px; font-weight: 600">{{tripTitle}}</h2><div style="font-size: 13px; color: var(--mute); margin-top: 2px">{{tripSub}}</div></div>
+<button type="button" onClick="{{newTrip}}" style="height: 40px; padding: 0 16px; border-radius: 20px; border: 1px solid var(--line); background: var(--panel2); color: var(--fg); font: 500 14px Rubik, sans-serif">New trip</button>
 </div>
-<div style="margin-top: 14px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
-<sc-for list="{{readings}}" as="r"><div style="background: var(--panel2); border: 1px solid var(--line); border-radius: 14px; padding: 14px"><div style="font-size: 13px; color: var(--mute)">{{r.label}}</div><div style="font-family: Rubik, sans-serif; font-size: 26px; font-weight: 600; margin-top: 4px">{{r.value}}<span style="font-size: 13px; color: var(--mute); font-family: Rubik, sans-serif"> {{r.unit}}</span></div></div></sc-for>
+<div style="display: flex; gap: 18px; align-items: center; margin-top: 12px">
+<div style="position: relative; width: 124px; height: 124px; flex-shrink: 0">
+<svg width="124" height="124" viewBox="0 0 124 124" aria-hidden="true"><circle cx="62" cy="62" r="52" fill="none" style="stroke: var(--track)" stroke-width="11"></circle><circle cx="62" cy="62" r="52" fill="none" stroke="{{ringCol}}" stroke-width="11" stroke-linecap="round" stroke-dasharray="{{ringDash}}" transform="rotate(-90 62 62)" style="transition: stroke-dasharray .8s ease"></circle></svg>
+<div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center"><div style="font-size: 36px; font-weight: 700; line-height: 1">{{scoreText}}</div><div style="font-size: 12px; color: var(--mute); margin-top: 4px">{{gradeText}}</div></div>
 </div>
-<sc-if value="{{noReadings}}"><div style="margin-top: 18px; font-size: 15px; color: var(--mute); line-height: 1.5">No readings from the car yet. Values appear here as soon as the CAN box sends them.</div></sc-if>
-</section>
-</sc-if>
-<sc-if value="{{demo}}" hint-placeholder-val="{{ true }}">
-<section aria-label="Consumption" style="background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 20px; padding: 18px 20px">
-<div style="display: flex; justify-content: space-between; align-items: baseline">
-<h2 style="margin: 0; font-size: 16px; font-weight: 600">Last 30 minutes</h2>
-<span style="font-size: 13px; color: var(--mute)">L/100 km</span>
+<div style="flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{tripTiles}}" as="x" hint-placeholder-count="6"><div style="background: var(--panel2); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px"><div style="font-size: 12px; color: var(--mute)">{{x.label}}</div><div style="font-size: 21px; font-weight: 600; margin-top: 2px; white-space: nowrap">{{x.value}} <span style="font-size: 12px; color: var(--mute); font-weight: 400">{{x.unit}}</span></div><div style="font-size: 11px; color: var(--mute); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{x.sub}}</div></div></sc-for>
 </div>
-<div style="height: 380px; margin-top: 14px; display: flex; align-items: flex-end; gap: 6px; border-bottom: 1px solid var(--track)">
-<sc-for list="{{bars}}" as="b" hint-placeholder-count="15"><div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; height: 100%"><div style="width: 100%; height: {{b.h}}; border-radius: 4px 4px 0 0; background: #FF9F43"></div><div style="width: 8px; height: 8px; border-radius: 4px; background: {{b.regen}}"></div></div></sc-for>
-</div>
-<div style="display: flex; justify-content: space-between; font-size: 12px; color: var(--mute); margin-top: 6px"><span>30 min ago</span><span>Now</span></div>
-<div style="display: flex; flex-direction: column; gap: 8px; font-size: 12px; color: var(--mute); margin-top: 12px">
-<span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 2px; background: #FF9F43"></span>Fuel used</span>
-<span style="display: flex; align-items: center; gap: 6px"><span style="width: 8px; height: 8px; border-radius: 4px; background: #2DD4BF"></span>Energy recovered</span>
 </div>
 </section>
-
-<section aria-label="This trip" style="flex: 1; background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 20px; padding: 18px 20px; display: flex; flex-direction: column">
-<div style="display: flex; justify-content: space-between; align-items: baseline">
-<h2 style="margin: 0; font-size: 16px; font-weight: 600">This trip</h2>
-<span style="font-size: 12px; color: var(--mute)">Sample readings</span>
-</div>
-<div style="flex: 1; margin-top: 14px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px">
-<div style="background: var(--panel2); border: 1px solid var(--line); border-radius: 14px; padding: 14px"><div style="font-size: 13px; color: var(--mute)">Average</div><div style="font-family: Rubik, sans-serif; font-size: 26px; font-weight: 600; margin-top: 4px">4.6<span style="font-size: 13px; color: var(--mute); font-family: Rubik, sans-serif"> L/100 km</span></div></div>
-<div style="background: var(--panel2); border: 1px solid var(--line); border-radius: 14px; padding: 14px"><div style="font-size: 13px; color: var(--mute)">Driven on electric</div><div style="font-family: Rubik, sans-serif; font-size: 26px; font-weight: 600; margin-top: 4px; color: var(--accent)">46%</div></div>
-<div style="background: var(--panel2); border: 1px solid var(--line); border-radius: 14px; padding: 14px"><div style="font-size: 13px; color: var(--mute)">Recovered</div><div style="font-family: Rubik, sans-serif; font-size: 26px; font-weight: 600; margin-top: 4px; color: #2DD4BF">0.8<span style="font-size: 13px; color: var(--mute); font-family: Rubik, sans-serif"> kWh</span></div></div>
-<div style="background: var(--panel2); border: 1px solid var(--line); border-radius: 14px; padding: 14px"><div style="font-size: 13px; color: var(--mute)">Distance</div><div style="font-family: Rubik, sans-serif; font-size: 26px; font-weight: 600; margin-top: 4px">18.4<span style="font-size: 13px; color: var(--mute); font-family: Rubik, sans-serif"> km</span></div></div>
+<div style="flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 14px">
+<section aria-label="Eco coach" style="background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 20px; padding: 16px 20px; display: flex; flex-direction: column; min-height: 0; overflow: hidden">
+<h2 style="margin: 0; font-size: 17px; font-weight: 600">Eco coach</h2>
+<div style="display: flex; align-items: baseline; gap: 10px; margin-top: 10px"><span style="font-size: 13px; color: var(--mute)">Best cruising speed</span><span style="font-size: 30px; font-weight: 700; color: #2FD36B">{{bestKmh}}</span><span style="font-size: 13px; color: var(--mute)">km/h</span></div>
+<div style="font-size: 13px; color: var(--mute); line-height: 1.45; margin-top: 4px">{{ecoText}}</div>
+<div style="display: flex; flex-direction: column; gap: 8px; margin-top: 12px">
+<sc-for list="{{tips}}" as="t" hint-placeholder-count="2"><div style="display: flex; gap: 10px; font-size: 14px; line-height: 1.4"><span style="width: 8px; height: 8px; border-radius: 4px; background: var(--accent); flex-shrink: 0; margin-top: 6px"></span><span>{{t.text}}</span></div></sc-for>
 </div>
 </section>
-</sc-if>
+<section aria-label="Recent trips" style="background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 20px; padding: 16px 20px; display: flex; flex-direction: column; min-height: 0; overflow: hidden">
+<h2 style="margin: 0; font-size: 17px; font-weight: 600">Recent trips</h2>
+<div style="display: flex; flex-direction: column; gap: 4px; margin-top: 8px; flex: 1; min-height: 0">
+<sc-for list="{{hist}}" as="h" hint-placeholder-count="5"><div style="display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--line)"><div style="flex: 1; min-width: 0"><div style="font-size: 14px; font-weight: 500">{{h.when}}</div><div style="font-size: 12px; color: var(--mute)">{{h.sub}}</div></div><div style="min-width: 44px; height: 28px; border-radius: 14px; background: {{h.bg}}; color: #FFFFFF; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center">{{h.score}}</div></div></sc-for>
+<sc-if value="{{noHist}}"><div style="font-size: 14px; color: var(--mute); line-height: 1.5; margin-top: 6px">Finished trips appear here, with their eco score, so you can see if you're improving.</div></sc-if>
+</div>
+<div style="font-size: 12px; color: var(--mute); margin-top: 8px">{{lifeText}}</div>
+</section>
+</div>
 </aside>
 </div>
 </div>
@@ -207,6 +203,51 @@ class Component extends DCLogic {
     if (this.live()) this.offLive = this.live().on(() => this.setState({ t: Date.now() }));
   }
   componentWillUnmount() { clearInterval(this.timer); if (this.offLive) this.offLive(); }
+
+  /* Trip computer and eco coach (Trip.java on the head unit; sample values in a browser). */
+  tripVals(L) {
+    const D = { active: true, startAt: Date.now() - 34 * 60000, lastAt: Date.now(), min: 34, km: 27.6, avgKmh: 49, maxKmh: 104, evPct: 41, evKm: 11.3, regenWh: 186,
+      engineMin: 17, idleEngMin: 2, hardAcc: 1, hardBrake: 0, fastMin: 0, flow: true, score: 84, grade: 'Good',
+      tips: ['Gentler starts: press lightly up to 20-30 km/h and the car can stay electric. 1 hard start this trip.'] };
+    const E = { bestKmh: 90, usualKmh: 105, text: 'Cruise at about 90 km/h on highways. At your usual 105 km/h the car uses about 22% more fuel (estimate from air drag and how often the engine runs).', totalKm: 1834, totalWh: 9120 };
+    const H = [[1, 18.2, 31, 88, 46], [2, 6.4, 17, 72, 58], [26, 52.9, 44, 79, 22], [27, 12.1, 22, 91, 61], [50, 8.8, 19, 64, 37]]
+      .map(([h, km, min, score, ev]) => ({ at: Date.now() - h * 3600000, km, min, score, evPct: ev }));
+    const t = L ? (L.s.trip || {}) : D, eco = L ? (L.s.eco || {}) : E, hist = L ? (L.s.tripHist || []) : H;
+    const ended = t.active && t.lastAt && Date.now() - t.lastAt > 15 * 60000;
+    const clock = (ms) => { const d = new Date(ms); return d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); };
+    const dayName = (ms) => { const d = new Date(ms), n = new Date(); const days = Math.round((new Date(n.getFullYear(), n.getMonth(), n.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000);
+      return days === 0 ? 'Today' : days === 1 ? 'Yesterday' : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getDay()] + ' ' + d.getDate(); };
+    const sc = t.active && t.score >= 0 ? t.score : null;
+    const col = (v) => v == null ? 'var(--dim)' : v >= 85 ? '#2FD36B' : v >= 70 ? '#7ED957' : v >= 55 ? '#F5B83D' : '#FF6B5A';
+    const C = 2 * Math.PI * 52;
+    const has = !!t.active;
+    const tiles = [
+      { label: 'Distance', value: has ? String(t.km) : '0', unit: 'km', sub: has ? t.min + ' min' : 'not moving yet' },
+      { label: 'On electric', value: has && t.evPct >= 0 ? String(t.evPct) : '--', unit: has && t.evPct >= 0 ? '%' : '', sub: has && t.evPct >= 0 ? t.evKm + ' km on battery' : 'needs energy data' },
+      { label: 'Recovered', value: has ? String(t.regenWh) : '0', unit: 'Wh', sub: 'estimated from braking' },
+      { label: 'Average', value: has ? String(t.avgKmh) : '0', unit: 'km/h', sub: has ? 'top ' + t.maxKmh + ' km/h' : '' },
+      { label: 'Hard starts / stops', value: has ? t.hardAcc + ' / ' + t.hardBrake : '0 / 0', unit: '', sub: has && t.fastMin ? t.fastMin + ' min over 110' : 'smooth is efficient' },
+      { label: 'Engine running', value: has && t.flow ? String(t.engineMin) : '--', unit: has && t.flow ? 'min' : '', sub: has && t.idleEngMin ? t.idleEngMin + ' min while stopped' : 'while stopped: none' }
+    ];
+    const scores = hist.map((h) => h.score).filter((v) => v >= 0);
+    const avg = scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : null;
+    const trend = sc != null && avg != null ? (sc - avg >= 3 ? ' · ' + (sc - avg) + ' better than your average' : avg - sc >= 3 ? ' · ' + (avg - sc) + ' below your average' : ' · about your average') : '';
+    return {
+      tripTitle: !has ? 'This trip' : ended ? 'Last trip' : 'This trip',
+      tripSub: has ? (ended ? 'Ended ' + clock(t.lastAt) : 'Started ' + clock(t.startAt)) + ' · eco score' + trend : 'Starts when the car moves',
+      newTrip: () => { if (L) { try { HU.tripReset(); } catch (e) {} } },
+      scoreText: sc == null ? '--' : String(sc), gradeText: sc == null ? (has ? 'drive 1 km+' : 'no trip') : t.grade,
+      ringCol: col(sc), ringDash: (sc == null ? 0 : C * sc / 100).toFixed(1) + ' ' + C.toFixed(1),
+      tripTiles: tiles,
+      bestKmh: String(eco.bestKmh || 90),
+      ecoText: (eco.text || 'Best cruising speed on highways: about 90 km/h.') + (eco.cityEvPct != null ? ' In town you drive ' + eco.cityEvPct + '% on the battery.' : ''),
+      tips: (has && t.tips && t.tips.length ? t.tips : ['Tips for your driving appear here during a trip.']).slice(0, 3).map((x) => ({ text: x })),
+      hist: hist.slice(0, 5).map((h) => ({ when: dayName(h.at) + ' · ' + clock(h.at), sub: h.km + ' km · ' + h.min + ' min' + (h.evPct >= 0 ? ' · ' + h.evPct + '% electric' : ''),
+        score: h.score >= 0 ? String(h.score) : '--', bg: col(h.score >= 0 ? h.score : null) })),
+      noHist: !hist.length,
+      lifeText: eco.totalKm ? 'All trips: ' + Number(eco.totalKm).toLocaleString() + ' km · about ' + (eco.totalWh / 1000).toFixed(1) + ' kWh recovered' + (avg != null ? ' · average score ' + avg : '') : ''
+    };
+  }
   renderVals() {
     const O = '#FF4A4A', B = '#2FD36B', T = '#2FD36B', W = 'var(--fg)', DIM = 'var(--track)';
     const M = {
@@ -261,7 +302,7 @@ class Component extends DCLogic {
     const regenAt = [2, 5, 9, 13];
     return {
       ...this.themeVals(),
-      ...liveExtra, demo: !L, live: !!L, battText: batt == null ? '--' : batt + '%',
+      ...liveExtra, ...this.tripVals(L), demo: !L, live: !!L, battText: batt == null ? '--' : batt + '%',
       speed: m.speed == null ? '--' : Math.round(m.speed),
       modeName: m.name, modeText: m.text, modeColor: m.c,
       eCls: m.e ? 'fl' : 'off', eCol: m.e || DIM, eArr: m.e ? 'arr' : 'arr off',

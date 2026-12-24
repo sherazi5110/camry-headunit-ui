@@ -5418,7 +5418,8 @@ class Component extends DCLogic {
   }
 
   songs() {
-    if (this.songList && Date.now() - this.songListAt < 600000) return this.songList;
+    let hidAt = 0; try { hidAt = +localStorage.getItem('hu.musicHidAt') || 0; } catch (e) {}
+    if (this.songList && Date.now() - this.songListAt < 600000 && this.songListAt > hidAt) return this.songList;
     let rows = [];
     try { const j = JSON.parse(HU.library(false)); rows = j && j.permission && j.songs ? j.songs : []; } catch (e) {}
     this.songList = rows; this.songListAt = Date.now();

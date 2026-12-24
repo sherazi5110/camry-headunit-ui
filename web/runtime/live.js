@@ -192,3 +192,60 @@
     document.documentElement.classList.add('hu-app');
   }
 })();
+
+/* Smooth pages and touch.
+ * - The page background takes the theme's colour from the very first frame, so moving between
+ *   pages never flashes black (or white); the new page fades in and the old one fades out.
+ * - Buttons react the moment a finger lands (a small press-in and brighten), not when the tap
+ *   ends, then spring back. Big areas and things positioned with transforms only brighten. */
+(function () {
+  var de = document.documentElement;
+  try {
+    var t = localStorage.getItem('hu.theme') || 'gr', h = new Date().getHours();
+    var day = t === 'day' || (t === 'auto' && h >= 6 && h < 18);
+    de.style.setProperty('--hu-pagebg', t === 'gr' ? '#0E0F12' : day ? '#E3ECF8' : '#0A1534');
+  } catch (e) {}
+  de.classList.add('hu-enter');
+  setTimeout(function () { de.classList.remove('hu-enter'); }, 600);
+  window.addEventListener('pageshow', function () { de.classList.remove('hu-leave'); });
+
+  /* Links to another page: fade out first, then go. */
+  document.addEventListener('click', function (e) {
+    if (e.defaultPrevented || e.button) return;
+    var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    if (!a || a.target || a.hasAttribute('download')) return;
+    var href = a.getAttribute('href');
+    if (!href || href.charAt(0) === '#' || /^[a-z]+:/i.test(href) && a.origin !== location.origin) return;
+    e.preventDefault();
+    de.classList.add('hu-leave');
+    setTimeout(function () { location.href = a.href; }, 120);
+  }, true);
+
+  var pressed = null, pressAt = 0;
+  function target(n) {
+    while (n && n !== document.body && n.nodeType === 1) {
+      if (n.tagName === 'BUTTON' || n.tagName === 'A' || n.getAttribute('role') === 'button') return n;
+      n = n.parentNode;
+    }
+    return null;
+  }
+  function release() {
+    var n = pressed; if (!n) return; pressed = null;
+    setTimeout(function () {
+      n.classList.remove('hu-press', 'hu-press-glow'); n.classList.add('hu-rel');
+      setTimeout(function () { n.classList.remove('hu-rel'); }, 240);
+    }, Math.max(0, 80 - (Date.now() - pressAt)));
+  }
+  document.addEventListener('pointerdown', function (e) {
+    if (!e.isPrimary) return;
+    release();
+    var n = target(e.target); if (!n || n.disabled) return;
+    var r = n.getBoundingClientRect();
+    var moved = getComputedStyle(n).transform !== 'none';
+    n.classList.remove('hu-rel');
+    n.classList.add(moved || r.width * r.height > 380 * 380 ? 'hu-press-glow' : 'hu-press');
+    pressed = n; pressAt = Date.now();
+  }, true);
+  document.addEventListener('pointerup', release, true);
+  document.addEventListener('pointercancel', release, true); // the finger started scrolling
+})();

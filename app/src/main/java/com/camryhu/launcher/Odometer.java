@@ -47,9 +47,15 @@ final class Odometer {
         publish(true);
     }
 
+    /** Latest speed from either source, for screens that care whether the car is moving. */
+    static volatile double lastKmh;
+    static volatile long lastKmhAt;
+
     /** Speed in km/h; fromCar false = GPS (ignored while CAN speed is coming in). */
     static synchronized void onSpeed(double kmh, boolean fromCar) {
         long now = System.currentTimeMillis();
+        if (fromCar || now - canAt >= 4000) { lastKmh = kmh; lastKmhAt = now; }
+        Trip.onSpeed(kmh, fromCar);
         if (fromCar) canAt = now;
         else if (now - canAt < 4000) return;
         if (prefs == null || km < 0) { lastAt = now; return; }

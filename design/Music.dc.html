@@ -41,9 +41,10 @@ input[type=range]{accent-color:var(--accent);width:100%;height:28px}
 </div>
 </header>
 
-<div style="flex: 1; min-height: 0; display: flex">
+<!-- The player sits on the right, next to the driver (right-hand drive). -->
+<div style="flex: 1; min-height: 0; display: flex; flex-direction: row-reverse">
 
-<section aria-label="Now playing" style="width: 640px; flex-shrink: 0; box-sizing: border-box; padding: 24px 28px; border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 18px">
+<section aria-label="Now playing" style="width: 640px; flex-shrink: 0; box-sizing: border-box; padding: 24px 28px; border-left: 1px solid var(--line); display: flex; flex-direction: column; gap: 18px">
 <div style="display: flex; gap: 24px; align-items: center">
 <div style="width: 260px; height: 260px; flex-shrink: 0; border-radius: 22px; overflow: hidden; box-shadow: var(--shadow); background: linear-gradient(135deg, var(--accent) 0%, var(--soft) 100%); display: flex; align-items: center; justify-content: center; position: relative">
 <svg width="84" height="84" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
@@ -166,9 +167,28 @@ class Component extends DCLogic {
     this.setState({ t: Date.now() });
   }
 
+  /* Video files: [id, title, ms, width, height, folder, sizeMb]. Read once when the Videos tab opens. */
+  videos() {
+    if (this.vids) return this.vids;
+    const L = this.live();
+    if (!L) {
+      this.vids = [[101, 'Coast road drive', 754000, 3840, 2160, '/storage/usb/Videos', 1820], [102, 'Concert night', 3912000, 1920, 1080, '/sdcard/Movies', 2410],
+        [103, 'Music video', 228000, 1280, 720, '/storage/usb/Videos', 96], [104, 'Holiday clips', 412000, 1920, 1080, '/sdcard/DCIM', 380]];
+      return this.vids;
+    }
+    try { const j = JSON.parse(window.HU.videos(false)); this.vids = j && j.videos ? j.videos : []; } catch (e) { this.vids = []; }
+    return this.vids;
+  }
+  playVideos(list, index, shuffle) {
+    let arr = list.slice();
+    if (shuffle) { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = arr[i]; arr[i] = arr[j]; arr[j] = t; } index = 0; }
+    if (!arr.length || !this.live()) return;
+    try { window.HU.playVideo(JSON.stringify({ ids: arr.map(v => v[0]), titles: arr.map(v => v[1]), index: index })); } catch (e) {}
+  }
+
   /* Hide a song you don't want (the head unit's own Chinese files that never play). Kept hidden by the app. */
   hideSong(song) {
-    try { if (window.HU && HU.musicHide) HU.musicHide(song[0]); } catch (e) {}
+    try { if (window.HU && HU.musicHide) HU.musicHide(song[0]); localStorage.setItem('hu.musicHidAt', String(Date.now())); } catch (e) {}
     if (this.lib && this.lib.songs) {
       this.lib.songs = this.lib.songs.filter(x => x[0] !== song[0]);
       this.lib.hidden = (this.lib.hidden || 0) + 1;
@@ -177,7 +197,7 @@ class Component extends DCLogic {
     this.setState({ t: Date.now() });
   }
   unhideAll() {
-    try { if (window.HU && HU.musicUnhideAll) HU.musicUnhideAll(); } catch (e) {}
+    try { if (window.HU && HU.musicUnhideAll) HU.musicUnhideAll(); localStorage.setItem('hu.musicHidAt', String(Date.now())); } catch (e) {}
     this.setState({ hiding: false });
     if (window.HU && HU.library) this.loadLib(true);
   }
@@ -306,7 +326,7 @@ class Component extends DCLogic {
     const noAccess = !!L && this.lib && !this.lib.permission;
     const artUrl = id => L ? 'url("/art/' + id + '")' : 'none';
 
-    const tabs = [['songs', 'Songs'], ['albums', 'Albums'], ['artists', 'Artists'], ['folders', 'Folders']].map(([k, label]) => ({
+    const tabs = [['songs', 'Songs'], ['albums', 'Albums'], ['artists', 'Artists'], ['folders', 'Folders'], ['videos', 'Videos']].map(([k, label]) => ({
       label, pressed: String(st.tab === k),
       bg: st.tab === k ? 'var(--accent)' : 'var(--panel)', fg: st.tab === k ? '#FFFFFF' : 'var(--fg)',
       pick: () => this.setState({ tab: k, group: null })
@@ -320,7 +340,18 @@ class Component extends DCLogic {
       bg: np.local && np.id === s[0] ? sel : 'transparent', titleColor: np.local && np.id === s[0] ? 'var(--accent)' : 'var(--fg)',
       go: () => (st.hiding ? this.hideSong(s) : this.playList(arr, i, false))
     }, st.hiding ? { right: 'Hide', titleColor: 'var(--fg)' } : {});
-    if (st.tab === 'songs' || st.group) {
+    if (st.tab === 'videos') {
+      const q = st.q.trim().toLowerCase();
+      list = this.videos().filter(v => !q || (v[1] + ' ' + v[5]).toLowerCase().indexOf(q) >= 0);
+      title = st.q ? 'Videos matching "' + st.q + '"' : 'All videos';
+      sub = list.length + (list.length === 1 ? ' video' : ' videos') + ' · plays full screen at its own resolution';
+      playable = list;
+      rows = list.slice(0, MAX).map((v, i) => ({
+        title: v[1], sub: (v[3] && v[4] ? v[3] + ' × ' + v[4] + (v[4] >= 2000 ? ' · 4K' : v[4] >= 1000 ? ' · Full HD' : v[4] >= 700 ? ' · HD' : '') : 'Video') + ' · ' + this.folderName(v[5]),
+        right: fmt(v[2]), initial: '\u25B6', art: L ? 'url("/vthumb/' + v[0] + '")' : 'none', radius: '10px', current: 'false',
+        bg: 'transparent', titleColor: 'var(--fg)', go: () => this.playVideos(list, i, false)
+      }));
+    } else if (st.tab === 'songs' || st.group) {
       if (st.group) {
         const g = this.groups(st.tab).find(x => x.key === st.group);
         list = g ? g.songs : [];
@@ -352,7 +383,7 @@ class Component extends DCLogic {
     }
     let emptyText = '';
     if (!noAccess && this.lib && !list.length) {
-      emptyText = st.q ? 'Nothing matches "' + st.q + '"' : 'No music files found. Copy songs to the head unit or plug in a USB drive.';
+      emptyText = st.q ? 'Nothing matches "' + st.q + '"' : st.tab === 'videos' ? 'No video files found. Copy videos to the head unit or plug in a USB drive.' : 'No music files found. Copy songs to the head unit or plug in a USB drive.';
     }
 
     const otherApps = [['Musify', 'com.gokadzev.musify'], ['Metrolist', 'com.metrolist.music'], ['NewPipe', 'org.schabi.newpipe'], ['Bluetooth', null]];
@@ -383,10 +414,10 @@ class Component extends DCLogic {
       inGroup: !!st.group, closeGroup: () => this.setState({ group: null }),
       listTitle: noAccess ? 'Your music' : title, listSub: noAccess ? '' : sub,
       canPlayAll: !!(playable && playable.length),
-      playAll: () => playable && this.playList(playable, 0, false),
-      shuffleAll: () => playable && this.playList(playable, 0, true),
+      playAll: () => playable && (st.tab === 'videos' ? this.playVideos(playable, 0, false) : this.playList(playable, 0, false)),
+      shuffleAll: () => playable && (st.tab === 'videos' ? this.playVideos(playable, 0, true) : this.playList(playable, 0, true)),
       noAccess, askAccess: () => { if (L) window.HU.askStorage(); },
-      canHide: !noAccess && (st.tab === 'songs' || !!st.group) && !!(this.lib && this.lib.songs && this.lib.songs.length),
+      canHide: !noAccess && st.tab !== 'videos' && (st.tab === 'songs' || !!st.group) && !!(this.lib && this.lib.songs && this.lib.songs.length),
       hideOn: String(!!st.hiding), hideOnB: !!st.hiding,
       hideBg: st.hiding ? 'var(--accent)' : 'var(--panel)', hideFg: st.hiding ? '#FFFFFF' : 'var(--fg)',
       hideText: st.hiding ? 'Done' : 'Hide songs',

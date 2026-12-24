@@ -90,10 +90,11 @@ input[type=range]{accent-color:var(--accent);width:100%;height:28px}
 <div><h2 style="font-size: 14px; font-weight: 600; color: var(--mute); letter-spacing: 0.04em; text-transform: uppercase; margin: 0 0 10px">Colour · where</h2>
 <div role="group" aria-label="Which lights to change" style="display: flex; background: var(--panel2); border-radius: 12px; padding: 4px; gap: 4px"><sc-for list="{{zoneBtns}}" as="b" hint-placeholder-count="3"><button class="amb-btn" type="button" onClick="{{b.pick}}" aria-pressed="{{b.pressed}}" style="flex: 1; min-width: 0; height: 46px; border: 0; border-radius: 9px; font: 600 15px Rubik, sans-serif; background: {{b.bg}}; color: {{b.fg}}">{{b.label}}</button></sc-for></div></div>
 <div>
-<div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px">
-<sc-for list="{{swatches}}" as="s" hint-placeholder-count="15"><button class="amb-sw" type="button" onClick="{{s.pick}}" aria-label="{{s.label}}" aria-pressed="{{s.pressed}}" style="height: 58px; border-radius: 10px; border: 0; background: #{{s.hex}}; box-shadow: {{s.ring}}"></button></sc-for>
+<div style="display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px">
+<sc-for list="{{swatches}}" as="s" hint-placeholder-count="18"><button class="amb-sw" type="button" onClick="{{s.pick}}" aria-label="{{s.label}}" aria-pressed="{{s.pressed}}" style="height: 52px; border-radius: 10px; border: 0; background: #{{s.hex}}; box-shadow: {{s.ring}}"></button></sc-for>
 </div>
-<input type="range" min="0" max="359" value="{{hue}}" onInput="{{setHue}}" aria-label="Colour, any shade" style="display: block; width: 100%; margin-top: 14px; height: 34px; accent-color: #{{curHex}}; background: linear-gradient(90deg, #ff0000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff, #ff0000); border-radius: 17px; -webkit-appearance: none; appearance: none">
+<input type="range" min="0" max="359" value="{{hue}}" onInput="{{setHue}}" onChange="{{endDraft}}" aria-label="Colour, any shade" style="display: block; width: 100%; margin-top: 14px; height: 34px; accent-color: #{{curHex}}; background: linear-gradient(90deg, #ff0000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff, #ff0000); border-radius: 17px; -webkit-appearance: none; appearance: none">
+<input type="range" min="0" max="100" value="{{sat}}" onInput="{{setSat}}" onChange="{{endDraft}}" aria-label="White to full colour" style="display: block; width: 100%; margin-top: 10px; height: 34px; background: {{satGrad}}; border-radius: 17px; -webkit-appearance: none; appearance: none">
 </div>
 <div><h2 style="font-size: 14px; font-weight: 600; color: var(--mute); letter-spacing: 0.04em; text-transform: uppercase; margin: 0 0 10px">Brightness</h2>
 <sc-for list="{{brights}}" as="r" hint-placeholder-count="3"><label style="display: flex; align-items: center; gap: 14px; height: 50px"><span style="width: 190px; flex-shrink: 0; font-size: 15px">{{r.label}}</span><input type="range" min="0" max="9" step="1" value="{{r.v}}" onInput="{{r.set}}" aria-label="{{r.aria}}" style="flex: 1"><span style="width: 24px; text-align: right; font-size: 16px; font-weight: 600">{{r.v}}</span></label></sc-for>
@@ -177,9 +178,15 @@ class Component extends DCLogic {
     if (wait <= 0) go(); else this.pend = setTimeout(go, wait);
   }
 
-  static hsv(h) {
-    const f = (n) => { const k = (n + h / 60) % 6; return Math.round(255 * (1 - Math.max(0, Math.min(k, 4 - k, 1)))); };
+  /* Hue 0-359 and colour strength 0-100 (0 = white) to the LEDs' hex. */
+  static hsv(h, sat) {
+    const S = sat == null ? 1 : Math.max(0, Math.min(100, sat)) / 100;
+    const f = (n) => { const k = (n + h / 60) % 6; return Math.round(255 * (1 - S * Math.max(0, Math.min(k, 4 - k, 1)))); };
     return [f(5), f(3), f(1)].map((v) => v.toString(16).padStart(2, '0')).join('');
+  }
+  static satOf(hex) {
+    const n = parseInt(hex, 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+    return mx ? Math.round((1 - mn / mx) * 100) : 0;
   }
   static hueOf(hex) {
     const n = parseInt(hex, 16), r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
@@ -198,9 +205,14 @@ class Component extends DCLogic {
     const seg = (items, curV, fn) => items.map(([v, label]) => ({ label, pressed: curV === v ? 'true' : 'false', bg: curV === v ? 'var(--accent)' : 'transparent', fg: curV === v ? '#FFFFFF' : 'var(--mute)', pick: () => fn(v) }));
     const modes = ['Single', 'Breathe', 'Gradient', 'Strobe', 'Automatic', 'Rhythm'];
     const match = (() => { try { return localStorage.getItem('hu.ambient.match') === '1'; } catch (e) { return false; } })();
-    const SW = [['e8321f', 'Red'], ['e95428', 'Orange'], ['ffff4f', 'Yellow'], ['77f74b', 'Green'], ['74fafe', 'Cyan'],
-      ['0000ff', 'Blue'], ['7414f5', 'Violet'], ['e0182d', 'GR red'], ['ea33f6', 'Magenta'], ['ffffff', 'White'],
-      ['6ff58a', 'Mint'], ['86f8b7', 'Sea green'], ['e84549', 'Rose'], ['d2fa9b', 'Lime'], ['5a6cf6', 'Periwinkle']];
+    /* Presets: [what is sent to the LEDs, how it looks on screen, name]. LEDs are not a screen: a little
+       green turns red orange and green looks far brighter than red or blue, so each preset sends an
+       LED-tuned value (pure channels, green kept low) and shows the colour you will actually see. */
+    const SW = [['ff0000', 'ff2424', 'Red'], ['ff0008', 'e0182d', 'GR red'], ['ff1c00', 'ff6a1a', 'Orange'], ['ff4800', 'ffa21f', 'Amber'],
+      ['ff9000', 'ffe23a', 'Yellow'], ['70ff00', 'b4f23a', 'Lime'], ['00ff00', '2fd36b', 'Green'], ['00ff48', '3df5b0', 'Mint'],
+      ['00d8ff', '28e4f2', 'Cyan'], ['0070ff', '3a9cff', 'Sky blue'], ['0000ff', '2450ff', 'Blue'], ['4800ff', '7a3dff', 'Violet'],
+      ['a000ff', 'b23dff', 'Purple'], ['ff00c0', 'ff3ddc', 'Magenta'], ['ff0038', 'ff5e9a', 'Pink'], ['ff8030', 'ffc78a', 'Warm white'],
+      ['ffd0a0', 'fff3e2', 'White'], ['ffffff', 'e4f0ff', 'Cool white']];
     const statusText = { connected: 'Connected', connecting: 'Connecting...', searching: 'Searching...', failed: 'Not connected', off: 'Not connected', 'none-found': 'No light kit found', 'no-bluetooth': 'Bluetooth is off' }[st] || 'Not connected';
     const found = (a.found || []).filter((f) => f.mac !== a.mac || !connected);
     const split = a.split ? 1 : 0;
@@ -221,9 +233,16 @@ class Component extends DCLogic {
       autoToggle: () => this.send({ cmd: 'auto', v: !a.auto }),
       powerBtns: seg([[0, 'Off'], [1, 'On'], [2, 'Auto']], a.power, (v) => this.send({ cmd: 'power', v })),
       zoneBtns: seg([['all', 'All lights'], ['1', 'Zone 1'], ['2', 'Zone 2']], z, (v) => this.setState({ zone: v })),
-      swatches: SW.map(([hex, label]) => ({ hex, label, pressed: hex === cur ? 'true' : 'false', ring: hex === cur ? '0 0 0 3px var(--panel), 0 0 0 5px var(--fg), 0 0 18px #' + hex : 'inset 0 0 0 1px rgba(255,255,255,.12)', pick: () => this.send({ cmd: 'color', zone: z, rgb: hex }) })),
-      hue: String(Component.hueOf(cur)), curHex: cur,
-      setHue: (e) => this.send({ cmd: 'color', zone: z, rgb: Component.hsv(Number(e.target.value)) }, 'hue'),
+      swatches: SW.map(([hex, shown, label]) => ({ hex: shown, label, pressed: hex === cur ? 'true' : 'false', ring: hex === cur ? '0 0 0 3px var(--panel), 0 0 0 5px var(--fg), 0 0 18px #' + shown : 'inset 0 0 0 1px rgba(255,255,255,.12)',
+        pick: () => { if (a.mode === 2 || a.mode === 4) this.send({ cmd: 'mode', v: 0 }); this.send({ cmd: 'color', zone: z, rgb: hex }); } })),
+      hue: String(this.state.hueDraft != null ? this.state.hueDraft : Component.hueOf(cur)), curHex: cur,
+      sat: String(this.state.satDraft != null ? this.state.satDraft : Component.satOf(cur)),
+      setHue: (e) => { const h = Number(e.target.value); const sat = this.state.satDraft != null ? this.state.satDraft : Component.satOf(cur);
+        this.setState({ hueDraft: h }); this.send({ cmd: 'color', zone: z, rgb: Component.hsv(h, sat) }, 'hue'); },
+      setSat: (e) => { const v = Number(e.target.value); const h = this.state.hueDraft != null ? this.state.hueDraft : Component.hueOf(cur);
+        this.setState({ satDraft: v }); this.send({ cmd: 'color', zone: z, rgb: Component.hsv(h, v) }, 'hue'); },
+      endDraft: () => setTimeout(() => this.setState({ hueDraft: null, satDraft: null }), 1500),
+      satGrad: 'linear-gradient(90deg, #ffffff, #' + Component.hsv(this.state.hueDraft != null ? this.state.hueDraft : Component.hueOf(cur), 100) + ')',
       brights: [['all', split ? 'Centre · dash' : 'All', a.bright], ['1', split ? 'Doors' : 'Zone 1 · dash, door', a.bright1], ['2', split ? 'Pillars, footwells' : 'Zone 2 · pillars, feet', a.bright2]]
         .map(([zone, label, v]) => ({ label, v: String(v == null ? 9 : v), aria: label + ' brightness, 0 to 9', set: (e) => this.send({ cmd: 'bright', zone, v: Number(e.target.value) }, 'bright' + zone) })),
       controlBtns: seg([[0, 'Car and phone'], [1, 'Phone only']], a.control || 0, (v) => this.send({ cmd: 'control', v })),

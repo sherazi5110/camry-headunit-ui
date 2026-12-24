@@ -66,6 +66,17 @@
             android:windowSoftInputMode="adjustNothing">
         </activity>
 
+        <!-- Video files from the Music page (ExoPlayer), full screen. -->
+        <activity
+            android:name=".VideoActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:taskAffinity="com.camryhu.launcher.screen"
+            android:screenOrientation="landscape"
+            android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen"
+            android:configChanges="orientation|screenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|smallestScreenSize">
+        </activity>
+
         <activity
             android:name=".AppsActivity"
             android:exported="false"
