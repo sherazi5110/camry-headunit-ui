@@ -9,3 +9,7 @@ app/libs/
 app/.cxx/
 app/asr-assets/
 app/voice-assets/
+
+# The icon sheets the map icons were cut from (tools/map_icons.py) stay on your own computer;
+# only the cut icons in app/src/main/assets/maptheme/icons are kept in the repo.
+art/map-icons/*.png

@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Made by tools/map_themes.py: edit that, not this file. Mapsforge render theme, version 5. -->
+<rendertheme xmlns="http://mapsforge.org/renderTheme" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://mapsforge.org/renderTheme https://raw.githubusercontent.com/mapsforge/mapsforge/master/resources/renderTheme.xsd"
+    version="5" map-background="#2F5320" map-background-outside="#223D17">
+
+    <!-- land and sea -->
+    <rule e="way" k="natural" v="issea|sea"><area fill="#264A49" /></rule>
+    <rule e="way" k="natural" v="nosea"><area fill="#2F5320" stroke="#2F5320" stroke-width="1.0" /></rule>
+    <rule e="way" k="natural" v="land"><area fill="#2F5320" stroke="#2F5320" stroke-width="0.1" /></rule>
+
+    <rule e="way" k="natural|landuse" v="forest|wood" zoom-min="8"><area fill="#264A1A" /></rule>
+    <rule e="way" k="natural" v="wetland|marsh|mud|swamp" zoom-min="8"><area fill="#2B2D2B" /></rule>
+    <rule e="way" k="natural" v="scrub|heath|grassland" zoom-min="10"><area fill="#2D4E1D" /></rule>
+    <rule e="way" k="natural" v="sand|beach|desert" zoom-min="9"><area fill="#5C5641" /></rule>
+    <rule e="way" k="natural" v="bare_rock|rock|scree|stone" zoom-min="10"><area fill="#3B3C37" /></rule>
+    <rule e="way" k="landuse" v="farmland|farm|meadow|orchard|vineyard|plant_nursery" zoom-min="11"><area fill="#38581F" /></rule>
+
+    <!-- towns: light grey blocks -->
+    <rule e="way" k="landuse" v="residential" zoom-min="10"><area fill="#4A4B52" /></rule>
+    <rule e="way" k="landuse" v="commercial|retail" zoom-min="10"><area fill="#45464D" /></rule>
+    <rule e="way" k="landuse" v="industrial|railway|garages|construction|brownfield|port" zoom-min="10"><area fill="#3C3D43" /></rule>
+    <rule e="way" k="amenity" v="school|college|university|hospital" zoom-min="13"><area fill="#55534E" /></rule>
+    <rule e="way" k="leisure|landuse|tourism" v="park|garden|recreation_ground|village_green|grass|common|golf_course|pitch|playground|nature_reserve|cemetery" zoom-min="11"><area fill="#3A6526" /></rule>
+    <rule e="way" k="aeroway" v="aerodrome|apron" zoom-min="9"><area fill="#4A4A52" stroke="#E9E4D8" stroke-width="0.4" /></rule>
+
+    <!-- water -->
+    <rule e="way" k="natural|landuse|waterway|water" v="water|reservoir|basin|riverbank|river|lake|pond|lagoon|dock" closed="yes">
+        <area fill="#264A49" stroke="#3F7A73" stroke-width="0.4" />
+    </rule>
+    <rule e="way" k="waterway" v="river|canal" closed="no"><line stroke="#2F5A58" stroke-width="1.8" stroke-linecap="round" /></rule>
+    <rule e="way" k="waterway" v="stream|drain|ditch" closed="no" zoom-min="13"><line stroke="#2F5A58" stroke-width="0.6" stroke-linecap="round" /></rule>
+    <rule e="way" k="natural" v="coastline" zoom-min="5"><line stroke="#3F7A73" stroke-width="0.8" /></rule>
+
+    <!-- buildings -->
+    <rule e="way" k="building" v="*" zoom-min="15"><area fill="#6E6F78" stroke="#56575F" stroke-width="0.25" /></rule>
+
+    <!-- state border -->
+    <rule e="way" k="admin_level" v="4" zoom-min="5"><line stroke="#9DB58A" stroke-width="1.0" stroke-dasharray="12,6" stroke-linecap="butt" /></rule>
+
+    <!-- runways: white with a black edge -->
+    <rule e="way" k="aeroway" v="runway" closed="no" zoom-min="10">
+        <line stroke="#E9E4D8" stroke-width="4.2" stroke-linecap="butt" />
+        <line stroke="#8A8A92" stroke-width="3.4" stroke-linecap="butt" />
+    </rule>
+    <rule e="way" k="aeroway" v="taxiway" closed="no" zoom-min="12"><line stroke="#8A8A92" stroke-width="1.2" stroke-linecap="butt" /></rule>
+
+    <!-- railways -->
+    <rule e="way" k="railway" v="rail" zoom-min="8"><line stroke="#8A8A8A" stroke-width="0.9" stroke-dasharray="10,5" stroke-linecap="butt" /></rule>
+
+    <!-- roads: black, bigger roads thicker -->
+    <rule e="way" k="area" v="~|no|false">
+        <rule e="way" k="highway" v="track" zoom-min="12"><line stroke="#7A6A4E" stroke-width="0.7" stroke-dasharray="9,5" stroke-linecap="butt" /></rule>
+        <rule e="way" k="highway" v="path|footway|cycleway|bridleway|steps|pedestrian" zoom-min="16"><line stroke="#7A6A4E" stroke-width="0.45" stroke-dasharray="4,4" stroke-linecap="butt" /></rule>
+        <rule e="way" k="highway" v="service" zoom-min="14"><line stroke="#8E8A80" stroke-width="0.7" /></rule>
+        <rule e="way" k="highway" v="residential|unclassified|road|living_street" zoom-min="11"><line stroke="#B9B4A8" stroke-width="1.15" /></rule>
+        <rule e="way" k="highway" v="tertiary|tertiary_link" zoom-min="10"><line stroke="#E9E4D8" stroke-width="1.5" /></rule>
+        <rule e="way" k="highway" v="secondary|secondary_link" zoom-min="9"><line stroke="#E9E4D8" stroke-width="1.8" /></rule>
+        <rule e="way" k="highway" v="primary|primary_link" zoom-min="6"><line stroke="#E9E4D8" stroke-width="2.1" /></rule>
+        <rule e="way" k="highway" v="trunk|trunk_link"><line stroke="#E9E4D8" stroke-width="2.4" /></rule>
+        <rule e="way" k="highway" v="motorway|motorway_link"><line stroke="#E9E4D8" stroke-width="2.7" /></rule>
+    </rule>
+
+    <!-- street names: white capitals with a black edge -->
+    <rule e="way" k="highway" v="motorway|trunk|primary" zoom-min="13">
+        <pathText k="name" fill="#FFFFFF" stroke="#000000" stroke-width="3.2" font-size="13" font-style="bold" text-transform="uppercase" priority="-3" />
+    </rule>
+    <rule e="way" k="highway" v="motorway|trunk|primary" zoom-min="9" zoom-max="12">
+        <pathText k="ref" fill="#FFFFFF" stroke="#000000" stroke-width="3.2" font-size="12" font-style="bold" priority="-3" />
+    </rule>
+    <rule e="way" k="highway" v="secondary|tertiary" zoom-min="14">
+        <pathText k="name" fill="#FFFFFF" stroke="#000000" stroke-width="3.0" font-size="12" font-style="bold" text-transform="uppercase" priority="-5" />
+    </rule>
+    <rule e="way" k="highway" v="residential|unclassified|road|living_street" zoom-min="16">
+        <pathText k="name" fill="#FFFFFF" stroke="#000000" stroke-width="2.8" font-size="11" font-style="bold" text-transform="uppercase" priority="-7" />
+    </rule>
+    <rule e="way" k="waterway" v="river|canal" zoom-min="12">
+        <pathText k="name" fill="#BFEDE7" stroke="#000000" stroke-width="2.6" font-size="11" font-style="bold" text-transform="uppercase" priority="-9" />
+    </rule>
+
+    <!-- places to stop: icons from art/map-icons -->
+    <rule e="any" k="amenity" v="fuel" zoom-min="12">
+        <symbol id="p0" src="file:icons/fuel.png" symbol-width="30" priority="40" />
+        <caption k="name" symbol-id="p0" position="below" fill="#F2F2F2" stroke="#000000" stroke-width="2.5" font-size="11" font-style="bold" text-transform="uppercase" priority="-10" />
+    </rule>
+    <rule e="any" k="amenity" v="hospital" zoom-min="11">
+        <symbol id="p1" src="file:icons/hospital.png" symbol-width="30" priority="39" />
+        <caption k="name" symbol-id="p1" position="below" fill="#F2F2F2" stroke="#000000" stroke-width="2.5" font-size="11" font-style="bold" text-transform="uppercase" priority="-11" />
+    </rule>
+    <rule e="any" k="amenity" v="charging_station" zoom-min="13">
+        <symbol id="p2" src="file:icons/charging.png" symbol-width="26" priority="38" />
+    </rule>
+    <rule e="any" k="amenity" v="police" zoom-min="13">
+        <symbol id="p3" src="file:icons/police.png" symbol-width="26" priority="37" />
+        <caption k="name" symbol-id="p3" position="below" fill="#F2F2F2" stroke="#000000" stroke-width="2.5" font-size="11" font-style="bold" text-transform="uppercase" priority="-13" />
+    </rule>
+    <rule e="any" k="shop" v="supermarket" zoom-min="14">
+        <symbol id="p4" src="file:icons/supermarket.png" symbol-width="28" priority="36" />
+        <caption k="name" symbol-id="p4" position="below" fill="#F2F2F2" stroke="#000000" stroke-width="2.5" font-size="11" font-style="bold" text-transform="uppercase" priority="-14" />
+    </rule>
+    <rule e="any" k="aeroway" v="aerodrome" zoom-min="9">
+        <symbol id="p5" src="file:icons/airport.png" symbol-width="32" priority="35" />
+        <caption k="name" symbol-id="p5" position="below" fill="#F2F2F2" stroke="#000000" stroke-width="2.5" font-size="11" font-style="bold" text-transform="uppercase" priority="-15" />
+    </rule>
+    <rule e="any" k="railway" v="station" zoom-min="12">
+        <symbol id="p6" src="file:icons/train.png" symbol-width="26" priority="34" />
+        <caption k="name" symbol-id="p6" position="below" fill="#F2F2F2" stroke="#000000" stroke-width="2.5" font-size="11" font-style="bold" text-transform="uppercase" priority="-16" />
+    </rule>
+    <rule e="any" k="amenity" v="bus_station" zoom-min="14">
+        <symbol id="p7" src="file:icons/busstation.png" symbol-width="24" priority="33" />
+    </rule>
+    <rule e="any" k="amenity" v="pharmacy" zoom-min="15">
+        <symbol id="p8" src="file:icons/pharmacy.png" symbol-width="24" priority="32" />
+    </rule>
+    <rule e="any" k="shop" v="chemist" zoom-min="15">
+        <symbol id="p9" src="file:icons/pharmacy.png" symbol-width="24" priority="31" />
+    </rule>
+    <rule e="any" k="amenity" v="clinic|doctors" zoom-min="15">
+        <symbol id="p10" src="file:icons/clinic.png" symbol-width="24" priority="30" />
+    </rule>
+    <rule e="any" k="amenity" v="restaurant" zoom-min="16">
+        <symbol id="p11" src="file:icons/restaurant.png" symbol-width="24" priority="29" />
+    </rule>
+    <rule e="any" k="amenity" v="fast_food" zoom-min="16">
+        <symbol id="p12" src="file:icons/fastfood.png" symbol-width="24" priority="28" />
+    </rule>
+    <rule e="any" k="amenity" v="cafe" zoom-min="16">
+        <symbol id="p13" src="file:icons/cafe.png" symbol-width="24" priority="27" />
+    </rule>
+    <rule e="any" k="amenity" v="pub" zoom-min="16">
+        <symbol id="p14" src="file:icons/pub.png" symbol-width="24" priority="26" />
+    </rule>
+    <rule e="any" k="amenity" v="bar|nightclub" zoom-min="16">
+        <symbol id="p15" src="file:icons/bar.png" symbol-width="24" priority="25" />
+    </rule>
+    <rule e="any" k="shop" v="alcohol" zoom-min="16">
+        <symbol id="p16" src="file:icons/bottleshop.png" symbol-width="24" priority="24" />
+    </rule>
+    <rule e="any" k="amenity" v="bank" zoom-min="16">
+        <symbol id="p17" src="file:icons/bank.png" symbol-width="24" priority="23" />
+    </rule>
+    <rule e="any" k="amenity" v="atm" zoom-min="17">
+        <symbol id="p18" src="file:icons/atm.png" symbol-width="22" priority="22" />
+    </rule>
+    <rule e="any" k="amenity" v="car_wash" zoom-min="15">
+        <symbol id="p19" src="file:icons/carwash.png" symbol-width="24" priority="21" />
+    </rule>
+    <rule e="any" k="shop" v="car_repair|tyres" zoom-min="15">
+        <symbol id="p20" src="file:icons/mechanic.png" symbol-width="24" priority="20" />
+    </rule>
+    <rule e="any" k="amenity" v="parking" zoom-min="17">
+        <symbol id="p21" src="file:icons/parking.png" symbol-width="22" priority="19" />
+    </rule>
+    <rule e="any" k="tourism" v="caravan_site|camp_site" zoom-min="12">
+        <symbol id="p22" src="file:icons/caravan.png" symbol-width="26" priority="18" />
+        <caption k="name" symbol-id="p22" position="below" fill="#F2F2F2" stroke="#000000" stroke-width="2.5" font-size="11" font-style="bold" text-transform="uppercase" priority="-32" />
+    </rule>
+    <rule e="any" k="tourism" v="viewpoint" zoom-min="13">
+        <symbol id="p23" src="file:icons/lookout.png" symbol-width="24" priority="17" />
+    </rule>
+    <rule e="any" k="leisure" v="slipway" zoom-min="13">
+        <symbol id="p24" src="file:icons/boat.png" symbol-width="24" priority="16" />
+    </rule>
+    <rule e="any" k="leisure" v="marina" zoom-min="13">
+        <symbol id="p25" src="file:icons/marina.png" symbol-width="26" priority="15" />
+    </rule>
+    <rule e="any" k="leisure" v="fishing" zoom-min="14">
+        <symbol id="p26" src="file:icons/fishing.png" symbol-width="24" priority="14" />
+    </rule>
+    <rule e="any" k="leisure" v="fitness_centre" zoom-min="16">
+        <symbol id="p27" src="file:icons/gym.png" symbol-width="22" priority="13" />
+    </rule>
+    <rule e="any" k="leisure" v="golf_course" zoom-min="13">
+        <symbol id="p28" src="file:icons/golf.png" symbol-width="26" priority="12" />
+    </rule>
+    <rule e="any" k="amenity" v="cinema" zoom-min="15">
+        <symbol id="p29" src="file:icons/cinema.png" symbol-width="24" priority="11" />
+    </rule>
+    <rule e="any" k="amenity" v="library" zoom-min="16">
+        <symbol id="p30" src="file:icons/library.png" symbol-width="22" priority="10" />
+    </rule>
+    <rule e="any" k="shop" v="clothes" zoom-min="17">
+        <symbol id="p31" src="file:icons/clothes.png" symbol-width="22" priority="9" />
+    </rule>
+    <rule e="any" k="shop" v="hairdresser" zoom-min="17">
+        <symbol id="p32" src="file:icons/hairdresser.png" symbol-width="22" priority="8" />
+    </rule>
+    <rule e="any" k="amenity" v="taxi" zoom-min="17">
+        <symbol id="p33" src="file:icons/taxi.png" symbol-width="22" priority="7" />
+    </rule>
+</rendertheme>

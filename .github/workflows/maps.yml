@@ -1,0 +1,113 @@
+name: Build offline map
+
+# Makes the offline map for the Nav page from OpenStreetMap and puts it in the "maps" release:
+#   nt.map           the map picture data (Mapsforge), drawn by the app in its own style
+#   route.bin        roads for working out routes
+#   search.tsv.gz    places, streets, addresses and stops to search for
+#   manifest.json    sizes and checksums, read by the app before it downloads
+# The app downloads these once over Wi-Fi or the phone hotspot and then needs no internet.
+# Forks: change BOX (west,south,east,north) and NAME to make a map of somewhere else.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 3 2 * *' # once a month, to pick up new roads
+  push:
+    branches: [offline-nav]
+    paths: [tools/navmap/**, .github/workflows/maps.yml]
+
+permissions:
+  contents: write
+
+env:
+  BOX: '128.4,-26.4,138.4,-10.5' # the Northern Territory and a little over its borders
+  NAME: 'Northern Territory'
+  SOURCE: 'https://download.geofabrik.de/australia-oceania/australia-latest.osm.pbf'
+  MAPWRITER: 'https://repo1.maven.org/maven2/org/mapsforge/mapsforge-map-writer/0.25.0/mapsforge-map-writer-0.25.0-jar-with-dependencies.jar'
+  OSMOSIS: 'https://github.com/openstreetmap/osmosis/releases/download/0.49.2/osmosis-0.49.2.zip'
+  LAND: 'https://osmdata.openstreetmap.de/download/land-polygons-split-4326.zip'
+
+jobs:
+  map:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Tools
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q osmium-tool gdal-bin
+          pip install osmium==4.*
+          curl -sfL -o osmosis.zip "$OSMOSIS" && unzip -q osmosis.zip -d tools-osmosis
+          mkdir -p ~/.openstreetmap/osmosis/plugins
+          curl -sfL -o ~/.openstreetmap/osmosis/plugins/mapwriter.jar "$MAPWRITER"
+          echo "OSMOSIS_BIN=$(ls -d $PWD/tools-osmosis/*/bin)/osmosis" >> $GITHUB_ENV
+
+      - name: Download OpenStreetMap data
+        run: |
+          mkdir -p work out
+          curl -sfL --retry 3 -o work/source.osm.pbf "$SOURCE"
+          osmium extract -b "$BOX" -s complete_ways --overwrite -o work/area.osm.pbf work/source.osm.pbf
+          rm work/source.osm.pbf
+          ls -la work
+
+      - name: Coast and sea
+        run: |
+          curl -sfL --retry 3 -o work/land.zip "$LAND"
+          unzip -q work/land.zip -d work
+          IFS=, read W S E N <<< "$BOX"
+          ogr2ogr -f GeoJSON -clipsrc $W $S $E $N work/land.geojson work/land-polygons-split-4326/land_polygons.shp
+          python3 tools/navmap/land_osm.py work/land.geojson "$BOX" work/land.osm work/sea.osm
+          rm -rf work/land.zip work/land-polygons-split-4326
+
+      - name: Map picture data (nt.map)
+        env:
+          JAVACMD_OPTIONS: -Xmx12g
+        run: |
+          python3 tools/navmap/tag_mapping.py ~/.openstreetmap/osmosis/plugins/mapwriter.jar work/tag-mapping.xml
+          IFS=, read W S E N <<< "$BOX"
+          "$OSMOSIS_BIN" -q --rb work/area.osm.pbf --rx work/sea.osm --s --m --rx work/land.osm --s --m \
+            --mw file=out/nt.map bbox=$S,$W,$N,$E tag-conf-file=work/tag-mapping.xml type=ram threads=4 \
+            comment="$NAME, (c) OpenStreetMap contributors (ODbL)"
+          ls -la out
+
+      - name: Roads and search (route.bin, search.tsv.gz)
+        run: python3 tools/navmap/build_nav.py work/area.osm.pbf out
+
+      - name: Manifest
+        run: |
+          python3 - <<'EOF'
+          import hashlib, json, os, time
+          files = {}
+          for n in sorted(os.listdir('out')):
+              h = hashlib.sha256()
+              with open('out/' + n, 'rb') as f:
+                  for b in iter(lambda: f.read(1 << 20), b''):
+                      h.update(b)
+              files[n] = {'size': os.path.getsize('out/' + n), 'sha256': h.hexdigest()}
+          m = {'name': os.environ['NAME'], 'box': [float(v) for v in os.environ['BOX'].split(',')],
+               'version': time.strftime('%Y-%m-%d'), 'built': int(time.time()), 'files': files,
+               'credit': '(c) OpenStreetMap contributors, ODbL'}
+          json.dump(m, open('out/manifest.json', 'w'), indent=1)
+          print(json.dumps(m, indent=1))
+          EOF
+
+      - name: Publish to the "maps" release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view maps >/dev/null 2>&1; then
+            # the manifest goes last, so the app never sees a new checksum for an old file
+            gh release upload maps out/nt.map out/route.bin out/search.tsv.gz --clobber
+            gh release upload maps out/manifest.json --clobber
+            gh release edit maps --notes "Offline map of the $NAME, built $(date -u +%F) from OpenStreetMap. (c) OpenStreetMap contributors, ODbL."
+          else
+            gh release create maps out/* --latest=false --title "Offline map ($NAME)" \
+              --notes "Offline map of the $NAME, built $(date -u +%F) from OpenStreetMap. (c) OpenStreetMap contributors, ODbL."
+          fi
