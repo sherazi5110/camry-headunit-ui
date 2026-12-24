@@ -60,6 +60,21 @@ final class Weather {
     /** Page asked (opened the card, or tapped refresh). */
     static void refresh() { soon(0, true); }
 
+    /** The car was just started (head unit woke up): fetch a new forecast if the saved one is old.
+     *  Timers don't run while the head unit sleeps, so this is how a morning drive gets fresh weather. */
+    static void woke() { soon(2000, false); }
+
+    private static boolean waitingForGps;
+    private static final Runnable RETRY = new Runnable() { @Override public void run() {
+        if (System.currentTimeMillis() - lastOk < REFRESH_MS - 60000) return;
+        download();
+    } };
+    /** One retry at a time, however many things ask. */
+    private static void retry(long ms) { if (worker == null) return; worker.removeCallbacks(RETRY); worker.postDelayed(RETRY, ms); }
+
+    /** First GPS position after waiting for one: get the forecast for it now. */
+    static void gotFix() { if (waitingForGps) { waitingForGps = false; soon(500, true); } }
+
     private static void tick() {
         soon(0, false);
         worker.postDelayed(new Runnable() { @Override public void run() { tick(); } }, REFRESH_MS);
@@ -113,7 +128,8 @@ final class Weather {
         double[] pos = position();
         if (pos == null) {
             try { LiveState.put("weatherError", new JSONObject().put("at", System.currentTimeMillis()).put("why", "nogps")); } catch (Exception ignored) { }
-            soon(120000, true); // look again in 2 minutes
+            waitingForGps = true;
+            retry(120000); // look again in 2 minutes (or at the first GPS fix)
             return;
         }
         String lat = String.format(Locale.ROOT, "%.3f", pos[0]), lon = String.format(Locale.ROOT, "%.3f", pos[1]);
@@ -161,6 +177,8 @@ final class Weather {
         } catch (Exception e) {
             try { LiveState.put("weatherError", new JSONObject().put("at", System.currentTimeMillis()).put("why", why(e))); }
             catch (Exception ignored) { LiveState.put("weatherError", System.currentTimeMillis()); }
+            retry(90000); // no internet yet, or it dropped: try again shortly
+            return;
         }
     }
 

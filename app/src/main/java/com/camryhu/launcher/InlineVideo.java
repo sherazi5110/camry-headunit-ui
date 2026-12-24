@@ -56,7 +56,9 @@ final class InlineVideo {
     private TextView cover;
     private ExoPlayer player;
     private float[] rect;
-    private boolean resumed, software;
+    private boolean resumed, software, switched;
+    /** Decoder picked by itself after a decoding error (null: the saved choice). */
+    private Boolean forceSoft;
     private String decoderName = "", error;
     private int vw, vh;
     private float par = 1f;
@@ -91,7 +93,7 @@ final class InlineVideo {
                 for (int i = 0; i < ni.length; i++) { ni[i] = a.getLong(i); nt[i] = t != null ? t.optString(i, "Video") : "Video"; }
                 ids = ni; titles = nt;
                 index = Math.max(0, Math.min(o.optInt("index"), ni.length - 1));
-                pos = 0; wantPlay = true; error = null;
+                pos = 0; wantPlay = true; error = null; forceSoft = null; switched = false;
                 release(false);
                 if (rect != null && resumed) start(); else publish();
             } catch (Exception ignored) { }
@@ -108,6 +110,7 @@ final class InlineVideo {
             if ("decoder".equals(c)) {
                 software = !prefs.getBoolean("software", false);
                 prefs.edit().putBoolean("software", software).apply();
+                forceSoft = null;
                 if (player != null) { boolean play = player.getPlayWhenReady(); release(true); wantPlay = play; start(); }
                 publish();
                 return;
@@ -212,7 +215,7 @@ final class InlineVideo {
 
     private void start() {
         if (ids == null || player != null) return;
-        software = prefs.getBoolean("software", false);
+        software = forceSoft != null ? forceSoft : prefs.getBoolean("software", false);
         decoderName = ""; vw = vh = 0;
         player = VideoActivity.newPlayer(act, software);
         player.setVideoScalingMode(C.VIDEO_SCALING_MODE_SCALE_TO_FIT);
@@ -224,8 +227,15 @@ final class InlineVideo {
                 fit(); publish();
             }
             @Override public void onEvents(Player p, Player.Events e) { publish(); }
-            @Override public void onMediaItemTransition(MediaItem item, int reason) { error = null; decoderName = ""; }
+            @Override public void onMediaItemTransition(MediaItem item, int reason) { error = null; decoderName = ""; if (reason != Player.MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED) switched = false; }
             @Override public void onPlayerError(PlaybackException e) {
+                // The decoder gave up on this file: try the other one once, from the same place.
+                if (VideoActivity.decoderError(e) && !switched) {
+                    switched = true;
+                    final boolean other = !software;
+                    ui.post(() -> { if (player == null) return; release(true); forceSoft = other; wantPlay = true; start(); });
+                    return;
+                }
                 error = "Can't play this file (" + e.getErrorCodeName() + ")";
                 publish();
                 ui.postDelayed(() -> { if (player != null && player.hasNextMediaItem()) { error = null; player.seekToNextMediaItem(); player.prepare(); player.play(); } }, 2500);

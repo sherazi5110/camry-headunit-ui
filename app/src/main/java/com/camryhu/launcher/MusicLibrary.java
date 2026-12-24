@@ -100,15 +100,28 @@ final class MusicLibrary {
         BY_ID.remove(id); hiddenN++;
     }
 
-    /** A file failed to play: hide it the same way, so it never comes back as a dead song. */
+    private static final Map<String, Integer> STRIKES = new HashMap<>();
+
+    /** A file failed to play. It is hidden for good only if the file is really there (not a USB stick
+     *  that was pulled out, or storage not ready yet at start-up) and it has failed twice. */
     static void markBad(Context c, String path) {
         if (path == null) return;
+        java.io.File f = new java.io.File(path);
+        if (!f.isFile() || !f.canRead()) return;
+        synchronized (STRIKES) {
+            Integer n = STRIKES.get(path);
+            STRIKES.put(path, n == null ? 1 : n + 1);
+            if (n == null) return;
+        }
         java.util.Set<String> h = hiddenSet(c); if (!h.add(path)) return;
         prefs(c).edit().putStringSet("hidden", h).apply();
         synchronized (MusicLibrary.class) { cache = null; }
     }
 
-    static synchronized void unhideAll(Context c) { prefs(c).edit().remove("hidden").apply(); cache = null; }
+    static synchronized void unhideAll(Context c) { prefs(c).edit().remove("hidden").apply(); cache = null; synchronized (STRIKES) { STRIKES.clear(); } }
+
+    /** Android's media index changed (USB stick in or out, new files): read it again next time. */
+    static synchronized void forget() { cache = null; }
     static synchronized boolean isHidden(Context c, String path) { return path != null && hiddenSet(c).contains(path); }
 
     /** Missing or tiny files (a few seconds of nothing) can't be real songs. */

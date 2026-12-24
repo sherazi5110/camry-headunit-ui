@@ -47,6 +47,7 @@ final class Setup {
         long now = android.os.SystemClock.elapsedRealtime();
         if (now - homeAskedAt < 20000) return;
         homeAskedAt = now;
+        Weather.woke();
         final android.os.Handler h = new android.os.Handler(android.os.Looper.getMainLooper());
         // The head unit brings back its own apps at power-on (radio, music, car info). That is not the
         // driver choosing an app, so the first tries come to the front whatever is open; only the later

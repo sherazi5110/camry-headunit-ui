@@ -71,7 +71,7 @@ public class VideoActivity extends Activity {
     private Icon playBtn;
     private long[] ids;
     private String[] titles;
-    private boolean software, dragging;
+    private boolean software, dragging, switched;
     private String decoderName = "";
     private int vw, vh;
     private float par = 1f;
@@ -135,6 +135,14 @@ public class VideoActivity extends Activity {
         return items;
     }
 
+    /** Errors that the other decoder (video chip or software) might not have. */
+    static boolean decoderError(PlaybackException e) {
+        int c = e.errorCode;
+        return c == PlaybackException.ERROR_CODE_DECODING_FAILED || c == PlaybackException.ERROR_CODE_DECODER_INIT_FAILED
+                || c == PlaybackException.ERROR_CODE_DECODING_FORMAT_EXCEEDS_CAPABILITIES
+                || c == PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED || c == PlaybackException.ERROR_CODE_DECODER_QUERY_FAILED;
+    }
+
     /** True for Android's own (software) decoders. */
     static boolean softwareDecoder(String name) {
         String n = name == null ? "" : name.toLowerCase(java.util.Locale.ROOT);
@@ -153,8 +161,23 @@ public class VideoActivity extends Activity {
                 fitVideo(); showInfo();
             }
             @Override public void onIsPlayingChanged(boolean playing) { playBtn.setKind(playing ? Icon.PAUSE : Icon.PLAY); }
-            @Override public void onMediaItemTransition(MediaItem item, int reason) { showTitle(); }
+            @Override public void onMediaItemTransition(MediaItem item, int reason) { showTitle(); if (reason != Player.MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED) switched = false; }
             @Override public void onPlayerError(PlaybackException e) {
+                // The decoder gave up on this file: try the other one once, from the same place.
+                if (decoderError(e) && !switched) {
+                    switched = true;
+                    ui.post(() -> {
+                        if (player == null) return;
+                        int i = player.getCurrentMediaItemIndex();
+                        long p = Math.max(0, player.getCurrentPosition());
+                        software = !software; // for this file only; the saved choice stays
+                        decoderName = "";
+                        releasePlayer();
+                        startPlayer(i, p, true);
+                        decoderBtn.setText(software ? "Decoder: Software" : "Decoder: Auto");
+                    });
+                    return;
+                }
                 info.setText("Can't play this file (" + e.getErrorCodeName() + ")");
                 showControls();
                 ui.postDelayed(() -> { if (player != null && player.hasNextMediaItem()) { player.seekToNextMediaItem(); player.prepare(); player.play(); } }, 2000);

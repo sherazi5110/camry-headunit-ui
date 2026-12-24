@@ -15,6 +15,8 @@ final class VideoLibrary {
 
     private static String cache;
 
+    static synchronized void forget() { cache = null; }
+
     /** {permission, videos:[[id, title, durationMs, width, height, folder, sizeMb], ...]} */
     static synchronized String toJson(Context c, boolean refresh) {
         if (cache != null && !refresh) return cache;

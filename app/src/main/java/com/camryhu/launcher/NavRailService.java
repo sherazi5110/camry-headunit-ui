@@ -62,6 +62,10 @@ public class NavRailService extends AccessibilityService
         android.content.IntentFilter wf = new android.content.IntentFilter(Intent.ACTION_SCREEN_ON);
         wf.addAction(Intent.ACTION_USER_PRESENT);
         registerReceiver(wake, wf);
+        // Many head units sleep with the screen "on" and send nothing when the car starts. While the
+        // head unit sleeps the processor stops, so Android's time-asleep counter jumps: seen here.
+        sleptMs = -1;
+        sleepWatch.run();
         // Connected soon after the head unit started: the boot message may have come before this app was ready.
         if (android.os.SystemClock.elapsedRealtime() < 180000) Setup.showHomeAtStart(this);
         Cleaner.autoStart(this);
@@ -298,6 +302,18 @@ public class NavRailService extends AccessibilityService
     static final String OLD_HOME = "com.spd.home";
     private android.content.BroadcastReceiver wake;
     private static long lastWake;
+    private final android.os.Handler sleepTimer = new android.os.Handler(android.os.Looper.getMainLooper());
+    private long sleptMs = -1;
+    private final Runnable sleepWatch = new Runnable() { @Override public void run() {
+        long slept = android.os.SystemClock.elapsedRealtime() - android.os.SystemClock.uptimeMillis();
+        if (sleptMs >= 0 && slept - sleptMs > 120000) {
+            // Asleep for more than 2 minutes and now awake: the car has just been started.
+            lastWake = System.currentTimeMillis();
+            Setup.showHomeAtStart(NavRailService.this);
+        }
+        sleptMs = slept;
+        sleepTimer.postDelayed(this, 5000);
+    } };
 
     @Override public void onInterrupt() { }
 
@@ -305,6 +321,7 @@ public class NavRailService extends AccessibilityService
     public void onDestroy() {
         if (prefs != null) prefs.unregisterOnSharedPreferenceChangeListener(this);
         if (wake != null) { try { unregisterReceiver(wake); } catch (Exception ignored) { } wake = null; }
+        sleepTimer.removeCallbacksAndMessages(null);
         if (doors != null) doors.stop();
         reserve(this, false);
         if (rail != null) ((WindowManager) getSystemService(WINDOW_SERVICE)).removeView(rail);

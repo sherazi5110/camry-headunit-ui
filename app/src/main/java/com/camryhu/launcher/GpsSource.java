@@ -73,6 +73,7 @@ final class GpsSource implements LocationListener {
         // Prefer GPS; use network positions only when GPS has been quiet.
         if (!isGps && System.currentTimeMillis() - lastGpsFix < 10000) return;
         if (isGps) lastGpsFix = System.currentTimeMillis();
+        Weather.gotFix();
         JSONObject g = new JSONObject();
         try {
             g.put("lat", l.getLatitude());

@@ -194,7 +194,7 @@ button{font-family:inherit;cursor:pointer}
 <sc-for list="{{wHours}}" as="h" hint-placeholder-count="6"><div style="flex: 1; display: flex; flex-direction: column; align-items: center"><img src="{{h.img}}" alt="" style="width: 40px; height: 40px"><span style="font-size: 12px; opacity: .55; margin-top: 4px">{{h.t}}</span><span style="font-size: 26px; font-weight: 400; margin-top: 2px">{{h.temp}}</span><span style="font-size: 11px; color: #3B8BEB; height: 13px; font-weight: 600">{{h.rain}}</span></div></sc-for>
 </div>
 </div>
-<sc-if value="{{wNote}}" hint-placeholder-val="{{ false }}"><div style="position: absolute; left: 30px; top: 262px; font-size: 13px; color: #FFFFFF; opacity: .85">{{wNote}}</div></sc-if>
+<sc-if value="{{wNote}}" hint-placeholder-val="{{ false }}"><div style="position: absolute; left: 30px; right: 96px; top: 236px; font-size: 14px; line-height: 1.4; color: #FFFFFF; opacity: .9">{{wNote}}</div></sc-if>
 </div>
 </sc-if>
 </section>
@@ -234,7 +234,7 @@ button{font-family:inherit;cursor:pointer}
 </nav>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props="{&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;gr&quot;,&quot;auto&quot;,&quot;day&quot;,&quot;night&quot;],&quot;default&quot;:&quot;gr&quot;},&quot;plate&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;CA12BC&quot;},&quot;plateStyle&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;NT&quot;,&quot;Black&quot;,&quot;White&quot;],&quot;default&quot;:&quot;NT&quot;},&quot;$preview&quot;:{&quot;width&quot;:1920,&quot;height&quot;:720}}">
+<script type="text/x-dc" data-dc-script data-props="{&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;gr&quot;,&quot;auto&quot;,&quot;day&quot;,&quot;night&quot;],&quot;default&quot;:&quot;gr&quot;},&quot;plate&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;MY CAMRY&quot;},&quot;plateStyle&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;NT&quot;,&quot;Black&quot;,&quot;White&quot;],&quot;default&quot;:&quot;NT&quot;},&quot;$preview&quot;:{&quot;width&quot;:1920,&quot;height&quot;:720}}">
 class Component extends DCLogic {
   constructor(p) { super(p); this.state = { playing: true, themeMode: null, now: Date.now() }; }
   componentDidMount() {

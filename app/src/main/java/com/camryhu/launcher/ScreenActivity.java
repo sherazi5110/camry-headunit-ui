@@ -164,6 +164,40 @@ public class ScreenActivity extends Activity implements CarInfoClient.Listener, 
         });
         if (!MediaListener.isEnabled(this)) LiveState.put("mediaStatus", "no-access");
         LiveState.put("storage", MusicLibrary.hasPermission(this));
+        watchMedia();
+    }
+
+    /* ---- USB stick in or out, files added: the Music page reads its lists again ---- */
+    private final android.os.Handler ui = new android.os.Handler(android.os.Looper.getMainLooper());
+    private android.content.BroadcastReceiver mediaWatch;
+    private android.database.ContentObserver mediaObs;
+    private final Runnable mediaChanged = new Runnable() { @Override public void run() {
+        MusicLibrary.forget();
+        VideoLibrary.forget();
+        LiveState.put("mediaAt", System.currentTimeMillis());
+    } };
+    private void mediaSoon(long ms) { ui.removeCallbacks(mediaChanged); ui.postDelayed(mediaChanged, ms); }
+    private void watchMedia() {
+        mediaWatch = new android.content.BroadcastReceiver() {
+            @Override public void onReceive(android.content.Context c, Intent i) { mediaSoon(2500); }
+        };
+        android.content.IntentFilter f = new android.content.IntentFilter();
+        f.addAction(Intent.ACTION_MEDIA_MOUNTED);
+        f.addAction(Intent.ACTION_MEDIA_UNMOUNTED);
+        f.addAction(Intent.ACTION_MEDIA_EJECT);
+        f.addAction(Intent.ACTION_MEDIA_REMOVED);
+        f.addAction(Intent.ACTION_MEDIA_BAD_REMOVAL);
+        f.addAction(Intent.ACTION_MEDIA_SCANNER_FINISHED);
+        f.addDataScheme("file");
+        try { registerReceiver(mediaWatch, f); } catch (Exception e) { mediaWatch = null; }
+        // The media index changes while the scanner works through a stick: wait for it to settle.
+        mediaObs = new android.database.ContentObserver(ui) {
+            @Override public void onChange(boolean self) { mediaSoon(4000); }
+        };
+        try {
+            getContentResolver().registerContentObserver(android.provider.MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, true, mediaObs);
+            getContentResolver().registerContentObserver(android.provider.MediaStore.Video.Media.EXTERNAL_CONTENT_URI, true, mediaObs);
+        } catch (Exception e) { mediaObs = null; }
     }
 
     @Override
@@ -432,6 +466,9 @@ public class ScreenActivity extends Activity implements CarInfoClient.Listener, 
     @Override
     protected void onDestroy() {
         LiveState.removeListener(this);
+        if (mediaWatch != null) { try { unregisterReceiver(mediaWatch); } catch (Exception ignored) { } }
+        if (mediaObs != null) { try { getContentResolver().unregisterContentObserver(mediaObs); } catch (Exception ignored) { } }
+        ui.removeCallbacks(mediaChanged);
         NavRailService.prefs(this).unregisterOnSharedPreferenceChangeListener(railPrefs);
         gps.stop();
         car.disconnect();

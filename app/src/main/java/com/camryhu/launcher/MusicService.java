@@ -50,6 +50,8 @@ public class MusicService extends Service {
     private int repeat; // 0 off, 1 all, 2 one
     private boolean prepared;
     private boolean hasCover;
+    /** Songs in a row that wouldn't open; a whole queue of them stops playback instead of looping. */
+    private int failed;
 
     /** Page commands: {"cmd":"play","ids":[..],"index":n} | toggle | next | prev | seek(ms) | shuffle | repeat. */
     static void command(Context c, String json) {
@@ -103,6 +105,8 @@ public class MusicService extends Service {
                     for (int i = 0; i < ids.length(); i++) original.add(ids.getLong(i));
                     long first = original.isEmpty() ? -1 : original.get(Math.max(0, Math.min(o.optInt("index"), original.size() - 1)));
                     rebuildQueue(first);
+                    failed = 0;
+                    LiveState.put("musicError", null);
                     start();
                     break;
                 }
@@ -131,7 +135,7 @@ public class MusicService extends Service {
     private void start() {
         if (index < 0 || index >= queue.size()) return;
         MusicLibrary.Song s = MusicLibrary.get(this, queue.get(index));
-        if (s == null) { next(false); return; }
+        if (s == null) { skipFailed(); return; }
         releasePlayer();
         prepared = false;
         player = new MediaPlayer();
@@ -142,11 +146,11 @@ public class MusicService extends Service {
             player.setDataSource(this, MusicLibrary.uriOf(s));
         } catch (Exception e) {
             MusicLibrary.markBad(this, bad);
-            main.post(new Runnable() { @Override public void run() { next(false); } });
+            skipFailed();
             return;
         }
         player.setOnPreparedListener(new MediaPlayer.OnPreparedListener() {
-            @Override public void onPrepared(MediaPlayer mp) { prepared = true; play(); }
+            @Override public void onPrepared(MediaPlayer mp) { prepared = true; failed = 0; play(); }
         });
         player.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
             @Override public void onCompletion(MediaPlayer mp) {
@@ -156,8 +160,9 @@ public class MusicService extends Service {
         player.setOnErrorListener(new MediaPlayer.OnErrorListener() {
             @Override public boolean onError(MediaPlayer mp, int what, int extra) {
                 // A file that won't play (the head unit's own Chinese demo files): hide it for good and go on.
-                if (!prepared) MusicLibrary.markBad(MusicService.this, bad);
-                next(false); return true;
+                if (!prepared) { MusicLibrary.markBad(MusicService.this, bad); skipFailed(); }
+                else next(false);
+                return true;
             }
         });
         player.prepareAsync();
@@ -172,6 +177,23 @@ public class MusicService extends Service {
                 .putString(MediaMetadata.METADATA_KEY_ALBUM_ART_URI, "https://" + MainActivity.HOST + "/art/" + s.albumId)
                 .build());
         publish();
+    }
+
+    /** This song won't open: go to the next one, unless every song in the queue has failed. */
+    private void skipFailed() {
+        failed++;
+        if (failed >= Math.max(1, queue.size())) {
+            failed = 0;
+            releasePlayer(); prepared = false;
+            LiveState.put("musicError", "None of these songs would play. Is the USB stick plugged in?");
+            publish();
+            return;
+        }
+        main.post(new Runnable() { @Override public void run() {
+            if (queue.isEmpty()) return;
+            index = index + 1 < queue.size() ? index + 1 : 0;
+            start();
+        } });
     }
 
     private void play() {

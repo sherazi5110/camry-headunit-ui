@@ -191,8 +191,11 @@ class Component extends DCLogic {
     if (L) {
       this.loadLib(false);
       this.hadStorage = !!L.s.storage;
+      this.mediaAt = L.s.mediaAt;
       this.offLive = L.on(() => {
         if (L.s.storage && !this.hadStorage) { this.hadStorage = true; this.loadLib(true); }
+        // A USB stick went in or out: read the songs and videos again.
+        if (L.s.mediaAt !== this.mediaAt) { this.mediaAt = L.s.mediaAt; this.vids = null; this.loadLib(false); }
         this.setState({ t: Date.now() });
       });
     }
@@ -500,7 +503,7 @@ class Component extends DCLogic {
       } })),
       sourceText: np.has ? np.source : 'Nothing playing',
       npTitle: np.has ? np.title : 'Pick a song',
-      npArtist: np.has ? np.artist : 'Choose from your library on the right',
+      npArtist: np.has ? np.artist : (L && L.s.musicError) || 'Choose from your library on the right',
       npAlbum: np.has ? np.album : '',
       artBg: np.art || 'none',
       progPct: np.has && np.dur ? Math.round(np.pos / np.dur * 1000) / 10 : 0,

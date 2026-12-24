@@ -171,3 +171,7 @@ python3 -m http.server -d app/src/main/assets/www 8000
 ```
 
 Then open http://localhost:8000/BlueHome.html.
+
+## Other cars
+
+The app is made for a 2019 Camry. If you fork it for another car, `art/cars` has drawings of more cars (rear, side and top views) and the steps to put yours on the screens.
