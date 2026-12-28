@@ -38,8 +38,9 @@ import java.util.UUID;
  * '<' and '>' (e.g. "<0701>" turns the lights on), written to characteristic
  * FFE2 of service FFE0; the kit answers on FFE1.
  *
- * The kit is remembered and reconnected automatically. A kit accepts one
- * connection at a time, so its own app must be closed for this to connect.
+ * The kit is remembered and reconnected automatically, also after the car
+ * has been off (see "connection" below). A kit accepts one connection at a
+ * time, so its own app must be closed for this to connect.
  */
 final class AmbientLight {
     private static final String TAG = "CamryHU.Ambient";
@@ -83,8 +84,10 @@ final class AmbientLight {
     void start() {
         if (started) return;
         started = true;
+        listen();
         publish();
-        if (prefs.getBoolean("auto", true) && !prefs.getString("mac", "").isEmpty()) connect(prefs.getString("mac", ""));
+        main.postDelayed(watch, 15000);
+        if (wanted()) reconnectSoon(0);
     }
 
     // ---- page commands --------------------------------------------------
@@ -101,9 +104,16 @@ final class AmbientLight {
         SharedPreferences.Editor e = prefs.edit();
         switch (cmd) {
             case "scan": scan(); return;
-            case "connect": connect(o.optString("mac")); return;
-            case "disconnect": e.putString("mac", "").apply(); close(); status = "off"; publish(); return;
-            case "auto": e.putBoolean("auto", o.optBoolean("v", true)).apply(); publish(); return;
+            case "connect": attempt = 0; connect(o.optString("mac")); return;
+            case "disconnect": e.putString("mac", "").apply(); cancelTries(); close(); status = "off"; error = null; publish(); return;
+            case "auto": {
+                boolean on = o.optBoolean("v", true);
+                e.putBoolean("auto", on).apply();
+                if (on && !"connected".equals(status) && !busy()) { attempt = 0; reconnectSoon(0); }
+                if (!on) main.removeCallbacks(retry);
+                publish();
+                return;
+            }
             case "power": {
                 int v = clamp(o.optInt("v"), 0, 2);
                 send(String.format(Locale.US, "07%02d", v));
@@ -212,7 +222,7 @@ final class AmbientLight {
             publish();
             return;
         }
-        if (!"connected".equals(status)) status = "searching";
+        if (!"connected".equals(status) && !busy()) status = "searching";
         error = null;
         publish();
         main.postDelayed(new Runnable() {
@@ -225,59 +235,247 @@ final class AmbientLight {
     }
 
     // ---- connection -----------------------------------------------------
+    //
+    // The kit loses power whenever the car is switched off, and the head unit sleeps at the same time,
+    // so the link is usually gone when the car starts again, often without Android saying so. So:
+    //  - on waking (or after any sleep longer than a minute) the old link is dropped and a fresh one made;
+    //  - a check every 15 s compares what this app thinks with what Bluetooth reports;
+    //  - Bluetooth turning off and on is followed;
+    //  - after a failed try, the kit is searched for first (it only answers once it's powered and
+    //    advertising), then connected the moment it's seen; tries come 2, 4, 8, 15, then every 30 s.
 
-    private void connect(String mac) {
-        BluetoothAdapter a = BluetoothAdapter.getDefaultAdapter();
-        if (a == null || !a.isEnabled()) { status = "no-bluetooth"; publish(); retryLater(); return; }
-        if (mac == null || !BluetoothAdapter.checkBluetoothAddress(mac)) return;
-        close();
-        JSONObject f = found.get(mac);
-        prefs.edit().putString("mac", mac).putString("name", f != null ? f.optString("name") : prefs.getString("name", "Light kit")).apply();
-        BluetoothDevice d = a.getRemoteDevice(mac);
-        status = "connecting";
-        error = null;
-        publish();
-        try {
-            gatt = d.connectGatt(ctx, false, gattCb, BluetoothDevice.TRANSPORT_LE);
-        } catch (RuntimeException ex) {
-            status = "failed";
-            error = ex.getMessage();
+    private static final long[] BACKOFF = {2000, 4000, 8000, 15000, 30000};
+    private int attempt;            // failed tries in a row
+    private boolean retryPending;
+    private boolean finding;        // searching for the remembered kit before connecting
+    private int writeFails;         // writes refused in a row
+    private long lastWake;
+    private long sleptMs = -1;
+
+    private boolean wanted() { return prefs.getBoolean("auto", true) && !prefs.getString("mac", "").isEmpty(); }
+
+    /** A try is under way right now (not just announced on the page). */
+    private boolean busy() { return finding || (gatt != null && "connecting".equals(status)); }
+
+    /** The head unit woke up (the car was started): drop the old link and make a fresh one. */
+    void wake() {
+        main.post(new Runnable() { @Override public void run() {
+            if (!started) { start(); return; }
+            long now = android.os.SystemClock.elapsedRealtime();
+            if (now - lastWake < 10000) return;
+            lastWake = now;
+            if (!wanted()) return;
+            Log.i(TAG, "wake: fresh connection");
+            attempt = 0;
+            cancelTries();
+            close();
+            status = "connecting";
+            error = null;
             publish();
-        }
-        // Give up this attempt if the kit doesn't answer (it may be with its own app).
-        main.postDelayed(new Runnable() {
-            @Override public void run() {
-                if ("connecting".equals(status)) {
-                    close();
-                    status = "failed";
-                    error = "No answer. Close the AmbientLight app on your phone or head unit, then try again.";
-                    publish();
-                    retryLater();
+            reconnectSoon(1500); // give the kit a moment to power up
+        } });
+    }
+
+    private void listen() {
+        android.content.BroadcastReceiver r = new android.content.BroadcastReceiver() {
+            @Override public void onReceive(Context c, android.content.Intent i) {
+                if (BluetoothAdapter.ACTION_STATE_CHANGED.equals(i.getAction())) {
+                    int st = i.getIntExtra(BluetoothAdapter.EXTRA_STATE, -1);
+                    if (st == BluetoothAdapter.STATE_TURNING_OFF || st == BluetoothAdapter.STATE_OFF) {
+                        Log.i(TAG, "bluetooth off");
+                        cancelTries();
+                        close();
+                        status = "no-bluetooth";
+                        publish();
+                    } else if (st == BluetoothAdapter.STATE_ON) {
+                        Log.i(TAG, "bluetooth on");
+                        attempt = 0;
+                        if (wanted()) reconnectSoon(1500);
+                        else { status = "off"; publish(); }
+                    }
+                } else if (android.content.Intent.ACTION_SCREEN_ON.equals(i.getAction())) {
+                    if (!"connected".equals(status) || !linkAlive()) wake();
                 }
             }
-        }, 15000);
+        };
+        android.content.IntentFilter f = new android.content.IntentFilter(BluetoothAdapter.ACTION_STATE_CHANGED);
+        f.addAction(android.content.Intent.ACTION_SCREEN_ON);
+        try { ctx.registerReceiver(r, f); } catch (RuntimeException ignored) { }
+    }
+
+    /** Every 15 s: catch a link that died quietly, a sleep, or tries that stopped. */
+    private final Runnable watch = new Runnable() {
+        @Override public void run() {
+            main.postDelayed(this, 15000);
+            long slept = android.os.SystemClock.elapsedRealtime() - android.os.SystemClock.uptimeMillis();
+            boolean woke = sleptMs >= 0 && slept - sleptMs > 60000;
+            sleptMs = slept;
+            if (!wanted()) return;
+            if (woke) { wake(); return; }
+            if ("connected".equals(status)) {
+                if (!linkAlive()) {
+                    Log.i(TAG, "link gone without a disconnect message");
+                    failed("Connection lost");
+                }
+            } else if (!busy() && !retryPending) {
+                reconnectSoon(0);
+            }
+        }
+    };
+
+    /** What Bluetooth itself says about the link, not just what this app last heard. */
+    private boolean linkAlive() {
+        if (gatt == null || tx == null) return false;
+        try {
+            android.bluetooth.BluetoothManager bm = (android.bluetooth.BluetoothManager) ctx.getSystemService(Context.BLUETOOTH_SERVICE);
+            return bm == null || bm.getConnectionState(gatt.getDevice(), BluetoothProfile.GATT) == BluetoothProfile.STATE_CONNECTED;
+        } catch (RuntimeException e) {
+            return true;
+        }
     }
 
     private final Runnable retry = new Runnable() {
         @Override public void run() {
-            String mac = prefs.getString("mac", "");
-            if (prefs.getBoolean("auto", true) && !mac.isEmpty() && !"connected".equals(status) && !"connecting".equals(status)) connect(mac);
+            retryPending = false;
+            if (!wanted() || "connected".equals(status) || busy()) return;
+            if (attempt == 0) connect(prefs.getString("mac", ""));
+            else findThenConnect(prefs.getString("mac", ""));
         }
     };
 
-    private void retryLater() {
+    private void reconnectSoon(long ms) {
         main.removeCallbacks(retry);
-        main.postDelayed(retry, 20000);
+        retryPending = true;
+        main.postDelayed(retry, ms);
+    }
+
+    private void retryLater() {
+        if (!wanted()) return;
+        long ms = BACKOFF[Math.min(attempt, BACKOFF.length - 1)];
+        attempt++;
+        Log.i(TAG, "next try in " + ms / 1000 + " s");
+        reconnectSoon(ms);
+    }
+
+    private void cancelTries() {
+        main.removeCallbacks(retry);
+        main.removeCallbacks(giveUp);
+        retryPending = false;
+        stopFinding();
+    }
+
+    /** This try didn't work: tidy up, say why, and try again a little later. */
+    private void failed(String why) {
+        main.removeCallbacks(giveUp);
+        stopFinding();
+        close();
+        status = "failed";
+        error = why;
+        publish();
+        retryLater();
+    }
+
+    /** A try that hears nothing back ends here. */
+    private final Runnable giveUp = new Runnable() {
+        @Override public void run() {
+            if (finding) failed("Light kit not found yet. It turns on with the car; trying again.");
+            else if ("connecting".equals(status)) failed(attempt < 2 ? "Waiting for the light kit to answer"
+                    : "No answer. If the AmbientLight app is open on a phone, close it.");
+        }
+    };
+
+    private void connect(String mac) {
+        BluetoothAdapter a = BluetoothAdapter.getDefaultAdapter();
+        if (mac == null || !BluetoothAdapter.checkBluetoothAddress(mac)) return;
+        main.removeCallbacks(retry);
+        retryPending = false;
+        if (a == null || !a.isEnabled()) { status = "no-bluetooth"; publish(); return; } // resumes when Bluetooth comes on
+        stopFinding();
+        close();
+        JSONObject f = found.get(mac);
+        prefs.edit().putString("mac", mac).putString("name", f != null ? f.optString("name") : prefs.getString("name", "Light kit")).apply();
+        status = "connecting";
+        error = null;
+        publish();
+        Log.i(TAG, "connect " + mac + " (try " + (attempt + 1) + ")");
+        try {
+            gatt = a.getRemoteDevice(mac).connectGatt(ctx, false, gattCb, BluetoothDevice.TRANSPORT_LE);
+        } catch (RuntimeException ex) {
+            gatt = null;
+        }
+        if (gatt == null) { failed("Bluetooth couldn't start the connection"); return; }
+        main.removeCallbacks(giveUp);
+        main.postDelayed(giveUp, 12000);
+    }
+
+    /** Look for the remembered kit, and connect as soon as it shows up. */
+    private final ScanCallback findCb = new ScanCallback() {
+        @Override public void onScanResult(int type, ScanResult r) {
+            final String mac = r.getDevice().getAddress();
+            main.post(new Runnable() { @Override public void run() {
+                if (!finding || !mac.equalsIgnoreCase(prefs.getString("mac", ""))) return;
+                Log.i(TAG, "kit seen, connecting");
+                stopFinding();
+                connect(mac);
+            } });
+        }
+        @Override public void onScanFailed(int code) {
+            main.post(new Runnable() { @Override public void run() {
+                if (!finding) return;
+                Log.i(TAG, "search failed " + code + ", connecting directly");
+                stopFinding();
+                connect(prefs.getString("mac", ""));
+            } });
+        }
+    };
+
+    private void findThenConnect(String mac) {
+        BluetoothAdapter a = BluetoothAdapter.getDefaultAdapter();
+        if (a == null || !a.isEnabled()) { status = "no-bluetooth"; publish(); return; }
+        BluetoothLeScanner s = a.getBluetoothLeScanner();
+        if (s == null || !BluetoothAdapter.checkBluetoothAddress(mac)) { connect(mac); return; }
+        close();
+        List<ScanFilter> filters = new ArrayList<>();
+        filters.add(new ScanFilter.Builder().setDeviceAddress(mac).build());
+        try {
+            s.startScan(filters, new ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY).build(), findCb);
+        } catch (RuntimeException ex) {
+            connect(mac);
+            return;
+        }
+        finding = true;
+        status = "connecting";
+        error = null;
+        publish();
+        Log.i(TAG, "searching for the kit (try " + (attempt + 1) + ")");
+        main.removeCallbacks(giveUp);
+        main.postDelayed(giveUp, 12000);
+    }
+
+    private void stopFinding() {
+        if (!finding) return;
+        finding = false;
+        BluetoothAdapter a = BluetoothAdapter.getDefaultAdapter();
+        BluetoothLeScanner s = a == null ? null : a.getBluetoothLeScanner();
+        try { if (s != null) s.stopScan(findCb); } catch (RuntimeException ignored) { }
     }
 
     private void close() {
         if (gatt != null) {
-            try { gatt.disconnect(); gatt.close(); } catch (RuntimeException ignored) { }
+            try { gatt.disconnect(); } catch (RuntimeException ignored) { }
+            try { gatt.close(); } catch (RuntimeException ignored) { }
         }
         gatt = null;
         tx = null;
         queue.clear();
         writing = false;
+        writeFails = 0;
+        rxBuf.setLength(0);
+    }
+
+    /** Forget Android's saved list of the kit's services, for when they come back wrong. */
+    private static void refreshCache(BluetoothGatt g) {
+        try { g.getClass().getMethod("refresh").invoke(g); } catch (Exception ignored) { }
     }
 
     private final BluetoothGattCallback gattCb = new BluetoothGattCallback() {
@@ -285,33 +483,42 @@ final class AmbientLight {
         public void onConnectionStateChange(final BluetoothGatt g, final int st, final int state) {
             main.post(new Runnable() {
                 @Override public void run() {
-                    if (g != gatt) return;
-                    if (state == BluetoothProfile.STATE_CONNECTED) {
-                        g.discoverServices();
-                    } else if (state == BluetoothProfile.STATE_DISCONNECTED) {
-                        close();
-                        status = "failed";
-                        error = st == 0 ? "Disconnected" : "Connection lost (" + st + ")";
-                        publish();
-                        retryLater();
+                    if (g != gatt) { try { g.close(); } catch (RuntimeException ignored) { } return; }
+                    if (state == BluetoothProfile.STATE_CONNECTED && st == BluetoothGatt.GATT_SUCCESS) {
+                        Log.i(TAG, "linked, reading services");
+                        // A short pause first: some Bluetooth chips miss the request if it comes straight away.
+                        main.postDelayed(new Runnable() { @Override public void run() {
+                            if (g == gatt && !g.discoverServices()) failed("Couldn't read the light kit");
+                        } }, 400);
+                    } else {
+                        Log.i(TAG, "disconnected, status " + st);
+                        failed(st == 0 || st == 8 || st == 19 ? "Light kit disconnected" : "Connection failed (" + st + ")");
                     }
                 }
             });
         }
 
         @Override
-        public void onServicesDiscovered(final BluetoothGatt g, int st) {
+        public void onServicesDiscovered(final BluetoothGatt g, final int st) {
             main.post(new Runnable() {
                 @Override public void run() {
                     if (g != gatt) return;
-                    BluetoothGattService s = g.getService(SERVICE);
+                    BluetoothGattService s = st == BluetoothGatt.GATT_SUCCESS ? g.getService(SERVICE) : null;
                     BluetoothGattCharacteristic w = s == null ? null : s.getCharacteristic(TX);
                     BluetoothGattCharacteristic r = s == null ? null : s.getCharacteristic(RX);
                     if (w == null) {
-                        close();
-                        status = "failed";
-                        error = "This device isn't a supported light kit";
-                        publish();
+                        refreshCache(g);
+                        if (st == BluetoothGatt.GATT_SUCCESS && s == null && attempt >= 2) {
+                            // Asked several times and it really has no light-kit service.
+                            main.removeCallbacks(giveUp);
+                            cancelTries();
+                            close();
+                            status = "failed";
+                            error = "This device isn't a supported light kit";
+                            publish();
+                        } else {
+                            failed("Couldn't read the light kit");
+                        }
                         return;
                     }
                     tx = w;
@@ -321,14 +528,19 @@ final class AmbientLight {
                         if (d != null) {
                             d.setValue(BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE);
                             writing = true; // wait for the descriptor write before commands
-                            g.writeDescriptor(d);
+                            if (!g.writeDescriptor(d)) writing = false;
+                            main.removeCallbacks(unstick);
+                            main.postDelayed(unstick, 1000);
                         }
                     }
+                    main.removeCallbacks(giveUp);
+                    attempt = 0;
                     status = "connected";
                     error = null;
+                    Log.i(TAG, "connected");
                     publish();
                     // Same greeting the kit's own app sends; the kit replies with its state.
-                    main.postDelayed(new Runnable() { @Override public void run() { send("0A01"); } }, 1000);
+                    main.postDelayed(new Runnable() { @Override public void run() { if (g == gatt) send("0A01"); } }, 600);
                 }
             });
         }
@@ -337,7 +549,7 @@ final class AmbientLight {
         public void onDescriptorWrite(final BluetoothGatt g, BluetoothGattDescriptor d, int st) {
             main.post(new Runnable() {
                 @Override public void run() {
-                    try { g.requestMtu(255); } catch (RuntimeException ignored) { }
+                    if (g != gatt) return;
                     writing = false;
                     pump();
                 }
@@ -345,14 +557,14 @@ final class AmbientLight {
         }
 
         @Override
-        public void onCharacteristicWrite(BluetoothGatt g, BluetoothGattCharacteristic c, int st) {
-            main.post(new Runnable() { @Override public void run() { writing = false; pump(); } });
+        public void onCharacteristicWrite(final BluetoothGatt g, BluetoothGattCharacteristic c, int st) {
+            main.post(new Runnable() { @Override public void run() { if (g == gatt) { writing = false; pump(); } } });
         }
 
         @Override
-        public void onCharacteristicChanged(BluetoothGatt g, BluetoothGattCharacteristic c) {
+        public void onCharacteristicChanged(final BluetoothGatt g, BluetoothGattCharacteristic c) {
             final byte[] v = c.getValue();
-            main.post(new Runnable() { @Override public void run() { onData(v); } });
+            main.post(new Runnable() { @Override public void run() { if (g == gatt) onData(v); } });
         }
     };
 
@@ -374,7 +586,11 @@ final class AmbientLight {
         writing = true;
         boolean ok;
         try { ok = gatt.writeCharacteristic(tx); } catch (RuntimeException e) { ok = false; }
-        if (!ok) queue.addFirst(b);
+        if (ok) writeFails = 0;
+        else {
+            queue.addFirst(b);
+            if (++writeFails >= 10) { Log.i(TAG, "writes refused, reconnecting"); failed("Connection lost"); return; }
+        }
         main.removeCallbacks(unstick);
         main.postDelayed(unstick, ok ? 150 : 300);
     }

@@ -57,6 +57,7 @@ public class NavRailService extends AccessibilityService
                 if (now - lastWake < 60000) return;
                 lastWake = now;
                 Setup.showHomeAtStart(c);
+                AmbientLight.get(c).wake();
             }
         };
         android.content.IntentFilter wf = new android.content.IntentFilter(Intent.ACTION_SCREEN_ON);
@@ -69,6 +70,7 @@ public class NavRailService extends AccessibilityService
         // Connected soon after the head unit started: the boot message may have come before this app was ready.
         if (android.os.SystemClock.elapsedRealtime() < 180000) Setup.showHomeAtStart(this);
         Cleaner.autoStart(this);
+        AmbientLight.get(this).start(); // the lights reconnect even before the home screen opens
         prefs = prefs(this);
         prefs.registerOnSharedPreferenceChangeListener(this);
         build();
@@ -310,6 +312,7 @@ public class NavRailService extends AccessibilityService
             // Asleep for more than 2 minutes and now awake: the car has just been started.
             lastWake = System.currentTimeMillis();
             Setup.showHomeAtStart(NavRailService.this);
+            AmbientLight.get(NavRailService.this).wake();
         }
         sleptMs = slept;
         sleepTimer.postDelayed(this, 5000);

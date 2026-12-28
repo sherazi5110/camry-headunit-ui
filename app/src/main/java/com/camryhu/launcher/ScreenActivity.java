@@ -75,6 +75,7 @@ public class ScreenActivity extends Activity implements CarInfoClient.Listener, 
     };
     private final org.json.JSONObject pending = new org.json.JSONObject();
     private boolean flushQueued;
+    private boolean rebuilding;
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
     @Override
@@ -115,7 +116,22 @@ public class ScreenActivity extends Activity implements CarInfoClient.Listener, 
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
                 return !HOST.equals(req.getUrl().getHost());
             }
+
+            /* The process that draws the pages can be closed by Android when memory runs low, or crash.
+             * Without this the whole launcher would crash with it; instead the screen is built again. */
+            @Override
+            public boolean onRenderProcessGone(WebView view, android.webkit.RenderProcessGoneDetail d) {
+                android.util.Log.w("CamryHU", "page process gone (crash: " + d.didCrash() + "), rebuilding the screen");
+                if (rebuilding) return true;
+                rebuilding = true;
+                if (root != null) root.removeView(view);
+                ui.postDelayed(new Runnable() { @Override public void run() { recreate(); } }, 300);
+                return true;
+            }
         });
+        // Keep the page process as important as the launcher itself, also while another app is on screen,
+        // so Android doesn't close it first when memory is short.
+        web.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false);
         web.addJavascriptInterface(new Bridge(), "HU");
         root = new android.widget.FrameLayout(this);
         root.setBackgroundColor(0xFF000000);
@@ -372,23 +388,36 @@ public class ScreenActivity extends Activity implements CarInfoClient.Listener, 
     private final Runnable snap = new Runnable() { @Override public void run() { takeShot(); } };
     private void snapLater(long ms) { if (root != null) { root.removeCallbacks(snap); root.postDelayed(snap, ms); } }
 
-    /** Picture of the home page as it is on screen, saved small for the next start. */
+    /** Picture of the home page as it is on screen, saved for the next start. It's copied from the screen
+     *  by the graphics system in the background, so the screen doesn't pause while it's taken. */
     private void takeShot() {
         if (!resumed || web == null || !HOME_URL.equals(web.getUrl()) || web.getWidth() < 100) return;
         if (cover != null && cover.getVisibility() == View.VISIBLE) return;
         try {
-            int w = web.getWidth(), h = web.getHeight();
+            final int w = web.getWidth(), h = web.getHeight();
+            int[] at = new int[2];
+            web.getLocationInWindow(at);
             final android.graphics.Bitmap b = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888);
-            android.graphics.Canvas cv = new android.graphics.Canvas(b);
-            web.draw(cv);
-            // A blank picture (the WebView couldn't draw into it) is worse than none.
-            if (b.getPixel(w / 2, h / 2) == 0 && b.getPixel(w / 4, h / 3) == 0 && b.getPixel(w * 3 / 4, h * 2 / 3) == 0) { b.recycle(); return; }
-            homeShot = b;
-            final java.io.File f = shotFile();
-            new Thread(new Runnable() { @Override public void run() {
-                try (java.io.FileOutputStream o = new java.io.FileOutputStream(f)) { b.compress(android.graphics.Bitmap.CompressFormat.JPEG, 88, o); } catch (Throwable ignored) { }
-            } }, "home-shot").start();
+            android.view.PixelCopy.request(getWindow(), new android.graphics.Rect(at[0], at[1], at[0] + w, at[1] + h), b,
+                    new android.view.PixelCopy.OnPixelCopyFinishedListener() {
+                        @Override public void onPixelCopyFinished(int result) {
+                            // A blank picture (nothing drawn yet) is worse than none.
+                            if (result != android.view.PixelCopy.SUCCESS || blank(b)) { b.recycle(); return; }
+                            homeShot = b;
+                            final java.io.File f = shotFile();
+                            new Thread(new Runnable() { @Override public void run() {
+                                try (java.io.FileOutputStream o = new java.io.FileOutputStream(f)) { b.compress(android.graphics.Bitmap.CompressFormat.JPEG, 88, o); } catch (Throwable ignored) { }
+                            } }, "home-shot").start();
+                        }
+                    }, ui);
         } catch (Throwable ignored) { }
+    }
+
+    private static boolean blank(android.graphics.Bitmap b) {
+        int w = b.getWidth(), h = b.getHeight();
+        int[] pts = {b.getPixel(w / 2, h / 2), b.getPixel(w / 4, h / 3), b.getPixel(w * 3 / 4, h * 2 / 3)};
+        for (int p : pts) if ((p & 0xFFFFFF) != 0) return false;
+        return true;
     }
 
     /** Home, or a page named in the intent (the Music side button, the music notification). */

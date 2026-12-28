@@ -13,9 +13,10 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * "Free memory": closes apps running in the background and drops the
- * system's file cache. Keeps the head unit's own parts, this launcher, the
- * keyboard, whatever is playing music and the navigation app while guiding.
+ * "Free memory": closes apps running in the background. Keeps the head
+ * unit's own parts, this launcher and what draws its screens (WebView), the
+ * keyboard, whatever is playing music, GMap6, and the navigation app while
+ * guiding.
  * Uses root (su) when available; without it, only background apps Android
  * lets any app close are closed.
  */
@@ -55,7 +56,9 @@ final class Cleaner {
                 closed++;
             }
         }
-        boolean root = Setup.su(stop + "sync; echo 3 > /proc/sys/vm/drop_caches");
+        // The file cache is left alone: dropping it frees nothing Android can't free by itself, and makes
+        // every screen and app slow to open again afterwards.
+        boolean root = stop.length() == 0 || Setup.su(stop.toString());
         if (!root) closed = 0;
         try { Thread.sleep(1500); } catch (InterruptedException ignored) { }
         long after = avail(am);
@@ -71,6 +74,16 @@ final class Cleaner {
     private static Set<String> keepList(Context c) {
         Set<String> keep = new HashSet<>();
         keep.add(c.getPackageName());
+        // What draws this launcher's screens: closing it makes the home screen restart.
+        keep.add("com.google.android.webview");
+        keep.add("com.android.webview");
+        keep.add("com.android.chrome");
+        try {
+            android.content.pm.PackageInfo wv = android.webkit.WebView.getCurrentWebViewPackage();
+            if (wv != null) keep.add(wv.packageName);
+        } catch (Throwable ignored) { }
+        keep.add("com.android.bluetooth");
+        keep.add("com.gmap6.app"); // offline navigation: keeps its map ready and a route going
         String ime = Settings.Secure.getString(c.getContentResolver(), Settings.Secure.DEFAULT_INPUT_METHOD);
         if (ime != null && ime.contains("/")) keep.add(ime.substring(0, ime.indexOf('/')));
         try {
